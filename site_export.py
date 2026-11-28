@@ -1222,121 +1222,6 @@ def build_duzenleme():
     })
 
 
-# "Ekordion'a sor" (yapay zekâ destekli soru kutusu) için seri kataloğu. Her satır: sitedeki bir veri dosyasından
-# okunacak tek bir zaman serisi — (kimlik, ad, birim, sıklık, sayfa, dosya, tarih yolu, değer yolu, çarpan, not).
-# Birimler sayfalardaki grafik alt yazılarıyla aynıdır; ham dosyada milyon olan seriler çarpanla milyara çevrilir.
-_KATALOG = [
-    ("politika", "TCMB politika faizi (bir hafta vadeli repo ihale faizi)", "%", "günlük", "tcmb-faiz.html", "tcmb_faiz.json", "gunluk.tarih", "gunluk.politika", 1, ""),
-    ("aofm", "TCMB ağırlıklı ortalama fonlama maliyeti (AOFM)", "%", "günlük", "tcmb-faiz.html", "tcmb_faiz.json", "gunluk.tarih", "gunluk.aofm", 1, ""),
-    ("tlref", "TLREF (Türk lirası gecelik referans faiz)", "%", "günlük", "tcmb-faiz.html", "tcmb_faiz.json", "gunluk.tarih", "gunluk.tlref", 1, ""),
-    ("on_repo", "BIST gecelik repo ağırlıklı ortalama faizi", "%", "günlük", "tcmb-faiz.html", "tcmb_faiz.json", "gunluk.tarih", "gunluk.on_repo", 1, ""),
-    ("net_fonlama", "TCMB net fonlaması", "milyar TL", "günlük", "tcmb-faiz.html", "tcmb_faiz.json", "gunluk.tarih", "gunluk.net_fonlama", 1, "eksi değer sterilizasyon (piyasadan TL çekme) demektir"),
-    ("bek_piyasa", "12 ay sonrası enflasyon beklentisi — piyasa katılımcıları", "%", "aylık", "tcmb-faiz.html", "tcmb_faiz.json", "aylik.tarih", "aylik.bek_piyasa", 1, ""),
-    ("bek_reel", "12 ay sonrası enflasyon beklentisi — reel sektör", "%", "aylık", "tcmb-faiz.html", "tcmb_faiz.json", "aylik.tarih", "aylik.bek_reel", 1, ""),
-    ("bek_hane", "12 ay sonrası enflasyon beklentisi — hanehalkı", "%", "aylık", "tcmb-faiz.html", "tcmb_faiz.json", "aylik.tarih", "aylik.bek_hane", 1, ""),
-    ("redk", "Reel efektif döviz kuru (TÜFE bazlı)", "endeks", "aylık", "tcmb-faiz.html", "tcmb_faiz.json", "aylik.tarih", "aylik.redk", 1, "artış TL'nin reel değerlenmesi"),
-    ("kredi_buyume", "Toplam kredi büyümesi (13 haftalık, yıllıklandırılmış, kur etkisinden arındırılmış)", "%", "haftalık", "tcmb-faiz.html", "tcmb_faiz.json", "haftalik.tarih", "haftalik.kredi13_toplam", 1, "kredi büyümesinin ana göstergesi"),
-    ("kredi_buyume_ticari_tl", "TL ticari kredi büyümesi (13 haftalık, yıllıklandırılmış)", "%", "haftalık", "tcmb-faiz.html", "tcmb_faiz.json", "haftalik.tarih", "haftalik.kredi13_ticari_tl", 1, ""),
-    ("kredi_buyume_tuketici", "Tüketici kredisi büyümesi (13 haftalık, yıllıklandırılmış)", "%", "haftalık", "tcmb-faiz.html", "tcmb_faiz.json", "haftalik.tarih", "haftalik.kredi13_tuketici", 1, ""),
-    ("tl_mevduat_payi", "TL mevduatın toplam mevduat içindeki payı", "%", "haftalık", "tcmb-faiz.html", "tcmb_faiz.json", "haftalik.tarih", "haftalik.tl_pay", 1, ""),
-    ("gsyh_buyume", "GSYH yıllık büyümesi (zincirlenmiş hacim)", "%", "çeyreklik", "tcmb-faiz.html", "tcmb_faiz.json", "ceyrek.donem", "ceyrek.gsyh", 1, ""),
-    ("tufe_yillik", "TÜFE yıllık enflasyon", "%", "aylık", "enflasyon.html", "enflasyon.json", "genel.tarih", "genel.yillik", 1, ""),
-    ("tufe_aylik", "TÜFE aylık enflasyon", "%", "aylık", "enflasyon.html", "enflasyon.json", "genel.tarih", "genel.aylik", 1, ""),
-    ("rezerv_brut", "TCMB brüt rezervi (altın + döviz)", "milyar USD", "günlük", "net-rezerv.html", "rezerv.json", "seri.tarih", "seri.brut", 0.001, ""),
-    ("rezerv_net", "TCMB net uluslararası rezervi (swap dahil)", "milyar USD", "günlük", "net-rezerv.html", "rezerv.json", "seri.tarih", "seri.net_ur", 0.001, ""),
-    ("rezerv_swap_haric", "TCMB swap hariç net rezervi (günlük hesap)", "milyar USD", "günlük", "net-rezerv.html", "rezerv.json", "seri.tarih", "seri.swap_haric_g", 0.001, "yurt içi bankalarla swap stoku düşülmüş; resmî aylık tablodan küçük fark gösterebilir"),
-    ("cari_12ay", "Cari işlemler dengesi (12 aylık birikimli)", "milyar USD", "aylık", "cari.html", "cari.json", "bilesen.tarih", "bilesen.cari_12", 1, "eksi değer açık"),
-    ("cari_gsyh", "Cari işlemler dengesi / GSYH (12 aylık)", "%", "aylık", "cari.html", "cari.json", "bilesen.tarih", "bilesen.cari_gsyh", 1, "eksi değer açık"),
-    ("butce_dengesi", "Merkezi yönetim bütçe dengesi (aylık)", "milyar TL", "aylık", "butce.html", "butce.json", "aylik.tarih", "aylik.denge", 0.001, "eksi değer açık"),
-    ("butce_gelir", "Merkezi yönetim bütçe gelirleri (aylık)", "milyar TL", "aylık", "butce.html", "butce.json", "aylik.tarih", "aylik.gelir", 0.001, ""),
-    ("butce_gider", "Merkezi yönetim bütçe giderleri (aylık)", "milyar TL", "aylık", "butce.html", "butce.json", "aylik.tarih", "aylik.gider", 0.001, ""),
-    ("nakit_dengesi", "Hazine nakit dengesi (aylık)", "milyar TL", "aylık", "nakit.html", "nakit.json", "aylik.tarih", "aylik.denge", 0.001, "eksi değer açık"),
-    ("kredi_faizi_ihtiyac", "İhtiyaç kredisi faizi (yeni açılan krediler)", "%", "haftalık", "kredi.html", "kredi.json", "seri.tarih", "seri.ihtiyac", 1, ""),
-    ("kredi_faizi_tasit", "Taşıt kredisi faizi (yeni açılan krediler)", "%", "haftalık", "kredi.html", "kredi.json", "seri.tarih", "seri.tasit", 1, ""),
-    ("kredi_faizi_konut", "Konut kredisi faizi (yeni açılan krediler)", "%", "haftalık", "kredi.html", "kredi.json", "seri.tarih", "seri.konut", 1, ""),
-    ("kredi_faizi_ticari", "TL ticari kredi faizi (yeni açılan krediler)", "%", "haftalık", "kredi.html", "kredi.json", "seri.tarih", "seri.ticari", 1, ""),
-    ("kredi_faizi_ticari_usd", "USD ticari kredi faizi (yeni açılan krediler)", "%", "haftalık", "kredi.html", "kredi.json", "seri.tarih", "seri.ticari_usd", 1, ""),
-    ("mevduat_faizi", "TL mevduat faizi — tüm vadeler (yeni açılan mevduat)", "%", "haftalık", "mevduat.html", "mevduat.json", "seri.tarih", "seri.toplam", 1, ""),
-    ("mevduat_faizi_1ay", "TL mevduat faizi — 1 aya kadar vadeli", "%", "haftalık", "mevduat.html", "mevduat.json", "seri.tarih", "seri.v1ay", 1, ""),
-    ("mevduat_faizi_3ay", "TL mevduat faizi — 3 aya kadar vadeli", "%", "haftalık", "mevduat.html", "mevduat.json", "seri.tarih", "seri.v3ay", 1, ""),
-    ("mevduat_faizi_usd", "USD mevduat faizi (yeni açılan mevduat)", "%", "haftalık", "mevduat.html", "mevduat.json", "seri.tarih", "seri.toplam_usd", 1, ""),
-    ("dth_degisim", "Yurt içi yerleşiklerin döviz mevduatı — haftalık değişim (parite ve altın fiyat etkisinden arındırılmış)", "milyar USD", "haftalık", "dth.html", "dth.json", "haftalik.tarih", "haftalik.toplam", 0.001, "artı değer dövize/altına geçiş, eksi değer TL'ye dönüş"),
-    ("dth_degisim_4hafta", "Yurt içi yerleşiklerin döviz mevduatı — 4 haftalık birikimli değişim", "milyar USD", "haftalık", "dth.html", "dth.json", "haftalik.tarih", "haftalik.k4_toplam", 0.001, "artı değer dolarizasyon"),
-    ("yabanci_hisse", "Yabancıların hisse senedi net alımı (haftalık)", "milyon USD", "haftalık", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.hisse", 1, "eksi değer net satış"),
-    ("yabanci_dibs", "Yabancıların DİBS net alımı — kesin alım (haftalık)", "milyon USD", "haftalık", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.dibs_kesin", 1, "eksi değer net satış"),
-    ("yabanci_toplam", "Yabancıların menkul kıymet net alımı — hisse + DİBS + ÖST + eurobond (haftalık)", "milyon USD", "haftalık", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.toplam", 1, "eksi değer net satış"),
-    ("tcmb_dibs_alim", "TCMB doğrudan DİBS alımı (aylık toplam, nominal)", "milyar TL", "aylık", "tcmb-alim.html", "tcmb_alim.json", "aylik.ay", "aylik.alim", 1, ""),
-    ("api_portfoy", "TCMB açık piyasa işlemleri (APİ) portföyü, nominal", "milyar TL", "günlük", "tcmb-alim.html", "tcmb_alim.json", "api.t", "api.portfoy", 1, ""),
-]
-_SAYFA_AD = {"tcmb-faiz.html": "Para Politikası & Beklentiler", "enflasyon.html": "TÜFE Enflasyon", "net-rezerv.html": "TCMB Rezervleri",
-             "cari.html": "Cari Denge", "butce.html": "Bütçe Dengesi", "nakit.html": "Hazine Nakit Gerçekleşmeleri",
-             "kredi.html": "Kredi Faizleri", "mevduat.html": "Mevduat Faizleri", "dth.html": "Yabancı Para Hareketi",
-             "tcmb-stok.html": "TCMB Haftalık Stok", "tcmb-alim.html": "TCMB Doğrudan Alım"}
-
-
-def build_katalog():
-    """site/data/sor/ — "Ekordion'a sor" servisinin (cloudflare/sor) okuduğu küçük parçalar.
-
-      katalog.json        seri listesi (kimlik, ad, birim, sıklık, sayfa, ilk/son tarih, son değer) + konu kodları + güncel piyasa
-      seri/<kimlik>.json  tek serinin tarih ve değerleri
-      olay/<yıl>.json     düzenleme çizelgesinin o yıla ait kayıtları (kaynak bağlantıları hariç)
-
-    Parçalı olmasının nedeni Cloudflare'in ücretsiz planındaki işlem süresi sınırı: servis her soruda yalnız gereken
-    yılı/seriyi okur. Yeni seri eklemek için _KATALOG'a satır eklemek yeter."""
-    kok = DATA / "sor"
-    (kok / "seri").mkdir(parents=True, exist_ok=True)
-    (kok / "olay").mkdir(parents=True, exist_ok=True)
-    yaz = lambda f, v: f.write_text(json.dumps(v, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    onbellek, seriler = {}, []
-
-    def yol(v, y):
-        for k in y.split("."):
-            v = v[k]
-        return v
-    for kid, ad, birim, frekans, sayfa, dosya, t_yol, d_yol, carpan, nt in _KATALOG:
-        try:
-            if dosya not in onbellek:
-                onbellek[dosya] = json.loads((DATA / dosya).read_text(encoding="utf-8"))
-            tarih, deger = yol(onbellek[dosya], t_yol), yol(onbellek[dosya], d_yol)
-            cift = [(str(t), round(float(d) * carpan, 4)) for t, d in zip(tarih, deger) if d is not None]
-            if len(cift) < 2:
-                raise ValueError("yeterli nokta yok")
-        except Exception as e:      # tek serinin bozulması kataloğu durdurmasın
-            print(f"  ~ katalog: {kid} alınamadı ({e})")
-            continue
-        yaz(kok / "seri" / f"{kid}.json", {"id": kid, "tarih": [c[0] for c in cift], "deger": [c[1] for c in cift]})
-        seriler.append({"id": kid, "ad": ad, "birim": birim, "frekans": frekans, "sayfa": sayfa,
-                        "sayfa_ad": _SAYFA_AD.get(sayfa, sayfa), "not": nt, "ilk": cift[0][0], "son": cift[-1][0],
-                        "son_deger": cift[-1][1], "n": len(cift)})
-    if not seriler:
-        raise RuntimeError("katalog boş")
-    piyasa = []
-    try:
-        piyasa = [{"ad": r["ad"], "deger": r["deger"], "birim": r.get("birim") or "", "gunluk_degisim_pct": r.get("degisim_pct"),
-                   "gunluk_degisim_puan": r.get("degisim"), "ay_pct": r.get("ay_pct"), "ytd_pct": r.get("ytd_pct")}
-                  for r in json.loads((DATA / "piyasa.json").read_text(encoding="utf-8")).get("satirlar", [])]
-    except Exception:
-        pass
-    yillar, konular, kritik = {}, {}, []
-    try:
-        dz = json.loads((DATA / "duzenleme.json").read_text(encoding="utf-8"))
-        konular = dz.get("konular", {})
-        # Planlayıcı "fon olayları", "deprem tedbirleri" gibi belirsiz göndermeleri bu kısa listeyle tarihe bağlar
-        kritik = [{"tarih": o["tarih"], "kurum": o["kurum"], "baslik": o["baslik"]}
-                  for o in sorted(dz["olaylar"], key=lambda o: o["tarih"]) if o["onem"] == 3]
-        grup = {}
-        for o in dz["olaylar"]:
-            grup.setdefault(o["tarih"][:4], []).append({k: o[k] for k in ("id", "tarih", "kurum", "konu", "onem", "baslik", "ozet", "detay")})
-        for yil, liste in grup.items():
-            yaz(kok / "olay" / f"{yil}.json", sorted(liste, key=lambda o: (o["tarih"], o["id"])))
-            yillar[yil] = len(liste)
-    except Exception as e:
-        print(f"  ~ katalog: düzenleme kayıtları parçalanamadı ({e})")
-    yaz(kok / "katalog.json", {"updated": datetime.now().strftime("%d.%m.%Y %H:%M"), "seriler": seriler, "piyasa": piyasa,
-                               "konular": konular, "olay_yillari": dict(sorted(yillar.items())), "kritik": kritik})
-    print(f"  ✓ sor/ ({len(seriler)} seri, {sum(yillar.values())} kayıt)")
-
-
 def build_home():
     cards = []
 
@@ -1671,7 +1556,7 @@ def main():
                      ("rezerv", build_rezerv), ("kredi", build_kredi),
                      ("mevduat", build_mevduat), ("cari", build_cari),
                      ("bddk", build_bddk), ("hazine", build_hazine),
-                     ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz), ("katalog", build_katalog)]:
+                     ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz)]:
         try:
             fn()
             ok += 1

@@ -43,8 +43,3 @@ kontrol/durum.json
 
 # Düzenleme Zaman Çizelgesi: indirilen kurum belgeleri ve metinleri (yeniden üretilebilir; dizin.json ve olaylar/ izlenir)
 duzenleme/onbellek/
-
-# Cloudflare Worker (Ekordion'a sor): bağımlılıklar ve yerel wrangler durumu
-cloudflare/sor/node_modules/
-cloudflare/sor/.wrangler/
-cloudflare/sor/.dev.vars
