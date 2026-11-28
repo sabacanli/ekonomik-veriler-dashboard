@@ -147,6 +147,141 @@ function renderShell() {
 }
 renderShell();
 
+/* ── Ekordion'a sor: yapay zekâ destekli soru kutusu ──
+   Soru, Cloudflare'deki küçük servise (cloudflare/sor) gider; servis sitedeki verilerden ve düzenleme çizelgesinden
+   yanıt üretir. SOR_ADRES boşken kutu hiç gösterilmez (servis kurulmadan sitede ölü düğme olmasın).
+   Yerel deneme: localhost'ta localStorage "ekordion-sor-adres" = "http://localhost:8790/sor" (test/yerel-sunucu.js). */
+const SOR_ADRES = "";
+const SOR_UC = (function () {
+  try { const y = localStorage.getItem("ekordion-sor-adres"); if (y && location.hostname === "localhost") return y; } catch (e) {}
+  return SOR_ADRES;
+})();
+const SOR_ORNEK = ["2025'ten beri kaç faiz indirimi oldu?", "Fon tasfiyeleri sürecinde SPK hangi kararları aldı?", "Kredi büyümesi son bir yılda nasıl değişti?"];
+
+function sorKur() {
+  if (!SOR_UC) return;
+  const esc = function (m) { return String(m === null || m === undefined ? "" : m).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  const trT = function (t) { return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4) : t; };
+  // Yanıt metni modelden gelir: önce kaçışlanır, sonra yalnız **kalın** ve "- " maddeleri biçimlenir
+  function bicimle(metin) {
+    let h = "", liste = false;
+    String(metin || "").split(/\n+/).forEach(function (satir) {
+      const m = /^\s*[-•]\s+(.*)$/.exec(satir);
+      const ic = esc(m ? m[1] : satir.trim()).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+      if (!ic) return;
+      if (m) { if (!liste) { h += "<ul>"; liste = true; } h += "<li>" + ic + "</li>"; }
+      else { if (liste) { h += "</ul>"; liste = false; } h += "<p>" + ic + "</p>"; }
+    });
+    return h + (liste ? "</ul>" : "");
+  }
+
+  // Pencere (tek örnek, ilk açılışta kurulur)
+  let ortu = null, girdi, govde, sorDugme, oncekiOdak = null, istek = null;
+  function pencereKur() {
+    ortu = document.createElement("div");
+    ortu.className = "sor-ortu";
+    ortu.innerHTML =
+      '<div class="sor-panel" role="dialog" aria-modal="true" aria-labelledby="sorBaslik">' +
+      '<div class="sor-ust"><h2 id="sorBaslik">Ekordion\'a sor</h2><button type="button" class="sor-kapat" aria-label="Kapat">×</button></div>' +
+      '<form class="sor-form"><input type="text" class="sor-girdi" maxlength="300" autocomplete="off" enterkeyhint="search" ' +
+      'placeholder="Veriler ya da TCMB, BDDK, SPK kararları hakkında sorun" aria-label="Sorunuz">' +
+      '<button type="submit" class="sor-gonder">Sor</button></form>' +
+      '<div class="sor-govde" aria-live="polite"></div>' +
+      '<div class="sor-alt">Yanıtlar yapay zekâ ile sitedeki verilerden üretilir; hata içerebilir, kaynağını kontrol edin. Yatırım tavsiyesi değildir.</div>' +
+      "</div>";
+    document.body.appendChild(ortu);
+    girdi = ortu.querySelector(".sor-girdi"); govde = ortu.querySelector(".sor-govde"); sorDugme = ortu.querySelector(".sor-gonder");
+    ortu.querySelector(".sor-kapat").onclick = kapat;
+    ortu.addEventListener("mousedown", function (e) { if (e.target === ortu) kapat(); });
+    ortu.addEventListener("keydown", function (e) { if (e.key === "Escape") kapat(); });
+    ortu.querySelector(".sor-form").onsubmit = function (e) { e.preventDefault(); sor(girdi.value); };
+    govde.addEventListener("click", function (e) {
+      const o = e.target.closest("[data-ornek]");
+      if (o) { girdi.value = o.dataset.ornek; sor(o.dataset.ornek); return; }
+      if (e.target.closest("a[href]")) kapat();      // kayda / sayfaya gidilirken pencere kapanır
+    });
+    bosGoster();
+  }
+  function bosGoster() {
+    govde.innerHTML = '<p class="sor-ipucu">Örnek sorular:</p><div class="sor-ornekler">' +
+      SOR_ORNEK.map(function (o) { return '<button type="button" class="sor-ornek" data-ornek="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") + "</div>";
+  }
+  function ac(soru) {
+    if (!ortu) pencereKur();
+    oncekiOdak = document.activeElement;
+    ortu.classList.add("acik");
+    document.documentElement.classList.add("sor-acik");
+    const yan = document.getElementById("sidebar"), ov = document.getElementById("overlay");
+    if (yan) yan.classList.remove("open");
+    if (ov) ov.classList.remove("show");
+    if (soru) { girdi.value = soru; sor(soru); }
+    setTimeout(function () { girdi.focus(); if (!soru) girdi.select(); }, 30);
+  }
+  function kapat() {
+    if (!ortu) return;
+    ortu.classList.remove("acik");
+    document.documentElement.classList.remove("sor-acik");
+    if (oncekiOdak && oncekiOdak.focus) oncekiOdak.focus();
+  }
+  async function sor(metin) {
+    const soru = String(metin || "").replace(/\s+/g, " ").trim();
+    if (soru.length < 3) { girdi.focus(); return; }
+    if (istek) istek.abort();
+    const benim = new AbortController(); istek = benim;
+    const zaman = setTimeout(function () { benim.abort(); }, 70000);
+    sorDugme.disabled = true;
+    govde.innerHTML = '<div class="sor-bekle"><span></span><span></span><span></span> Kayıtlar taranıyor, yanıt hazırlanıyor…</div>';
+    try {
+      const r = await fetch(SOR_UC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ soru: soru }), signal: benim.signal });
+      let d = null;
+      try { d = await r.json(); } catch (e) {}
+      if (!r.ok || !d || typeof d.yanit !== "string") {
+        govde.innerHTML = '<div class="sor-hata">' + esc((d && d.hata) || "Şu anda yanıt alınamadı; biraz sonra yeniden deneyin.") + "</div>";
+        return;
+      }
+      let h = '<div class="sor-soru">' + esc(soru) + '</div><div class="sor-yanit">' + bicimle(d.yanit) + "</div>";
+      if (d.arama) h += '<div class="sor-arama"><b>Nasıl arandı:</b> ' + esc(d.arama) + "</div>";
+      if (d.olaylar && d.olaylar.length) {
+        h += '<div class="sor-kaynak"><h3>Dayanak kayıtlar</h3><ul>' + d.olaylar.map(function (o) {
+          return '<li><a href="duzenlemeler.html#' + encodeURIComponent(o.id) + '"><span class="sor-t">' + esc(trT(o.tarih)) + " · " + esc(o.kurum) + "</span> " + esc(o.baslik) + "</a></li>";
+        }).join("") + "</ul></div>";
+      }
+      if (d.seriler && d.seriler.length) {
+        const gor = {};
+        h += '<div class="sor-kaynak"><h3>Verinin sayfası</h3><ul>' + d.seriler.filter(function (x) { if (gor[x.sayfa]) return false; gor[x.sayfa] = 1; return true; }).map(function (x) {
+          return '<li><a href="' + esc(x.sayfa) + '">' + esc(x.sayfa_ad) + ' <span class="sor-t">→ grafik ve tüm seri</span></a></li>';
+        }).join("") + "</ul></div>";
+      }
+      govde.innerHTML = h;
+      govde.scrollTop = 0;
+    } catch (e) {
+      if (istek === benim) govde.innerHTML = '<div class="sor-hata">' + (e && e.name === "AbortError" ? "Yanıt çok uzun sürdü; yeniden deneyin." : "Servise ulaşılamadı; bağlantınızı kontrol edip yeniden deneyin.") + "</div>";
+    } finally {
+      clearTimeout(zaman);
+      if (istek === benim) { istek = null; sorDugme.disabled = false; }
+    }
+  }
+
+  // 1) Kenar çubuğu: her sayfada
+  const yan = document.getElementById("sidebar"), alt = yan && yan.querySelector(".brand-sub");
+  if (alt) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "sor-tetik"; b.innerHTML = '<span aria-hidden="true">🔎</span> Ekordion\'a sor';
+    b.onclick = function () { ac(""); };
+    alt.insertAdjacentElement("afterend", b);
+  }
+  // 2) Sayfa içi satır: <div id="sorSatir"></div> olan sayfalarda (ana sayfa, düzenleme çizelgesi)
+  const satir = document.getElementById("sorSatir");
+  if (satir) {
+    satir.className = "sor-satir";
+    satir.innerHTML = '<form><span class="sor-rozet">Yapay zekâ</span><input type="text" maxlength="300" autocomplete="off" enterkeyhint="search" aria-label="Ekordion\'a sorun" ' +
+      'placeholder="Sorun: ' + esc(SOR_ORNEK[Math.floor(Math.random() * SOR_ORNEK.length)]) + '"><button type="submit">Sor</button></form>';
+    const g = satir.querySelector("input");
+    satir.querySelector("form").onsubmit = function (e) { e.preventDefault(); const v = g.value.trim(); ac(v); g.value = ""; };
+  }
+}
+sorKur();
+
 /* ── Sayı biçimi (Türkçe) ── */
 function trNum(v, d, sign) {
   if (v === null || v === undefined || isNaN(v)) return "—";

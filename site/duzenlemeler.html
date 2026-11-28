@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=33">
+  <link rel="stylesheet" href="assets/style.css?v=34">
   <style>
     /* Kurum renkleri app.js paletinden (PAL) gelir; betik yüklenene kadarki yedekler aşağıda. */
     :root { --k-tcmb: #D40031; --k-bddk: #1C3044; --k-spk: #5E8BC5; }
@@ -123,6 +123,8 @@
     <div class="update-info" id="updated"></div>
     <div class="info-box" id="ozet">📋 2021 yılından bugüne TCMB, BDDK ve SPK'nın finansal piyasaları etkileyen 529 kararı tek çizelgede (TCMB 194, BDDK 152, SPK 183). Son kayıtlar: 27.11.2026 SPK — Bulls, A1 Capital ve Pardus Portföy fonlarından listedekiler 30.11.2026'da yeniden işleme açılacak · 26.11.2026 TCMB — Bir hafta vadeli repo ihalelerine geçici olarak ara verildi · 26.11.2026 TCMB — TL zorunlu karşılıklara ödenen faiz AOFM'nin %86'sından %90'ına çıkarıldı.</div>
 
+    <div id="sorSatir"></div>
+
     <section class="chart-card" id="secSerit">
       <h3>Tek Bakışta: 2021'den Bugüne</h3>
       <p class="cap">Her nokta bir karar ya da duyuru — büyük nokta kritik, küçük soluk nokta bilgi niteliğinde. Noktaya tıklayınca ayrıntısı aşağıda açılır; yıla tıklayınca o yıla gidilir.</p>
@@ -149,7 +151,7 @@
       Yatırım tavsiyesi değildir.</footer>
   </main>
 
-  <script src="assets/app.js?v=37"></script>
+  <script src="assets/app.js?v=38"></script>
   <script>
     (async () => {
       const D = await getJSON("data/duzenleme.json");
@@ -372,6 +374,10 @@
       seritCiz();
       let boyutZaman = null;
       window.addEventListener("resize", () => { clearTimeout(boyutZaman); boyutZaman = setTimeout(seritCiz, 160); });
+      window.addEventListener("hashchange", () => {
+        const k = decodeURIComponent(location.hash.slice(1));
+        if (HARITA[k] && !S.acik.has(k)) ac(k, true); else if (HARITA[k]) { const el = $("o-" + k); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); }
+      });
       // Paylaşılan bağlantı (#kimlik): kaydı aç ve yanına git. Yazı tipleri yüklenince satır yükseklikleri değiştiği
       // için konum ondan sonra hesaplanır; yumuşak kaydırma yükleme sırasında yarıda kalabildiğinden anında gidilir.
       const istenen = decodeURIComponent(location.hash.slice(1));
