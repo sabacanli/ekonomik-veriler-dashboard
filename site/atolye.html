@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grafik Atölyesi — Serileri Karşılaştır | Ekordion</title>
+  <meta name="description" content="Türkiye ekonomisine ait 90'dan fazla seriyi tek grafikte karşılaştırın: politika faizi, kredi ve mevduat faizleri, enflasyon, rezervler, cari denge, bütçe, bankacılık göstergeleri. Dönemi seçin, yıllık değişime çevirin, TCMB, BDDK ve SPK kararlarını grafikte görün; resim ya da Excel olarak indirin.">
+  <link rel="canonical" href="https://ekordion.com.tr/atolye.html">
+  <meta property="og:title" content="Grafik Atölyesi — Serileri Karşılaştır | Ekordion">
+  <meta property="og:description" content="Politika faizi, kredi ve mevduat faizleri, enflasyon, rezervler, bütçe ve bankacılık göstergelerini tek grafikte üst üste koyun; düzenleme kararlarını grafikte işaretleyin.">
+  <meta property="og:url" content="https://ekordion.com.tr/atolye.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=33">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    .at-hazir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+    .at-hazir .lbl { color: var(--muted); font-size: 12.5px; margin-right: 4px; }
+    .at-izgara { display: grid; grid-template-columns: 318px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .at-sol { position: sticky; top: 14px; }
+    .at-sol .chart-card { padding-bottom: 14px; margin-bottom: 0; }
+    .at-secici > summary { display: none; }
+    .at-ara { width: 100%; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel);
+              color: var(--text); font: inherit; font-size: 13.5px; }
+    .at-ara:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .at-liste { max-height: min(62vh, 620px); overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
+    .at-liste details + details { border-top: 1px solid var(--border); }
+    .at-liste summary { cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 13.5px; list-style-position: inside; }
+    .at-liste summary span { color: var(--muted); font-weight: 400; font-size: 12px; }
+    .at-liste summary:hover { background: var(--panel2); }
+    .at-seri { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--border);
+               color: inherit; font: inherit; font-size: 13.5px; line-height: 1.35; padding: 7px 12px 7px 28px; cursor: pointer; position: relative; }
+    .at-seri:hover { background: var(--panel2); }
+    .at-seri small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; margin-top: 1px; }
+    .at-seri.secili { font-weight: 700; color: var(--amber); }
+    .at-seri.secili::before { content: "✓"; position: absolute; left: 11px; top: 7px; }
+    .at-bulunamadi { color: var(--muted); font-size: 13px; padding: 14px 12px; }
+    .at-secili { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; min-height: 30px; }
+    .at-cip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 16px;
+              padding: 4px 5px 4px 11px; font-size: 13px; background: var(--panel); max-width: 100%; }
+    .at-cip i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+    .at-cip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .at-cip button { flex: none; border: 1px solid var(--border); background: none; color: var(--muted); border-radius: 10px; font: inherit;
+                     font-size: 11.5px; line-height: 1.5; padding: 0 7px; cursor: pointer; }
+    .at-cip button:hover { color: var(--text); border-color: var(--muted); }
+    .at-ust { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 8px; }
+    .at-sag, .at-sol { min-width: 0; }
+    .at-ust .range { margin-bottom: 0; max-width: 100%; overflow-x: auto; }
+    .at-ust .range button { white-space: nowrap; }
+    .at-ust .range button { padding: 7px 13px; }
+    .at-ust label { color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+    .at-tarih { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 8px;
+                font: inherit; font-size: 13px; }
+    .at-bos { color: var(--muted); padding: 70px 12px; text-align: center; font-size: 14.5px; line-height: 1.7; }
+    .at-uyari { color: #B86E00; font-size: 12.5px; margin: 2px 0 6px; }
+    html[data-theme="koyu"] .at-uyari { color: #FFB86B; }
+    .at-cumle { font-size: 14px; line-height: 1.75; margin: 10px 0 12px; padding: 0; list-style: none; }
+    .at-cumle li { padding-left: 18px; position: relative; }
+    .at-cumle i { position: absolute; left: 0; top: 9px; width: 9px; height: 9px; border-radius: 50%; }
+    .at-cumle .art { color: var(--green); font-weight: 600; } .at-cumle .az { color: var(--red); font-weight: 600; }
+    .at-cumle small { color: var(--muted); }
+    .at-dugme .btn { margin: 0 8px 8px 0; }
+    .at-karar-ust { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+    .at-karar-ust .check { margin-top: 0; color: var(--text); font-size: 14px; font-weight: 600; }
+    .at-karar-ust select.sel { margin-bottom: 0; padding: 6px 10px; font-size: 13px; }
+    .at-karar-ust .chips { margin-bottom: 0; }
+    .at-karar-liste { list-style: none; margin: 12px 0 4px; padding: 0; max-height: 300px; overflow: auto; font-size: 13.5px; }
+    .at-karar-liste li { display: grid; grid-template-columns: 78px 46px 1fr; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); align-items: baseline; }
+    .at-karar-liste .g { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .at-karar-liste .k { font-size: 11px; font-weight: 700; }
+    .at-karar-liste a { color: inherit; text-decoration: none; } .at-karar-liste a:hover { text-decoration: underline; }
+    .at-karar-liste .o3 a { font-weight: 700; }
+    table.heat.at-tablo { min-width: 720px; }
+    table.heat.at-tablo td small { display: block; color: var(--muted); font-size: 11px; }
+    table.heat.at-tablo td.lbl i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+    table.heat.at-tablo td.lbl a { color: inherit; text-decoration: none; }
+    table.heat.at-tablo td.lbl a:hover { text-decoration: underline; }
+    .at-kayit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .at-kayit input { max-width: 300px; font-family: inherit; }
+    .at-kayit-liste { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .at-kayit-liste span { display: inline-flex; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; font-size: 13px; }
+    .at-kayit-liste button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 5px 11px; }
+    .at-kayit-liste button:hover { background: var(--panel2); }
+    .at-kayit-liste button.sil { color: var(--muted); border-left: 1px solid var(--border); padding: 5px 9px; }
+    @media (max-width: 1180px) {
+      .at-izgara { grid-template-columns: minmax(0, 1fr); }   /* 1fr tek başına içeriğin en dar genişliğinin altına inemez, sayfayı taşırır */
+      .at-sol { position: static; }
+      .at-liste { max-height: 320px; }
+      .at-secici > summary { display: block; cursor: pointer; font-weight: 700; font-size: 15px; list-style: none; }
+      .at-secici > summary::-webkit-details-marker { display: none; }
+      .at-secici[open] > summary { margin-bottom: 10px; }
+      .at-secici h3 { display: none; }
+      .at-secici:not([open]) { padding-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Grafik Atölyesi</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 Sitedeki 93 seri tek sayfada: istediklerinizi üst üste koyun, dönemi seçin, yıllık değişime çevirin; TCMB, BDDK ve SPK'nın 529 kararını grafikte işaret olarak görün. Grafiği resim, veriyi Excel olarak alın.</div>
+
+    <div class="at-hazir" id="hazir"><span class="lbl">Hazır karşılaştırmalar:</span></div>
+
+    <div class="at-izgara">
+      <div class="at-sol">
+        <details class="chart-card at-secici" id="secici" open>
+          <summary>＋ Seri ekle / çıkar</summary>
+          <h3>Seriler</h3>
+          <p class="cap">Eklemek ya da çıkarmak için adına tıklayın (en çok 6).</p>
+          <input class="at-ara" id="ara" type="search" placeholder="Ara: kredi faizi, rezerv, enflasyon…" autocomplete="off" aria-label="Seri ara">
+          <div class="at-liste" id="liste"></div>
+        </details>
+      </div>
+
+      <div class="at-sag">
+        <section class="chart-card" id="secGrafik">
+          <div class="at-secili" id="secili"></div>
+          <div class="at-ust">
+            <div class="range" id="donem"></div>
+            <label>Başlangıç <input class="at-tarih" type="date" id="bas"></label>
+            <label>Bitiş <input class="at-tarih" type="date" id="bit"></label>
+            <div class="range" id="gosterim"></div>
+          </div>
+          <div class="at-uyari" id="uyari"></div>
+          <div id="grafik"></div>
+          <ul class="at-cumle" id="cumle"></ul>
+          <div class="at-dugme">
+            <button class="btn" id="bResim">🖼 Resim olarak kopyala</button>
+            <button class="btn" id="bIndir">⬇ Resmi indir</button>
+            <button class="btn" id="bCsv">📥 Excel'e indir</button>
+            <button class="btn" id="bKopya">📋 Tabloyu kopyala (Excel)</button>
+            <button class="btn" id="bBag">🔗 Bağlantıyı kopyala</button>
+          </div>
+        </section>
+
+        <section class="chart-card" id="secKarar">
+          <h3>Düzenleme Kararları</h3>
+          <p class="cap">TCMB, BDDK ve SPK kararlarını grafikte ▼ işaretiyle gösterir; işarete ya da aşağıdaki başlığa tıklayınca kararın ayrıntısı açılır.</p>
+          <div class="at-karar-ust">
+            <label class="check"><input type="checkbox" id="kAcik"> Kararları grafikte göster</label>
+            <div class="chips" id="kKurum"></div>
+            <select class="sel" id="kOnem" aria-label="Önem">
+              <option value="3">Yalnız kritik kararlar</option>
+              <option value="2">Kritik ve önemli kararlar</option>
+              <option value="1">Tüm kararlar</option>
+            </select>
+            <select class="sel" id="kKonu" aria-label="Konu"></select>
+          </div>
+          <div class="at-uyari" id="kUyari"></div>
+          <ul class="at-karar-liste" id="kListe"></ul>
+        </section>
+
+        <section class="chart-card" id="secTablo">
+          <h3>Dönem Özeti</h3>
+          <p class="cap" id="capTablo">Seçilen dönemde her serinin başlangıç ve son değeri, değişimi, en yüksek ve en düşük noktası.</p>
+          <div class="table-wrap"><table class="heat at-tablo" id="tablo"></table></div>
+        </section>
+
+        <section class="chart-card" id="secKayit">
+          <h3>Kayıtlı Grafiklerim</h3>
+          <p class="cap">Sık baktığınız karşılaştırmayı adıyla kaydedin; sonra tek tıkla açılır. Kayıtlar yalnız bu tarayıcıda saklanır.</p>
+          <div class="at-kayit">
+            <input class="inp" id="kayitAd" type="text" maxlength="60" placeholder="Grafiğe bir ad verin" aria-label="Kayıt adı">
+            <button class="btn" id="bKaydet">⭐ Bu grafiği kaydet</button>
+          </div>
+          <div class="at-kayit-liste" id="kayitListe"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer>Seriler sitenin ilgili sayfalarındaki verilerle aynıdır; tanım ve kaynak için her serinin sayfasına bakılabilir (TCMB EVDS,
+      TÜİK, BDDK, Hazine ve Maliye Bakanlığı, Borsa İstanbul). “Yıllık değişim” ve “dönem başından değişim” düzey serilerinde yüzde,
+      oran serilerinde puan, denge ve akım serilerinde kendi birimiyle fark olarak hesaplanır. Aylık veriler ayın ilk gününe,
+      çeyreklik veriler çeyreğin son ayına yerleştirilir. Kararlar <a href="duzenlemeler.html">Düzenleme Çizelgesi</a>'nden gelir.
+      Yatırım tavsiyesi değildir.</footer>
+  </main>
+
+  <script src="assets/app.js?v=38"></script>
+  <script>
+    (async () => {
+      const K = await getJSON("data/atolye.json");
+      setUpdated(K.updated);
+      setOzet(K.ozet_html);
+
+      const SERI = {}; K.seriler.forEach(s => { SERI[s.id] = s; });
+      const GRUP_AD = {}; K.gruplar.forEach(g => { GRUP_AD[g.kod] = g.ad; });
+      const GUN = 86400000, MAKS = 6, ANAHTAR = "ekordion-atolye-kayit";
+      const TOL = { "günlük": 6, "haftalık": 5, "aylık": 16, "çeyreklik": 47 };   // yıllık karşılaştırmada kabul edilen gün sapması
+      const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const RENKLER = ACIK_TEMA ? [C.amber, C.toplam, C.kesin, PAL.turuncu, C.green, C.ost]
+                                : [C.amber, C.toplam, PAL.pembe, C.green, PAL.mor, C.ost];
+      const K_RENK = { TCMB: PAL.kirmizi, BDDK: PAL.lacivert, SPK: PAL.mor };
+      const DONEMLER = [["3 Ay", "3a", 3], ["6 Ay", "6a", 6], ["1 Yıl", "1y", 12], ["2 Yıl", "2y", 24], ["5 Yıl", "5y", 60], ["Tümü", "tum", 0]];
+      const GOSTERIM = [["Düzey", "d"], ["Yıllık değişim", "y"], ["Dönem başından değişim", "b"]];
+      const HAZIR = [
+        ["Faizler", "s=politika,kredi_faizi_ticari,mevduat_faizi,tlref&p=2y&k=3&kk=TCMB&kt=faiz"],
+        ["Enflasyon ve beklentiler", "s=tufe_yillik,bek_piyasa,bek_hane,politika&p=5y"],
+        ["Rezervler", "s=rezerv_brut,rezerv_net,rezerv_swap_haric&p=2y"],
+        ["Kredi büyümesi ve faizi", "s=kredi_buyume,kredi_buyume_ticari_tl,kredi_buyume_tuketici,kredi_faizi_ticari&p=2y"],
+        ["Dolarizasyon", "s=tl_mevduat_payi,dth_degisim_4hafta&p=2y"],
+        ["Yabancı yatırımcı", "s=yabanci_toplam_4h,yabanci_hisse,yabanci_dibs&p=1y"],
+        ["Bütçe gelir ve gider artışı", "s=butce_gelir,butce_gider&g=y&p=5y"],
+        ["Bankacılık: NPL ve kârlılık", "s=banka_npl,banka_nplTuk,banka_roe.r&p=tum"],
+      ].filter(h => h[1].split("&")[0].slice(2).split(",").every(x => SERI[x.split(".")[0]]));
+
+      Plotly.register({ moduleType: "locale", name: "tr", dictionary: {}, format: {
+        days: ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"], shortDays: ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"],
+        months: AYLAR, shortMonths: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
+        date: "%d.%m.%Y", decimal: ",", thousands: "." } });
+      const CFG = Object.assign({}, PCFG, { locale: "tr", doubleClick: "reset" });
+
+      /* ── Durum: adres çubuğundaki # ile eşlenir; bağlantı kopyalanınca aynı grafik açılır ── */
+      const D = { s: [], g: "d", p: "1y", k: 0, kk: ["TCMB", "BDDK", "SPK"], kt: "", baslik: "" };
+      let sonDugme = "1y", SON = null, cizimNo = 0, bagli = false;
+      const el = id => document.getElementById(id);
+      const gd = el("grafik");
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const sade = s => String(s).toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a");
+
+      function hashOku(h) {
+        const q = {};
+        String(h || "").replace(/^#/, "").split("&").forEach(p => { const i = p.indexOf("="); if (i > 0) q[p.slice(0, i)] = p.slice(i + 1); });
+        const s = [];
+        (q.s || "").split(",").forEach(x => {
+          const [id, e] = x.split(".");
+          if (SERI[id] && s.length < MAKS && !s.some(y => y.id === id)) s.push({ id: id, eksen: e === "r" || e === "l" ? e : "", renk: -1 });
+        });
+        s.forEach(x => { x.renk = [0, 1, 2, 3, 4, 5].find(i => !s.some(y => y.renk === i)); });
+        D.s = s;
+        D.g = ["d", "y", "b"].includes(q.g) ? q.g : "d";
+        D.p = DONEMLER.some(d => d[1] === q.p) || /^\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}$/.test(q.p || "") ? q.p : "1y";
+        if (!D.p.includes("_")) sonDugme = D.p;
+        D.k = ["1", "2", "3"].includes(q.k) ? +q.k : 0;
+        const kk = (q.kk || "").split(".").filter(x => K_RENK[x]);
+        D.kk = kk.length ? kk : ["TCMB", "BDDK", "SPK"];
+        D.kt = K.konular[q.kt] ? q.kt : "";
+        try { D.baslik = q.t ? decodeURIComponent(q.t).slice(0, 80) : ""; } catch (e) { D.baslik = ""; }
+      }
+      function hashUret() {
+        const q = ["s=" + D.s.map(x => x.id + (x.eksen ? "." + x.eksen : "")).join(",")];
+        if (D.g !== "d") q.push("g=" + D.g);
+        q.push("p=" + D.p);
+        if (D.k) {
+          q.push("k=" + D.k);
+          if (D.kk.length < 3) q.push("kk=" + D.kk.join("."));
+          if (D.kt) q.push("kt=" + D.kt);
+        }
+        if (D.baslik) q.push("t=" + encodeURIComponent(D.baslik));
+        return q.join("&");
+      }
+
+      /* ── Veri: seriler sitenin kendi veri dosyalarından, katalogdaki yolla okunur ── */
+      const DOSYA = {}, YUKLU = {};
+      function yol(v, y) {
+        const p = y.split(".");
+        const in_ = (v, i) => i === p.length ? v : p[i] === "*" ? v.map(x => in_(x, i + 1)) : in_(v[p[i]], i + 1);
+        return in_(v, 0);
+      }
+      function tarihCevir(t) {   // site_export._at_tarih ile aynı kural
+        if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
+        if (/^\d{4}-\d{2}$/.test(t)) return t + "-01";
+        const m = /^(\d{4})-[ÇQ]([1-4])$/.exec(t);
+        return m ? m[1] + "-" + String(m[2] * 3).padStart(2, "0") + "-01" : null;
+      }
+      function seriYukle(id) {
+        if (YUKLU[id]) return YUKLU[id];
+        const m = SERI[id];
+        const p = (DOSYA[m.dosya] || (DOSYA[m.dosya] = getJSON("data/" + m.dosya))).then(v => {
+          const tt = yol(v, m.t), dd = yol(v, m.d), x = [], t = [], y = [];
+          for (let i = 0; i < tt.length; i++) {
+            const dv = dd[i], iso = tarihCevir(String(tt[i]));
+            if (dv === null || dv === undefined || isNaN(dv) || !iso) continue;
+            x.push(iso); t.push(Date.parse(iso)); y.push(dv * (m.carpan || 1));
+          }
+          if (x.length < 2) throw new Error(m.ad + " için veri bulunamadı");
+          return { id: id, m: m, x: x, t: t, y: y };
+        });
+        p.catch(() => { delete YUKLU[id]; delete DOSYA[m.dosya]; });   // bir sonraki denemede yeniden indirilsin
+        return (YUKLU[id] = p);
+      }
+
+      const isoGun = ms => new Date(ms).toISOString().slice(0, 10);
+      const trGun = iso => iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+      function tarihEtiket(iso, frekans) {
+        if (frekans === "aylık") return AYLAR[+iso.slice(5, 7) - 1] + " " + iso.slice(0, 4);
+        if (frekans === "çeyreklik") return iso.slice(0, 4) + "-Ç" + (+iso.slice(5, 7) / 3);
+        return trGun(iso);
+      }
+      function ilkBuyukEsit(t, v) { let a = 0, b = t.length; while (a < b) { const m = (a + b) >> 1; if (t[m] < v) a = m + 1; else b = m; } return a; }
+      function enYakin(t, v) {
+        const i = ilkBuyukEsit(t, v);
+        if (i === 0) return 0;
+        if (i === t.length) return t.length - 1;
+        return (t[i] - v) < (v - t[i - 1]) ? i : i - 1;
+      }
+      function yilOnce(ms) { const d = new Date(ms); d.setUTCFullYear(d.getUTCFullYear() - 1); return d.getTime(); }
+
+      function donemHesapla(yuklu) {
+        const ilk = Math.min.apply(null, yuklu.map(S => S.t[0])), son = Math.max.apply(null, yuklu.map(S => S.t[S.t.length - 1]));
+        if (D.p.includes("_")) { const p = D.p.split("_"); return [Date.parse(p[0]), Date.parse(p[1]) + GUN - 1]; }
+        const ay = (DONEMLER.find(d => d[1] === D.p) || [])[2];
+        if (!ay) return [ilk, son];
+        const d = new Date(son); d.setUTCMonth(d.getUTCMonth() - ay);
+        return [Math.max(d.getTime(), ilk), son];
+      }
+
+      /* Seçili gösterime göre seriyi dönüştürür. Düzey serisinde değişim yüzde, oran serisinde puan,
+         denge/akım serisinde kendi biriminde farktır (eksiye geçebilen bir seride yüzde değişim anlamsız olur). */
+      function donustur(S, bas, bit) {
+        const m = S.m, i0 = ilkBuyukEsit(S.t, bas), i1 = ilkBuyukEsit(S.t, bit + 1) - 1;
+        const x = [], y = [];
+        let birim = m.birim, ond = m.ondalik;
+        const fark = (v, v0) => m.tur === "duzey" ? (v0 > 0 ? (v / v0 - 1) * 100 : null) : v - v0;
+        if (D.g !== "d") { birim = m.tur === "duzey" ? "%" : m.tur === "oran" ? "puan" : m.birim; if (m.tur === "duzey") ond = 1; }
+        if (D.g === "d") {
+          for (let i = i0; i <= i1; i++) { x.push(S.x[i]); y.push(S.y[i]); }
+        } else if (D.g === "y") {
+          const tol = (TOL[m.frekans] || 10) * GUN;
+          for (let i = i0; i <= i1; i++) {
+            const hedef = yilOnce(S.t[i]), j = enYakin(S.t, hedef);
+            if (j >= i || Math.abs(S.t[j] - hedef) > tol) continue;
+            const v = fark(S.y[i], S.y[j]);
+            if (v !== null) { x.push(S.x[i]); y.push(v); }
+          }
+        } else if (i0 <= i1) {
+          for (let i = i0; i <= i1; i++) { const v = fark(S.y[i], S.y[i0]); if (v !== null) { x.push(S.x[i]); y.push(v); } }
+        }
+        return { x: x, y: y, birim: birim, ond: ond };
+      }
+
+      function bicim(v, birim, ond, isaret) {
+        const s = trNum(v, ond, isaret);
+        if (birim !== "%") return s + " " + birim;
+        return /^[+-]/.test(s) ? s[0] + "%" + s.slice(1) : "%" + s;
+      }
+      // İki değer arasındaki değişimin sözle ifadesi: { metin, yon }. duzeyMi: değerler serinin kendi (dönüştürülmemiş) değerleri
+      function degisimMetni(a, b, birim, ond, tur, duzeyMi) {
+        const f = b - a;
+        let metin;
+        if (birim === "%" || birim === "puan") metin = trNum(f, ond, true) + " puan";
+        else if (duzeyMi && tur === "duzey" && a > 0) metin = bicim((b / a - 1) * 100, "%", 1, true) + " (" + trNum(f, ond, true) + " " + birim + ")";
+        else metin = trNum(f, ond, true) + " " + birim;
+        return { metin: metin, yon: Math.abs(f) < 1e-9 ? 0 : f > 0 ? 1 : -1 };
+      }
+      function degisim(o) {   // grafikte gösterilen (dönüştürülmüş) değerlerde
+        const y = o.tr.y;
+        return y.length < 2 ? { metin: "", yon: 0 } : degisimMetni(y[0], y[y.length - 1], o.tr.birim, o.tr.ond, o.S.m.tur, D.g === "d");
+      }
+
+      function kararSec(bas, bit) {
+        if (!D.k) return { liste: [], kisildi: 0 };
+        let l = K.olaylar.filter(o => {
+          const t = Date.parse(o[0]);
+          return t >= bas && t <= bit && o[3] >= D.k && D.kk.includes(o[1]) && (!D.kt || o[2] === D.kt);
+        });
+        const toplam = l.length, SINIR = 60;
+        if (toplam > SINIR) {   // okunaklı kalsın: önce en önemliler, sonra en yeniler
+          l = l.slice().sort((a, b) => b[3] - a[3] || (a[0] < b[0] ? 1 : -1)).slice(0, SINIR).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+        }
+        return { liste: l, kisildi: toplam > SINIR ? toplam : 0 };
+      }
+
+      function otomatikBaslik(liste) {
+        const t = liste.map(o => o.S.m.ad).join(" · ");
+        return t.length > 92 ? t.slice(0, 90) + "…" : t;
+      }
+      function altBaslik(bas, bit) {
+        const g = GOSTERIM.find(x => x[1] === D.g)[0];
+        return (D.g === "d" ? "" : g + " · ") + trGun(isoGun(bas)) + " – " + trGun(isoGun(bit));
+      }
+
+      /* Grafik tanımı. resim=true: indirilecek/kopyalanacak görsel — her zaman beyaz zemin, başlık ve kaynak satırı eklenir. */
+      function figur(liste, bas, bit, kr, resim) {
+        const acik = resim ? true : ACIK_TEMA;
+        const ikiEksen = liste.some(o => o.sag) && liste.some(o => !o.sag);
+        const dar = window.innerWidth < 760;
+        const data = liste.map(o => {
+          const sayi = "%{y:,." + o.tr.ond + "f}";
+          return { type: "scatter", mode: o.tr.x.length <= 48 ? "lines+markers" : "lines", x: o.tr.x, y: o.tr.y,
+            name: o.S.m.ad + (ikiEksen && o.sag ? " (sağ)" : ""), yaxis: o.sag && ikiEksen ? "y2" : "y", connectgaps: true,
+            line: { color: RENKLER[o.sec.renk], width: 2.3, shape: o.S.m.cizim === "basamak" && D.g === "d" ? "hv" : "linear" },
+            marker: { size: 5, color: RENKLER[o.sec.renk] },
+            text: o.tr.x.map(d => tarihEtiket(d, o.S.m.frekans)),
+            hovertemplate: esc(o.S.m.ad) + ": <b>" + (o.tr.birim === "%" ? "%" + sayi : sayi + " " + o.tr.birim) + "</b> (%{text})<extra></extra>" };
+        });
+        const birimler = sag => Array.from(new Set(liste.filter(o => (o.sag && ikiEksen) === sag).map(o => o.tr.birim))).join(" · ");
+        const over = {
+          height: resim ? 640 : dar ? 380 : 480, showlegend: true, hovermode: "x unified", hoverdistance: 40,
+          dragmode: dar ? false : "zoom",
+          margin: { l: 62, r: ikiEksen ? 66 : 22, t: 30, b: 44 },
+          xaxis: { type: "date", range: [isoGun(bas), isoGun(bit + GUN)], hoverformat: "%d.%m.%Y",
+                   showspikes: true, spikemode: "across", spikethickness: 1, spikedash: "dot", spikecolor: C.line },
+          yaxis: { title: { text: birimler(false), font: { size: 12 } }, fixedrange: true },
+        };
+        if (kr.length) {
+          const gunler = {};
+          kr.forEach(o => { (gunler[o[0]] = gunler[o[0]] || []).push(o); });
+          const gx = Object.keys(gunler).sort();
+          over.shapes = gx.map(g => ({ type: "line", xref: "x", yref: "paper", x0: g, x1: g, y0: 0, y1: 1, layer: "below", opacity: 0.5,
+            line: { color: K_RENK[gunler[g][0][1]], width: 1, dash: "dot" } }));
+          over.yaxis3 = { overlaying: "y", range: [0, 1], visible: false, fixedrange: true };
+          data.push({ type: "scatter", mode: "markers", x: gx, y: gx.map(() => 0.985), yaxis: "y3", name: "Karar", showlegend: false, meta: "karar",
+            marker: { symbol: "triangle-down", size: 10, color: gx.map(g => K_RENK[gunler[g][0][1]]), line: { width: 0 } }, cliponaxis: false,
+            customdata: gx.map(g => gunler[g][0][5]),
+            text: gx.map(g => gunler[g].map(o => o[1] + " — " + (o[4].length > 78 ? o[4].slice(0, 76) + "…" : o[4])).join("<br>")),
+            hovertemplate: "%{text}<extra></extra>" });
+        }
+        if (resim) {
+          over.width = 1280;
+          over.margin = { l: 66, r: ikiEksen ? 70 : 26, t: 104, b: 70 };
+          over.title = { text: "<b>" + esc(D.baslik || otomatikBaslik(liste)) + "</b><br><span style='font-size:13px'>" + altBaslik(bas, bit) + "</span>",
+                         x: 0, xref: "paper", xanchor: "left", y: 0.965, yref: "container", yanchor: "top", font: { size: 18 } };
+          const kaynak = Array.from(new Set(liste.map(o => o.S.m.kaynak))).join(", ");
+          over.annotations = [{ text: "Kaynak: " + kaynak + " · ekordion.com.tr", xref: "paper", yref: "paper", x: 0, y: 0, xanchor: "left", yanchor: "top",
+                                yshift: -34, showarrow: false, font: { size: 11.5, color: "#5B6779" } }];
+        }
+        const L = plLayout(over, acik);
+        if (ikiEksen) {   // sağ eksen sol eksenin biçimini alır (renkler plLayout'tan)
+          L.yaxis2 = Object.assign({}, L.yaxis, { overlaying: "y", side: "right", showgrid: false, zeroline: false,
+                                                  title: { text: birimler(true), font: { size: 12 } } });
+        }
+        return { data: data, layout: L };
+      }
+
+      /* ── Çizim ── */
+      async function ciz() {
+        const no = ++cizimNo;
+        const h = hashUret();
+        if (location.hash.replace(/^#/, "") !== h) history.replaceState(null, "", "#" + h);
+        arayuz();
+        el("uyari").textContent = "";
+        if (!D.s.length) {
+          SON = null;
+          Plotly.purge(gd); bagli = false;
+          gd.innerHTML = '<div class="at-bos">Henüz seri seçilmedi.<br>Soldaki listeden bir seriye ya da yukarıdaki hazır karşılaştırmalardan birine tıklayın.</div>';
+          el("cumle").innerHTML = ""; el("tablo").innerHTML = ""; el("kListe").innerHTML = ""; el("kUyari").textContent = "";
+          return;
+        }
+        let yuklu;
+        try { yuklu = await Promise.all(D.s.map(x => seriYukle(x.id))); }
+        catch (e) { if (no === cizimNo) el("uyari").textContent = "Veri yüklenemedi: " + e.message + " — sayfayı yenileyip yeniden deneyin."; return; }
+        if (no !== cizimNo) return;   // bu arada başka bir seçim yapıldı
+        const [bas, bit] = donemHesapla(yuklu);
+        const hepsi = yuklu.map((S, i) => ({ S: S, sec: D.s[i], tr: donustur(S, bas, bit) }));
+        const liste = hepsi.filter(o => o.tr.x.length);
+        const bos = hepsi.filter(o => !o.tr.x.length).map(o => o.S.m.ad);
+        // Eksen: ilk serinin birimi solda; farklı birimdekiler sağda (kullanıcı çipteki düğmeyle değiştirebilir)
+        if (liste.length) {
+          const b0 = liste[0].tr.birim;
+          liste.forEach(o => { o.sag = o.sec.eksen === "r" ? true : o.sec.eksen === "l" ? false : o.tr.birim !== b0; });
+          if (liste.every(o => o.sag)) liste.forEach(o => { o.sag = false; });
+        }
+        const uy = [];
+        if (bos.length) uy.push((D.g === "y" ? "Yıllık değişim için bir yıl önceki değer gerekiyor; şu serilerde bu dönemde hesaplanamadı: " : "Bu dönemde verisi olmayan seriler: ") + bos.join(", ") + ".");
+        const sagBirim = new Set(liste.filter(o => o.sag).map(o => o.tr.birim)), solBirim = new Set(liste.filter(o => !o.sag).map(o => o.tr.birim));
+        if (sagBirim.size > 1 || solBirim.size > 1) uy.push("Aynı eksende farklı birimler var (" + Array.from(sagBirim.size > 1 ? sagBirim : solBirim).join(", ") + "); ölçekleri karşılaştırılamaz. Serilerden birini çıkarın ya da adının yanındaki düğmeyle öbür eksene taşıyın.");
+        el("uyari").textContent = uy.join(" ");
+        el("bas").value = isoGun(bas); el("bit").value = isoGun(bit);
+        const kr = kararSec(bas, bit);
+        SON = { liste: liste, bas: bas, bit: bit, kr: kr.liste };
+        if (!liste.length) {
+          Plotly.purge(gd); bagli = false;
+          gd.innerHTML = '<div class="at-bos">Seçilen dönemde gösterilecek veri yok.<br>Daha uzun bir dönem seçin.</div>';
+        } else {
+          if (!bagli) gd.innerHTML = "";
+          const f = figur(liste, bas, bit, kr.liste, false);
+          await Plotly.react(gd, f.data, f.layout, CFG);
+          if (!bagli) { bagli = true; olayBagla(); }
+        }
+        cumleYaz(liste, bas, bit); tabloYaz(liste, bas, bit); kararYaz(kr);
+      }
+
+      function olayBagla() {
+        gd.on("plotly_relayout", e => {
+          if (!e) return;
+          if (e["xaxis.range[0]"] && e["xaxis.range[1]"]) {
+            const a = String(e["xaxis.range[0]"]).slice(0, 10), b = String(e["xaxis.range[1]"]).slice(0, 10);
+            if (a < b) { D.p = a + "_" + b; ciz(); }
+          } else if (e["xaxis.autorange"]) { D.p = sonDugme; ciz(); }
+        });
+        gd.on("plotly_click", e => {
+          const p = e && e.points && e.points.find(p => p.data && p.data.meta === "karar");
+          if (p && p.customdata) window.open("duzenlemeler.html#" + encodeURIComponent(p.customdata), "_blank", "noopener");
+        });
+      }
+
+      // Gösterim ne olursa olsun serinin KENDİ değerinin dönem içinde nereden nereye geldiğini söyler;
+      // yıllık değişim görünümünde son yıllık değişim de eklenir.
+      function cumleYaz(liste, bas, bit) {
+        el("cumle").innerHTML = liste.map(o => {
+          const S = o.S, m = S.m, i0 = ilkBuyukEsit(S.t, bas), i1 = ilkBuyukEsit(S.t, bit + 1) - 1;
+          if (i1 < i0) return "";
+          const a = S.y[i0], b = S.y[i1], dg = i1 > i0 ? degisimMetni(a, b, m.birim, m.ondalik, m.tur, true) : { metin: "", yon: 0 };
+          const ok = i1 > i0 ? " → <b>" + bicim(b, m.birim, m.ondalik) + "</b>" : "";
+          const d = dg.metin ? ' · <span class="' + (dg.yon > 0 ? "art" : dg.yon < 0 ? "az" : "") + '">' + dg.metin + "</span>" : "";
+          const yil = D.g === "y" && o.tr.y.length ? " · yıllık değişim <b>" + bicim(o.tr.y[o.tr.y.length - 1], o.tr.birim, o.tr.ond, true) + "</b>" : "";
+          return '<li><i style="background:' + RENKLER[o.sec.renk] + '"></i><b>' + esc(m.ad) + "</b>: " + bicim(a, m.birim, m.ondalik) + ok + d + yil +
+            " <small>(" + tarihEtiket(S.x[i0], m.frekans) + (i1 > i0 ? " – " + tarihEtiket(S.x[i1], m.frekans) : "") + ")</small></li>";
+        }).join("");
+      }
+
+      function tabloYaz(liste, bas, bit) {
+        el("capTablo").textContent = altBaslik(bas, bit) + " — grafikte gösterilen değerlerin başlangıcı, sonu, değişimi, en yüksek ve en düşük noktası. Seri adına tıklayınca kendi sayfası açılır.";
+        if (!liste.length) { el("tablo").innerHTML = ""; return; }
+        const hucre = (v, t, o) => '<td class="num">' + bicim(v, o.tr.birim, o.tr.ond) + "<small>" + tarihEtiket(t, o.S.m.frekans) + "</small></td>";
+        el("tablo").innerHTML = "<thead><tr><th style=\"text-align:left\">Seri</th><th>Başlangıç</th><th>Son</th><th>Değişim</th><th>En yüksek</th><th>En düşük</th><th>Ortalama</th></tr></thead><tbody>" +
+          liste.map(o => {
+            const y = o.tr.y, x = o.tr.x, n = y.length;
+            let iMax = 0, iMin = 0, top = 0;
+            for (let i = 0; i < n; i++) { if (y[i] > y[iMax]) iMax = i; if (y[i] < y[iMin]) iMin = i; top += y[i]; }
+            return '<tr><td class="lbl"><i style="background:' + RENKLER[o.sec.renk] + '"></i><a href="' + o.S.m.sayfa + '" title="' + esc(o.S.m.sayfa_ad) + ' sayfasına git">' + esc(o.S.m.ad) + "</a></td>" +
+              hucre(y[0], x[0], o) + hucre(y[n - 1], x[n - 1], o) + '<td class="num">' + (degisim(o).metin || "—") + "</td>" +
+              hucre(y[iMax], x[iMax], o) + hucre(y[iMin], x[iMin], o) + '<td class="num">' + bicim(top / n, o.tr.birim, o.tr.ond) + "</td></tr>";
+          }).join("") + "</tbody>";
+      }
+
+      function kararYaz(kr) {
+        el("kUyari").textContent = kr.kisildi ? "Bu dönemde ölçütlere uyan " + kr.kisildi + " karar var; grafik okunaklı kalsın diye en önemli ve en yeni 60 tanesi gösteriliyor. Dönemi daraltın ya da kurum ve konu seçin." : "";
+        el("kListe").innerHTML = !D.k ? "" : !kr.liste.length ? '<li style="display:block;color:var(--muted)">Bu dönemde ölçütlere uyan karar yok.</li>' :
+          kr.liste.slice().reverse().map(o => '<li class="o' + o[3] + '"><span class="g">' + trGun(o[0]) + '</span><span class="k" style="color:' + K_RENK[o[1]] + '">' + o[1] +
+            '</span><a href="duzenlemeler.html#' + encodeURIComponent(o[5]) + '" target="_blank" rel="noopener">' + esc(o[4]) + "</a></li>").join("");
+      }
+
+      /* ── Arayüz ── */
+      function bolme(kap, secenekler, secili, tikla) {
+        kap.innerHTML = secenekler.map(o => '<button type="button" data-k="' + o[1] + '"' + (o[1] === secili ? ' class="active"' : "") + ">" + o[0] + "</button>").join("");
+        kap.querySelectorAll("button").forEach(b => { b.onclick = () => tikla(b.dataset.k); });
+      }
+      function arayuz() {
+        bolme(el("donem"), DONEMLER, D.p, k => { D.p = k; sonDugme = k; ciz(); });
+        bolme(el("gosterim"), GOSTERIM, D.g, k => { D.g = k; ciz(); });
+        el("secili").innerHTML = D.s.map(x => {
+          const m = SERI[x.id], sag = SON && SON.liste.find(o => o.sec.id === x.id);
+          return '<span class="at-cip" title="' + esc(m.uzun + (m.not ? " — " + m.not : "")) + '"><i style="background:' + RENKLER[x.renk] + '"></i><b>' + esc(m.ad) + "</b>" +
+            (D.s.length > 1 ? '<button type="button" data-eksen="' + x.id + '" title="Bu seriyi öbür eksene taşı">' + (x.eksen === "r" || (!x.eksen && sag && sag.sag) ? "sağ eksen ⇄" : "sol eksen ⇄") + "</button>" : "") +
+            '<button type="button" data-cikar="' + x.id + '" aria-label="' + esc(m.ad) + ' serisini çıkar">✕</button></span>';
+        }).join("");
+        document.querySelectorAll("#liste .at-seri").forEach(b => { b.classList.toggle("secili", D.s.some(x => x.id === b.dataset.id)); });
+        el("kAcik").checked = !!D.k;
+        el("kOnem").value = String(D.k || 3);
+        el("kKonu").value = D.kt;
+        el("kKurum").querySelectorAll(".chip").forEach(c => { c.classList.toggle("active", D.kk.includes(c.dataset.k)); });
+        ["kKurum", "kOnem", "kKonu"].forEach(id => { el(id).style.opacity = D.k ? "" : ".45"; });
+      }
+      el("secili").onclick = e => {
+        const c = e.target.closest("[data-cikar]"), ek = e.target.closest("[data-eksen]");
+        if (c) { D.s = D.s.filter(x => x.id !== c.dataset.cikar); ciz(); }
+        else if (ek) {
+          const x = D.s.find(x => x.id === ek.dataset.eksen), o = SON && SON.liste.find(o => o.sec.id === x.id);
+          x.eksen = (x.eksen === "r" || (!x.eksen && o && o.sag)) ? "l" : "r";
+          ciz();
+        }
+      };
+
+      function listeYaz() {
+        const q = sade(el("ara").value.trim()), kelimeler = q.split(/\s+/).filter(Boolean);
+        let html = "";
+        K.gruplar.forEach(g => {
+          const uyan = K.seriler.filter(s => s.grup === g.kod && kelimeler.every(k => s._ara.includes(k)));
+          if (!uyan.length) return;
+          const acik = !!q || D.s.some(x => SERI[x.id].grup === g.kod);
+          html += "<details" + (acik ? " open" : "") + "><summary>" + esc(g.ad) + " <span>(" + uyan.length + ")</span></summary>" +
+            uyan.map(s => '<button type="button" class="at-seri" data-id="' + s.id + '" title="' + esc(s.uzun + (s.not ? " — " + s.not : "")) + '">' + esc(s.ad) +
+              "<small>" + s.birim + " · " + s.frekans + " · " + s.ilk.slice(0, 4) + "–" + s.son.slice(0, 4) + "</small></button>").join("") + "</details>";
+        });
+        el("liste").innerHTML = html || '<div class="at-bulunamadi">Bu aramaya uyan seri yok.</div>';
+        document.querySelectorAll("#liste .at-seri").forEach(b => { b.classList.toggle("secili", D.s.some(x => x.id === b.dataset.id)); });
+      }
+      K.seriler.forEach(s => { s._ara = sade(s.ad + " " + s.uzun + " " + GRUP_AD[s.grup] + " " + s.kaynak + " " + (s.not || "")); });
+      el("ara").oninput = listeYaz;
+      el("liste").onclick = e => {
+        const b = e.target.closest(".at-seri");
+        if (!b) return;
+        const id = b.dataset.id;
+        if (D.s.some(x => x.id === id)) D.s = D.s.filter(x => x.id !== id);
+        else if (D.s.length >= MAKS) { el("uyari").textContent = "Bir grafikte en çok " + MAKS + " seri gösterilir; yenisini eklemek için önce birini çıkarın."; return; }
+        else D.s.push({ id: id, eksen: "", renk: [0, 1, 2, 3, 4, 5].find(i => !D.s.some(y => y.renk === i)) });
+        ciz();
+      };
+
+      el("hazir").insertAdjacentHTML("beforeend", HAZIR.map((h, i) => '<button type="button" class="chip" data-i="' + i + '">' + esc(h[0]) + "</button>").join(""));
+      el("hazir").onclick = e => { const b = e.target.closest(".chip"); if (b) { hashOku(HAZIR[+b.dataset.i][1]); listeYaz(); ciz(); } };
+
+      function tarihDegisti() {
+        const a = el("bas").value, b = el("bit").value;
+        if (a && b && a < b) { D.p = a + "_" + b; ciz(); }
+      }
+      el("bas").onchange = tarihDegisti; el("bit").onchange = tarihDegisti;
+
+      // Kararlar
+      el("kKurum").innerHTML = Object.keys(K_RENK).map(k => '<span class="chip" data-k="' + k + '"><span class="dot" style="background:' + K_RENK[k] + '"></span>' + k + "</span>").join("");
+      el("kKonu").innerHTML = '<option value="">Tüm konular</option>' + Object.keys(K.konular).map(k => '<option value="' + k + '">' + esc(K.konular[k]) + "</option>").join("");
+      el("kAcik").onchange = () => { D.k = el("kAcik").checked ? +el("kOnem").value : 0; ciz(); };
+      el("kOnem").onchange = () => { D.k = +el("kOnem").value; ciz(); };
+      el("kKonu").onchange = () => { D.kt = el("kKonu").value; if (!D.k) D.k = +el("kOnem").value; ciz(); };
+      el("kKurum").onclick = e => {
+        const c = e.target.closest(".chip");
+        if (!c) return;
+        const k = c.dataset.k;
+        D.kk = D.kk.includes(k) ? D.kk.filter(x => x !== k) : D.kk.concat([k]);
+        if (!D.kk.length) D.kk = [k];   // en az bir kurum seçili kalır
+        if (!D.k) D.k = +el("kOnem").value;
+        ciz();
+      };
+
+      /* ── Dışa aktarma ── */
+      function gecici(b, metin) { const eski = b.dataset.eski || (b.dataset.eski = b.textContent); b.textContent = metin; setTimeout(() => { b.textContent = eski; }, 3200); }
+      function resimBlob() {
+        const f = figur(SON.liste, SON.bas, SON.bit, SON.kr, true);
+        return Plotly.toImage({ data: f.data, layout: f.layout, config: CFG }, { format: "png", width: 1280, height: 640, scale: 2 })
+          .then(url => fetch(url)).then(r => r.blob());
+      }
+      function indir(blob, ad) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = ad;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+      const dosyaAdi = uz => "ekordion-grafik-" + isoGun(Date.now()) + "." + uz;
+      el("bIndir").onclick = async () => {
+        if (!SON || !SON.liste.length) return;
+        gecici(el("bIndir"), "⏳ Hazırlanıyor…");
+        try { indir(await resimBlob(), dosyaAdi("png")); gecici(el("bIndir"), "✓ İndirildi"); } catch (e) { gecici(el("bIndir"), "İndirilemedi"); }
+      };
+      el("bResim").onclick = async () => {
+        if (!SON || !SON.liste.length) return;
+        const b = el("bResim"), blobP = resimBlob();   // jest anında başlatılır (Safari)
+        blobP.catch(() => {});
+        gecici(b, "⏳ Hazırlanıyor…");
+        try {
+          try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blobP })]); }
+          catch (e1) { const blob = await blobP; await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); }
+          gecici(b, "✓ Kopyalandı — yapıştırabilirsiniz");
+        } catch (e) {
+          try { indir(await blobP, dosyaAdi("png")); gecici(b, "Pano izni yok — resim indirildi"); } catch (e2) { gecici(b, "Kopyalanamadı"); }
+        }
+      };
+      // Görünen serilerin ortak tablosu: tarih + seri başına bir sütun
+      function tabloVerisi() {
+        const gunler = Array.from(new Set([].concat.apply([], SON.liste.map(o => o.tr.x)))).sort();
+        const es = SON.liste.map(o => { const m = {}; o.tr.x.forEach((d, i) => { m[d] = o.tr.y[i]; }); return m; });
+        const bas = ["Tarih"].concat(SON.liste.map(o => o.S.m.ad + " (" + o.tr.birim + (D.g === "y" ? ", yıllık değişim" : D.g === "b" ? ", dönem başından değişim" : "") + ")"));
+        const satir = gunler.map(g => [trGun(g)].concat(es.map((m, i) => m[g] === undefined ? "" : m[g].toLocaleString("tr-TR", { useGrouping: false, maximumFractionDigits: Math.max(SON.liste[i].tr.ond, 2) }))));
+        return [bas].concat(satir);
+      }
+      el("bCsv").onclick = () => {
+        if (!SON || !SON.liste.length) return;
+        const csv = tabloVerisi().map(r => r.map(h => /[;"\n]/.test(h) ? '"' + h.replace(/"/g, '""') + '"' : h).join(";")).join("\r\n");
+        indir(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), dosyaAdi("csv"));
+        gecici(el("bCsv"), "✓ İndirildi — Excel ile açılır");
+      };
+      el("bKopya").onclick = async () => {
+        if (!SON || !SON.liste.length) return;
+        try { await navigator.clipboard.writeText(tabloVerisi().map(r => r.join("\t")).join("\n")); gecici(el("bKopya"), "✓ Kopyalandı — Excel'e yapıştırın"); }
+        catch (e) { gecici(el("bKopya"), "Kopyalanamadı — “Excel'e indir”i kullanın"); }
+      };
+      el("bBag").onclick = async () => {
+        try { await navigator.clipboard.writeText(location.href); gecici(el("bBag"), "✓ Bağlantı kopyalandı"); }
+        catch (e) { gecici(el("bBag"), "Kopyalanamadı — adres çubuğundan alın"); }
+      };
+
+      /* ── Kayıtlı grafikler (yalnız bu tarayıcıda) ── */
+      function kayitOku() { try { const l = JSON.parse(localStorage.getItem(ANAHTAR) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+      function kayitYaz(l) { try { localStorage.setItem(ANAHTAR, JSON.stringify(l)); return true; } catch (e) { return false; } }
+      function kayitListe() {
+        const l = kayitOku();
+        el("kayitListe").innerHTML = l.map((k, i) => '<span><button type="button" data-ac="' + i + '">' + esc(k.ad) + '</button><button type="button" class="sil" data-sil="' + i + '" aria-label="' + esc(k.ad) + ' kaydını sil">✕</button></span>').join("");
+      }
+      el("bKaydet").onclick = () => {
+        if (!D.s.length) { gecici(el("bKaydet"), "Önce bir seri seçin"); return; }
+        const ad = (el("kayitAd").value.trim() || otomatikBaslik(D.s.map(x => ({ S: { m: SERI[x.id] } })))).slice(0, 60);
+        const l = kayitOku().filter(k => k.ad !== ad);
+        l.unshift({ ad: ad, h: hashUret() });
+        if (kayitYaz(l.slice(0, 30))) { el("kayitAd").value = ""; kayitListe(); gecici(el("bKaydet"), "✓ Kaydedildi"); }
+        else gecici(el("bKaydet"), "Kaydedilemedi (tarayıcı izin vermiyor)");
+      };
+      el("kayitListe").onclick = e => {
+        const ac = e.target.closest("[data-ac]"), sil = e.target.closest("[data-sil]"), l = kayitOku();
+        if (ac && l[+ac.dataset.ac]) { hashOku(l[+ac.dataset.ac].h); listeYaz(); ciz(); el("secGrafik").scrollIntoView({ block: "start" }); }
+        else if (sil && l[+sil.dataset.sil] && confirm("“" + l[+sil.dataset.sil].ad + "” kaydı silinsin mi?")) { l.splice(+sil.dataset.sil, 1); kayitYaz(l); kayitListe(); }
+      };
+
+      window.ekordionAtolye = { durum: D, resim: resimBlob, tablo: tabloVerisi, son: () => SON };   // sınama kancası
+
+      /* ── Başlangıç ── */
+      hashOku(location.hash.length > 3 ? location.hash : (HAZIR[0] ? HAZIR[0][1] : ""));
+      listeYaz(); kayitListe();
+      await ciz();
+      arayuz();   // eksen düğmelerinin yazısı ilk çizimden sonra bilinir
+      window.addEventListener("hashchange", () => { if (location.hash.replace(/^#/, "") !== hashUret()) { hashOku(location.hash); listeYaz(); ciz(); } });
+      let boyutZ = null, sonDar = window.innerWidth < 760, sonTek = window.innerWidth <= 1180;
+      el("secici").open = !sonTek;   // tek sütunlu görünümde liste kapalı başlar, grafik hemen görünsün
+      window.addEventListener("resize", () => { clearTimeout(boyutZ); boyutZ = setTimeout(() => {
+        const dar = window.innerWidth < 760, tek = window.innerWidth <= 1180;
+        if (tek !== sonTek) { sonTek = tek; el("secici").open = !tek; }
+        if (dar !== sonDar) { sonDar = dar; ciz(); }
+      }, 200); });
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>

@@ -1222,6 +1222,214 @@ def build_duzenleme():
     })
 
 
+# ── Grafik Atölyesi (atolye.html) ─────────────────────────────────────────────────────────────────────────────────────
+# Sayfa, sitedeki zaman serilerinden seçilenleri tek grafikte üst üste koyar. Veriyi KOPYALAMAZ: aşağıdaki katalog her
+# serinin hangi veri dosyasında, hangi yolda durduğunu söyler; sayfa o dosyayı okur. Yeni seri = bir satır.
+#   tür   "oran"  yüzde/oran           → değişim puan olarak gösterilir
+#         "duzey" hep artı düzey/fiyat → değişim yüzde olarak gösterilir
+#         "akim"  denge/akım (eksi olabilir) → değişim kendi biriminde gösterilir
+#   yol   nokta ile iner; "*" bir listenin her öğesine uygulanır (ör. "alt.yillik.*.3")
+_AT_GRUP = [("faiz", "Para politikası ve piyasa faizleri"), ("enflasyon", "Enflasyon ve beklentiler"), ("kredi", "Krediler"),
+            ("mevduat", "Mevduat ve dolarizasyon"), ("rezerv", "Rezervler ve dış denge"), ("yabanci", "Yabancı yatırımcı"),
+            ("kamu", "Kamu maliyesi ve Hazine"), ("buyume", "Büyüme"), ("banka", "Bankacılık sektörü"), ("piyasa", "Piyasalar")]
+_AT_SAYFA = {"tcmb-faiz.html": "Para Politikası & Beklentiler", "enflasyon.html": "TÜFE Enflasyon", "net-rezerv.html": "TCMB Rezervleri",
+             "cari.html": "Cari Denge", "butce.html": "Bütçe Dengesi", "nakit.html": "Hazine Nakit Gerçekleşmeleri",
+             "kredi.html": "Kredi Faizleri", "mevduat.html": "Mevduat Faizleri", "dth.html": "Yabancı Para Hareketi",
+             "tcmb-stok.html": "TCMB Haftalık Stok", "tcmb-alim.html": "TCMB Doğrudan Alım", "hazine.html": "Hazine İhale Verileri",
+             "bankacilik.html": "Bankacılık Monitörü", "piyasa-defteri.html": "Piyasa Defteri"}
+
+
+def _at(kid, ad, uzun, grup, birim, ondalik, tur, frekans, kaynak, sayfa, dosya, t, d, carpan=1, nt="", cizim=""):
+    s = {"id": kid, "ad": ad, "uzun": uzun, "grup": grup, "birim": birim, "ondalik": ondalik, "tur": tur, "frekans": frekans,
+         "kaynak": kaynak, "sayfa": sayfa, "dosya": dosya, "t": t, "d": d, "carpan": carpan}
+    if nt:
+        s["not"] = nt
+    if cizim:
+        s["cizim"] = cizim
+    return s
+
+
+def _at_katalog():
+    F, E, R, C = "tcmb_faiz.json", "enflasyon.json", "rezerv.json", "cari.json"
+    K, M, B = "kredi.json", "mevduat.json", "bankacilik.json"
+    s = [
+        # Para politikası ve piyasa faizleri
+        _at("politika", "Politika faizi", "TCMB politika faizi (bir hafta vadeli repo ihale faizi)", "faiz", "%", 2, "oran", "günlük", "TCMB", "tcmb-faiz.html", F, "gunluk.tarih", "gunluk.politika", cizim="basamak"),
+        _at("aofm", "TCMB fonlama maliyeti (AOFM)", "TCMB ağırlıklı ortalama fonlama maliyeti", "faiz", "%", 2, "oran", "günlük", "TCMB", "tcmb-faiz.html", F, "gunluk.tarih", "gunluk.aofm"),
+        _at("tlref", "TLREF", "Türk lirası gecelik referans faiz oranı", "faiz", "%", 2, "oran", "günlük", "BIST", "tcmb-faiz.html", F, "gunluk.tarih", "gunluk.tlref"),
+        _at("on_repo", "BIST gecelik repo faizi", "BIST gecelik repo ağırlıklı ortalama faizi", "faiz", "%", 2, "oran", "günlük", "BIST", "tcmb-faiz.html", F, "gunluk.tarih", "gunluk.on_repo"),
+        _at("net_fonlama", "TCMB net fonlaması", "TCMB net fonlaması (APİ fonlaması eksi sterilizasyon)", "faiz", "milyar TL", 0, "akim", "günlük", "TCMB", "tcmb-faiz.html", F, "gunluk.tarih", "gunluk.net_fonlama", nt="eksi değer: piyasadan TL çekiliyor (sterilizasyon)"),
+        _at("api_portfoy", "TCMB APİ portföyü", "TCMB açık piyasa işlemleri (APİ) portföyü, nominal — ihale verisinden hesaplanır", "faiz", "milyar TL", 0, "duzey", "günlük", "TCMB", "tcmb-alim.html", "tcmb_alim.json", "api.t", "api.portfoy"),
+        _at("tcmb_dibs_alim", "TCMB doğrudan DİBS alımı (aylık)", "TCMB doğrudan alım ihalelerinde aylık toplam alım, nominal", "faiz", "milyar TL", 1, "akim", "aylık", "TCMB", "tcmb-alim.html", "tcmb_alim.json", "aylik.ay", "aylik.alim"),
+        # Enflasyon ve beklentiler
+        _at("tufe_yillik", "TÜFE yıllık enflasyon", "Tüketici fiyat endeksi, yıllık değişim", "enflasyon", "%", 2, "oran", "aylık", "TÜİK", "enflasyon.html", E, "genel.tarih", "genel.yillik"),
+        _at("tufe_aylik", "TÜFE aylık enflasyon", "Tüketici fiyat endeksi, aylık değişim", "enflasyon", "%", 2, "oran", "aylık", "TÜİK", "enflasyon.html", E, "genel.tarih", "genel.aylik"),
+        _at("bek_piyasa", "Enflasyon beklentisi — piyasa (12 ay)", "12 ay sonrası yıllık enflasyon beklentisi — Piyasa Katılımcıları Anketi", "enflasyon", "%", 2, "oran", "aylık", "TCMB", "tcmb-faiz.html", F, "aylik.tarih", "aylik.bek_piyasa"),
+        _at("bek_reel", "Enflasyon beklentisi — reel sektör (12 ay)", "12 ay sonrası yıllık enflasyon beklentisi — reel sektör", "enflasyon", "%", 1, "oran", "aylık", "TCMB", "tcmb-faiz.html", F, "aylik.tarih", "aylik.bek_reel"),
+        _at("bek_hane", "Enflasyon beklentisi — hanehalkı (12 ay)", "12 ay sonrası yıllık enflasyon beklentisi — hanehalkı", "enflasyon", "%", 1, "oran", "aylık", "TCMB", "tcmb-faiz.html", F, "aylik.tarih", "aylik.bek_hane"),
+        # Krediler
+        _at("kredi_buyume", "Kredi büyümesi — toplam (13 hafta)", "Toplam kredi büyümesi: 13 haftalık, yıllıklandırılmış, kur etkisinden arındırılmış", "kredi", "%", 1, "oran", "haftalık", "TCMB", "tcmb-faiz.html", F, "haftalik.tarih", "haftalik.kredi13_toplam"),
+        _at("kredi_buyume_ticari_tl", "Kredi büyümesi — TL ticari (13 hafta)", "TL ticari kredi büyümesi: 13 haftalık, yıllıklandırılmış", "kredi", "%", 1, "oran", "haftalık", "TCMB", "tcmb-faiz.html", F, "haftalik.tarih", "haftalik.kredi13_ticari_tl"),
+        _at("kredi_buyume_tuketici", "Kredi büyümesi — tüketici (13 hafta)", "Tüketici kredisi büyümesi (kredi kartları dahil): 13 haftalık, yıllıklandırılmış", "kredi", "%", 1, "oran", "haftalık", "TCMB", "tcmb-faiz.html", F, "haftalik.tarih", "haftalik.kredi13_tuketici"),
+        _at("kredi_faizi_ticari", "TL ticari kredi faizi", "TL ticari kredi faizi — yeni açılan krediler, yıllık bileşik", "kredi", "%", 2, "oran", "haftalık", "TCMB", "kredi.html", K, "seri.tarih", "seri.ticari"),
+        _at("kredi_faizi_ihtiyac", "İhtiyaç kredisi faizi", "İhtiyaç kredisi faizi — yeni açılan krediler, yıllık bileşik", "kredi", "%", 2, "oran", "haftalık", "TCMB", "kredi.html", K, "seri.tarih", "seri.ihtiyac"),
+        _at("kredi_faizi_konut", "Konut kredisi faizi", "Konut kredisi faizi — yeni açılan krediler, yıllık bileşik", "kredi", "%", 2, "oran", "haftalık", "TCMB", "kredi.html", K, "seri.tarih", "seri.konut"),
+        _at("kredi_faizi_tasit", "Taşıt kredisi faizi", "Taşıt kredisi faizi — yeni açılan krediler, yıllık bileşik", "kredi", "%", 2, "oran", "haftalık", "TCMB", "kredi.html", K, "seri.tarih", "seri.tasit"),
+        _at("kredi_faizi_ticari_usd", "USD ticari kredi faizi", "USD ticari kredi faizi — yeni açılan krediler", "kredi", "%", 2, "oran", "haftalık", "TCMB", "kredi.html", K, "seri.tarih", "seri.ticari_usd"),
+        _at("kredi_faizi_ticari_eur", "EUR ticari kredi faizi", "EUR ticari kredi faizi — yeni açılan krediler", "kredi", "%", 2, "oran", "haftalık", "TCMB", "kredi.html", K, "seri.tarih", "seri.ticari_eur"),
+        # Mevduat ve dolarizasyon
+        _at("mevduat_faizi", "TL mevduat faizi", "TL mevduat faizi — tüm vadeler, yeni açılan mevduat", "mevduat", "%", 2, "oran", "haftalık", "TCMB", "mevduat.html", M, "seri.tarih", "seri.toplam"),
+        _at("mevduat_faizi_1ay", "TL mevduat faizi — 1 aya kadar", "TL mevduat faizi — 1 aya kadar vadeli, yeni açılan mevduat", "mevduat", "%", 2, "oran", "haftalık", "TCMB", "mevduat.html", M, "seri.tarih", "seri.v1ay"),
+        _at("mevduat_faizi_3ay", "TL mevduat faizi — 3 aya kadar", "TL mevduat faizi — 3 aya kadar vadeli, yeni açılan mevduat", "mevduat", "%", 2, "oran", "haftalık", "TCMB", "mevduat.html", M, "seri.tarih", "seri.v3ay"),
+        _at("mevduat_faizi_6ay", "TL mevduat faizi — 6 aya kadar", "TL mevduat faizi — 6 aya kadar vadeli, yeni açılan mevduat", "mevduat", "%", 2, "oran", "haftalık", "TCMB", "mevduat.html", M, "seri.tarih", "seri.v6ay"),
+        _at("mevduat_faizi_1yil", "TL mevduat faizi — 1 yıla kadar", "TL mevduat faizi — 1 yıla kadar vadeli, yeni açılan mevduat", "mevduat", "%", 2, "oran", "haftalık", "TCMB", "mevduat.html", M, "seri.tarih", "seri.v1yil"),
+        _at("mevduat_faizi_usd", "USD mevduat faizi", "USD mevduat faizi — yeni açılan mevduat", "mevduat", "%", 2, "oran", "haftalık", "TCMB", "mevduat.html", M, "seri.tarih", "seri.toplam_usd"),
+        _at("mevduat_faizi_eur", "EUR mevduat faizi", "EUR mevduat faizi — yeni açılan mevduat", "mevduat", "%", 2, "oran", "haftalık", "TCMB", "mevduat.html", M, "seri.tarih", "seri.toplam_eur"),
+        _at("tl_mevduat_payi", "TL mevduat payı", "TL mevduatın toplam mevduat içindeki payı", "mevduat", "%", 1, "oran", "haftalık", "TCMB", "tcmb-faiz.html", F, "haftalik.tarih", "haftalik.tl_pay"),
+        _at("dth_degisim", "Döviz mevduatı — haftalık değişim", "Yurt içi yerleşiklerin döviz mevduatı, haftalık değişim (parite ve altın fiyat etkisinden arındırılmış)", "mevduat", "milyar USD", 2, "akim", "haftalık", "TCMB", "dth.html", "dth.json", "haftalik.tarih", "haftalik.toplam", 0.001, "artı değer: dövize/altına geçiş · eksi değer: TL'ye dönüş"),
+        _at("dth_degisim_4hafta", "Döviz mevduatı — 4 haftalık değişim", "Yurt içi yerleşiklerin döviz mevduatı, 4 haftalık birikimli değişim (arındırılmış)", "mevduat", "milyar USD", 2, "akim", "haftalık", "TCMB", "dth.html", "dth.json", "haftalik.tarih", "haftalik.k4_toplam", 0.001, "artı değer: dolarizasyon"),
+        _at("dth_gercek", "Döviz mevduatı — gerçek kişiler (haftalık)", "Gerçek kişilerin döviz mevduatı, haftalık değişim (arındırılmış)", "mevduat", "milyar USD", 2, "akim", "haftalık", "TCMB", "dth.html", "dth.json", "haftalik.tarih", "haftalik.gercek", 0.001),
+        _at("dth_tuzel", "Döviz mevduatı — tüzel kişiler (haftalık)", "Tüzel kişilerin döviz mevduatı, haftalık değişim (arındırılmış)", "mevduat", "milyar USD", 2, "akim", "haftalık", "TCMB", "dth.html", "dth.json", "haftalik.tarih", "haftalik.tuzel", 0.001),
+        # Rezervler ve dış denge
+        _at("rezerv_brut", "Brüt rezerv", "TCMB brüt rezervi (altın + döviz), analitik bilanço", "rezerv", "milyar USD", 1, "duzey", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.brut", 0.001),
+        _at("rezerv_net", "Net rezerv (swap dahil)", "TCMB net uluslararası rezervi, swap dahil", "rezerv", "milyar USD", 1, "akim", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.net_ur", 0.001),
+        _at("rezerv_swap_haric", "Swap hariç net rezerv", "TCMB swap hariç net rezervi (günlük hesap)", "rezerv", "milyar USD", 1, "akim", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.swap_haric_g", 0.001, "resmî aylık tablodan küçük fark gösterebilir"),
+        _at("rezerv_altin", "Altın rezervi (haftalık)", "TCMB altın rezervi — resmî haftalık tablo", "rezerv", "milyar USD", 1, "duzey", "haftalık", "TCMB", "net-rezerv.html", R, "resmi.tarih", "resmi.altin", 0.001),
+        _at("rezerv_doviz", "Döviz rezervi (haftalık)", "TCMB döviz rezervi — resmî haftalık tablo", "rezerv", "milyar USD", 1, "duzey", "haftalık", "TCMB", "net-rezerv.html", R, "resmi.tarih", "resmi.doviz", 0.001),
+        _at("cari_12ay", "Cari denge (12 aylık)", "Cari işlemler dengesi, 12 aylık birikimli", "rezerv", "milyar USD", 1, "akim", "aylık", "TCMB", "cari.html", C, "bilesen.tarih", "bilesen.cari_12", nt="eksi değer: açık"),
+        _at("cari_gsyh", "Cari denge / GSYH", "Cari işlemler dengesinin GSYH'ye oranı (12 aylık)", "rezerv", "%", 1, "oran", "aylık", "TCMB", "cari.html", C, "bilesen.tarih", "bilesen.cari_gsyh", nt="eksi değer: açık"),
+        _at("cari_enerji_12", "Enerji dengesi (12 aylık)", "Enerji (27. fasıl) net dış ticareti, 12 aylık birikimli", "rezerv", "milyar USD", 1, "akim", "aylık", "TCMB", "cari.html", C, "bilesen.tarih", "bilesen.enerji_12"),
+        _at("cari_altin_12", "Altın dengesi (12 aylık)", "Parasal olmayan altın net dış ticareti, 12 aylık birikimli", "rezerv", "milyar USD", 1, "akim", "aylık", "TCMB", "cari.html", C, "bilesen.tarih", "bilesen.altin_12"),
+        _at("cari_cekirdek_12", "Altın ve enerji hariç cari denge (12 aylık)", "Altın ve enerji hariç cari işlemler dengesi, 12 aylık birikimli", "rezerv", "milyar USD", 1, "akim", "aylık", "TCMB", "cari.html", C, "bilesen.tarih", "bilesen.diger_12"),
+        _at("redk", "Reel efektif döviz kuru", "Reel efektif döviz kuru, TÜFE bazlı", "rezerv", "endeks", 2, "duzey", "aylık", "TCMB", "tcmb-faiz.html", F, "aylik.tarih", "aylik.redk", nt="artış: TL reel olarak değerleniyor"),
+        # Yabancı yatırımcı
+        _at("yabanci_toplam", "Yabancı net alımı — toplam (haftalık)", "Yurt dışı yerleşiklerin net menkul kıymet alımı: hisse + DİBS + ÖST + eurobond", "yabanci", "milyon USD", 0, "akim", "haftalık", "TCMB", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.toplam", nt="eksi değer: net satış"),
+        _at("yabanci_toplam_4h", "Yabancı net alımı — 4 haftalık toplam", "Yurt dışı yerleşiklerin net menkul kıymet alımı, 4 haftalık toplam", "yabanci", "milyon USD", 0, "akim", "haftalık", "TCMB", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.toplam_4h"),
+        _at("yabanci_hisse", "Yabancı net hisse alımı (haftalık)", "Yurt dışı yerleşiklerin net hisse senedi alımı", "yabanci", "milyon USD", 0, "akim", "haftalık", "TCMB", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.hisse", nt="eksi değer: net satış"),
+        _at("yabanci_dibs", "Yabancı net DİBS alımı (haftalık)", "Yurt dışı yerleşiklerin net DİBS alımı — kesin alım", "yabanci", "milyon USD", 0, "akim", "haftalık", "TCMB", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.dibs_kesin", nt="eksi değer: net satış"),
+        # Kamu maliyesi ve Hazine
+        _at("butce_dengesi", "Bütçe dengesi (aylık)", "Merkezi yönetim bütçe dengesi", "kamu", "milyar TL", 1, "akim", "aylık", "HMB", "butce.html", "butce.json", "aylik.tarih", "aylik.denge", 0.001, "eksi değer: açık"),
+        _at("butce_gelir", "Bütçe gelirleri (aylık)", "Merkezi yönetim bütçe gelirleri", "kamu", "milyar TL", 1, "duzey", "aylık", "HMB", "butce.html", "butce.json", "aylik.tarih", "aylik.gelir", 0.001),
+        _at("butce_gider", "Bütçe giderleri (aylık)", "Merkezi yönetim bütçe giderleri", "kamu", "milyar TL", 1, "duzey", "aylık", "HMB", "butce.html", "butce.json", "aylik.tarih", "aylik.gider", 0.001),
+        _at("nakit_dengesi", "Hazine nakit dengesi (aylık)", "Hazine nakit dengesi", "kamu", "milyar TL", 1, "akim", "aylık", "HMB", "nakit.html", "nakit.json", "aylik.tarih", "aylik.denge", 0.001, "eksi değer: açık"),
+        _at("hazine_satis", "Hazine iç borçlanması (aylık)", "Hazine'nin TL cinsi iç borçlanma ihalelerinde aylık net satış", "kamu", "milyar TL", 1, "duzey", "aylık", "HMB", "hazine.html", "hazine.json", "aylik.ay", "aylik.satis"),
+        _at("hazine_faiz", "Hazine ihale faizi (aylık ortalama)", "Hazine ihalelerinde satış ağırlıklı ortalama yıllık bileşik faiz — tüm TL ihaleler", "kamu", "%", 2, "oran", "aylık", "HMB", "hazine.html", "hazine.json", "aylik.ay", "aylik.faiz"),
+        _at("hazine_talep", "Hazine ihalelerinde talep / satış", "Hazine ihalelerinde teklif ÷ kabul (nominal)", "kamu", "kat", 2, "akim", "aylık", "HMB", "hazine.html", "hazine.json", "aylik.ay", "aylik.bid_cover", nt="yüksek değer: güçlü talep"),
+        # Büyüme
+        _at("gsyh_buyume", "GSYH büyümesi (yıllık)", "GSYH, zincirlenmiş hacim, bir önceki yılın aynı çeyreğine göre", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.gsyh"),
+        _at("gsyh_tuketim", "Hanehalkı tüketimi (yıllık)", "Hanehalkı tüketimi, zincirlenmiş hacim, yıllık değişim", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.hane_t"),
+        _at("gsyh_yatirim", "Sabit sermaye yatırımı (yıllık)", "Gayrisafi sabit sermaye oluşumu, zincirlenmiş hacim, yıllık değişim", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.yatirim"),
+        _at("gsyh_devlet", "Devlet tüketimi (yıllık)", "Devletin nihai tüketim harcamaları, zincirlenmiş hacim, yıllık değişim", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.devlet"),
+    ]
+    # TÜFE ana harcama grupları (yıllık) — kalem adları veri dosyasından okunur
+    try:
+        kalemler = json.loads((DATA / E).read_text(encoding="utf-8"))["alt"]["kalemler"]
+        for i, k in enumerate(kalemler):
+            s.append(_at(f"tufe_grup_{i + 1}", f"TÜFE yıllık — {k}", f"TÜFE {k} grubu, yıllık değişim", "enflasyon", "%", 2, "oran", "aylık",
+                         "TÜİK", "enflasyon.html", E, "alt.aylar", f"alt.yillik.*.{i}"))
+    except Exception as e:
+        print(f"  ~ atölye: TÜFE grupları eklenemedi ({e})")
+    # Bankacılık sektörü (aylık, BDDK) — tanımlar Bankacılık Monitörü'ndeki etiketlerle aynıdır
+    banka = [("npl", "Takipteki kredi oranı (NPL)", "%", 2, "oran", 1), ("nplTuk", "NPL — tüketici", "%", 2, "oran", 1),
+             ("nplKK", "NPL — kredi kartı", "%", 2, "oran", 1), ("nplKobi", "NPL — KOBİ", "%", 2, "oran", 1),
+             ("nplTic", "NPL — ticari/kurumsal", "%", 2, "oran", 1), ("cor", "Risk maliyeti", "%", 2, "oran", 1),
+             ("syr", "Sermaye yeterlilik rasyosu (SYR)", "%", 2, "oran", 1), ("cekSyr", "Çekirdek SYR", "%", 2, "oran", 1),
+             ("roe", "Özkaynak kârlılığı (ROE)", "%", 2, "oran", 1), ("roa", "Aktif kârlılığı (ROA)", "%", 2, "oran", 1),
+             ("nim", "Net faiz marjı", "%", 2, "oran", 1), ("krediGetiri", "Kredi getirisi", "%", 2, "oran", 1),
+             ("fonMaliyet", "Fon maliyeti", "%", 2, "oran", 1), ("giderGelir", "Gider / gelir", "%", 1, "oran", 1),
+             ("krediMev", "Kredi / mevduat", "%", 1, "oran", 1), ("g_aktif", "Aktif büyümesi (yıllık)", "%", 1, "oran", 1),
+             ("g_canliTP", "TP kredi büyümesi (yıllık)", "%", 1, "oran", 1), ("g_tukKK", "Tüketici kredisi + kart büyümesi (yıllık)", "%", 1, "oran", 1),
+             ("g_kobi", "KOBİ kredisi büyümesi (yıllık)", "%", 1, "oran", 1), ("g_mvTP", "TP mevduat büyümesi (yıllık)", "%", 1, "oran", 1),
+             ("netKar_m", "Sektör aylık net kârı", "milyar TL", 1, "akim", 0.001)]
+    try:
+        etiket = json.loads((DATA / B).read_text(encoding="utf-8"))["seri"]["etiket"]
+        for kod, ad, birim, ond, tur, carpan in banka:
+            if kod in etiket:
+                s.append(_at("banka_" + kod, ad, f"{etiket[kod]} — bankacılık sektörü", "banka", birim, ond, tur, "aylık", "BDDK",
+                             "bankacilik.html", B, "seri.tarih", f"seri.S.{kod}", carpan))
+    except Exception as e:
+        print(f"  ~ atölye: bankacılık serileri eklenemedi ({e})")
+    return s
+
+
+def _at_yol(v, y):
+    p = y.split(".")
+
+    def in_(v, i):
+        if i == len(p):
+            return v
+        if p[i] == "*":
+            return [in_(x, i + 1) for x in v]
+        return in_(v[int(p[i])] if isinstance(v, list) else v[p[i]], i + 1)
+    return in_(v, 0)
+
+
+def _at_tarih(t):
+    """Veri dosyalarındaki tarih biçimlerini tek biçime çevirir (sayfadaki tarihCevir ile aynı kural):
+    2026-11-27 · 2026-11 → ayın ilk günü · 2026-Ç2 / 2026-Q2 → çeyreğin son ayının ilk günü."""
+    import re as _re
+    t = str(t)
+    if _re.match(r"^\d{4}-\d{2}-\d{2}", t):
+        return t[:10]
+    if _re.match(r"^\d{4}-\d{2}$", t):
+        return t + "-01"
+    m = _re.match(r"^(\d{4})-[ÇQ]([1-4])$", t)
+    if m:
+        return f"{m.group(1)}-{int(m.group(2)) * 3:02d}-01"
+    return None
+
+
+def build_atolye():
+    """site/data/atolye.json — Grafik Atölyesi'nin seri kataloğu + düzenleme kararlarının kısa listesi.
+
+    Her seri burada SINANIR (yol var mı, tarih ve değer sayısı tutuyor mu, en az iki nokta var mı); sınamadan geçmeyen
+    seri kataloğa girmez, böylece sayfada bozuk bir seçenek görünmez. Veri değerleri kopyalanmaz."""
+    onbellek, seriler, atlanan = {}, [], []
+    for s in _at_katalog():
+        try:
+            if s["dosya"] not in onbellek:
+                onbellek[s["dosya"]] = json.loads((DATA / s["dosya"]).read_text(encoding="utf-8"))
+            tarih, deger = _at_yol(onbellek[s["dosya"]], s["t"]), _at_yol(onbellek[s["dosya"]], s["d"])
+            if len(tarih) != len(deger):
+                raise ValueError(f"tarih {len(tarih)} ≠ değer {len(deger)}")
+            cift = [(_at_tarih(t), float(d) * s["carpan"]) for t, d in zip(tarih, deger)
+                    if d is not None and not (isinstance(d, float) and np.isnan(d))]
+            if any(c[0] is None for c in cift):
+                raise ValueError("tanınmayan tarih biçimi")
+            if len(cift) < 2:
+                raise ValueError("yeterli nokta yok")
+            if any(a[0] >= b[0] for a, b in zip(cift, cift[1:])):
+                raise ValueError("tarihler sıralı değil")
+        except Exception as e:      # tek serinin bozulması kataloğu durdurmasın
+            atlanan.append(f"{s['id']} ({e})")
+            continue
+        seriler.append({**s, "sayfa_ad": _AT_SAYFA.get(s["sayfa"], s["sayfa"]), "ilk": cift[0][0], "son": cift[-1][0],
+                        "son_deger": round(cift[-1][1], 4), "n": len(cift)})
+    if atlanan:
+        print("  ~ atölye: kataloğa alınmayan seriler — " + "; ".join(atlanan))
+    if len(seriler) < 10:
+        raise RuntimeError("atölye kataloğu neredeyse boş")
+    olaylar, konular = [], {}
+    try:
+        dz = json.loads((DATA / "duzenleme.json").read_text(encoding="utf-8"))
+        konular = dz.get("konular", {})
+        olaylar = [[o["tarih"], o["kurum"], o["konu"], o["onem"], o["baslik"], o["id"]]
+                   for o in sorted(dz["olaylar"], key=lambda o: (o["tarih"], o["id"]))]
+    except Exception as e:
+        print(f"  ~ atölye: düzenleme kararları eklenemedi ({e})")
+    dolu = {s["grup"] for s in seriler}
+    dump("atolye.json", {
+        "updated": datetime.now().strftime("%d.%m.%Y %H:%M"),
+        "ozet_html": (f"Sitedeki <b>{len(seriler)} seri</b> tek sayfada: istediklerinizi üst üste koyun, dönemi seçin, yıllık değişime çevirin; "
+                      f"TCMB, BDDK ve SPK'nın <b>{ht(len(olaylar), 0)} kararını</b> grafikte işaret olarak görün. Grafiği resim, "
+                      "veriyi Excel olarak alın."),
+        "gruplar": [{"kod": k, "ad": a} for k, a in _AT_GRUP if k in dolu],
+        "seriler": seriler,
+        "konular": konular,
+        "olaylar": olaylar,
+    })
+
+
 def build_home():
     cards = []
 
@@ -1495,6 +1703,14 @@ def build_home():
             "duzenlemeler.html")
     except Exception:
         pass
+    try:
+        n_seri = len(json.loads((DATA / "atolye.json").read_text(encoding="utf-8"))["seriler"])
+        add("🧪", "Grafik Atölyesi",
+            f"Sitedeki <b>{n_seri} seriyi</b> tek grafikte karşılaştırın: politika faizi, kredi ve mevduat faizleri, enflasyon, "
+            "rezervler, bütçe, bankacılık göstergeleri. Dönemi seçin, yıllık değişime çevirin, düzenleme kararlarını grafikte "
+            "görün; resim ya da Excel olarak indirin.", "atolye.html")
+    except Exception:
+        pass
     dump("home.json", {
         "updated": datetime.now().strftime("%d.%m.%Y %H:%M"),
         "cards": cards,
@@ -1503,7 +1719,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "duzenlemeler.html", "tcmb-faiz.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html"]
@@ -1529,7 +1745,7 @@ def ozet_gom():
             "mevduat.html": "mevduat.json", "butce.html": "butce.json",
             "nakit.html": "nakit.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
-            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json"}
+            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json"}
     for sayfa, js in esle.items():
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
@@ -1556,7 +1772,8 @@ def main():
                      ("rezerv", build_rezerv), ("kredi", build_kredi),
                      ("mevduat", build_mevduat), ("cari", build_cari),
                      ("bddk", build_bddk), ("hazine", build_hazine),
-                     ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz)]:
+                     ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz),
+                     ("atolye", build_atolye)]:        # en sonda: öbür paketlerin yazdığı dosyaları okur
         try:
             fn()
             ok += 1
