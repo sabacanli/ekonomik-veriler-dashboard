@@ -46,6 +46,7 @@ const NAV = [
     { href: "hesap-kredi.html", label: "Kredi Hesaplama" },
     { href: "hesap-mevduat.html", label: "Mevduat / Stopaj" },
     { href: "hesap-maas.html", label: "Maaş Hesaplama" },
+    { href: "hesap-tahvil.html", label: "Tahvil Hesaplama" },
   ] },
 ];
 
@@ -222,6 +223,13 @@ function plLayout(over, acik) {
 }
 
 const PCFG = { displayModeBar: false, responsive: true };
+
+/* Aynı grafiğe art arda gelen çizim ve temizleme istekleri sırayla çalışır: Plotly, henüz bitmemiş bir çizimin üstüne
+   gelen temizlemede (purge) hata verir — hızlı yazarken ya da art arda tıklarken olur. anahtar: grafik kimliği. */
+function sirayla(anahtar, is) {
+  const k = sirayla._k || (sirayla._k = {});
+  return (k[anahtar] = (k[anahtar] || Promise.resolve()).catch(function () {}).then(is));
+}
 
 function draw(id, traces, layoutOver, acik) {
   const gd = document.getElementById(id);

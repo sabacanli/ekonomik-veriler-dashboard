@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tahvil Hesaplama — Fiyat, Getiri, Süre, DV01 | Ekordion</title>
+  <meta name="description" content="Devlet tahvili (DİBS) hesap makinesi: fiyattan getiri, getiriden fiyat; işlemiş faiz, temiz ve kirli fiyat, Macaulay ve düzeltilmiş süre, DV01, konveksite; getiri senaryoları, taşıma (elde tutma) getirisi ve başabaş kur. Borsa İstanbul Borçlanma Araçları Piyasası formülleriyle.">
+  <link rel="canonical" href="https://ekordion.com.tr/hesap-tahvil.html">
+  <meta property="og:title" content="Tahvil Hesaplama — Fiyat, Getiri, Süre, DV01 | Ekordion">
+  <meta property="og:description" content="DİBS fiyat–getiri hesabı, süre ve DV01, getiri senaryoları, taşıma getirisi ve başabaş kur — Borsa İstanbul formülleriyle.">
+  <meta property="og:url" content="https://ekordion.com.tr/hesap-tahvil.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=33">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    .th-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 4px; }
+    .th-grid select.sel { width: 100%; margin: 0; padding: 9px 12px; font-size: 14.5px; }
+    .th-grid input[type=date].inp { font-family: inherit; }
+    .th-sec select.sel { width: 100%; max-width: 620px; margin: 0 0 10px; }
+    .th-hata { color: #B86E00; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    html[data-theme="koyu"] .th-hata { color: #FFB86B; }
+    .th-not { color: var(--muted); font-size: 12.5px; margin-top: 8px; line-height: 1.55; }
+    .th-alt { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+    .th-iki { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    table.heat.th-tablo { min-width: 0; }
+    table.heat.th-tablo td, table.heat.th-tablo th { padding: 6px 8px; }
+    table.heat.th-tablo tr.simdi td { font-weight: 700; background: var(--panel2); }
+    .th-art { color: var(--green); } .th-az { color: var(--red); }
+    .th-cumle { font-size: 14px; line-height: 1.7; margin: 10px 0 4px; }
+    @media (max-width: 980px) { .th-iki { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Tahvil Hesaplama</h1>
+    <div class="update-info" id="updated">Finansal Hesaplar · Devlet tahvili (DİBS) fiyat–getiri, süre, DV01, taşıma getirisi ve başabaş kur</div>
+    <div class="info-box">📋 Bir devlet tahvilinin <b>fiyatından getirisini</b> ya da <b>getirisinden fiyatını</b> hesaplar; işlemiş faizi, temiz ve kirli
+      fiyatı, <b>süreyi (durasyon)</b>, <b>DV01</b>'i ve konveksiteyi verir. Getiri değişirse fiyatın ne olacağını, tahvili bir süre elde tutmanın
+      <b>taşıma getirisini</b> ve TL getirinin döviz karşısındaki <b>başabaş kurunu</b> gösterir. Hesap yöntemi Borsa İstanbul Borçlanma Araçları
+      Piyasası formülleridir; Hazine'nin ihale sonuçlarındaki fiyat ve faizlerle birebir tutar.</div>
+
+    <div class="filter-box th-sec">
+      <div class="filter-lbl">Dolaşımdaki DİBS'ten seç (isteğe bağlı)</div>
+      <select class="sel" id="kiymet" aria-label="Kıymet"></select>
+      <div class="filter-lbl">Kıymet türü</div>
+      <div class="chips" id="turChips"></div>
+      <div class="th-grid">
+        <div><div class="filter-lbl">Valör tarihi</div><input class="inp" type="date" id="inValor"></div>
+        <div><div class="filter-lbl">İtfa tarihi</div><input class="inp" type="date" id="inItfa"></div>
+        <div id="kutuKupon"><div class="filter-lbl">Dönemsel kupon (%)</div><input class="inp" id="inKupon" inputmode="decimal"><div class="th-alt" id="altKupon"></div></div>
+        <div id="kutuDonem"><div class="filter-lbl">Kupon dönemi</div>
+          <select class="sel" id="inDonem"><option value="182">6 ayda bir (182 gün)</option><option value="91">3 ayda bir (91 gün)</option><option value="364">Yılda bir (364 gün)</option></select></div>
+        <div id="kutuYgs" style="display:none"><div class="filter-lbl">Yıl gün sayısı</div>
+          <select class="sel" id="inYgs"><option value="365">365 gün</option><option value="364">364 gün (Hazine ihale yöntemi)</option></select></div>
+        <div><div class="filter-lbl">Nominal (TL)</div><input class="inp" id="inNominal" inputmode="numeric" value="1.000.000"></div>
+      </div>
+      <div class="filter-lbl" style="margin-top:12px">Bildiğiniz değer</div>
+      <div class="chips" id="bilinenChips"></div>
+      <div class="th-grid" style="grid-template-columns: minmax(170px, 260px)">
+        <div><div class="filter-lbl" id="lblDeger">Bileşik getiri (%)</div><input class="inp" id="inDeger" inputmode="decimal"><div class="th-alt" id="altDeger"></div></div>
+      </div>
+      <div class="th-hata" id="hata"></div>
+    </div>
+
+    <div class="metrics" id="mFiyat"></div>
+    <div class="metrics" id="mRisk"></div>
+
+    <div class="th-iki">
+      <section class="chart-card" id="secSenaryo">
+        <h3>Getiri Değişirse</h3>
+        <p class="cap">Bileşik getiri baz puan (1 baz puan = %0,01) olarak değişirse kirli fiyat ve seçilen nominal için kâr/zarar — fiyat her satırda yeniden hesaplanır</p>
+        <div class="table-wrap"><table class="heat th-tablo" id="tSenaryo"></table></div>
+        <div id="chFiyat"></div>
+      </section>
+      <section class="chart-card" id="secAkis">
+        <h3>Nakit Akışları</h3>
+        <p class="cap" id="capAkis">100 nominal için — kupon tarihleri itfadan geriye sabit gün aralığıyla sayılır</p>
+        <div class="table-wrap table-scroll"><table class="heat th-tablo" id="tAkis"></table></div>
+      </section>
+    </div>
+
+    <section class="chart-card" id="secTasima">
+      <h3>Taşıma (Elde Tutma) Getirisi</h3>
+      <p class="cap">Tahvili bugünkü fiyattan alıp bir süre elde tutar, sonra satarsanız: kupon ve fiyat getirisi eksi fonlama maliyeti</p>
+      <div class="th-grid">
+        <div><div class="filter-lbl">Elde tutma süresi (gün)</div><input class="inp" id="tGun" inputmode="numeric" value="30"></div>
+        <div><div class="filter-lbl">Fonlama maliyeti (yıllık basit, %)</div><input class="inp" id="tFon" inputmode="decimal"><div class="th-alt" id="altFon"></div></div>
+        <div><div class="filter-lbl">Çıkıştaki bileşik getiri (%)</div><input class="inp" id="tCikis" inputmode="decimal"><div class="th-alt">boş bırakılırsa bugünkü getiri</div></div>
+      </div>
+      <div class="metrics" id="mTasima" style="margin-top:14px"></div>
+      <div class="th-cumle" id="cTasima"></div>
+    </section>
+
+    <section class="chart-card" id="secKur">
+      <h3>Başabaş Kur</h3>
+      <p class="cap">TL yatırımın getirisi, aynı sürede dövizde kalmanın getirisine hangi kurda eşitlenir? Kur dönem sonunda bu seviyenin altında kalırsa TL yatırım daha kazançlıdır</p>
+      <div class="th-grid">
+        <div><div class="filter-lbl">Bugünkü kur (USD/TRY)</div><input class="inp" id="kSpot" inputmode="decimal"><div class="th-alt" id="altSpot"></div></div>
+        <div><div class="filter-lbl">Süre (gün)</div><input class="inp" id="kGun" inputmode="numeric"><div class="th-alt">boş bırakılırsa elde tutma süresi</div></div>
+        <div><div class="filter-lbl">TL getirisi (dönem, %)</div><input class="inp" id="kTl" inputmode="decimal"><div class="th-alt">boş bırakılırsa yukarıdaki elde tutma getirisi</div></div>
+        <div><div class="filter-lbl">Döviz faizi (yıllık basit, %)</div><input class="inp" id="kUsd" inputmode="decimal"><div class="th-alt" id="altUsd"></div></div>
+      </div>
+      <div class="metrics" id="mKur" style="margin-top:14px"></div>
+      <div class="th-cumle" id="cKur"></div>
+    </section>
+
+    <footer><b>Yöntem.</b> Borsa İstanbul Borçlanma Araçları Piyasası Prosedürü, Ek 1 formülleri. Sabit kuponlu tahvilde kirli fiyat, kalan
+      nakit akışlarının dönem getirisiyle (R/M) iskonto edilmiş toplamıdır; ilk dönem “sonraki kupona kalan gün ÷ dönemdeki gün” kadar
+      sayılır. Bileşik getiri = (1 + dönem getirisi)<sup>M</sup> − 1, yıllık basit getiri = M × dönem getirisi (M: yıldaki kupon sayısı).
+      İşlemiş faiz = dönemsel kupon × geçen gün ÷ dönemdeki gün; temiz fiyat = kirli fiyat − işlemiş faiz. Kuponsuz tahvilde ve son kupon
+      döneminde fiyat = itfa tutarı ÷ (1 + basit getiri × gün ÷ yıl günü), bileşik getiri = (itfa tutarı ÷ fiyat)<sup>yıl günü ÷ gün</sup> − 1.
+      DİBS kuponları 182 günde bir ödenir; kupon tarihleri itfadan geriye sayılır. Hazine ihale sonuçlarında kuponsuz senetlerin bileşik
+      faizi 364 günlük yıl ile hesaplanır. <b>Süre ve DV01</b> bileşik getiriye göredir: DV01, getirideki 1 baz puanlık değişimin fiyat etkisi;
+      düzeltilmiş süre = DV01 × 10.000 ÷ kirli fiyat; Macaulay süresi = düzeltilmiş süre × (1 + bileşik getiri). <b>Taşıma getirisi</b>
+      = (çıkış kirli fiyatı + alınan kuponlar − giriş kirli fiyatı) ÷ giriş kirli fiyatı; fonlama maliyeti basit faizle, gün ÷ 365. Kuponların
+      yeniden değerlendirilmesi, vergi ve işlem maliyetleri hesaba katılmaz. <b>Başabaş kur</b> = bugünkü kur × (1 + TL dönem getirisi) ÷
+      (1 + döviz faizi × gün ÷ 360). TÜFE'ye ve TLREF'e endeksli tahviller bu hesabın kapsamında değildir. Bu sayfa bilgilendirme
+      amaçlıdır; yatırım tavsiyesi değildir. Kaynak: Borsa İstanbul; kıymet listesi Hazine ve Maliye Bakanlığı ihale verileri.</footer>
+  </main>
+
+  <script src="assets/app.js?v=40"></script>
+  <script>
+    /* ── Hesap çekirdeği (arayüzden bağımsız; window.TahvilHesap olarak sınanır) ── */
+    const TahvilHesap = (function () {
+      const GUN = 86400000;
+      const gunNo = iso => Math.round(Date.parse(iso) / GUN);
+      const isoGun = n => new Date(n * GUN).toISOString().slice(0, 10);
+
+      /* Kıymet tanımı → valör tarihindeki durum.
+         k: { tur: "kuponlu" | "kuponsuz", valor, itfa (ISO), kupon: dönemsel kupon % (100 nominal için tutar), dgs: dönemdeki gün,
+              ygs: yıl günü (kuponsuz ve son dönem için), ihrac?: ISO (verilirse ihraçtan önceki kupon sayılmaz) } */
+      function durum(k) {
+        const valor = gunNo(k.valor), itfa = gunNo(k.itfa), vkg = itfa - valor;
+        if (!isFinite(valor) || !isFinite(itfa)) throw new Error("Tarihleri girin.");
+        if (vkg <= 0) throw new Error("İtfa tarihi valör tarihinden sonra olmalı.");
+        const ygs = k.ygs || 365;
+        if (k.tur === "kuponsuz") return { tur: "kuponsuz", valor: valor, itfa: itfa, vkg: vkg, ygs: ygs, N: 0, c: 0, M: 0, itfaTutar: 100, akis: [{ gun: itfa, tutar: 100, kupon: 0 }] };
+        const dgs = k.dgs || 182, c = k.kupon;
+        if (!(c > 0)) throw new Error("Kupon oranını girin.");
+        let N = Math.ceil(vkg / dgs);
+        if (k.ihrac) N = Math.min(N, Math.max(1, Math.round((itfa - gunNo(k.ihrac)) / dgs)));
+        const kgs = vkg - (N - 1) * dgs, akis = [];
+        for (let i = 1; i <= N; i++) akis.push({ gun: itfa - (N - i) * dgs, tutar: c + (i === N ? 100 : 0), kupon: c });
+        return { tur: "kuponlu", valor: valor, itfa: itfa, vkg: vkg, ygs: ygs, dgs: dgs, M: Math.round(364 / dgs), c: c, N: N, kgs: kgs, ggs: Math.max(0, dgs - kgs),
+                 itfaTutar: 100 + c, akis: akis };
+      }
+      // Tek nakit akışı kalmış mı? (kuponsuz ya da son kupon dönemi) → basit faizli iskonto, yıl günü ygs
+      const tekAkis = d => d.tur === "kuponsuz" || d.N === 1;
+
+      /* Bileşik getiriden (ondalık) kirli fiyat */
+      function fiyat(d, yb) {
+        if (tekAkis(d)) return d.itfaTutar / Math.pow(1 + yb, d.vkg / d.ygs);
+        const v = 1 / Math.pow(1 + yb, 1 / d.M), f = d.kgs / d.dgs;      // v: bir dönemlik iskonto çarpanı
+        let p = 0;
+        for (let i = 0; i < d.N; i++) p += d.c * Math.pow(v, f + i);
+        return p + 100 * Math.pow(v, f + d.N - 1);
+      }
+      /* Kirli fiyattan bileşik getiri (ikiye bölme; fiyat getiride azalandır) */
+      function getiri(d, kirli) {
+        if (!(kirli > 0)) throw new Error("Fiyat sıfırdan büyük olmalı.");
+        let a = -0.95, b = 60;
+        if (fiyat(d, a) < kirli || fiyat(d, b) > kirli) throw new Error("Bu fiyat için getiri hesaplanamıyor.");
+        for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (fiyat(d, m) > kirli) a = m; else b = m; if (b - a < 1e-13) break; }
+        return (a + b) / 2;
+      }
+      const islemisFaiz = d => (d.tur === "kuponlu" ? d.c * d.ggs / d.dgs : 0);
+      // Dönem getirisi: kuponluda bir kupon dönemi, tek akışta vadeye kadar
+      const donemGetiri = (d, yb) => tekAkis(d) ? Math.pow(1 + yb, d.vkg / d.ygs) - 1 : Math.pow(1 + yb, 1 / d.M) - 1;
+      const basitGetiri = (d, yb) => tekAkis(d) ? donemGetiri(d, yb) * d.ygs / d.vkg : d.M * donemGetiri(d, yb);
+      const basittenBilesik = (d, r) => tekAkis(d) ? Math.pow(1 + r * d.vkg / d.ygs, d.ygs / d.vkg) - 1 : Math.pow(1 + r / d.M, d.M) - 1;
+
+      function hesapla(k, bilinen, deger) {       // bilinen: "bilesik" | "basit" | "temiz" | "kirli"; getiriler yüzde
+        const d = durum(k), isl = islemisFaiz(d);
+        let yb;
+        if (bilinen === "bilesik") yb = deger / 100;
+        else if (bilinen === "basit") yb = basittenBilesik(d, deger / 100);
+        else yb = getiri(d, bilinen === "temiz" ? deger + isl : deger);
+        if (!(yb > -0.95) || !isFinite(yb)) throw new Error("Getiri geçersiz.");
+        const kirli = fiyat(d, yb), h = 0.0001;
+        const dv01 = (fiyat(d, yb - h / 2) - fiyat(d, yb + h / 2));                  // 100 nominal, 1 baz puan
+        const duz = dv01 * 10000 / kirli;
+        return { d: d, yb: yb, kirli: kirli, islemis: isl, temiz: kirli - isl, basit: basitGetiri(d, yb), donem: donemGetiri(d, yb),
+                 dv01: dv01, duzSure: duz, macaulay: duz * (1 + yb), konveksite: (fiyat(d, yb + h) + fiyat(d, yb - h) - 2 * kirli) / (kirli * h * h),
+                 akis: d.akis.map(a => ({ tarih: isoGun(a.gun), gun: a.gun - d.valor, tutar: a.tutar })) };
+      }
+
+      /* Elde tutma: valörden H gün sonra çıkış getirisi yc ile satış. fon: yıllık basit (ondalık) */
+      function tasima(k, yb, H, fon, yc) {
+        const d = durum(k), p0 = fiyat(d, yb);
+        const itfaya = H >= d.vkg, gun = itfaya ? d.vkg : H, cikis = d.valor + gun;
+        let nakit = 0;
+        d.akis.forEach(a => { if (a.gun <= cikis) nakit += itfaya ? a.tutar : a.kupon; });
+        const dc = itfaya ? null : durum(Object.assign({}, k, { valor: isoGun(cikis) }));
+        const p1 = itfaya ? 0 : fiyat(dc, yc);
+        const getiri_ = (p1 + nakit - p0) / p0, fonM = fon * gun / 365;
+        let basabas = null;
+        if (!itfaya) {                                                                // çıkış fiyatı + kuponlar = giriş × (1 + fonlama)
+          const hedef = p0 * (1 + fonM) - nakit;
+          if (hedef > 0 && fiyat(dc, -0.9) > hedef && fiyat(dc, 60) < hedef) basabas = getiri(dc, hedef);
+        }
+        return { gun: gun, itfaya: itfaya, p0: p0, p1: p1, nakit: nakit, getiri: getiri_, yillik: getiri_ * 365 / gun, fonlama: fonM, net: getiri_ - fonM, basabas: basabas,
+                 cikisTarih: isoGun(cikis) };
+      }
+      const basabasKur = (spot, rTl, usd, gun) => spot * (1 + rTl) / (1 + usd * gun / 360);
+      return { durum: durum, fiyat: fiyat, getiri: getiri, hesapla: hesapla, tasima: tasima, basabasKur: basabasKur, isoGun: isoGun, gunNo: gunNo };
+    })();
+    window.TahvilHesap = TahvilHesap;
+
+    /* ── Arayüz ── */
+    (async () => {
+      const el = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const trGun = iso => iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+      const oran = id => { const s = String(el(id).value).trim().replace(/\s/g, "").replace(",", "."); return s === "" ? NaN : parseFloat(s); };
+      const tutar = id => { const v = parseFloat(String(el(id).value).trim().replace(/\./g, "").replace(",", ".")); return isNaN(v) ? NaN : v; };
+      const yz = (v, d) => "%" + trNum(v * 100, d === undefined ? 2 : d);
+      const isaretli = (v, d) => (v >= 0 ? "+" : "-") + "%" + trNum(Math.abs(v) * 100, d === undefined ? 2 : d);
+      const tl = v => trNum(v, 0) + " TL";
+      function metrik(id, rows) {
+        el(id).innerHTML = rows.map(r => '<div class="metric"><div class="lbl">' + r[0] + '</div><div class="val">' + r[1] + "</div>" +
+          (r[2] ? '<div class="dlt ' + (r[3] || "flat") + '">' + r[2] + "</div>" : "") + "</div>").join("");
+      }
+      const bugun = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
+
+      let V = { kiymetler: [] };
+      try { V = await getJSON("data/tahvil.json"); } catch (e) { /* liste yoksa elle girilir */ }
+      if (V.updated) el("updated").textContent += " · kıymet listesi: " + V.updated;
+
+      const S = { tur: "kuponlu", bilinen: "bilesik", ihrac: null };
+      const BILINEN = { bilesik: "Bileşik getiri (%)", basit: "Basit getiri (yıllık, %)", temiz: "Temiz fiyat", kirli: "Kirli fiyat" };
+
+      // Kıymet listesi: vadeye göre; en son ihale edilen sabit kuponlu varsayılan
+      const K = V.kiymetler || [];
+      el("kiymet").innerHTML = '<option value="">— Elle gireceğim —</option>' + K.map((k, i) =>
+        '<option value="' + i + '">' + esc(k.isin) + " · itfa " + trGun(k.itfa) + " · " + (k.tur === "kuponlu" ? "kupon %" + trNum(k.kupon, 2) + " (" + (k.donem_gun === 91 ? "3" : "6") + " ayda bir)" : "kuponsuz") + "</option>").join("");
+      function kiymetSec(i) {
+        const k = K[i];
+        if (!k) { S.ihrac = null; return; }
+        S.tur = k.tur; S.ihrac = k.ihrac;
+        el("inItfa").value = k.itfa;
+        if (k.tur === "kuponlu") { el("inKupon").value = trNum(k.kupon, 2); el("inDonem").value = String(k.donem_gun); }
+        if (k.son_bilesik) { S.bilinen = "bilesik"; el("inDeger").value = trNum(k.son_bilesik, 2); }
+        el("altDeger").textContent = k.son_bilesik ? "Son ihale (" + trGun(k.son_ihale) + ") ortalama bileşik faizi yazıldı; güncel piyasa getirisini girin." : "";
+      }
+
+      function chips() {
+        el("turChips").innerHTML = [["kuponlu", "Sabit kuponlu"], ["kuponsuz", "Kuponsuz (iskontolu)"]].map(t =>
+          '<button type="button" class="chip' + (t[0] === S.tur ? " active" : "") + '" data-k="' + t[0] + '">' + t[1] + "</button>").join("");
+        el("bilinenChips").innerHTML = Object.keys(BILINEN).filter(b => S.tur === "kuponlu" || b !== "temiz").map(b =>
+          '<button type="button" class="chip' + (b === S.bilinen ? " active" : "") + '" data-k="' + b + '">' + BILINEN[b].replace(/ \(.*/, "") + "</button>").join("");
+        el("lblDeger").textContent = S.tur === "kuponsuz" && S.bilinen === "kirli" ? "Fiyat" : BILINEN[S.bilinen];
+        el("kutuKupon").style.display = el("kutuDonem").style.display = S.tur === "kuponlu" ? "" : "none";
+        el("kutuYgs").style.display = S.tur === "kuponsuz" ? "" : "none";
+      }
+
+      let SON = null;
+      function kiymetOku() {
+        return { tur: S.tur, valor: el("inValor").value, itfa: el("inItfa").value, kupon: oran("inKupon"), dgs: +el("inDonem").value,
+                 ygs: S.tur === "kuponsuz" ? +el("inYgs").value : 365, ihrac: S.ihrac };
+      }
+      function goster() {
+        chips();
+        const temizle = () => { ["mFiyat", "mRisk", "mTasima", "mKur"].forEach(i => { el(i).innerHTML = ""; }); ["tSenaryo", "tAkis", "cTasima", "cKur"].forEach(i => { el(i).innerHTML = ""; }); sirayla("chFiyat", () => { Plotly.purge(el("chFiyat")); }); };
+        let h, k;
+        try {
+          k = kiymetOku();
+          const deger = oran("inDeger");
+          if (isNaN(deger)) throw new Error("Bildiğiniz değeri (getiri ya da fiyat) girin.");
+          if ((S.bilinen === "bilesik" || S.bilinen === "basit") && (deger <= -90 || deger > 2000)) throw new Error("Getiri geçerli aralıkta değil.");
+          h = TahvilHesap.hesapla(k, S.bilinen, deger);
+        } catch (e) { el("hata").textContent = e.message; SON = null; temizle(); return; }
+        el("hata").textContent = "";
+        const d = h.d, nominal = tutar("inNominal") > 0 ? tutar("inNominal") : 1000000, kat = nominal / 100;
+        SON = { k: k, h: h, nominal: nominal };
+        if (S.tur === "kuponlu") el("altKupon").textContent = "yıllık %" + trNum(d.c * d.M, 2) + " · yılda " + d.M + " kupon";
+
+        metrik("mFiyat", [
+          ["Kirli Fiyat", trNum(h.kirli, 4), "takas tutarı " + tl(h.kirli * kat), "flat"],
+          d.tur === "kuponlu" ? ["Temiz Fiyat", trNum(h.temiz, 4), "işlemiş faiz " + trNum(h.islemis, 4) + " · " + d.ggs + " gün", "flat"]
+                              : ["İskonto", trNum(100 - h.kirli, 4), "100 nominalde", "flat"],
+          ["Bileşik Getiri", yz(h.yb), "yıllık", "flat"],
+          ["Basit Getiri", yz(h.basit), d.tur === "kuponlu" && d.N > 1 ? "yıllık · dönem getirisi " + yz(h.donem) : "yıllık · vadeye kadar " + yz(h.donem), "flat"],
+          ["Vadeye Kalan", trNum(d.vkg, 0) + " gün", trNum(d.vkg / 365, 2) + " yıl" + (d.tur === "kuponlu" ? " · " + d.N + " kupon kaldı" : ""), "flat"],
+          d.tur === "kuponlu" ? ["Sonraki Kupon", trGun(h.akis[0].tarih), d.kgs + " gün sonra · " + trNum(d.c, 2) + " (100 nominalde)", "flat"]
+                              : ["İtfa", trGun(h.akis[0].tarih), "100 nominal", "flat"],
+        ]);
+        metrik("mRisk", [
+          ["Düzeltilmiş Süre", trNum(h.duzSure, 2), "getiri 1 puan artarsa fiyat ≈ -%" + trNum(h.duzSure, 2), "flat"],
+          ["Macaulay Süresi", trNum(h.macaulay, 2) + " yıl", "nakit akışlarının ağırlıklı vadesi", "flat"],
+          ["DV01", tl(h.dv01 * kat), "1 baz puan · 100 nominalde " + trNum(h.dv01, 4), "flat"],
+          ["Konveksite", trNum(h.konveksite, 1), "süre tahminindeki eğrilik düzeltmesi", "flat"],
+        ]);
+
+        // Senaryo tablosu + fiyat–getiri eğrisi
+        const adim = [-300, -200, -100, -50, -25, 0, 25, 50, 100, 200, 300];
+        el("tSenaryo").innerHTML = "<thead><tr><th>Değişim</th><th>Bileşik getiri</th><th>Kirli fiyat</th><th>Fiyat değişimi</th><th>Kâr / zarar</th></tr></thead><tbody>" +
+          adim.filter(b => h.yb + b / 10000 > -0.9).map(b => {
+            const y = h.yb + b / 10000, p = TahvilHesap.fiyat(d, y), f = p - h.kirli, s = f > 0 ? "th-art" : f < 0 ? "th-az" : "";
+            return "<tr" + (b === 0 ? ' class="simdi"' : "") + '><td class="num">' + (b === 0 ? "bugün" : (b > 0 ? "+" : "") + b + " bp") + '</td><td class="num">' + yz(y) + '</td><td class="num">' + trNum(p, 4) +
+              '</td><td class="num ' + s + '">' + (b === 0 ? "—" : isaretli(f / h.kirli)) + '</td><td class="num ' + s + '">' + (b === 0 ? "—" : trNum(f * kat, 0, true) + " TL") + "</td></tr>";
+          }).join("") + "</tbody>";
+        const gx = [], gy = [];
+        for (let i = -40; i <= 40; i++) { const y = h.yb + i * 0.0025; if (y > -0.9) { gx.push(y * 100); gy.push(TahvilHesap.fiyat(d, y)); } }
+        sirayla("chFiyat", () => draw("chFiyat", [
+          { type: "scatter", mode: "lines", x: gx, y: gy, name: "Kirli fiyat", line: { color: C.toplam, width: 2.2 }, hovertemplate: "Getiri %%{x:,.2f}<br>Fiyat %{y:,.3f}<extra></extra>" },
+          { type: "scatter", mode: "markers", x: [h.yb * 100], y: [h.kirli], name: "Bugün", marker: { color: C.amber, size: 11 }, hovertemplate: "Bugün: %%{x:,.2f} · %{y:,.3f}<extra></extra>" },
+        ], { height: 280, showlegend: false, margin: { l: 52, r: 16, t: 14, b: 42 }, xaxis: { title: { text: "Bileşik getiri (%)", font: { size: 12 } } },
+             yaxis: { title: { text: "Kirli fiyat", font: { size: 12 } } } }));
+
+        // Nakit akışları
+        el("capAkis").textContent = "100 nominal için · bugünkü değerler %" + trNum(h.yb * 100, 2) + " bileşik getiriyle" + (d.tur === "kuponlu" ? " · kupon tarihleri itfadan geriye " + d.dgs + " günde bir sayılır" : "");
+        let topBd = 0;
+        const bdler = h.akis.map((a, i) => {
+          const bd = d.tur === "kuponlu" && d.N > 1 ? a.tutar / Math.pow(1 + h.donem, d.kgs / d.dgs + i) : h.kirli;
+          topBd += bd; return bd;
+        });
+        el("tAkis").innerHTML = "<thead><tr><th>Tarih</th><th>Gün</th><th>Nakit akışı</th><th>Bugünkü değer</th><th>Pay</th></tr></thead><tbody>" +
+          h.akis.map((a, i) => '<tr><td class="num">' + trGun(a.tarih) + '</td><td class="num">' + trNum(a.gun, 0) + '</td><td class="num">' + trNum(a.tutar, 4) +
+            '</td><td class="num">' + trNum(bdler[i], 4) + '</td><td class="num">%' + trNum(bdler[i] / topBd * 100, 1) + "</td></tr>").join("") +
+          '</tbody><tfoot><tr class="sec"><td class="num">Σ</td><td></td><td class="num">' + trNum(h.akis.reduce((s, a) => s + a.tutar, 0), 4) + '</td><td class="num">' + trNum(topBd, 4) + '</td><td class="num">%100</td></tr></tfoot>';
+
+        tasimaGoster();
+      }
+
+      function tasimaGoster() {
+        if (!SON) return;
+        const h = SON.h, kat = SON.nominal / 100;
+        let H = Math.round(oran("tGun")), fon = oran("tFon"), yc = oran("tCikis");
+        if (!(H > 0)) { el("mTasima").innerHTML = ""; el("cTasima").textContent = "Elde tutma süresini gün olarak girin."; el("mKur").innerHTML = ""; el("cKur").textContent = ""; return; }
+        if (isNaN(fon)) fon = 0;
+        const T = TahvilHesap.tasima(SON.k, h.yb, H, fon / 100, isNaN(yc) ? h.yb : yc / 100);
+        const kz = (T.p1 + T.nakit - T.p0) * kat, fonTl = T.p0 * T.fonlama * kat, net = kz - fonTl;
+        metrik("mTasima", [
+          ["Elde Tutma Getirisi", isaretli(T.getiri), T.gun + " gün · yıllık basit " + isaretli(T.yillik), T.getiri >= 0 ? "up" : "down"],
+          ["Fonlama Maliyeti", "%" + trNum(T.fonlama * 100, 2), "yıllık %" + trNum(fon, 2) + " · " + tl(fonTl), "flat"],
+          ["Net Taşıma", trNum(net, 0, true) + " TL", "dönem " + isaretli(T.net) + " · " + trNum(SON.nominal, 0) + " nominal", net >= 0 ? "up" : "down"],
+          ["Başabaş Çıkış Getirisi", T.basabas === null ? "—" : yz(T.basabas), T.basabas === null ? (T.itfaya ? "vadeye kadar tutuluyor" : "hesaplanamadı") :
+            "bugünkünden " + trNum((T.basabas - h.yb) * 10000, 0, true) + " baz puan", "flat"],
+        ]);
+        el("cTasima").innerHTML = T.itfaya
+          ? "Süre vadeyi aştığı için tahvil <b>itfaya kadar</b> (" + T.gun + " gün) tutulmuş sayıldı: alınan kupon ve anapara toplamı " + trNum(T.nakit, 4) + ", giriş fiyatı " + trNum(T.p0, 4) + "."
+          : "<b>" + trGun(T.cikisTarih) + "</b> tarihinde çıkış: kirli fiyat " + trNum(T.p0, 4) + " → <b>" + trNum(T.p1, 4) + "</b>" + (T.nakit ? ", arada alınan kupon " + trNum(T.nakit, 4) : "") +
+            ". " + (T.basabas === null ? "" : "Çıkıştaki getiri <b>" + yz(T.basabas) + "</b> seviyesinin altında kaldıkça taşıma kazançlıdır (bugünkü getiri " + yz(h.yb) + ").");
+
+        // Başabaş kur
+        const spot = oran("kSpot"), usd = isNaN(oran("kUsd")) ? 0 : oran("kUsd");
+        let kg = Math.round(oran("kGun")), rTl = oran("kTl");
+        const kendiGun = !(kg > 0), kendiTl = isNaN(rTl);
+        if (kendiGun) kg = T.gun;
+        if (kendiTl) rTl = (kendiGun || kg === T.gun ? T.getiri : Math.pow(1 + h.yb, kg / 365) - 1) * 100;
+        if (!(spot > 0)) { el("mKur").innerHTML = ""; el("cKur").textContent = "Bugünkü kuru girin."; return; }
+        const bk = TahvilHesap.basabasKur(spot, rTl / 100, usd / 100, kg), tol = bk / spot - 1;
+        metrik("mKur", [
+          ["Başabaş Kur", trNum(bk, 4), kg + " gün sonra", "flat"],
+          ["Kur Artışı Payı", isaretli(tol), "yıllık basit " + isaretli(tol * 365 / kg), tol >= 0 ? "up" : "down"],
+          ["TL Getirisi (dönem)", isaretli(rTl / 100), kendiTl ? (kendiGun || kg === T.gun ? "elde tutma getirisi" : "bileşik getiriden") : "elle girildi", "flat"],
+          ["Döviz Getirisi (dönem)", "%" + trNum(usd * kg / 360, 2), "yıllık %" + trNum(usd, 2) + " · gün ÷ 360", "flat"],
+        ]);
+        el("cKur").innerHTML = "Kur " + kg + " gün içinde <b>" + trNum(spot, 4) + "</b> seviyesinden <b>" + trNum(bk, 4) + "</b> seviyesine (" + isaretli(tol) + ") gelirse TL yatırım dövizle aynı getiriyi sağlar; " +
+          "kur bunun altında kalırsa TL yatırım, üstüne çıkarsa döviz daha kazançlıdır.";
+      }
+
+      /* ── Olaylar ── */
+      el("turChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; S.tur = b.dataset.k; S.ihrac = null; el("kiymet").value = ""; if (S.tur === "kuponsuz" && S.bilinen === "temiz") S.bilinen = "kirli"; goster(); };
+      el("bilinenChips").onclick = e => {
+        const b = e.target.closest(".chip"); if (!b) return;
+        const yeni = b.dataset.k;
+        if (SON) {   // alan, seçilen değerin şimdiki karşılığıyla dolar: kullanıcı kaldığı yerden değiştirir
+          const h = SON.h, v = { bilesik: h.yb * 100, basit: h.basit * 100, temiz: h.temiz, kirli: h.kirli }[yeni];
+          el("inDeger").value = trNum(v, yeni === "bilesik" || yeni === "basit" ? 2 : 4).replace(/\./g, "");
+        }
+        S.bilinen = yeni; el("altDeger").textContent = ""; goster();
+      };
+      el("kiymet").onchange = () => { kiymetSec(el("kiymet").value === "" ? -1 : +el("kiymet").value); goster(); };
+      ["inValor", "inItfa", "inKupon", "inDonem", "inYgs", "inNominal", "inDeger"].forEach(id => el(id).addEventListener("input", () => {
+        if (id === "inItfa" || id === "inKupon" || id === "inDonem") { el("kiymet").value = ""; S.ihrac = null; }
+        goster();
+      }));
+      ["tGun", "tFon", "tCikis", "kSpot", "kGun", "kTl", "kUsd"].forEach(id => el(id).addEventListener("input", tasimaGoster));
+      el("inNominal").addEventListener("blur", function () { const v = tutar("inNominal"); if (v > 0) this.value = v.toLocaleString("tr-TR", { maximumFractionDigits: 0 }); });
+
+      /* ── Başlangıç değerleri ── */
+      el("inValor").value = bugun;
+      if (V.tlref) { el("tFon").value = trNum(V.tlref.deger, 2); el("altFon").textContent = "TLREF " + V.tlref.tarih; }
+      if (V.usdtry) { el("kSpot").value = trNum(V.usdtry.deger, 4); el("altSpot").textContent = "sitedeki son değer"; }
+      if (V.usd_faiz) { el("kUsd").value = trNum(V.usd_faiz.deger, 2); el("altUsd").textContent = "USD mevduat faizi, sektör ortalaması (" + trGun(V.usd_faiz.tarih) + ")"; }
+      // varsayılan: ihalesi en yakın tarihli sabit kuponlu senet
+      let vars = -1;
+      K.forEach((k, i) => { if (k.tur === "kuponlu" && k.son_bilesik && (vars < 0 || k.son_ihale > K[vars].son_ihale || (k.son_ihale === K[vars].son_ihale && k.itfa < K[vars].itfa))) vars = i; });
+      if (vars >= 0) { el("kiymet").value = String(vars); kiymetSec(vars); }
+      else { el("inItfa").value = TahvilHesap.isoGun(TahvilHesap.gunNo(bugun) + 728); el("inKupon").value = "18,00"; el("inDeger").value = "39,00"; }
+      goster();
+    })();
+  </script>
+</body>
+</html>

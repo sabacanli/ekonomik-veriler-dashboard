@@ -190,7 +190,7 @@
       Yatırım tavsiyesi değildir.</footer>
   </main>
 
-  <script src="assets/app.js?v=39"></script>
+  <script src="assets/app.js?v=40"></script>
   <script>
     (async () => {
       const K = await getJSON("data/atolye.json");
@@ -446,7 +446,8 @@
         el("uyari").textContent = "";
         if (!D.s.length) {
           SON = null;
-          Plotly.purge(gd); bagli = false;
+          await sirayla("grafik", () => { Plotly.purge(gd); bagli = false; });
+          if (no !== cizimNo) return;
           gd.innerHTML = '<div class="at-bos">Henüz seri seçilmedi.<br>Soldaki listeden bir seriye ya da yukarıdaki hazır karşılaştırmalardan birine tıklayın.</div>';
           el("cumle").innerHTML = ""; el("tablo").innerHTML = ""; el("kListe").innerHTML = ""; el("kUyari").textContent = "";
           return;
@@ -461,7 +462,9 @@
         const bos = hepsi.filter(o => !o.tr.x.length).map(o => o.S.m.ad);
         // Eksen: ilk serinin birimi solda; farklı birimdekiler sağda (kullanıcı çipteki düğmeyle değiştirebilir)
         if (liste.length) {
-          const b0 = liste[0].tr.birim;
+          // Sol eksenin birimi: elle sola alınan ilk seri, yoksa elle sağa alınmamış ilk seri. Elle seçilmeyenler birimine göre dağılır.
+          const sol = liste.find(o => o.sec.eksen === "l") || liste.find(o => o.sec.eksen !== "r");
+          const b0 = sol ? sol.tr.birim : null;
           liste.forEach(o => { o.sag = o.sec.eksen === "r" ? true : o.sec.eksen === "l" ? false : o.tr.birim !== b0; });
           if (liste.every(o => o.sag)) liste.forEach(o => { o.sag = false; });
         }
@@ -474,15 +477,13 @@
         const kr = kararSec(bas, bit);
         SON = { liste: liste, bas: bas, bit: bit, kr: kr.liste };
         if (!liste.length) {
-          Plotly.purge(gd); bagli = false;
-          gd.innerHTML = '<div class="at-bos">Seçilen dönemde gösterilecek veri yok.<br>Daha uzun bir dönem seçin.</div>';
+          await sirayla("grafik", () => { Plotly.purge(gd); bagli = false; gd.innerHTML = '<div class="at-bos">Seçilen dönemde gösterilecek veri yok.<br>Daha uzun bir dönem seçin.</div>'; });
         } else {
-          if (!bagli) gd.innerHTML = "";
           const f = figur(liste, bas, bit, kr.liste, false);
-          await Plotly.react(gd, f.data, f.layout, CFG);
-          if (!bagli) { bagli = true; olayBagla(); }
+          await sirayla("grafik", () => { if (!bagli) gd.innerHTML = ""; return Plotly.react(gd, f.data, f.layout, CFG).then(() => { if (!bagli) { bagli = true; olayBagla(); } }); });
         }
         cumleYaz(liste, bas, bit); tabloYaz(liste, bas, bit); kararYaz(kr);
+        arayuz();   // eksen düğmelerinin yazısı çizimden sonra bilinir
       }
 
       function olayBagla() {
@@ -545,9 +546,9 @@
         bolme(el("donem"), DONEMLER, D.p, k => { D.p = k; sonDugme = k; ciz(); });
         bolme(el("gosterim"), GOSTERIM, D.g, k => { D.g = k; ciz(); });
         el("secili").innerHTML = D.s.map(x => {
-          const m = SERI[x.id], sag = SON && SON.liste.find(o => o.sec.id === x.id);
+          const m = SERI[x.id], o = SON && SON.liste.find(o => o.sec.id === x.id), sagda = o ? o.sag : x.eksen === "r";
           return '<span class="at-cip" title="' + esc(m.uzun + (m.not ? " — " + m.not : "")) + '"><i style="background:' + RENKLER[x.renk] + '"></i><b>' + esc(m.ad) + "</b>" +
-            (D.s.length > 1 ? '<button type="button" data-eksen="' + x.id + '" title="Bu seriyi öbür eksene taşı">' + (x.eksen === "r" || (!x.eksen && sag && sag.sag) ? "sağ eksen ⇄" : "sol eksen ⇄") + "</button>" : "") +
+            (D.s.length > 1 ? '<button type="button" data-eksen="' + x.id + '" title="Bu seriyi öbür eksene taşı">' + (sagda ? "sağ eksen ⇄" : "sol eksen ⇄") + "</button>" : "") +
             '<button type="button" data-cikar="' + x.id + '" aria-label="' + esc(m.ad) + ' serisini çıkar">✕</button></span>';
         }).join("");
         document.querySelectorAll("#liste .at-seri").forEach(b => { b.classList.toggle("secili", D.s.some(x => x.id === b.dataset.id)); });
@@ -562,7 +563,7 @@
         if (c) { D.s = D.s.filter(x => x.id !== c.dataset.cikar); ciz(); }
         else if (ek) {
           const x = D.s.find(x => x.id === ek.dataset.eksen), o = SON && SON.liste.find(o => o.sec.id === x.id);
-          x.eksen = (x.eksen === "r" || (!x.eksen && o && o.sag)) ? "l" : "r";
+          x.eksen = (o ? o.sag : x.eksen === "r") ? "l" : "r";
           ciz();
         }
       };
@@ -701,7 +702,6 @@
       hashOku(location.hash.length > 3 ? location.hash : (HAZIR[0] ? HAZIR[0][1] : ""));
       listeYaz(); kayitListe();
       await ciz();
-      arayuz();   // eksen düğmelerinin yazısı ilk çizimden sonra bilinir
       window.addEventListener("hashchange", () => { if (location.hash.replace(/^#/, "") !== hashUret()) { hashOku(location.hash); listeYaz(); ciz(); } });
       let boyutZ = null, sonDar = window.innerWidth < 760, sonTek = window.innerWidth <= 1180;
       el("secici").open = !sonTek;   // tek sütunlu görünümde liste kapalı başlar, grafik hemen görünsün

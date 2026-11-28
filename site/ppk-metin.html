@@ -128,7 +128,7 @@
       <a href="duzenlemeler.html">Düzenleme Çizelgesi</a>'nden gelir. Yatırım tavsiyesi değildir.</footer>
   </main>
 
-  <script src="assets/app.js?v=39"></script>
+  <script src="assets/app.js?v=40"></script>
   <script>
     (async () => {
       const D = await getJSON("data/ppk_metin.json");
@@ -396,14 +396,14 @@
         const q = sade(S.ifade.trim());
         el("ifade").value = S.ifade;
         el("ifadeHazir").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", sade(c.dataset.i) === q));
-        if (q.length < 2) { el("takipOzet").textContent = "En az iki harf yazın ya da hazır ifadelerden birini seçin."; Plotly.purge(el("chTakip")); el("chTakip").innerHTML = ""; return; }
+        if (q.length < 2) { el("takipOzet").textContent = "En az iki harf yazın ya da hazır ifadelerden birini seçin."; sirayla("chTakip", () => { Plotly.purge(el("chTakip")); el("chTakip").innerHTML = ""; }); return; }
         const say = TUM.map(m => { let n = 0, i = -1; while ((i = m.indexOf(q, i + 1)) !== -1) n++; return n; });
         const gecen = say.map((n, i) => (n ? i : -1)).filter(i => i >= 0);
         el("takipOzet").innerHTML = !gecen.length ? "“" + esc(S.ifade) + "” hiçbir karar metninde geçmiyor." :
           "“<b>" + esc(S.ifade) + "</b>” " + T.length + " toplantının <b>" + gecen.length + "</b>'" + (/[0569]$/.test(String(gecen.length)) ? "ı" : "i") + "nde geçiyor — ilk: " + kisaTarih(T[gecen[0]].tarih) +
           " · son: " + kisaTarih(T[gecen[gecen.length - 1]].tarih) + " · son toplantıda " + say[say.length - 1] + " kez.";
         const x = T.map(t => t.tarih);
-        draw("chTakip", [
+        sirayla("chTakip", () => draw("chTakip", [
           { type: "bar", x: x, y: say, name: "Geçiş sayısı", marker: { color: T.map(t => t.id === S.t ? C.amber : C.kesin) }, customdata: T.map(t => t.id),
             text: T.map(t => uzunTarih(t.tarih) + (t.karar ? "<br>" + t.karar : "")), hovertemplate: "%{text}<br><b>%{y} kez</b><extra></extra>" },
           { type: "scatter", mode: "lines", x: x, y: T.map(t => t.faiz ? t.faiz[1] : null), name: "Politika faizi (sağ)", yaxis: "y2", line: { color: C.toplam, width: 1.8, shape: "hv" },
@@ -414,7 +414,7 @@
           .then(gd => {
             gd.removeAllListeners && gd.removeAllListeners("plotly_click");
             gd.on("plotly_click", e => { const p = e.points && e.points.find(p => p.customdata); if (p) { S.t = p.customdata; S.k = ""; ciz(); takipCiz(); el("secSecim").scrollIntoView({ block: "start" }); } });
-          });
+          }));
       }
       let ifadeZ = null;
       el("ifade").oninput = () => { clearTimeout(ifadeZ); ifadeZ = setTimeout(() => { S.ifade = el("ifade").value; hashYaz(); takipCiz(); }, 350); };

@@ -689,8 +689,13 @@ def _hazine_tarih(col):
     bir kısmı Excel seri numarası (float). İkisini de çözer."""
     s_metin = pd.to_datetime(col.where(col.map(lambda x: isinstance(x, str))),
                              format="%d.%m.%Y", errors="coerce")
-    s_seri = pd.to_datetime(pd.to_numeric(col, errors="coerce"),
-                            unit="D", origin="1899-12-30", errors="coerce")
+    # Seri numarası yolu yalnız gerçekten sayı olan hücrelere uygulanır: boş (NaN) hücreler dönüştürülürken pandas ara sıra
+    # "overflow encountered in multiply" veriyordu (hazine paketinin aralıklı düşmesinin nedeni).
+    sayi = pd.to_numeric(col, errors="coerce")
+    gecerli = sayi.notna() & sayi.between(1, 200000)
+    s_seri = pd.Series(pd.NaT, index=col.index, dtype="datetime64[ns]")
+    if gecerli.any():
+        s_seri.loc[gecerli] = pd.to_datetime(sayi[gecerli].astype("float64"), unit="D", origin="1899-12-30")
     return s_metin.fillna(s_seri)
 
 
@@ -1222,6 +1227,61 @@ def build_duzenleme():
     })
 
 
+def build_tahvil():
+    """site/data/tahvil.json — Tahvil Hesaplama sayfasının (hesap-tahvil.html) "dolaşımdaki DİBS'ten seç" listesi.
+
+    Hazine ihale dosyasından vadesi gelmemiş TL cinsi sabit kuponlu ve kuponsuz senetler: ISIN, itfa, dönemsel kupon oranı,
+    kupon dönemi ve son ihalesindeki ortalama bileşik faiz (getiri alanına öneri olarak yazılır). DİBS kuponları takvim
+    ayına göre değil sabit gün aralığıyla (6 ay = 182 gün, 3 ay = 91 gün) ödenir; sayfa kupon tarihlerini itfadan geriye
+    bu aralıkla sayar. Ayrıca sayfanın varsayılanları için güncel TLREF, USD/TRY ve USD mevduat faizi eklenir."""
+    fp, df = _hazine_yukle()
+    G = "Genel Bilgiler / "
+    df = df.copy()
+    df["_itfa"] = _hazine_tarih(df[G + "İtfa Tarihi"])
+    bugun = pd.Timestamp(datetime.now().date())
+    tur = df[G + "Senet Türü"].astype(str)
+    df["_tur"] = np.where(tur.str.contains("Sabit Faizli Kuponlu"), "kuponlu", np.where(tur.str.contains("Kuponsuz"), "kuponsuz", ""))
+    d = df[(df["_tur"] != "") & (df["_itfa"] > bugun)].sort_values(G + "Valör Tarihi")
+    sayi = lambda v: None if pd.isna(pd.to_numeric(v, errors="coerce")) else float(pd.to_numeric(v, errors="coerce"))
+    kiymetler = []
+    for isin, g in d.groupby(G + "ISIN Kodu"):
+        L = g.iloc[-1]
+        donem = str(L[G + "Kupon Dönemi"]).strip().lower()
+        gun = 91 if donem.startswith("3") else 182
+        kupon = sayi(L[G + "Kupon Oranı (%)"]) if L["_tur"] == "kuponlu" else 0.0
+        if L["_tur"] == "kuponlu" and (kupon is None or kupon <= 0):
+            continue
+        kiymetler.append({
+            "isin": str(isin), "tur": L["_tur"], "itfa": L["_itfa"].strftime("%Y-%m-%d"),
+            "ihrac": g.iloc[0][G + "Valör Tarihi"].strftime("%Y-%m-%d"),
+            "kupon": round(kupon, 4), "donem_gun": gun if L["_tur"] == "kuponlu" else 0,
+            "son_ihale": L[G + "Valör Tarihi"].strftime("%Y-%m-%d"),
+            "son_bilesik": sayi(L["Kabul Edilen Faiz (%) / Ort. Yıllık Bileşik"]),
+            "son_fiyat": sayi(L["Fiyat / İhraç Birim Fiyatı (Ort.)"]),
+        })
+    kiymetler.sort(key=lambda k: (k["itfa"], k["isin"]))
+    if not kiymetler:
+        raise RuntimeError("dolaşımda sabit kuponlu/kuponsuz senet bulunamadı")
+    ek = {}
+    try:   # sayfadaki varsayılanlar: fonlama maliyeti için TLREF, başabaş kur için USD/TRY ve USD mevduat faizi
+        f = json.loads((DATA / "tcmb_faiz.json").read_text(encoding="utf-8"))["son"]
+        ek["tlref"] = {"deger": round(float(f["tlref"]), 2), "tarih": f.get("tlref_tarih", "")}
+    except Exception:
+        pass
+    try:
+        p = next(r for r in json.loads((DATA / "piyasa.json").read_text(encoding="utf-8"))["satirlar"] if r["ad"] == "USD/TRY")
+        ek["usdtry"] = {"deger": float(p["deger"]), "tarih": p.get("zaman", "")}
+    except Exception:
+        pass
+    try:
+        m = json.loads((DATA / "mevduat.json").read_text(encoding="utf-8"))["seri"]
+        son = next((v, t) for v, t in zip(reversed(m["toplam_usd"]), reversed(m["tarih"])) if v is not None)
+        ek["usd_faiz"] = {"deger": round(float(son[0]), 2), "tarih": son[1]}
+    except Exception:
+        pass
+    dump("tahvil.json", {"updated": mtime(fp), "kiymetler": kiymetler, **ek})
+
+
 # ── Grafik Atölyesi (atolye.html) ─────────────────────────────────────────────────────────────────────────────────────
 # Sayfa, sitedeki zaman serilerinden seçilenleri tek grafikte üst üste koyar. Veriyi KOPYALAMAZ: aşağıdaki katalog her
 # serinin hangi veri dosyasında, hangi yolda durduğunu söyler; sayfa o dosyayı okur. Yeni seri = bir satır.
@@ -1731,7 +1791,7 @@ def build_sitemap():
     sayfalar = ["", "gundem.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html",
-                "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html"]
+                "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
     bugun = datetime.now().strftime("%Y-%m-%d")
     satirlar = ['<?xml version="1.0" encoding="UTF-8"?>',
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -1782,6 +1842,7 @@ def main():
                      ("mevduat", build_mevduat), ("cari", build_cari),
                      ("bddk", build_bddk), ("hazine", build_hazine),
                      ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz),
+                     ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
                      ("atolye", build_atolye)]:        # en sonda: öbür paketlerin yazdığı dosyaları okur
         try:
             fn()
