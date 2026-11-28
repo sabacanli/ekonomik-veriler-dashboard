@@ -100,6 +100,12 @@ jobs:
           DUZENLEME_MODEL: ${{ vars.DUZENLEME_MODEL || 'claude-opus-5-5' }}
         run: timeout 900 python duzenleme/guncelle.py
 
+      # PPK karar metinleri (ppk-metin.html): yeni faiz kararı duyurusunun PDF'inden paragrafları çıkarır. Yapay zekâ
+      # kullanmaz, ücretsizdir. Önceki adımın taradığı dizine bakar; düşse de diğer veriler yayımlanır.
+      - name: PPK karar metinlerini güncelle
+        continue-on-error: true
+        run: timeout 300 python duzenleme/ppk_metin.py
+
       - name: Site veri paketlerini üret
         run: python site_export.py
 

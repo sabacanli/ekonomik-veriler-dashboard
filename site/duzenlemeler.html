@@ -149,7 +149,7 @@
       Yatırım tavsiyesi değildir.</footer>
   </main>
 
-  <script src="assets/app.js?v=38"></script>
+  <script src="assets/app.js?v=39"></script>
   <script>
     (async () => {
       const D = await getJSON("data/duzenleme.json");
@@ -294,6 +294,7 @@
           "<ul>" + (o.detay || []).map(d => "<li>" + vurgula(d) + "</li>").join("") + "</ul>" +
           '<div class="zc-alt">' + (o.yururluk ? "<span>Yürürlük: <b>" + trTarih(o.yururluk) + "</b></span>" : "") +
           (o.kaynak || []).map(k => '<a href="' + guvenliLink(k.url) + '" target="_blank" rel="noopener">' + esc(k.ad) + " ↗</a>").join("") +
+          (o.kurum === "TCMB" && /^(Politika faizi|PPK ara toplantısı)/.test(o.baslik) ? '<a href="ppk-metin.html#t=' + encodeURIComponent(o.id.replace(/-[a-z]$/, "")) + '">Karar metnini öncekiyle karşılaştır</a>' : "") +
           '<button type="button" data-kopya="' + esc(o.id) + '">Bağlantıyı kopyala</button>' +
           (o.otomatik ? '<span title="Bu kayıt duyuru yayımlanınca otomatik hazırlandı; sayıları kaynak metinle otomatik karşılaştırıldı">otomatik özet</span>' : "") +
           "</div></div>";

@@ -23,6 +23,7 @@ const NAV = [
   { href: "dth.html", label: "Yabancı Para Hareketi" },
   { href: "enflasyon.html", label: "TÜFE Enflasyon" },
   { href: "tcmb-faiz.html", label: "Para Politikası & Beklentiler" },
+  { href: "ppk-metin.html", label: "PPK Metin Karşılaştırma" },
   { href: "net-rezerv.html", label: "TCMB Rezervleri" },
   { href: "cari.html", label: "Cari Denge" },
   { href: "kredi.html", label: "Kredi Faizleri" },

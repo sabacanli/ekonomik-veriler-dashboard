@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPK Karar Metni Karşılaştırma — Ne Değişti? | Ekordion</title>
+  <meta name="description" content="TCMB Para Politikası Kurulu faiz kararı metinlerini bir önceki toplantıyla karşılaştırın: eklenen, çıkarılan ve değişen ifadeler renkle gösterilir. 2021'den bugüne tüm kararlar; bir ifadenin metinlerde ne zaman geçtiğini izleyin.">
+  <link rel="canonical" href="https://ekordion.com.tr/ppk-metin.html">
+  <meta property="og:title" content="PPK Karar Metni Karşılaştırma — Ne Değişti? | Ekordion">
+  <meta property="og:description" content="Para Politikası Kurulu karar metinlerinde toplantıdan toplantıya değişen ifadeler: eklenenler, çıkarılanlar ve yeniden yazılan cümleler.">
+  <meta property="og:url" content="https://ekordion.com.tr/ppk-metin.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=33">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    :root { --ek-zemin: #DDF3E4; --ek-yazi: #14532D; --cik-zemin: #FBE3E4; --cik-yazi: #8B1A1A; }
+    html[data-theme="koyu"] { --ek-zemin: #133A26; --ek-yazi: #8BE5B0; --cik-zemin: #4A1C1F; --cik-yazi: #FFA3A8; }
+    .pm-sec { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+    .pm-sec .lbl { color: var(--muted); font-size: 12.5px; }
+    .pm-sec select.sel { margin: 0; width: 100%; max-width: 620px; }
+    .pm-gez { display: flex; gap: 8px; align-items: center; min-width: 0; }
+    .pm-gez .btn { flex: none; padding: 8px 12px; }
+    .pm-gez .btn:disabled { opacity: .4; cursor: default; }
+    .pm-ayar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; }
+    .pm-ayar .range { margin: 0; }
+    .pm-ayar .check { margin: 0; }
+    .pm-kunye { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0 14px; }
+    .pm-kunye > div { border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; min-width: 0; }
+    .pm-kunye .k { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; }
+    .pm-kunye .t { font-size: 16px; font-weight: 700; margin: 2px 0 3px; }
+    .pm-kunye .o { font-size: 13.5px; line-height: 1.5; }
+    .pm-kunye .b { font-size: 12.5px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .pm-kunye .b a { color: var(--blue); text-decoration: none; font-weight: 600; } .pm-kunye .b a:hover { text-decoration: underline; }
+    .pm-sayac { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; font-size: 13px; }
+    .pm-sayac span { border: 1px solid var(--border); border-radius: 14px; padding: 3px 11px; }
+    .pm-sayac .e { background: var(--ek-zemin); color: var(--ek-yazi); border-color: transparent; font-weight: 600; }
+    .pm-sayac .c { background: var(--cik-zemin); color: var(--cik-yazi); border-color: transparent; font-weight: 600; }
+    .pm-uye { font-size: 13.5px; line-height: 1.6; margin: 0 0 14px; color: var(--muted); }
+    .pm-uye b { color: var(--text); font-weight: 600; }
+    .pm-metin { font-size: 15.5px; line-height: 1.8; max-width: 920px; }
+    .pm-metin p { margin: 0 0 14px; }
+    .pm-metin ins, .pm-uye ins { background: var(--ek-zemin); color: var(--ek-yazi); text-decoration: none; border-radius: 3px; padding: 1px 2px; }
+    .pm-metin del, .pm-uye del { background: var(--cik-zemin); color: var(--cik-yazi); text-decoration: line-through; text-decoration-thickness: 1px; border-radius: 3px; padding: 1px 2px; }
+    .pm-metin .ay { color: var(--muted); }
+    .pm-metin.yalniz .ay, .pm-metin.yalniz .bos { display: none; }
+    .pm-yan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; max-width: none; }
+    .pm-yan .bas { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding-bottom: 8px;
+                   border-bottom: 2px solid var(--text); margin-bottom: 6px; }
+    .pm-yan .h { padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .pm-yan .h.pb { padding-top: 16px; }
+    .pm-yan .h.yok { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--panel2) 6px 12px); border-radius: 4px; min-height: 22px; }
+    .pm-yan.yalniz .h.ay { display: none; }
+    .pm-not { color: var(--muted); font-size: 13.5px; padding: 6px 0 2px; }
+    .pm-takip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .pm-takip input { max-width: 300px; font-family: inherit; }
+    .pm-takip-ozet { font-size: 13.5px; margin: 4px 0 2px; }
+    @media (max-width: 820px) {
+      .pm-kunye { grid-template-columns: 1fr; }
+      .pm-sec { grid-template-columns: 1fr; gap: 4px; }
+      .pm-sec .lbl { margin-top: 6px; }
+      .pm-metin { font-size: 15px; }
+      #gorunum { display: none; }                     /* dar ekranda yan yana sığmaz: hep "değişiklikler işaretli" görünüm */
+    }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">PPK Karar Metni: Ne Değişti?</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 Para Politikası Kurulu'nun 21.01.2021 tarihinden bugüne 64 faiz kararı metni; her biri bir önceki toplantıyla karşılaştırılır, değişen ifadeler renkle gösterilir. Son toplantı 22.10.2026: Politika faizi %37'den %36'ya indirildi.</div>
+
+    <section class="chart-card" id="secSecim">
+      <div class="pm-sec">
+        <div class="lbl">Toplantı</div>
+        <div class="pm-gez">
+          <button class="btn" id="bOnce" title="Bir önceki toplantı" aria-label="Bir önceki toplantı">◀</button>
+          <select class="sel" id="selT" aria-label="Toplantı"></select>
+          <button class="btn" id="bSonra" title="Bir sonraki toplantı" aria-label="Bir sonraki toplantı">▶</button>
+        </div>
+        <div class="lbl">Karşılaştırılan</div>
+        <div><select class="sel" id="selK" aria-label="Karşılaştırılan toplantı"></select></div>
+      </div>
+      <div class="pm-ayar">
+        <div class="range" id="gorunum"></div>
+        <label class="check"><input type="checkbox" id="yalniz"> Yalnız değişen cümleleri göster</label>
+        <button class="btn" id="bKopya">📋 Değişiklik özetini kopyala</button>
+        <button class="btn" id="bBag">🔗 Bağlantıyı kopyala</button>
+      </div>
+    </section>
+
+    <section class="chart-card" id="secMetin">
+      <div class="pm-kunye" id="kunye"></div>
+      <div class="pm-sayac" id="sayac"></div>
+      <div class="pm-uye" id="uye"></div>
+      <div id="metin"></div>
+    </section>
+
+    <section class="chart-card" id="secTakip">
+      <h3>İfade Takibi</h3>
+      <p class="cap">Bir sözcük ya da ifadenin karar metinlerinde toplantı toplantı kaç kez geçtiğini gösterir; çizgi politika faizidir. Sütuna tıklayınca o toplantı açılır.</p>
+      <div class="pm-takip">
+        <input class="inp" id="ifade" type="search" maxlength="60" placeholder="ör. ihtiyatlı, makroihtiyati, sıkı" aria-label="İzlenecek ifade">
+        <div class="chips" id="ifadeHazir" style="margin:0"></div>
+      </div>
+      <div class="pm-takip-ozet" id="takipOzet"></div>
+      <div id="chTakip"></div>
+    </section>
+
+    <footer>Metinler TCMB'nin “Faiz Oranlarına İlişkin Basın Duyurusu” belgelerinden alınmıştır (kaynak: Türkiye Cumhuriyet Merkez Bankası,
+      tcmb.gov.tr). Resmî ve bağlayıcı olan TCMB'nin yayımladığı metindir; her toplantının yanında resmî metne bağlantı vardır.
+      Karşılaştırma otomatik yapılır: cümleler birbirine benzerliklerine göre eşlenir, eşlenen cümlelerde değişen sözcükler işaretlenir;
+      yeri değişen bir cümle “çıkarıldı” ve “eklendi” olarak görünebilir. Tek satırlık karar özetleri
+      <a href="duzenlemeler.html">Düzenleme Çizelgesi</a>'nden gelir. Yatırım tavsiyesi değildir.</footer>
+  </main>
+
+  <script src="assets/app.js?v=39"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/ppk_metin.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const T = D.toplantilar;                       // eskiden yeniye
+      const SIRA = {}; T.forEach((t, i) => { SIRA[t.id] = i; });
+      const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const ESIK = 0.5;                              // iki cümle bu benzerliğin üstündeyse "aynı cümlenin değişmiş hâli" sayılır
+      const el = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const uzunTarih = iso => +iso.slice(8, 10) + " " + AYLAR[+iso.slice(5, 7) - 1] + " " + iso.slice(0, 4);
+      const kisaTarih = iso => iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+      const sade = s => String(s).toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/[’'`]/g, "'");
+      const yuzde = v => "%" + trNum(v, v % 1 ? 1 : 0);
+
+      /* ── Metni cümlelere ve sözcüklere ayırma ── */
+      const KELIME = /[\p{L}\p{N}]+(?:[.,][\p{N}]+)*(?:[’'`][\p{L}]+)?|[^\s\p{L}\p{N}]/gu;
+      function parcala(s) {                          // → [{t: parça, o: önündeki boşluk, k: karşılaştırma anahtarı, w: sözcük mü}]
+        const out = []; let m, son = 0;
+        KELIME.lastIndex = 0;
+        while ((m = KELIME.exec(s))) {
+          out.push({ t: m[0], o: s.slice(son, m.index), k: m[0].replace(/[’'`]/g, "'"), w: /[\p{L}\p{N}]/u.test(m[0]) });
+          son = m.index + m[0].length;
+        }
+        return out;
+      }
+      function cumleler(par) {
+        const out = [], re = /[.!?…]+[”"’')\]]*\s+(?=[A-ZÇĞİÖŞÜ“"(\d])/g; let m, bas = 0;
+        while ((m = re.exec(par))) { out.push(par.slice(bas, m.index + m[0].length).trim()); bas = m.index + m[0].length; }
+        const son = par.slice(bas).trim();
+        if (son) out.push(son);
+        return out;
+      }
+      const HAZIR = {};                              // toplantı kimliği → cümle listesi (bir kez hesaplanır)
+      function hazirla(t) {
+        if (HAZIR[t.id]) return HAZIR[t.id];
+        const liste = [];
+        t.paragraflar.forEach((par, p) => cumleler(par).forEach((m, i) => {
+          const tok = parcala(m), torba = new Map(); let n = 0;
+          tok.forEach(x => { if (x.w) { const k = x.k.toLocaleLowerCase("tr"); torba.set(k, (torba.get(k) || 0) + 1); n++; } });
+          liste.push({ m: m, p: p, i: i, tok: tok, torba: torba, n: n });
+        }));
+        return (HAZIR[t.id] = liste);
+      }
+      function benzerlik(a, b) {                     // ortak sözcük oranı (Dice), 0–1
+        let ortak = 0;
+        a.torba.forEach((n, k) => { ortak += Math.min(n, b.torba.get(k) || 0); });
+        return a.n + b.n ? (2 * ortak) / (a.n + b.n) : 0;
+      }
+
+      /* Cümle hizalama: sırayı koruyarak toplam benzerliği en yüksek eşleştirme (dinamik programlama) */
+      function hizala(A, B) {
+        const n = A.length, m = B.length, S = [], dp = [];
+        for (let i = 0; i < n; i++) { S.push([]); for (let j = 0; j < m; j++) S[i].push(A[i].m === B[j].m ? 1.001 : benzerlik(A[i], B[j])); }
+        for (let i = 0; i <= n; i++) dp.push(new Float64Array(m + 1));
+        for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+          let v = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          const s = S[i - 1][j - 1];
+          if (s >= ESIK && dp[i - 1][j - 1] + s > v) v = dp[i - 1][j - 1] + s;
+          dp[i][j] = v;
+        }
+        const out = []; let i = n, j = m;
+        while (i > 0 || j > 0) {
+          const s = i > 0 && j > 0 ? S[i - 1][j - 1] : -1;
+          if (s >= ESIK && Math.abs(dp[i][j] - (dp[i - 1][j - 1] + s)) < 1e-9 && dp[i][j] > Math.max(dp[i - 1][j], dp[i][j - 1]) - 1e-9) {
+            out.push({ a: A[i - 1], b: B[j - 1], ayni: A[i - 1].m === B[j - 1].m }); i--; j--;
+          } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) { out.push({ a: null, b: B[j - 1] }); j--; }
+          else { out.push({ a: A[i - 1], b: null }); i--; }
+        }
+        out.reverse();
+        // Eşleşmeyen ardışık cümleler: önce çıkarılanlar, sonra eklenenler (okuma sırası)
+        for (let k = 0; k < out.length;) {
+          if (out[k].a && out[k].b) { k++; continue; }
+          let u = k; while (u < out.length && !(out[u].a && out[u].b)) u++;
+          const parca = out.slice(k, u);
+          out.splice.apply(out, [k, u - k].concat(parca.filter(x => x.a), parca.filter(x => x.b)));
+          k = u;
+        }
+        return out;
+      }
+
+      /* Sözcük farkı (en uzun ortak alt dizi). Dönen: [{tip: "=", a: [...], b: [...]} | {tip: "~", a: [...], b: [...]}] */
+      function kelimeFark(A, B) {
+        const n = A.length, m = B.length, dp = [];
+        for (let i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+        for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+          dp[i][j] = A[i].k === B[j].k ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        const ops = []; let i = 0, j = 0;
+        while (i < n && j < m) {
+          if (A[i].k === B[j].k) { ops.push(["=", A[i++], B[j++]]); }
+          else if (dp[i + 1][j] >= dp[i][j + 1]) ops.push(["-", A[i++], null]);
+          else ops.push(["+", null, B[j++]]);
+        }
+        while (i < n) ops.push(["-", A[i++], null]);
+        while (j < m) ops.push(["+", null, B[j++]]);
+        // koşular
+        let kosu = [];
+        ops.forEach(o => {
+          const tip = o[0] === "=" ? "=" : "~", son = kosu[kosu.length - 1];
+          const k = son && son.tip === tip ? son : (kosu.push({ tip: tip, a: [], b: [] }), kosu[kosu.length - 1]);
+          if (o[1]) k.a.push(o[1]);
+          if (o[2]) k.b.push(o[2]);
+        });
+        // İki değişikliğin arasında kalan tek kısa ortak sözcük (ve, bir, noktalama…) değişikliğe katılır: parça parça işaret okunmaz
+        for (let k = 1; k < kosu.length - 1; k++) {
+          const x = kosu[k];
+          if (x.tip === "=" && kosu[k - 1].tip === "~" && kosu[k + 1].tip === "~" && x.a.filter(t => t.w).length <= 1 && x.a.every(t => t.t.length <= 3)) x.tip = "~";
+        }
+        const birlesik = [];
+        kosu.forEach(x => {
+          const son = birlesik[birlesik.length - 1];
+          if (son && son.tip === x.tip) { son.a = son.a.concat(x.a); son.b = son.b.concat(x.b); } else birlesik.push({ tip: x.tip, a: x.a.slice(), b: x.b.slice() });
+        });
+        return birlesik;
+      }
+
+      const yaz = toks => toks.map(t => t.o + esc(t.t)).join("");
+      function sar(toks, etiket) {                   // baştaki boşluk işaretin dışında kalır
+        if (!toks.length) return "";
+        return toks[0].o + "<" + etiket + ">" + esc(toks[0].t) + yaz(toks.slice(1)) + "</" + etiket + ">";
+      }
+      // yan: "tek" (eski+yeni iç içe), "sol" (eski metin, çıkarılanlar işaretli), "sag" (yeni metin, eklenenler işaretli)
+      function cumleHtml(x, yan) {
+        if (x.a && x.b) {
+          if (x.ayni) return yaz(yan === "sol" ? x.a.tok : x.b.tok);
+          return (x.fark || (x.fark = kelimeFark(x.a.tok, x.b.tok))).map(k => {
+            if (k.tip === "=") return yaz(yan === "sol" ? k.a : k.b);
+            if (yan === "sol") return sar(k.a, "del");
+            if (yan === "sag") return sar(k.b, "ins");
+            return sar(k.a, "del") + sar(k.b, "ins");
+          }).join("");
+        }
+        return x.a ? "<del>" + yaz(x.a.tok).trim() + "</del>" : "<ins>" + yaz(x.b.tok).trim() + "</ins>";
+      }
+
+      /* ── Durum ── */
+      const VARS_IFADE = "ihtiyatlı";
+      const S = { t: T[T.length - 1].id, k: "", g: "tek", d: false, ifade: VARS_IFADE };
+      function oncekiOlagan(i) {                     // ara toplantılar varsayılan karşılaştırmada atlanır (ara toplantının kendisi hariç)
+        for (let j = i - 1; j >= 0; j--) if (!T[j].ara || T[i].ara) return T[j];
+        return null;
+      }
+      function hashOku() {
+        const q = {};
+        location.hash.replace(/^#/, "").split("&").forEach(p => { const i = p.indexOf("="); if (i > 0) q[p.slice(0, i)] = p.slice(i + 1); });
+        if (q.t && SIRA[q.t] !== undefined) S.t = q.t;
+        S.k = q.k && SIRA[q.k] !== undefined && q.k !== S.t ? q.k : "";
+        S.g = q.g === "yan" ? "yan" : "tek";
+        S.d = q.d === "1";
+        try { S.ifade = q.i ? decodeURIComponent(q.i).slice(0, 60) : VARS_IFADE; } catch (e) { S.ifade = VARS_IFADE; }
+      }
+      function hashYaz() {
+        const q = ["t=" + S.t];
+        if (S.k) q.push("k=" + S.k);
+        if (S.g === "yan") q.push("g=yan");
+        if (S.d) q.push("d=1");
+        if (S.ifade && S.ifade !== VARS_IFADE) q.push("i=" + encodeURIComponent(S.ifade));
+        const h = q.join("&");
+        if (location.hash.replace(/^#/, "") !== h) history.replaceState(null, "", "#" + h);
+      }
+
+      const etiket = t => uzunTarih(t.tarih) + (t.ara ? " (ara toplantı)" : "") + (t.karar ? " — " + t.karar : "");
+      el("selT").innerHTML = T.slice().reverse().map(t => '<option value="' + t.id + '">' + esc(etiket(t)) + "</option>").join("");
+      function kunyeKutu(t, ust) {
+        const f = t.faiz ? (t.faiz[0] === t.faiz[1] ? "Politika faizi " + yuzde(t.faiz[1]) + " (değişmedi)" : "Politika faizi " + yuzde(t.faiz[0]) + " → <b>" + yuzde(t.faiz[1]) + "</b>") : "";
+        return '<div><div class="k">' + ust + '</div><div class="t">' + uzunTarih(t.tarih) + (t.ara ? " · ara toplantı" : "") + '</div><div class="o">' +
+          (t.karar ? esc(t.karar) : f) + (t.karar && f && !/^Politika faizi/.test(t.karar) ? "<br><span style=\"color:var(--muted)\">" + f + "</span>" : "") + '</div><div class="b">' +
+          (t.url ? '<a href="' + esc(t.url) + '" target="_blank" rel="noopener">Resmî metin (TCMB) ↗</a>' : "") +
+          (t.pdf ? '<a href="' + esc(t.pdf) + '" target="_blank" rel="noopener">PDF ↗</a>' : "") +
+          (t.olay ? '<a href="duzenlemeler.html#' + encodeURIComponent(t.olay) + '">Çizelgede aç</a>' : "") + "</div></div>";
+      }
+
+      let SON = null;                                // son karşılaştırma (özet kopyalama için)
+      function ciz() {
+        hashYaz();
+        const i = SIRA[S.t], t = T[i], oto = oncekiOlagan(i), k = S.k ? T[SIRA[S.k]] : oto;
+        el("selT").value = S.t;
+        el("bOnce").disabled = i === 0; el("bSonra").disabled = i === T.length - 1;
+        el("selK").innerHTML = '<option value="">' + (oto ? "Bir önceki toplantı — " + esc(uzunTarih(oto.tarih)) : "Önceki toplantı yok") + "</option>" +
+          T.slice().reverse().filter(x => x.id !== S.t).map(x => '<option value="' + x.id + '">' + esc(etiket(x)) + "</option>").join("");
+        el("selK").value = S.k;
+        el("yalniz").checked = S.d;
+        el("gorunum").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.k === S.g));
+        el("kunye").innerHTML = kunyeKutu(t, "Seçilen toplantı") + (k ? kunyeKutu(k, "Karşılaştırılan") : "");
+        if (!k) {
+          SON = null;
+          el("sayac").innerHTML = ""; el("uye").innerHTML = t.uyeler ? "<b>Toplantıya katılan üyeler:</b> " + esc(t.uyeler) : "";
+          el("metin").className = "pm-metin";
+          el("metin").innerHTML = '<div class="pm-not">Kayıtlardaki ilk toplantı; karşılaştırılacak daha eski bir metin yok.</div>' + t.paragraflar.map(p => "<p>" + esc(p) + "</p>").join("");
+          return;
+        }
+        const H = hizala(hazirla(k), hazirla(t));
+        const say = { ayni: 0, deg: 0, ek: 0, cik: 0 };
+        H.forEach(x => { if (x.a && x.b) say[x.ayni ? "ayni" : "deg"]++; else say[x.a ? "cik" : "ek"]++; });
+        SON = { t: t, k: k, H: H, say: say };
+        el("sayac").innerHTML = (say.deg + say.ek + say.cik === 0 ? "<span>Metin birebir aynı</span>" :
+          "<span><b>" + say.deg + "</b> cümle değişti</span><span class=\"e\">" + say.ek + " cümle eklendi</span><span class=\"c\">" + say.cik + " cümle çıkarıldı</span>") +
+          "<span>" + say.ayni + " cümle aynı kaldı</span>";
+        // Üyeler: ad listesi karşılaştırması
+        const adlar = s => s.split(",").map(x => x.trim()).filter(Boolean), yalin = s => sade(s.replace(/\(.*?\)/g, "")).trim();
+        const eski = adlar(k.uyeler), yeni = adlar(t.uyeler), eskiK = new Set(eski.map(yalin)), yeniK = new Set(yeni.map(yalin));
+        el("uye").innerHTML = !yeni.length ? "" : "<b>Toplantıya katılan üyeler:</b> " +
+          yeni.map(a => eskiK.has(yalin(a)) || !eski.length ? esc(a) : "<ins>" + esc(a) + "</ins>").concat(eski.filter(a => !yeniK.has(yalin(a))).map(a => "<del>" + esc(a) + "</del>")).join(", ");
+
+        if (S.g === "yan" && window.innerWidth > 820) {
+          let html = '<div class="bas sol">' + uzunTarih(k.tarih) + '</div><div class="bas">' + uzunTarih(t.tarih) + "</div>";
+          H.forEach(x => {
+            const sinif = (x.a && x.b && x.ayni ? " ay" : "") + ((x.b ? x.b.i === 0 : x.a.i === 0) ? " pb" : "");
+            html += '<div class="h sol' + sinif + (x.a ? "" : " yok") + '">' + (x.a ? cumleHtml(x, "sol") : "") + '</div><div class="h' + sinif + (x.b ? "" : " yok") + '">' +
+              (x.b ? cumleHtml(x, "sag") : "") + "</div>";
+          });
+          el("metin").className = "pm-metin pm-yan" + (S.d ? " yalniz" : "");
+          el("metin").innerHTML = html;
+        } else {
+          let html = "", acik = null, degisti = false, parca = "";
+          const kapat = () => { if (acik !== null) html += '<p' + (degisti ? "" : ' class="bos"') + ">" + parca.trim() + "</p>"; parca = ""; degisti = false; };
+          H.forEach((x, n) => {
+            const once = H[n - 1];
+            const anahtar = x.b ? "n" + x.b.p : (once && once.a && once.a.p === x.a.p ? acik : "o" + x.a.p + "-" + n);
+            if (anahtar !== acik) { kapat(); acik = anahtar; }
+            const ayni = x.a && x.b && x.ayni;
+            if (!ayni) degisti = true;
+            parca += (ayni ? '<span class="ay">' + cumleHtml(x, "tek") + "</span>" : cumleHtml(x, "tek")) + " ";
+          });
+          kapat();
+          el("metin").className = "pm-metin" + (S.d ? " yalniz" : "");
+          el("metin").innerHTML = html + (S.d && say.deg + say.ek + say.cik === 0 ? '<div class="pm-not">Bu iki metin arasında fark yok.</div>' : "");
+        }
+      }
+
+      /* ── Olaylar ── */
+      el("gorunum").innerHTML = '<button type="button" data-k="tek">Değişiklikler işaretli</button><button type="button" data-k="yan">Yan yana</button>';
+      el("gorunum").onclick = e => { const b = e.target.closest("button"); if (b) { S.g = b.dataset.k; ciz(); } };
+      el("selT").onchange = () => { S.t = el("selT").value; S.k = ""; ciz(); };
+      el("selK").onchange = () => { S.k = el("selK").value; ciz(); };
+      el("yalniz").onchange = () => { S.d = el("yalniz").checked; ciz(); };
+      el("bOnce").onclick = () => { const i = SIRA[S.t]; if (i > 0) { S.t = T[i - 1].id; S.k = ""; ciz(); } };
+      el("bSonra").onclick = () => { const i = SIRA[S.t]; if (i < T.length - 1) { S.t = T[i + 1].id; S.k = ""; ciz(); } };
+      function gecici(b, metin) { const eski = b.dataset.eski || (b.dataset.eski = b.textContent); b.textContent = metin; setTimeout(() => { b.textContent = eski; }, 3000); }
+      el("bBag").onclick = async () => {
+        try { await navigator.clipboard.writeText(location.href); gecici(el("bBag"), "✓ Bağlantı kopyalandı"); } catch (e) { gecici(el("bBag"), "Kopyalanamadı — adres çubuğundan alın"); }
+      };
+      function ozetMetni() {
+        if (!SON) return "";
+        const s = ["PPK karar metni — " + uzunTarih(SON.t.tarih) + (SON.t.karar ? " (" + SON.t.karar + ")" : ""), "Karşılaştırılan: " + uzunTarih(SON.k.tarih), ""];
+        const grup = (bas, liste, yazici) => { if (liste.length) { s.push(bas); liste.forEach(x => s.push(yazici(x))); s.push(""); } };
+        grup("DEĞİŞEN CÜMLELER", SON.H.filter(x => x.a && x.b && !x.ayni), x => "• Önceki: " + x.a.m + "\n  Yeni:   " + x.b.m);
+        grup("EKLENEN CÜMLELER", SON.H.filter(x => !x.a), x => "• " + x.b.m);
+        grup("ÇIKARILAN CÜMLELER", SON.H.filter(x => !x.b), x => "• " + x.a.m);
+        if (s.length === 3) s.push("Metin birebir aynı.", "");
+        s.push("Kaynak: TCMB · ekordion.com.tr/ppk-metin.html#t=" + SON.t.id);
+        return s.join("\n");
+      }
+      el("bKopya").onclick = async () => {
+        if (!SON) { gecici(el("bKopya"), "Karşılaştırılacak metin yok"); return; }
+        try { await navigator.clipboard.writeText(ozetMetni()); gecici(el("bKopya"), "✓ Kopyalandı — yapıştırabilirsiniz"); } catch (e) { gecici(el("bKopya"), "Kopyalanamadı"); }
+      };
+
+      /* ── İfade takibi ── */
+      const TUM = T.map(t => sade(t.paragraflar.join(" ")));
+      const IFADELER = ["sıkı", "ihtiyatlı", "dezenflasyon", "enflasyon beklentileri", "makroihtiyati", "likidite", "talep", "jeopolitik"];
+      el("ifadeHazir").innerHTML = IFADELER.map(x => '<span class="chip" data-i="' + esc(x) + '">' + esc(x) + "</span>").join("");
+      function takipCiz() {
+        const q = sade(S.ifade.trim());
+        el("ifade").value = S.ifade;
+        el("ifadeHazir").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", sade(c.dataset.i) === q));
+        if (q.length < 2) { el("takipOzet").textContent = "En az iki harf yazın ya da hazır ifadelerden birini seçin."; Plotly.purge(el("chTakip")); el("chTakip").innerHTML = ""; return; }
+        const say = TUM.map(m => { let n = 0, i = -1; while ((i = m.indexOf(q, i + 1)) !== -1) n++; return n; });
+        const gecen = say.map((n, i) => (n ? i : -1)).filter(i => i >= 0);
+        el("takipOzet").innerHTML = !gecen.length ? "“" + esc(S.ifade) + "” hiçbir karar metninde geçmiyor." :
+          "“<b>" + esc(S.ifade) + "</b>” " + T.length + " toplantının <b>" + gecen.length + "</b>'" + (/[0569]$/.test(String(gecen.length)) ? "ı" : "i") + "nde geçiyor — ilk: " + kisaTarih(T[gecen[0]].tarih) +
+          " · son: " + kisaTarih(T[gecen[gecen.length - 1]].tarih) + " · son toplantıda " + say[say.length - 1] + " kez.";
+        const x = T.map(t => t.tarih);
+        draw("chTakip", [
+          { type: "bar", x: x, y: say, name: "Geçiş sayısı", marker: { color: T.map(t => t.id === S.t ? C.amber : C.kesin) }, customdata: T.map(t => t.id),
+            text: T.map(t => uzunTarih(t.tarih) + (t.karar ? "<br>" + t.karar : "")), hovertemplate: "%{text}<br><b>%{y} kez</b><extra></extra>" },
+          { type: "scatter", mode: "lines", x: x, y: T.map(t => t.faiz ? t.faiz[1] : null), name: "Politika faizi (sağ)", yaxis: "y2", line: { color: C.toplam, width: 1.8, shape: "hv" },
+            hovertemplate: "Politika faizi: %%{y:,.2f}<extra></extra>" },
+        ], { height: 340, bargap: 0.25, margin: { l: 44, r: 54, t: 26, b: 40 }, hovermode: "closest",
+             xaxis: { type: "date" }, yaxis: { title: { text: "kez", font: { size: 12 } }, rangemode: "tozero", dtick: Math.max(1, Math.ceil(Math.max.apply(null, say) / 6)) },
+             yaxis2: { overlaying: "y", side: "right", showgrid: false, zeroline: false, title: { text: "%", font: { size: 12 } }, rangemode: "tozero" } })
+          .then(gd => {
+            gd.removeAllListeners && gd.removeAllListeners("plotly_click");
+            gd.on("plotly_click", e => { const p = e.points && e.points.find(p => p.customdata); if (p) { S.t = p.customdata; S.k = ""; ciz(); takipCiz(); el("secSecim").scrollIntoView({ block: "start" }); } });
+          });
+      }
+      let ifadeZ = null;
+      el("ifade").oninput = () => { clearTimeout(ifadeZ); ifadeZ = setTimeout(() => { S.ifade = el("ifade").value; hashYaz(); takipCiz(); }, 350); };
+      el("ifadeHazir").onclick = e => { const c = e.target.closest(".chip"); if (c) { S.ifade = c.dataset.i; hashYaz(); takipCiz(); } };
+
+      window.ekordionPpk = { durum: S, ozet: ozetMetni, son: () => SON };   // sınama kancası
+      hashOku();
+      ciz(); takipCiz();
+      window.addEventListener("hashchange", () => { hashOku(); ciz(); takipCiz(); });
+      let boyutZ = null, sonDar = window.innerWidth <= 820;
+      window.addEventListener("resize", () => { clearTimeout(boyutZ); boyutZ = setTimeout(() => { const dar = window.innerWidth <= 820; if (dar !== sonDar) { sonDar = dar; ciz(); } }, 200); });
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>

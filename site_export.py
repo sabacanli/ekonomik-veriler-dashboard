@@ -1704,6 +1704,15 @@ def build_home():
     except Exception:
         pass
     try:
+        pm = json.loads((DATA / "ppk_metin.json").read_text(encoding="utf-8"))["toplantilar"]
+        son = pm[-1]
+        add("🗣️", "PPK Karar Metni: Ne Değişti?",
+            f"Para Politikası Kurulu'nun <b>{len(pm)} faiz kararı</b> metni; her biri bir önceki toplantıyla karşılaştırılır, eklenen "
+            f"ve çıkarılan ifadeler renkle gösterilir. Son toplantı <b>{son['tarih'][8:10]}.{son['tarih'][5:7]}.{son['tarih'][:4]}</b>"
+            + (f": {son['karar']}." if son.get("karar") else "."), "ppk-metin.html")
+    except Exception:
+        pass
+    try:
         n_seri = len(json.loads((DATA / "atolye.json").read_text(encoding="utf-8"))["seriler"])
         add("🧪", "Grafik Atölyesi",
             f"Sitedeki <b>{n_seri} seriyi</b> tek grafikte karşılaştırın: politika faizi, kredi ve mevduat faizleri, enflasyon, "
@@ -1719,7 +1728,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html"]
@@ -1745,7 +1754,7 @@ def ozet_gom():
             "mevduat.html": "mevduat.json", "butce.html": "butce.json",
             "nakit.html": "nakit.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
-            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json"}
+            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json"}
     for sayfa, js in esle.items():
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))

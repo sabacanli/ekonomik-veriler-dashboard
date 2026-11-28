@@ -443,6 +443,16 @@ def kontrol_duzenleme(n):
         ekle("uyari" if not durum else "bilgi", f"Düzenleme çizelgesinde {len(acik)} duyuru günlerdir işlenmedi",
              "; ".join(f"{k.get('tarih')} {k['kurum']} — {k['baslik'][:60]}" for k in acik[:3]) + (" …" if len(acik) > 3 else ""),
              "Veri Güncelleme koşusundaki 'Düzenleme çizelgesini güncelle' adımına bakılmalı.")
+    # PPK karar metinleri (ppk-metin.html, 29.11.2026): dizindeki faiz kararı duyurusu sayfanın verisine de girmiş olmalı
+    try:
+        pm = {t["id"] for t in json.loads(depodan("site/data/ppk_metin.json") or "{}").get("toplantilar", [])}
+        eksik = [k for k in dizin if k.get("kurum") == "TCMB" and (k.get("tarih") or "") <= ust and k["id"] not in pm and (k.get("baslik") or "").strip()
+                 in ("Faiz Oranlarına İlişkin Basın Duyurusu", "Para Politikası Kurulu Ara Toplantı Kararı")]
+        if pm and eksik:
+            ekle("uyari", f"PPK karar metni sayfasında {len(eksik)} toplantı eksik", ", ".join(k.get("tarih") or "?" for k in eksik[-3:]),
+                 "Veri Güncelleme koşusundaki 'PPK karar metinlerini güncelle' adımına bakılmalı.")
+    except Exception:
+        pass
     son = max((k.get("tarih") or "" for k in dizin), default="")
     if not durum and not bek and not acik:
         ekle("bilgi", f"Düzenleme çizelgesi güncel (dizindeki son duyuru {son[8:10]}.{son[5:7]}.{son[:4]})")
