@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piyasa Defteri — Günlük Kapanışlar | Ekordion</title>
+  <meta name="description" content="USD/TRY, EUR/TRY, BIST 100, TLREF, Türkiye 2-5-10 yıllık tahvil faizleri, ABD 10 yıllık, dolar endeksi, Brent ve altının günlük kapanışları tek tabloda; günlük, haftalık ve aylık değişimlerle. Excel'e indirilebilir.">
+  <link rel="canonical" href="https://ekordion.com.tr/piyasa-defteri.html">
+  <meta property="og:title" content="Piyasa Defteri — Günlük Kapanışlar | Ekordion">
+  <meta property="og:description" content="Kur, borsa, tahvil faizleri, altın ve petrolün günlük kapanışları tek tabloda; değişimlerle, Excel'e indirilebilir.">
+  <meta property="og:url" content="https://ekordion.com.tr/piyasa-defteri.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=33">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    .pd-ust { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 10px; }
+    .pd-ust .range { margin: 0; }
+    .pd-ust .btn { margin: 0; }
+    table.heat.pd-tablo { min-width: 980px; }
+    table.heat.pd-tablo th { white-space: normal; line-height: 1.25; vertical-align: bottom; text-transform: none; letter-spacing: 0; font-size: 12px; }
+    table.heat.pd-tablo th small { display: block; font-weight: 400; opacity: .8; }
+    table.heat.pd-tablo td, table.heat.pd-tablo th { padding: 6px 8px; }
+    table.heat.pd-tablo td.gun, table.heat.pd-tablo th.gun { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; white-space: nowrap;
+                                                             font-family: inherit; }
+    table.heat.pd-tablo thead th.gun { z-index: 3; }
+    table.heat.pd-tablo tr.sabah td { font-style: italic; color: var(--muted); }
+    table.heat.pd-tablo tr.hb td { border-top: 2px solid var(--border); }
+    .pd-art { color: var(--green); } .pd-az { color: var(--red); }
+    table.heat.pd-ozet { min-width: 760px; }
+    table.heat.pd-ozet td small { display: block; color: var(--muted); font-size: 11px; }
+    .pd-not { color: var(--muted); font-size: 12.5px; margin: 8px 0 2px; line-height: 1.55; }
+    .pd-not a { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Piyasa Defteri</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 29.09.2026 tarihinden bugüne 44 işlem gününün kapanışları, 11 gösterge. Son kapanış (27.11.2026): USD/TRY 50,7464 · BIST 100 10.977 · 2 yıllık tahvil faizi %38,48 · 10 yıllık tahvil faizi %34,97 · Altın (ons) 3.652,3.</div>
+    <div class="metrics" id="metrics"></div>
+
+    <section class="chart-card" id="secTablo">
+      <h3>Günlük Kapanışlar</h3>
+      <p class="cap" id="capTablo">Her satır bir işlem günü, en yeni üstte. Boş hücre: o piyasa o gün kapalıydı ya da değer henüz açıklanmadı.</p>
+      <div class="pd-ust">
+        <div class="range" id="donem"></div>
+        <div class="range" id="gorunum"></div>
+        <button class="btn" id="bCsv">📥 Excel'e indir</button>
+        <button class="btn" id="bKopya">📋 Tabloyu kopyala (Excel)</button>
+      </div>
+      <div class="table-wrap table-scroll"><table class="heat pd-tablo" id="tablo"></table></div>
+    </section>
+
+    <section class="chart-card" id="secOzet">
+      <h3>Değişim Özeti</h3>
+      <p class="cap">Son kapanışa göre — fiyatlarda yüzde, faizlerde baz puan (1 baz puan = %0,01). Haftalık: 5 işlem günü; aylık: 21 işlem günü önceye göre.</p>
+      <div class="table-wrap"><table class="heat pd-ozet" id="tOzet"></table></div>
+    </section>
+
+    <section class="chart-card" id="secGrafik">
+      <h3>Grafik</h3>
+      <p class="cap">Bir gösterge seçin. Birden çok seriyi üst üste koymak ya da öbür verilerle karşılaştırmak için <a id="atolyeBag" href="atolye.html">Grafik Atölyesi</a>'ni kullanın.</p>
+      <div class="chips" id="seriChips"></div>
+      <div id="chSeri"></div>
+    </section>
+
+    <footer><b>Nasıl tutulur?</b> Rakamlar her sabah bülten hazırlanırken çekilir ve günlük kapanış serisine çevrilir: sabah saatinde
+      bir önceki günü bitmiş göstergelerde (BIST 100 gibi) görülen değer o günün kapanışıdır; gece de işlem gören göstergelerde
+      (kur, altın, petrol, dolar endeksi) kapanış, ertesi sabahki değerden günlük değişim çıkarılarak bulunur. Bu yüzden bir günün
+      kapanışı deftere çoğunlukla ertesi sabah girer; o güne kadar tablonun üstünde “bugün (sabah)” satırı kesinleşmemiş değeri gösterir.
+      Defter 29 Eylül 2026'da başlar. Kaynak: TradingView (kur, BIST 100, tahvil faizleri, DXY, Brent, altın — gecikmeli veri);
+      TLREF: TCMB EVDS. Kapanış saatleri piyasaya göre değişir; kur ve emtiada gün New York kapanışıyla biter. Resmî kur için TCMB
+      döviz kurlarına bakınız. Yatırım tavsiyesi değildir.</footer>
+  </main>
+
+  <script src="assets/app.js?v=41"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/piyasa_defter.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const el = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const GUN_AD = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+      const trGun = iso => iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+      const gunAdi = iso => GUN_AD[new Date(iso + "T00:00:00Z").getUTCDay()];
+      const S = D.seriler, G = D.gunler, V = D.degerler, N = G.length;
+      const faizMi = s => s.tur === "faiz";
+      const deger = (s, v) => v === null || v === undefined ? "" : (s.birim === "%" ? "%" : "") + trNum(v, s.ondalik);
+      // i. gündeki değerin n işlem günü (o serinin dolu günleri) öncesine göre değişimi: fiyat → yüzde, faiz → baz puan
+      function onceki(s, i, n) {
+        const d = V[s.id]; let j = i, k = 0;
+        while (j > 0 && k < n) { j--; if (d[j] !== null && d[j] !== undefined) k++; }
+        return k === n ? j : -1;
+      }
+      function degisim(s, i, n) {
+        const d = V[s.id], j = onceki(s, i, n);
+        if (d[i] === null || d[i] === undefined || j < 0) return null;
+        return faizMi(s) ? (d[i] - d[j]) * 100 : (d[i] / d[j] - 1) * 100;
+      }
+      const degisimYaz = (s, v) => v === null ? "—" : faizMi(s) ? trNum(v, 0, true) + " bp" : (v >= 0 ? "+" : "-") + "%" + trNum(Math.abs(v), 2);
+      const yon = v => v === null || Math.abs(v) < 1e-9 ? "" : v > 0 ? "pd-art" : "pd-az";
+      const sonDolu = s => { const d = V[s.id]; for (let i = N - 1; i >= 0; i--) if (d[i] !== null && d[i] !== undefined) return i; return -1; };
+
+      // Üst kutular
+      setMetrics(["usdtry", "eurtry", "bist100", "tr2y", "tr10y", "altin"].map(id => S.find(s => s.id === id)).filter(Boolean).map(s => {
+        const i = sonDolu(s), dg = degisim(s, i, 1);
+        return [s.ad, deger(s, V[s.id][i]), (dg === null ? "" : degisimYaz(s, dg) + " · ") + trGun(G[i]), dg === null || Math.abs(dg) < 1e-9 ? "flat" : dg > 0 ? "up" : "down"];
+      }));
+
+      const durum = { donem: 22, gorunum: "deger", seri: "usdtry" };
+      function bolme(kap, sec, secili, tikla) {
+        kap.innerHTML = sec.map(o => '<button type="button" data-k="' + o[1] + '"' + (String(o[1]) === String(secili) ? ' class="active"' : "") + ">" + o[0] + "</button>").join("");
+        kap.querySelectorAll("button").forEach(b => { b.onclick = () => tikla(b.dataset.k); });
+      }
+      function tabloCiz() {
+        bolme(el("donem"), [["1 Ay", 22], ["3 Ay", 66], ["Tümü", 99999]], durum.donem, k => { durum.donem = +k; tabloCiz(); });
+        bolme(el("gorunum"), [["Kapanış", "deger"], ["Günlük değişim", "degisim"]], durum.gorunum, k => { durum.gorunum = k; tabloCiz(); });
+        const bas = Math.max(0, N - durum.donem);
+        let h = '<thead><tr><th class="gun">Tarih</th>' + S.map(s => "<th>" + esc(s.ad) + "<small>" + (durum.gorunum === "degisim" ? (faizMi(s) ? "baz puan" : "%") : esc(s.birim)) + "</small></th>").join("") + "</tr></thead><tbody>";
+        const sabah = D.sabah || {};
+        if (Object.keys(sabah).length && durum.gorunum === "deger") {
+          h += '<tr class="sabah"><td class="gun">bugün (sabah)</td>' + S.map(s => '<td class="num">' + (sabah[s.id] ? deger(s, sabah[s.id].deger) : "") + "</td>").join("") + "</tr>";
+        }
+        for (let i = N - 1; i >= bas; i--) {
+          const pzt = i < N - 1 && new Date(G[i] + "T00:00:00Z").getUTCDay() === 5;      // Cuma satırının üstü: hafta ayracı
+          h += "<tr" + (pzt ? ' class="hb"' : "") + '><td class="gun">' + trGun(G[i]) + " " + gunAdi(G[i]) + "</td>" + S.map(s => {
+            const v = V[s.id][i], dg = degisim(s, i, 1);
+            if (durum.gorunum === "degisim") return '<td class="num ' + yon(dg) + '">' + (v === null || v === undefined ? "" : degisimYaz(s, dg)) + "</td>";
+            return '<td class="num" title="' + (dg === null ? "" : "günlük " + degisimYaz(s, dg)) + '">' + deger(s, v) + "</td>";
+          }).join("") + "</tr>";
+        }
+        el("tablo").innerHTML = h + "</tbody>";
+      }
+
+      function ozetCiz() {
+        el("tOzet").innerHTML = '<thead><tr><th style="text-align:left">Gösterge</th><th>Son kapanış</th><th>Günlük</th><th>Haftalık</th><th>Aylık</th><th>Defter başından</th><th>En yüksek</th><th>En düşük</th></tr></thead><tbody>' +
+          S.map(s => {
+            const d = V[s.id], i = sonDolu(s);
+            let ilk = 0; while (ilk < N && (d[ilk] === null || d[ilk] === undefined)) ilk++;
+            let iMax = ilk, iMin = ilk;
+            for (let j = ilk; j <= i; j++) { if (d[j] === null || d[j] === undefined) continue; if (d[j] > d[iMax]) iMax = j; if (d[j] < d[iMin]) iMin = j; }
+            const bastan = faizMi(s) ? (d[i] - d[ilk]) * 100 : (d[i] / d[ilk] - 1) * 100;
+            const hucre = v => '<td class="num ' + yon(v) + '">' + degisimYaz(s, v) + "</td>";
+            return '<tr><td class="lbl">' + esc(s.ad) + '</td><td class="num">' + deger(s, d[i]) + "<small>" + trGun(G[i]) + "</small></td>" + hucre(degisim(s, i, 1)) + hucre(degisim(s, i, 5)) + hucre(degisim(s, i, 21)) + hucre(bastan) +
+              '<td class="num">' + deger(s, d[iMax]) + "<small>" + trGun(G[iMax]) + '</small></td><td class="num">' + deger(s, d[iMin]) + "<small>" + trGun(G[iMin]) + "</small></td></tr>";
+          }).join("") + "</tbody>";
+      }
+
+      function grafikCiz() {
+        el("seriChips").innerHTML = S.map(s => '<button type="button" class="chip' + (s.id === durum.seri ? " active" : "") + '" data-k="' + s.id + '">' + esc(s.ad) + "</button>").join("");
+        const s = S.find(x => x.id === durum.seri) || S[0], x = [], y = [];
+        G.forEach((g, i) => { const v = V[s.id][i]; if (v !== null && v !== undefined) { x.push(g); y.push(v); } });
+        el("atolyeBag").href = "atolye.html#s=" + s.id + "&p=tum";
+        sirayla("chSeri", () => draw("chSeri", [{ type: "scatter", mode: "lines+markers", x: x, y: y, name: s.ad, line: { color: C.toplam, width: 2.2 }, marker: { size: 4 },
+          hovertemplate: "%{x|%d.%m.%Y}<br>" + (s.birim === "%" ? "%" : "") + "%{y:,." + s.ondalik + "f}" + (s.birim === "%" ? "" : " " + s.birim) + "<extra></extra>" }],
+          { height: 360, showlegend: false, margin: { l: 62, r: 20, t: 14, b: 40 }, xaxis: { type: "date", tickformat: "%d.%m" },
+            yaxis: { title: { text: s.ad + " (" + s.birim + ")", font: { size: 12 } } } }));
+      }
+      el("seriChips").onclick = e => { const b = e.target.closest(".chip"); if (b) { durum.seri = b.dataset.k; grafikCiz(); } };
+
+      // Dışa aktarma: görünen dönem, kapanış değerleri
+      function tabloVerisi() {
+        const bas = Math.max(0, N - durum.donem), satir = [["Tarih"].concat(S.map(s => s.ad + " (" + s.birim + ")"))];
+        for (let i = N - 1; i >= bas; i--) satir.push([trGun(G[i])].concat(S.map(s => { const v = V[s.id][i]; return v === null || v === undefined ? "" : v.toLocaleString("tr-TR", { useGrouping: false, maximumFractionDigits: 4 }); })));
+        return satir;
+      }
+      function gecici(b, metin) { const eski = b.dataset.eski || (b.dataset.eski = b.textContent); b.textContent = metin; setTimeout(() => { b.textContent = eski; }, 3000); }
+      el("bCsv").onclick = () => {
+        const csv = tabloVerisi().map(r => r.map(h => /[;"\n]/.test(h) ? '"' + h.replace(/"/g, '""') + '"' : h).join(";")).join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = "ekordion-piyasa-defteri-" + G[N - 1] + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        gecici(el("bCsv"), "✓ İndirildi — Excel ile açılır");
+      };
+      el("bKopya").onclick = async () => {
+        try { await navigator.clipboard.writeText(tabloVerisi().map(r => r.join("\t")).join("\n")); gecici(el("bKopya"), "✓ Kopyalandı — Excel'e yapıştırın"); }
+        catch (e) { gecici(el("bKopya"), "Kopyalanamadı — “Excel'e indir”i kullanın"); }
+      };
+
+      el("capTablo").textContent = G.length + " işlem günü (" + trGun(G[0]) + " – " + trGun(G[N - 1]) + "), en yeni üstte. Boş hücre: o piyasa o gün kapalıydı ya da değer henüz açıklanmadı.";
+      window.ekordionDefter = { tablo: tabloVerisi, durum: durum };   // sınama kancası
+      tabloCiz(); ozetCiz(); grafikCiz();
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>

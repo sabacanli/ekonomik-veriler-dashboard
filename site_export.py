@@ -1227,6 +1227,21 @@ def build_duzenleme():
     })
 
 
+def build_piyasa_defter():
+    """site/data/piyasa_defter.json — günlük kapanış defteri (piyasa/defter.py; asıl olarak sabah bülteni koşusunda çalışır)."""
+    kok = BASE / "piyasa"
+    if str(kok) not in sys.path:
+        sys.path.insert(0, str(kok))
+    import defter
+    eski = sys.argv
+    try:
+        sys.argv = ["defter.py"]
+        if defter.main() != 0:
+            raise RuntimeError("piyasa defteri kurulamadı")
+    finally:
+        sys.argv = eski
+
+
 def build_tahvil():
     """site/data/tahvil.json — Tahvil Hesaplama sayfasının (hesap-tahvil.html) "dolaşımdaki DİBS'ten seç" listesi.
 
@@ -1379,6 +1394,17 @@ def _at_katalog():
         _at("gsyh_buyume", "GSYH büyümesi (yıllık)", "GSYH, zincirlenmiş hacim, bir önceki yılın aynı çeyreğine göre", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.gsyh"),
         _at("gsyh_tuketim", "Hanehalkı tüketimi (yıllık)", "Hanehalkı tüketimi, zincirlenmiş hacim, yıllık değişim", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.hane_t"),
         _at("gsyh_yatirim", "Sabit sermaye yatırımı (yıllık)", "Gayrisafi sabit sermaye oluşumu, zincirlenmiş hacim, yıllık değişim", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.yatirim"),
+        # Piyasalar (Piyasa Defteri'nin günlük kapanışları)
+        _at("usdtry", "USD/TRY", "Dolar kuru, günlük kapanış", "piyasa", "TL", 4, "duzey", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.usdtry"),
+        _at("eurtry", "EUR/TRY", "Euro kuru, günlük kapanış", "piyasa", "TL", 4, "duzey", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.eurtry"),
+        _at("bist100", "BIST 100", "BIST 100 endeksi, günlük kapanış", "piyasa", "puan", 0, "duzey", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.bist100"),
+        _at("tr2y", "2 yıllık tahvil faizi", "Türkiye 2 yıllık gösterge tahvil faizi, günlük kapanış", "piyasa", "%", 2, "oran", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.tr2y"),
+        _at("tr5y", "5 yıllık tahvil faizi", "Türkiye 5 yıllık tahvil faizi, günlük kapanış", "piyasa", "%", 2, "oran", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.tr5y"),
+        _at("tr10y", "10 yıllık tahvil faizi", "Türkiye 10 yıllık tahvil faizi, günlük kapanış", "piyasa", "%", 2, "oran", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.tr10y"),
+        _at("us10y", "ABD 10 yıllık tahvil faizi", "ABD 10 yıllık Hazine tahvili faizi, günlük kapanış", "piyasa", "%", 3, "oran", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.us10y"),
+        _at("dxy", "Dolar endeksi (DXY)", "ABD doları endeksi (DXY), günlük kapanış", "piyasa", "endeks", 2, "duzey", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.dxy"),
+        _at("brent", "Brent petrol", "Brent petrol, günlük kapanış", "piyasa", "USD/varil", 2, "duzey", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.brent"),
+        _at("altin", "Altın (ons)", "Ons altın, günlük kapanış", "piyasa", "USD/ons", 1, "duzey", "günlük", "TradingView", "piyasa-defteri.html", "piyasa_defter.json", "gunler", "degerler.altin"),
         _at("gsyh_devlet", "Devlet tüketimi (yıllık)", "Devletin nihai tüketim harcamaları, zincirlenmiş hacim, yıllık değişim", "buyume", "%", 1, "oran", "çeyreklik", "TÜİK", "tcmb-faiz.html", F, "ceyrek.donem", "ceyrek.devlet"),
     ]
     # TÜFE ana harcama grupları (yıllık) — kalem adları veri dosyasından okunur
@@ -1764,6 +1790,11 @@ def build_home():
     except Exception:
         pass
     try:
+        pd_ = json.loads((DATA / "piyasa_defter.json").read_text(encoding="utf-8"))
+        add("📒", "Piyasa Defteri", pd_["ozet_html"] + " Günlük, haftalık ve aylık değişimlerle; Excel'e indirilebilir.", "piyasa-defteri.html")
+    except Exception:
+        pass
+    try:
         pm = json.loads((DATA / "ppk_metin.json").read_text(encoding="utf-8"))["toplantilar"]
         son = pm[-1]
         add("🗣️", "PPK Karar Metni: Ne Değişti?",
@@ -1788,7 +1819,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "piyasa-defteri.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
@@ -1814,7 +1845,7 @@ def ozet_gom():
             "mevduat.html": "mevduat.json", "butce.html": "butce.json",
             "nakit.html": "nakit.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
-            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json"}
+            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json"}
     for sayfa, js in esle.items():
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
@@ -1843,6 +1874,7 @@ def main():
                      ("bddk", build_bddk), ("hazine", build_hazine),
                      ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz),
                      ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
+                     ("piyasa_defter", build_piyasa_defter),
                      ("atolye", build_atolye)]:        # en sonda: öbür paketlerin yazdığı dosyaları okur
         try:
             fn()

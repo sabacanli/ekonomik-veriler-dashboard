@@ -453,6 +453,19 @@ def kontrol_duzenleme(n):
                  "Veri Güncelleme koşusundaki 'PPK karar metinlerini güncelle' adımına bakılmalı.")
     except Exception:
         pass
+    # Piyasa Defteri (piyasa-defteri.html, 29.11.2026): sabah bülteni koşusu bir önceki iş gününün kapanışlarını ekler
+    try:
+        pd_ = json.loads(depodan("site/data/piyasa_defter.json") or "{}")
+        if pd_.get("gunler"):
+            son_gun = dt.date.fromisoformat(pd_["gunler"][-1])
+            beklenen = n.date() - dt.timedelta(days=1)
+            while beklenen.weekday() >= 5:
+                beklenen -= dt.timedelta(days=1)
+            if (beklenen - son_gun).days > 1:          # bir iş günü gecikme olağan (kapanış ertesi sabah kesinleşir)
+                ekle("uyari", "Piyasa Defteri güncellenmiyor", f"Defterdeki son gün {son_gun:%d.%m.%Y}; beklenen en az {beklenen:%d.%m.%Y}.",
+                     "Finans Gündemi koşusundaki 'Haberleri topla' adımında piyasa/defter.py satırına bakılmalı.")
+    except Exception:
+        pass
     son = max((k.get("tarih") or "" for k in dizin), default="")
     if not durum and not bek and not acik:
         ekle("bilgi", f"Düzenleme çizelgesi güncel (dizindeki son duyuru {son[8:10]}.{son[5:7]}.{son[:4]})")

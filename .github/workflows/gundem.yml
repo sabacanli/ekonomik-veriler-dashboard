@@ -149,6 +149,8 @@ jobs:
           # Bülten tüm listeye gidiyorsa 'yeni açıklanan veriler' durumu bu koşuda ilerletilir
           if [ "${{ steps.mod.outputs.mod }}" = "evet" ]; then BULTEN=--bulten; else BULTEN=""; fi
           python haberler/haber_topla.py --saat "$SAAT" $BULTEN
+          # Piyasa Defteri: günün rakamları gündem dosyasına yazıldıktan sonra günlük kapanış tablosu yeniden kurulur
+          python piyasa/defter.py || echo "::warning::piyasa defteri güncellenemedi"
 
       - name: Haftaya Bakış (Pazar)
         id: hafta

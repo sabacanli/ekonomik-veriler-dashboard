@@ -112,7 +112,7 @@
   <main>
     <h1 class="page-title">Grafik Atölyesi</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 Sitedeki 93 seri tek sayfada: istediklerinizi üst üste koyun, dönemi seçin, yıllık değişime çevirin; TCMB, BDDK ve SPK'nın 529 kararını grafikte işaret olarak görün. Grafiği resim, veriyi Excel olarak alın.</div>
+    <div class="info-box" id="ozet">📋 Sitedeki 103 seri tek sayfada: istediklerinizi üst üste koyun, dönemi seçin, yıllık değişime çevirin; TCMB, BDDK ve SPK'nın 529 kararını grafikte işaret olarak görün. Grafiği resim, veriyi Excel olarak alın.</div>
 
     <div class="at-hazir" id="hazir"><span class="lbl">Hazır karşılaştırmalar:</span></div>
 
@@ -190,7 +190,7 @@
       Yatırım tavsiyesi değildir.</footer>
   </main>
 
-  <script src="assets/app.js?v=40"></script>
+  <script src="assets/app.js?v=41"></script>
   <script>
     (async () => {
       const K = await getJSON("data/atolye.json");
@@ -216,6 +216,7 @@
         ["Yabancı yatırımcı", "s=yabanci_toplam_4h,yabanci_hisse,yabanci_dibs&p=1y"],
         ["Bütçe gelir ve gider artışı", "s=butce_gelir,butce_gider&g=y&p=5y"],
         ["Bankacılık: NPL ve kârlılık", "s=banka_npl,banka_nplTuk,banka_roe.r&p=tum"],
+        ["Kur ve tahvil faizleri", "s=usdtry,tr2y,tr10y&p=tum"],
       ].filter(h => h[1].split("&")[0].slice(2).split(",").every(x => SERI[x.split(".")[0]]));
 
       Plotly.register({ moduleType: "locale", name: "tr", dictionary: {}, format: {

@@ -17,6 +17,7 @@ function temaDegistir() {
 const NAV = [
   { href: "index.html", label: "Ana Sayfa" },
   { href: "gundem.html", label: "Finans Gündemi" },
+  { href: "piyasa-defteri.html", label: "Piyasa Defteri" },
   { href: "duzenlemeler.html", label: "Düzenleme Çizelgesi" },
   { href: "atolye.html", label: "Grafik Atölyesi" },
   { href: "tcmb-stok.html", label: "TCMB Haftalık Stok" },
