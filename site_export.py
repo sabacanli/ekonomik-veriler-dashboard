@@ -1292,6 +1292,9 @@ def build_tahvil():
         m = json.loads((DATA / "mevduat.json").read_text(encoding="utf-8"))["seri"]
         son = next((v, t) for v, t in zip(reversed(m["toplam_usd"]), reversed(m["tarih"])) if v is not None)
         ek["usd_faiz"] = {"deger": round(float(son[0]), 2), "tarih": son[1]}
+        # TL mevduatta vade dilimlerine göre sektör ortalaması (yeni açılan mevduat) — "mevduat karşılığı" tablosundaki kıyas
+        i = max(j for j, v in enumerate(m["toplam"]) if v is not None)
+        ek["mevduat"] = {"tarih": m["tarih"][i], **{k: (None if m[k][i] is None else round(float(m[k][i]), 2)) for k in ("v1ay", "v3ay", "v6ay", "v1yil", "uzun")}}
     except Exception:
         pass
     dump("tahvil.json", {"updated": mtime(fp), "kiymetler": kiymetler, **ek})

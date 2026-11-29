@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tahvil Hesaplama — Fiyat, Getiri, Süre, DV01 | Ekordion</title>
-  <meta name="description" content="Devlet tahvili (DİBS) hesap makinesi: fiyattan getiri, getiriden fiyat; işlemiş faiz, temiz ve kirli fiyat, Macaulay ve düzeltilmiş süre, DV01, konveksite; getiri senaryoları, taşıma (elde tutma) getirisi ve başabaş kur. Borsa İstanbul Borçlanma Araçları Piyasası formülleriyle.">
+  <meta name="description" content="Devlet tahvili (DİBS) hesap makinesi: fiyattan getiri, getiriden fiyat; bireysel yatırımcı için vergi (stopaj) sonrası net getiri ve mevduat karşılığı; işlemiş faiz, temiz ve kirli fiyat, süre, DV01, konveksite; getiri senaryoları, taşıma getirisi ve başabaş kur. Borsa İstanbul formülleriyle.">
   <link rel="canonical" href="https://ekordion.com.tr/hesap-tahvil.html">
   <meta property="og:title" content="Tahvil Hesaplama — Fiyat, Getiri, Süre, DV01 | Ekordion">
   <meta property="og:description" content="DİBS fiyat–getiri hesabı, süre ve DV01, getiri senaryoları, taşıma getirisi ve başabaş kur — Borsa İstanbul formülleriyle.">
@@ -48,9 +48,10 @@
 
   <main>
     <h1 class="page-title">Tahvil Hesaplama</h1>
-    <div class="update-info" id="updated">Finansal Hesaplar · Devlet tahvili (DİBS) fiyat–getiri, süre, DV01, taşıma getirisi ve başabaş kur</div>
+    <div class="update-info" id="updated">Finansal Hesaplar · Devlet tahvili (DİBS) fiyat–getiri, vergi sonrası net getiri ve mevduat karşılığı, süre, DV01 — vergi mevzuatı: Kasım 2026</div>
     <div class="info-box">📋 Bir devlet tahvilinin <b>fiyatından getirisini</b> ya da <b>getirisinden fiyatını</b> hesaplar; işlemiş faizi, temiz ve kirli
-      fiyatı, <b>süreyi (durasyon)</b>, <b>DV01</b>'i ve konveksiteyi verir. Getiri değişirse fiyatın ne olacağını, tahvili bir süre elde tutmanın
+      fiyatı verir; bireysel yatırımcı için <b>vergi sonrası net getiriyi ve mevduat karşılığını</b>, profesyoneller için <b>süreyi (durasyon)</b>,
+      <b>DV01</b>'i ve konveksiteyi hesaplar. Getiri değişirse fiyatın ne olacağını, tahvili bir süre elde tutmanın
       <b>taşıma getirisini</b> ve TL getirinin döviz karşısındaki <b>başabaş kurunu</b> gösterir. Hesap yöntemi Borsa İstanbul Borçlanma Araçları
       Piyasası formülleridir; Hazine'nin ihale sonuçlarındaki fiyat ve faizlerle birebir tutar.</div>
 
@@ -78,6 +79,23 @@
     </div>
 
     <div class="metrics" id="mFiyat"></div>
+
+    <section class="chart-card" id="secBireysel">
+      <h3>Bireysel Yatırımcı: Net Getiri ve Mevduat Karşılığı</h3>
+      <p class="cap">Tahvili bugün alıp <b>vadesine kadar tutarsanız</b> vergiden sonra elinize ne geçer ve aynı kazanç için mevduat faizi yüzde kaç olmalı?</p>
+      <div class="th-grid">
+        <div><div class="filter-lbl">Yatıracağım tutar (TL)</div><input class="inp" id="bTutar" inputmode="numeric"><div class="th-alt">boş bırakılırsa yukarıdaki nominalin tutarı</div></div>
+        <div><div class="filter-lbl">Tahvil stopajı (%)</div><input class="inp" id="bStTahvil" inputmode="decimal"><div class="th-alt" id="altStTahvil"></div></div>
+        <div><div class="filter-lbl">Mevduat stopajı · 6 aya kadar (%)</div><input class="inp" id="bSt6" inputmode="decimal" value="17,5"></div>
+        <div><div class="filter-lbl">Mevduat stopajı · 1 yıla kadar (%)</div><input class="inp" id="bSt12" inputmode="decimal" value="15"></div>
+        <div><div class="filter-lbl">Mevduat stopajı · 1 yıldan uzun (%)</div><input class="inp" id="bStUzun" inputmode="decimal" value="10"></div>
+      </div>
+      <div class="metrics" id="mBireysel" style="margin-top:14px"></div>
+      <div class="th-cumle" id="cBireysel"></div>
+      <div class="table-wrap"><table class="heat th-tablo" id="tMevduat"></table></div>
+      <p class="th-not" id="nBireysel"></p>
+    </section>
+
     <div class="metrics" id="mRisk"></div>
 
     <div class="th-iki">
@@ -129,7 +147,11 @@
       düzeltilmiş süre = DV01 × 10.000 ÷ kirli fiyat; Macaulay süresi = düzeltilmiş süre × (1 + bileşik getiri). <b>Taşıma getirisi</b>
       = (çıkış kirli fiyatı + alınan kuponlar − giriş kirli fiyatı) ÷ giriş kirli fiyatı; fonlama maliyeti basit faizle, gün ÷ 365. Kuponların
       yeniden değerlendirilmesi, vergi ve işlem maliyetleri hesaba katılmaz. <b>Başabaş kur</b> = bugünkü kur × (1 + TL dönem getirisi) ÷
-      (1 + döviz faizi × gün ÷ 360). TÜFE'ye ve TLREF'e endeksli tahviller bu hesabın kapsamında değildir. Bu sayfa bilgilendirme
+      (1 + döviz faizi × gün ÷ 360). <b>Net getiri ve mevduat karşılığı:</b> net getiri, stopaj sonrası nakit akışlarının gün ÷ 365 esaslı
+      yıllık bileşik getirisidir; mevduat karşılığı = [(1 + net getiri)<sup>vade ÷ 365</sup> − 1] × 365 ÷ vade ÷ (1 − mevduat stopajı). Stopaj
+      matrahı: kuponsuzda itfa bedeli − alış bedeli; kuponluda ilk kuponda kupon − alışta ödenen işlemiş faiz, sonraki kuponlarda kupon, itfada
+      100 − temiz alış fiyatı (artıysa); zarar mahsubu hesaba katılmaz. Dayanak: Gelir Vergisi Kanunu geçici 67. madde, 257 seri no'lu Gelir
+      Vergisi Genel Tebliği, 20.06.2026 tarihli ve 11444 sayılı Cumhurbaşkanı Kararı. TÜFE'ye ve TLREF'e endeksli tahviller bu hesabın kapsamında değildir. Bu sayfa bilgilendirme
       amaçlıdır; yatırım tavsiyesi değildir. Kaynak: Borsa İstanbul; kıymet listesi Hazine ve Maliye Bakanlığı ihale verileri.</footer>
   </main>
 
@@ -217,7 +239,37 @@
                  cikisTarih: isoGun(cikis) };
       }
       const basabasKur = (spot, rTl, usd, gun) => spot * (1 + rTl) / (1 + usd * gun / 360);
-      return { durum: durum, fiyat: fiyat, getiri: getiri, hesapla: hesapla, tasima: tasima, basabasKur: basabasKur, isoGun: isoGun, gunNo: gunNo };
+
+      /* Yıllık bileşik getiri, gün/365 (mevduatla aynı gün esası): p0 = Σ tutar ÷ (1+y)^(gün/365). akis: [[gün, tutar], …] */
+      function yillikGetiri(p0, akis) {
+        const f = y => akis.reduce((t, a) => t + a[1] / Math.pow(1 + y, a[0] / 365), 0) - p0;
+        let a = -0.95, b = 60;
+        if (!(f(a) > 0) || !(f(b) < 0)) return null;
+        for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (f(m) > 0) a = m; else b = m; if (b - a < 1e-13) break; }
+        return (a + b) / 2;
+      }
+      /* Bireysel yatırımcı, vadeye kadar elde tutma: stopaj sonrası nakit akışları. s: tahvil stopajı (ondalık).
+         Matrah (GVK geçici 67, 257 seri no'lu tebliğ): kuponsuzda itfa bedeli − alış bedeli. Kuponluda alışta ödenen işlemiş faiz
+         kuponun alış bedeli, temiz fiyat tahvilin alış bedeli sayılır: ilk kuponda matrah = kupon − işlemiş faiz, sonrakilerde
+         kupon; itfada 100 − temiz alış fiyatı (artıysa). Zarar mahsubu hesaba katılmaz (temkinli). */
+      function netVade(k, yb, s) {
+        const d = durum(k), p0 = fiyat(d, yb), isl = islemisFaiz(d), temiz = p0 - isl;
+        const akis = d.akis.map((a, i) => {
+          let matrah;
+          if (d.tur === "kuponsuz") matrah = Math.max(0, 100 - p0);
+          else matrah = Math.max(0, a.kupon - (i === 0 ? isl : 0)) + (i === d.N - 1 ? Math.max(0, 100 - temiz) : 0);
+          const st = matrah * s;
+          return { tarih: isoGun(a.gun), gun: a.gun - d.valor, brut: a.tutar, stopaj: st, net: a.tutar - st };
+        });
+        const top = f => akis.reduce((t, a) => t + a[f], 0);
+        return { p0: p0, gun: d.vkg, akis: akis, brut: top("brut"), stopaj: top("stopaj"), net: top("net"),
+                 ybNet: yillikGetiri(p0, akis.map(a => [a.gun, a.net])), ybBrut: yillikGetiri(p0, akis.map(a => [a.gun, a.brut])) };
+      }
+      /* Mevduat karşılığı: gun vadeli mevduat aynı faizle yenilenirse yıllık bileşik NET getirisi yNet olsun diye gereken
+         BRÜT basit faiz. Bir vadelik net getiri = faiz × gun/365 × (1 − stopaj). */
+      const mevduatKarsiligi = (yNet, gun, sm) => (Math.pow(1 + yNet, gun / 365) - 1) * 365 / gun / (1 - sm);
+      return { durum: durum, fiyat: fiyat, getiri: getiri, hesapla: hesapla, tasima: tasima, basabasKur: basabasKur, isoGun: isoGun, gunNo: gunNo,
+               netVade: netVade, mevduatKarsiligi: mevduatKarsiligi, yillikGetiri: yillikGetiri };
     })();
     window.TahvilHesap = TahvilHesap;
 
@@ -275,7 +327,7 @@
       }
       function goster() {
         chips();
-        const temizle = () => { ["mFiyat", "mRisk", "mTasima", "mKur"].forEach(i => { el(i).innerHTML = ""; }); ["tSenaryo", "tAkis", "cTasima", "cKur"].forEach(i => { el(i).innerHTML = ""; }); sirayla("chFiyat", () => { Plotly.purge(el("chFiyat")); }); };
+        const temizle = () => { ["mFiyat", "mRisk", "mTasima", "mKur", "mBireysel"].forEach(i => { el(i).innerHTML = ""; }); ["tSenaryo", "tAkis", "cTasima", "cKur", "cBireysel", "tMevduat", "nBireysel"].forEach(i => { el(i).innerHTML = ""; }); sirayla("chFiyat", () => { Plotly.purge(el("chFiyat")); }); };
         let h, k;
         try {
           k = kiymetOku();
@@ -334,7 +386,59 @@
             '</td><td class="num">' + trNum(bdler[i], 4) + '</td><td class="num">%' + trNum(bdler[i] / topBd * 100, 1) + "</td></tr>").join("") +
           '</tbody><tfoot><tr class="sec"><td class="num">Σ</td><td></td><td class="num">' + trNum(h.akis.reduce((s, a) => s + a.tutar, 0), 4) + '</td><td class="num">' + trNum(topBd, 4) + '</td><td class="num">%100</td></tr></tfoot>';
 
+        bireyselGoster();
         tasimaGoster();
+      }
+
+      /* ── Bireysel yatırımcı: stopaj sonrası net getiri ve mevduat karşılığı ── */
+      // Mevzuat (Kasım 2026): 22.12.2021–31.12.2026 arasında alınan DİBS'te stopaj %0 (20.06.2026 tarihli 11444 sayılı CK);
+      // bu tarihten sonrası için karar yok — kanundaki genel oran %10. TL mevduat: 6 aya kadar %17,5 · 1 yıla kadar %15 · uzun %10.
+      const DIBS_SIFIR_SON = "2026-12-31";
+      const VADELER = [["1 ay", 32, "bSt6", "v1ay"], ["3 ay", 92, "bSt6", "v3ay"], ["6 ay", 181, "bSt6", "v6ay"], ["1 yıl", 365, "bSt12", "v1yil"], ["1 yıldan uzun", 367, "bStUzun", "uzun"]];
+      let stElle = false;
+      function bireyselGoster() {
+        if (!SON) { el("mBireysel").innerHTML = el("cBireysel").innerHTML = el("tMevduat").innerHTML = el("nBireysel").innerHTML = ""; return; }
+        const h = SON.h, d = h.d, valor = SON.k.valor;
+        const sifir = valor <= DIBS_SIFIR_SON;
+        if (!stElle) el("bStTahvil").value = sifir ? "0" : "10";
+        el("altStTahvil").textContent = sifir ? "31.12.2026'ya kadar alınan devlet tahvilinde %0" : "bu alım tarihi için karar yok; kanundaki oran %10 — yeni karar çıkarsa değiştirin";
+        const yuzde = (id, vars) => { const v = oran(id); return (isNaN(v) || v < 0 || v >= 100 ? vars : v) / 100; };
+        const st = yuzde("bStTahvil", sifir ? 0 : 10);
+        const N = TahvilHesap.netVade(SON.k, h.yb, st);
+        const tutarGir = tutar("bTutar"), kat = tutarGir > 0 ? tutarGir / N.p0 : SON.nominal / 100, yatirilan = N.p0 * kat;
+        if (N.ybNet === null) { el("mBireysel").innerHTML = ""; el("cBireysel").textContent = "Bu fiyatla net getiri hesaplanamıyor."; el("tMevduat").innerHTML = ""; return; }
+        const stm = id => yuzde(id, id === "bSt6" ? 17.5 : id === "bSt12" ? 15 : 10);
+        const satirlar = VADELER.map(v => ({ ad: v[0] + " (" + v[1] + " gün)", gun: v[1], s: stm(v[2]), ort: V.mevduat ? V.mevduat[v[3]] : null }));
+        if (d.vkg <= 400) {   // tahvilin vadesiyle aynı vadeli tek mevduat
+          const kademe = d.vkg <= 183 ? "bSt6" : d.vkg <= 365 ? "bSt12" : "bStUzun", yakin = VADELER.reduce((a, v) => Math.abs(v[1] - d.vkg) < Math.abs(a[1] - d.vkg) ? v : a);
+          satirlar.unshift({ ad: "Tahvilin vadesi (" + d.vkg + " gün)", gun: d.vkg, s: stm(kademe), ort: V.mevduat ? V.mevduat[yakin[3]] : null, ana: true });
+        } else satirlar[satirlar.length - 1].ana = true;
+        satirlar.forEach(x => { x.faiz = TahvilHesap.mevduatKarsiligi(N.ybNet, x.gun, x.s); });
+        const ana = satirlar.find(x => x.ana);
+        metrik("mBireysel", [
+          ["Yatırılan Tutar", tl(yatirilan), trNum(kat * 100, 0) + " nominal · fiyat " + trNum(N.p0, 4), "flat"],
+          ["Vadeye Kadar Net Ele Geçen", tl(N.net * kat), "brüt " + tl(N.brut * kat) + (N.stopaj > 0 ? " · stopaj " + tl(N.stopaj * kat) : " · stopaj yok"), "flat"],
+          ["Net Kazanç", trNum((N.net - N.p0) * kat, 0, true) + " TL", N.gun + " günde " + isaretli(N.net / N.p0 - 1), N.net >= N.p0 ? "up" : "down"],
+          ["Net Getiri", yz(N.ybNet), "yıllık bileşik" + (N.stopaj > 0 ? " · vergi öncesi " + yz(N.ybBrut) : " · vergi kesintisi yok"), "flat"],
+          ["Mevduat Karşılığı", yz(ana.faiz), ana.gun + " gün vadeli mevduatın brüt faizi", "flat"],
+        ]);
+        const kuponNot = d.tur === "kuponlu" ? " Arada " + d.N + " kupon ödemesi alırsınız (" + trGun(h.akis[0].tarih) + " tarihinden başlayarak, her biri brüt " + tl(d.c * kat) + ")." : "";
+        const kiyas = ana.ort === null || ana.ort === undefined ? "" : " TCMB'nin açıkladığı sektör ortalaması <b>%" + trNum(ana.ort, 2) + "</b>: " +
+          (ana.ort < ana.faiz * 100 ? "bu getiriyle <b>tahvil daha kazançlı</b> görünüyor." : "bu getiriyle <b>mevduat daha kazançlı</b> görünüyor.");
+        el("cBireysel").innerHTML = "Bugün <b>" + tl(yatirilan) + "</b> yatırıp tahvili <b>" + trGun(TahvilHesap.isoGun(d.itfa)) + "</b> vadesine kadar tutarsanız elinize vergiden sonra toplam <b>" + tl(N.net * kat) +
+          "</b> geçer; net kazancınız <b>" + tl((N.net - N.p0) * kat) + "</b> olur." + kuponNot + " Aynı net getiri için <b>" + ana.gun + " gün</b> vadeli mevduatın brüt faizi en az <b>" + yz(ana.faiz) + "</b> olmalıdır." + kiyas;
+        el("tMevduat").innerHTML = '<thead><tr><th style="text-align:left">Mevduat vadesi</th><th>Mevduat stopajı</th><th>Aynı net getiri için gereken brüt faiz</th><th>Sektör ortalaması' +
+          (V.mevduat ? " (" + trGun(V.mevduat.tarih) + ")" : "") + "</th><th>Karşılaştırma</th></tr></thead><tbody>" + satirlar.map(x => {
+            const var_ = x.ort !== null && x.ort !== undefined, fark = var_ ? x.faiz * 100 - x.ort : 0;
+            return "<tr" + (x.ana ? ' class="simdi"' : "") + '><td class="lbl">' + x.ad + '</td><td class="num">%' + trNum(x.s * 100, 1) + '</td><td class="num"><b>' + yz(x.faiz) + '</b></td><td class="num">' +
+              (var_ ? "%" + trNum(x.ort, 2) : "—") + '</td><td class="num ' + (!var_ ? "" : fark > 0 ? "th-art" : "th-az") + '">' + (!var_ ? "—" : fark > 0 ? "tahvil " + trNum(fark, 2) + " puan önde" : "mevduat " + trNum(-fark, 2) + " puan önde") + "</td></tr>";
+          }).join("") + "</tbody>";
+        el("nBireysel").innerHTML = "<b>Nasıl okunur?</b> “Gereken brüt faiz”, o vadedeki mevduat aynı faizle yenilendiğinde yıllık net getirisi bu tahvilin net getirisine eşit olsun diye bankanın vermesi gereken faizdir; " +
+          "bankanın teklifi bunun altındaysa tahvil, üstündeyse mevduat daha kazançlıdır. Sektör ortalaması TCMB'nin haftalık açıkladığı yeni mevduat faizidir; kendi bankanızın teklifiyle karşılaştırın. " +
+          "<b>Vergi (Kasım 2026 itibarıyla):</b> 31.12.2026'ya kadar alınan devlet tahvili ve Hazine bonosunda bireysel yatırımcıdan stopaj kesilmez (%0), beyan da gerekmez; TL mevduat faizinde stopaj 6 aya kadar %17,5, " +
+          "1 yıla kadar %15, 1 yıldan uzun vadede %10'dur. Oranlar Cumhurbaşkanı kararıyla değişebilir; değişirse yukarıdaki kutulardan düzeltin. Hesap tahvilin vadesine kadar tutulduğunu ve kuponların aynı getiriyle " +
+          "değerlendirildiğini varsayar; vadesinden önce satarsanız getiri o günkü fiyata göre değişir. Komisyon ve saklama ücreti hesaba katılmaz. " +
+          "Net getiri mevduatla aynı esasa (gün ÷ 365) göre hesaplandığından, vergi kesilmese de yukarıdaki bileşik getiriden (Borsa İstanbul yöntemi) çok az farklı çıkar.";
       }
 
       function tasimaGoster() {
@@ -392,6 +496,9 @@
         goster();
       }));
       ["tGun", "tFon", "tCikis", "kSpot", "kGun", "kTl", "kUsd"].forEach(id => el(id).addEventListener("input", tasimaGoster));
+      ["bTutar", "bSt6", "bSt12", "bStUzun"].forEach(id => el(id).addEventListener("input", bireyselGoster));
+      el("bStTahvil").addEventListener("input", () => { stElle = el("bStTahvil").value.trim() !== ""; bireyselGoster(); });
+      el("bTutar").addEventListener("blur", function () { const v = tutar("bTutar"); if (v > 0) this.value = v.toLocaleString("tr-TR", { maximumFractionDigits: 0 }); });
       el("inNominal").addEventListener("blur", function () { const v = tutar("inNominal"); if (v > 0) this.value = v.toLocaleString("tr-TR", { maximumFractionDigits: 0 }); });
 
       /* ── Başlangıç değerleri ── */
