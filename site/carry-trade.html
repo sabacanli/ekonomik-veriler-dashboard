@@ -47,7 +47,7 @@
   <main>
     <h1 class="page-title">Carry Trade Monitörü</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 20.11.2026 haftasında piyasada “carry trade” göstergesi olarak izlenen bankaların bilanço dışı yabancı para pozisyonu 46,0 milyar dolar (bir haftada 6,9 milyar dolar azaldı); TCMB'nin kendi işlemleri ayıklanınca 50,1 milyar dolar. TCMB'nin açıkladığı kırılıma göre 13.11.2026 tarihinde 52,6 milyar dolarlık pozisyonun 26,1 milyar doları yurt dışı yerleşiklerle, 26,5 milyar doları yurt içi yerleşiklerleydi (yabancı payı %50). Yabancıya en yakın kamuya açık ölçü olan swap kanalı Ekim 2026 sonunda 32,0 milyar dolar; yabancıların DİBS stoku 15,3 milyar dolar. TCMB'nin kendi işlemleri 27.11.2026 itibarıyla göstergeyi tek başına 15,7 milyar dolar yükseltiyor (alım yönlü swap 12,6, TL uzlaşmalı vadeli döviz satımı 4,9, satım yönlü swap 1,8 milyar dolar).</div>
+    <div class="info-box" id="ozet">📋 20.11.2026 haftasında piyasada “carry trade” göstergesi olarak izlenen bankaların bilanço dışı yabancı para pozisyonu 46,0 milyar dolar (bir haftada 6,9 milyar dolar azaldı); TCMB'nin kendi işlemleri ayıklanınca 50,1 milyar dolar. TCMB'nin açıkladığı kırılıma göre 13.11.2026 tarihinde 52,6 milyar dolarlık pozisyonun 26,1 milyar doları yurt dışı yerleşiklerle, 26,5 milyar doları yurt içi yerleşiklerleydi (yabancı payı %50). Yabancıya en yakın kamuya açık ölçü olan swap kanalı Ekim 2026 sonunda 32,0 milyar dolar; yabancıların DİBS stoku 15,3 milyar dolar. Göstergenin içinde TCMB'nin kendi işlemlerinden gelen kısım 27.11.2026 itibarıyla +15,7 milyar dolar (alım yönlü swap 12,6 + TL uzlaşmalı vadeli döviz satımı 4,9 − satım yönlü swap 1,8).</div>
     <div class="metrics" id="metrics"></div>
 
     <section class="chart-card" id="secAnlat">
@@ -95,7 +95,8 @@
 
     <section class="chart-card" id="sec4">
       <h3>TCMB'nin Kendi İşlemleri</h3>
-      <p class="cap">Milyar ABD doları · İş günü, stok — alım yönlü swap (TCMB döviz ya da altın alır, TL verir), satım yönlü swap (TCMB döviz ya da altın verir, TL çeker) ve TL uzlaşmalı vadeli döviz satımı. Bunlar göstergeyi yabancı pozisyonundan bağımsız olarak oynatır</p>
+      <p class="cap">Milyar ABD doları · İş günü, stok — alım yönlü swap (TCMB döviz ya da altın alır, TL verir), satım yönlü swap (TCMB döviz ya da altın verir, TL çeker) ve TL uzlaşmalı vadeli döviz satımı. Bunlar göstergenin içindedir ama yabancı pozisyonu değildir; gösterge geçmişte swaplarla birlikte oynamış,
+        vadeli satımlarla aynı ölçüde oynamamıştır (bankalar bu işlemleri çoğunlukla müşterilerine geçirir)</p>
       <button class="btn apko-btn" data-sec="sec4">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec4">🖼 Resim olarak kopyala</button>
       <div id="ch4"></div>
@@ -172,7 +173,7 @@
       setMetrics([
         ["Gösterge (bilanço dışı YP pozisyonu)", trNum(s.manset, 1) + " mlr $", s.tarih + " · haftalık " + trNum(s.manset_d, 1, true), "flat"],
         ["TCMB İşlemleri Ayıklanınca", trNum(s.haric, 1) + " mlr $", "bankaların karşısındaki herkes", "flat"],
-        ["TCMB İşlemlerinin Etkisi", trNum(s.tcmb_net, 1, true) + " mlr $", s.tcmb_tarih + " · alım " + trNum(s.tcmb_al, 1) + " · vadeli " + trNum(s.tcmb_tlf, 1) + " · satım " + trNum(s.tcmb_sat, 1), "flat"],
+        ["TCMB İşlemlerinin Payı", trNum(s.tcmb_net, 1, true) + " mlr $", s.tcmb_tarih + " · alım " + trNum(s.tcmb_al, 1) + " · vadeli " + trNum(s.tcmb_tlf, 1) + " · satım " + trNum(s.tcmb_sat, 1), "flat"],
         rs ? ["TCMB'ye Göre Yabancı Payı", trNum(rs.yurt_disi, 1) + " mlr $", trGun(rs.tarih) + " · toplamın %" + trNum(rs.yurt_disi / rs.toplam * 100, 0), "flat"] : null,
         ["Swap Kanalı", trNum(s.swap_haric, 1) + " mlr $", s.swap_ay + " sonu · yabancıya en yakın ölçü", "flat"],
         ["Yabancıların DİBS Stoku", trNum(s.dibs, 1) + " mlr $", s.stok_tarih + " · ÖST " + trNum(s.ost, 1) + " · ters repo " + trNum(s.ters_repo, 1), "flat"],

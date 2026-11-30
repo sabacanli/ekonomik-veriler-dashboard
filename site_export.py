@@ -1373,9 +1373,11 @@ def build_carry():
                f"yurt dışı yerleşiklerle, {ht(rs['yurt_ici'])} milyar doları yurt içi yerleşiklerleydi (yabancı payı %{ht(rs['yurt_disi'] / rs['toplam'] * 100, 0)}). " if rs else "")
             + f"Yabancıya en yakın kamuya açık ölçü olan swap kanalı {son['swap_ay']} sonunda <b>{ht(son['swap_haric'])} milyar dolar</b>; "
               f"yabancıların DİBS stoku {ht(son['dibs'])} milyar dolar. "
-            + (f"TCMB'nin kendi işlemleri {son['tcmb_tarih']} itibarıyla göstergeyi tek başına <b>{ht(abs(net))} milyar dolar {'yükseltiyor' if net > 0 else 'düşürüyor'}</b> "
-               f"(alım yönlü swap {ht(son['tcmb_al'])}, TL uzlaşmalı vadeli döviz satımı {ht(son['tcmb_tlf'])}, satım yönlü swap {ht(son['tcmb_sat'])} milyar dolar)."
-               if abs(net) >= 0.05 else f"TCMB'nin kendi işlemlerinin göstergeye net etkisi {son['tcmb_tarih']} itibarıyla sıfıra yakın."))
+            # "yükseltiyor" denmez: bu bir muhasebe payıdır. Haftalık veride gösterge TCMB swaplarıyla bire yakın oynar (döviz 0,8;
+            # altın 0,7), TL uzlaşmalı vadeli satımla OYNAMAZ (−0,35 ± 0,23; bankalar bu işlemleri müşterilerine geçirir) — 30.11.2026.
+            + (f"Göstergenin içinde TCMB'nin kendi işlemlerinden gelen kısım {son['tcmb_tarih']} itibarıyla <b>{ht(net, 1, True)} milyar dolar</b> "
+               f"(alım yönlü swap {ht(son['tcmb_al'])} + TL uzlaşmalı vadeli döviz satımı {ht(son['tcmb_tlf'])} − satım yönlü swap {ht(son['tcmb_sat'])})."
+               if abs(net) >= 0.05 else f"Göstergenin içinde TCMB'nin kendi işlemlerinden gelen kısım {son['tcmb_tarih']} itibarıyla sıfıra yakın."))
     dump("carry.json", {"updated": V.get("guncelleme") or mtime(BASE / "carry" / "carry_veri.json"), "ozet_html": ozet, "son": son,
                         "kaynak_sorun": V.get("sorun") or [],        # son koşuda okunamayan kaynaklar (sabah kontrolü okur)
                         "hafta": hf, "ay": ay, "gunluk": gn, "resmi": resmi})
