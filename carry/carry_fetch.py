@@ -69,6 +69,10 @@ EVDS_GUNLUK = {
 }
 EVDS_HAFTALIK = {"TP.MKNETHAR.M2": "dibs", "TP.MKNETHAR.M6": "ost", "TP.MKNETHAR.M3": "ters_repo"}     # yurt dışı yerleşiklerin stoku, milyon USD
 EVDS_AYLIK = {"TP.FDVY47": "tv", "TP.FDVY48": "tv_kv", "TP.FDVY50": "ty", "TP.FDVY51": "ty_kv"}       # firmaların türev varlık / yükümlülükleri
+# Yurt dışı yerleşiklerin TL mevduatı (haftalık, bin TL; "Bankacılık Sektörü TL Mevduatı", Haziran 2024'ten beri). DİKKAT: gerçek
+# kişi / tüzel kişi ayrımı YOK — yurt dışında yaşayan bireyler de içindedir ve seri iki yıldır 11–13 milyar USD'de yataydır; carry
+# toplamına EKLENMEZ, sayfada yalnız bilgi olarak gösterilir (30.11.2026).
+EVDS_MEVDUAT = {"TP.HPBITABLO3.21": "yd", "TP.HPBITABLO3.23": "yd_vadeli", "TP.HPBITABLO3.24": "ydb", "TP.HPBITABLO3.25": "ydb_vadesiz"}
 
 
 def tekrarla(is_, n=3, bekle=3):
@@ -186,7 +190,7 @@ def birlestir(eski, yeni):
 
 def main():
     tam = "--tam" in sys.argv
-    V = {"hafta": {}, "ay": {}, "gunluk": {}, "stok": {}, "firma": {}}
+    V = {"hafta": {}, "ay": {}, "gunluk": {}, "stok": {}, "firma": {}, "mevduat": {}}
     onceki = None
     if CIKTI.exists():
         try:
@@ -241,6 +245,8 @@ def main():
         birlestir(V["stok"], s)
         f = evds_aylik(EVDS_AYLIK, bas, bugun)
         birlestir(V["firma"], f)
+        md = evds_tarihli(EVDS_MEVDUAT, max(bas, dt.date(2024, 6, 1)), bugun)
+        birlestir(V["mevduat"], md)
         print(f"  EVDS: günlük {len(g)} gün (son {max(V['gunluk'])}) · stok {len(s)} hafta (son {max(V['stok'])}) · firma {len(f)} ay (son {max(V['firma'])})")
     except Exception as e:
         sorun.append(f"EVDS: {type(e).__name__}: {str(e)[:160]}")
@@ -252,7 +258,7 @@ def main():
     if len(sorun) == 3:
         print("HATA: hiçbir kaynak güncellenemedi", file=sys.stderr)
         return 1
-    V = {k: dict(sorted(V[k].items())) for k in ("hafta", "ay", "gunluk", "stok", "firma")}
+    V = {k: dict(sorted(V[k].items())) for k in ("hafta", "ay", "gunluk", "stok", "firma", "mevduat")}
     # Okunamayan kaynakların adı dosyaya yazılır (yalnız ad; liste değişmedikçe dosya da değişmez). Betik kısmi başarıda 0 ile
     # bittiği için koşu yeşil kalır; sabah kontrolcüsü bu listeyi sayfanın verisinden okuyup uyarır (bulut IP'si engellenirse vb.).
     kaynak_sorun = sorted(s_.split(":")[0] for s_ in sorun)
