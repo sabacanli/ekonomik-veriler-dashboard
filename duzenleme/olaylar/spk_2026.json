@@ -1005,6 +1005,11 @@
    "id": "spk-basin-20261120-d50fa4d1",
    "neden": "Bağımsız denetim kuruluşlarının bildirim sistemi (BDKS) altyapısının yenilenmesine ilişkin e-hizmet/sistem duyurusu; piyasayı bağlayan bir karar ya da kural değ",
    "otomatik": true
+  },
+  {
+   "id": "spk-basin-20261130-b293b94f",
+   "neden": "Bültende T.C. kimlik numaralarının maskelenmeden yayımlanmasına ilişkin hata/açıklama duyurusu; piyasayı bağlayan karar veya düzenleme içermiyor",
+   "otomatik": true
   }
  ]
 }
