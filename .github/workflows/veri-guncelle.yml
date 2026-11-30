@@ -87,6 +87,7 @@ jobs:
           calistir "TCMB Doğrudan Alım"      "tcmb dogrudan alım/guncelle.py"
           calistir "Analitik Bilanço Aktif"  "tcmb dogrudan alım/analitik_fetch.py"
           calistir "Para Politikası"         "tcmb faiz/tcmb_faiz_fetch.py"
+          calistir "Carry Trade"             "carry/carry_fetch.py"
           echo ""
           echo "Başarısız modüller:${FAILS:- (yok — hepsi güncellendi)}"
 
@@ -115,7 +116,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "tcmb haftalık stok/output" "net rezerv" "enflasyon" "kredi mevduat" \
                   "yabanci para hareketi" "cari acik" "butce" "hazine nakit" \
-                  "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" duzenleme site
+                  "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" duzenleme carry site
           if git diff --cached --quiet; then
             echo "Yeni veri yok — commit atlanıyor."
           else

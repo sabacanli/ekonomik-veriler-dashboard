@@ -22,6 +22,7 @@ const NAV = [
   { href: "atolye.html", label: "Grafik Atölyesi" },
   { href: "tcmb-stok.html", label: "TCMB Haftalık Stok" },
   { href: "dth.html", label: "Yabancı Para Hareketi" },
+  { href: "carry-trade.html", label: "Carry Trade Monitörü" },
   { href: "enflasyon.html", label: "TÜFE Enflasyon" },
   { href: "tcmb-faiz.html", label: "Para Politikası & Beklentiler" },
   { href: "ppk-metin.html", label: "PPK Metin Karşılaştırma" },

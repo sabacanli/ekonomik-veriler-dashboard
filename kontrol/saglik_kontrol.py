@@ -471,6 +471,45 @@ def kontrol_duzenleme(n):
         ekle("bilgi", f"Düzenleme çizelgesi güncel (dizindeki son duyuru {son[8:10]}.{son[5:7]}.{son[:4]})")
 
 
+# ───────────────────────────── Carry Trade Monitörü ─────────────────────────────
+def kontrol_carry(n):
+    """Carry Trade Monitörü (30.11.2026): bulut koşusu carry/carry_fetch.py ile BDDK haftalık (JSON servisi), BDDK aylık ve
+    EVDS verisini çeker. Bir kaynak okunamazsa betik 'kısmen' biter, koşu yeşil kalır ve o seri yerinde sayar; bu denetim
+    onu yakalar. Resmî kırılım (TCMB Finansal İstikrar Raporu, Mayıs ve Kasım sonu) carry/resmi.json'a ELLE girilir."""
+    r = git("show", "origin/main:site/data/carry.json")
+    if r.returncode != 0:
+        return                                    # sayfa henüz yayımlanmamış
+    d = json.loads(r.stdout)
+    gun = lambda s: dt.date(int(s[6:10]), int(s[3:5]), int(s[:2]))
+    bugun, eksik = n.date(), []
+    # BDDK haftalık bülten Cuma biten haftayı bir hafta sonra (Perşembe akşamı–Cuma) yayımlar: en az 10 gün önceki Cuma gelmiş olmalı
+    b = bugun - dt.timedelta(days=10)
+    while b.weekday() != 4:
+        b -= dt.timedelta(days=1)
+    son_h = gun(d["son"]["tarih"])
+    if son_h < b:
+        eksik.append(f"haftalık gösterge {son_h:%d.%m.%Y} haftasında kalmış (beklenen en az {b:%d.%m.%Y})")
+    son_g = gun(d["son"]["tcmb_tarih"])
+    if (bugun - son_g).days > 9:          # uzun bayram tatillerinde yanlış uyarı vermesin
+        eksik.append(f"TCMB günlük swap verisi {son_g:%d.%m.%Y} tarihinde kalmış")
+    aylar = [a for a, v in zip(d["ay"]["ay"], d["ay"]["swap_haric"]) if v is not None]
+    if aylar:
+        y, m = int(aylar[-1][:4]), int(aylar[-1][5:7])
+        ay_sonu = dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)
+        if (bugun - ay_sonu).days > 80:           # BDDK aylık bülten ay sonundan 4–5 hafta sonra çıkar
+            eksik.append(f"aylık kırılım {m:02d}.{y} döneminde kalmış")
+    if eksik:
+        ekle("uyari", "Carry Trade Monitörü güncellenmiyor", "; ".join(eksik) + ".",
+             "Veri Güncelleme koşusundaki 'Carry Trade' satırına bakılmalı. Yerelde denemek için: python3 carry/carry_fetch.py")
+    rs = (d.get("resmi") or [None])[-1]
+    if rs and rs.get("yayin") and (bugun - dt.date.fromisoformat(rs["yayin"])).days > 200:
+        ekle("uyari", "Carry Trade Monitörü: yeni Finansal İstikrar Raporu çıkmış olabilir",
+             f"Sayfadaki resmî yurt içi–yurt dışı kırılımı {rs['yayin'][8:10]}.{rs['yayin'][5:7]}.{rs['yayin'][:4]} tarihli rapordan.",
+             "TCMB raporu Mayıs ve Kasım sonunda yayımlar. Bu oturumda 'carry sayfasının resmî tablosunu güncelle' denebilir (carry/resmi.json).")
+    if not eksik:
+        ekle("bilgi", f"Carry Trade Monitörü güncel (haftalık {son_h:%d.%m.%Y}, günlük {son_g:%d.%m.%Y})")
+
+
 def bilgi_banka():
     try:
         D = json.loads((REPO / "site" / "data" / "banka_kar.json").read_text(encoding="utf-8"))
@@ -527,7 +566,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("banka", bilgi_banka)):
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur

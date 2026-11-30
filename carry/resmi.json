@@ -1,0 +1,23 @@
+{
+ "aciklama": "TCMB'nin açıkladığı resmî karşı taraf kırılımları (elle girilir). Bankaların türev işlem net pozisyonu, milyar ABD doları. Yeni Finansal İstikrar Raporu çıkınca 'noktalar' listesine eklenir.",
+ "noktalar": [
+  {
+   "tarih": "2026-11-13",
+   "yayin": "2026-11-27",
+   "kaynak": "TCMB Finansal İstikrar Raporu 2026-II, Tablo IV.4.1",
+   "url": "https://www.tcmb.gov.tr/wps/wcm/connect/98a5dec3-9498-47ef-89b4-0fa2bb4235c2/Tam+Metin.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-98a5dec3-9498-47ef-89b4-0fa2bb4235c2-q8rWhTK",
+   "sutunlar": ["Toplam", "Yurt içi yerleşik", "Yurt dışı yerleşik", "Bilgi: yurt dışı yerleşik, TL karşılığı işlemler"],
+   "satirlar": [
+    ["Para takası (swap)", 28.3, 0.8, 27.5, 29.7],
+    ["Vadeli döviz alım (forward)", 15.5, 17.2, -1.7, -1.7],
+    ["Standart vadeli işlem (futures)", 4.9, 4.9, 0.0, 0.0],
+    ["Opsiyon", -0.7, 0.5, -1.2, -0.8],
+    ["Valörlü döviz alımı", 4.1, 2.4, 1.7, 1.8],
+    ["Diğer", 0.5, 0.8, -0.3, -0.5],
+    ["Toplam net pozisyon", 52.6, 26.5, 26.1, 28.5]
+   ],
+   "toplam": 52.6, "yurt_ici": 26.5, "yurt_disi": 26.1, "yurt_disi_tl": 28.5, "swap_yurt_disi": 27.5, "swap_yurt_disi_tl": 29.7,
+   "not": "Bakiyeler, bankaların işlem bazlı türev raporlamaları esas alınarak raporun yazarlarınca hesaplanmış ve sınıflandırılmıştır (kaynak: TCMB, BDDK). Yurt içi yerleşiklere TCMB ile yapılan işlemler dahildir. Yurt dışı yerleşik tutarına çapraz para takası ve kıymetli maden/döviz takası işlemleri de dahildir; yalnız TL karşılığı işlemler son sütundadır."
+  }
+ ]
+}

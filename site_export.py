@@ -1227,6 +1227,135 @@ def build_duzenleme():
     })
 
 
+def build_carry():
+    """site/data/carry.json — Carry Trade Monitörü (carry-trade.html). Ham veri: carry/carry_veri.json (carry_fetch.py),
+    resmî kırılım: carry/resmi.json (elle; TCMB Finansal İstikrar Raporu).
+
+    Piyasadaki "carry" göstergesi bankaların bilanço dışı YP pozisyonudur. Burada parçalarına ayrılır (milyar USD):
+      TCMB hariç     = gösterge + TCMB satım yönlü swap − TCMB alım yönlü swap − TCMB TL uzlaşmalı vadeli döviz satımı
+                       (TCMB'nin karşı taraf olduğu işlemler çıkınca, bankaların karşısındaki herkesin TL lehine net pozisyonu)
+      TL bacakları   = BDDK aylık Tablo 14'te bankanın vadede teslim edeceği TL − teslim alacağı TL; swap / vadeli / diğer türev ayrı
+      swap kanalı    = swap TL bacağı neti + TCMB satım yönlü − alım yönlü  (TCMB'nin açıkladığı kırılımda yabancı pozisyonunun
+                       neredeyse tamamı para takasıdır; bu yüzden yabancıya en yakın kamuya açık göstergedir)
+      şirketler      = finansal kesim dışı firmaların kısa vadeli türev yükümlülükleri − varlıkları (artı: TL lehine)
+      tavan          = yasal özkaynağın %30'u (BDDK'nın yurt dışı yerleşiklerle vadede TL satım yönlü işlemlere bir yıla kadar vadede sınırı)
+    Hesap, kamuya açık verilerle yapılabilen ayrıştırmadır; yabancının payını kesin veren tek kaynak TCMB'nin işlem bazlı verisidir."""
+    import calendar
+    V = json.loads((BASE / "carry" / "carry_veri.json").read_text(encoding="utf-8"))
+    resmi = json.loads((BASE / "carry" / "resmi.json").read_text(encoding="utf-8")).get("noktalar", [])
+    G, gunler = V["gunluk"], sorted(V["gunluk"])
+    import bisect
+
+    def son(alan, tarih, vars_=0.0, geri=12):
+        """tarih gününde ya da öncesinde (en çok `geri` gözlem geriye) alanın son dolu değeri"""
+        i = bisect.bisect_right(gunler, tarih)
+        for g in reversed(gunler[max(0, i - geri):i]):
+            v = G[g].get(alan)
+            if v is not None:
+                return v
+        return vars_
+
+    r1 = lambda v: None if v is None else round(v, 2)
+    # Haftalık
+    H = V["hafta"]
+    stok, stok_gun = V.get("stok", {}), sorted(V.get("stok", {}))
+    hf = {k: [] for k in ("tarih", "manset", "haric", "sat", "al", "tlf", "tavan30", "ic", "dibs", "ost", "ters_repo")}
+    for g in sorted(H):
+        h = H[g]
+        if h.get("bd_usd") is None or g < gunler[0]:      # TCMB swap stok serisi başlamadan önceki haftalar ayıklanamaz
+            continue
+        kur = son("usd", g, None)
+        sat, al, tlf = son("satim", g) / 1000, son("alim", g) / 1000, son("tlf", g) / 1000
+        manset = h["bd_usd"] / 1000
+        i = bisect.bisect_right(stok_gun, g)
+        st = stok[stok_gun[i - 1]] if i and (datetime.strptime(g, "%Y-%m-%d") - datetime.strptime(stok_gun[i - 1], "%Y-%m-%d")).days <= 10 else {}
+        for k, v in (("tarih", g), ("manset", r1(manset)), ("haric", r1(manset + sat - al - tlf)), ("sat", r1(sat)), ("al", r1(al)), ("tlf", r1(tlf)),
+                     ("tavan30", r1(h["ozk_tl"] * 0.30 / kur / 1000) if kur and h.get("ozk_tl") else None), ("ic", r1(h["bi_usd"] / 1000) if h.get("bi_usd") is not None else None),
+                     ("dibs", r1(st["dibs"] / 1000) if st.get("dibs") is not None else None), ("ost", r1(st["ost"] / 1000) if st.get("ost") is not None else None),
+                     ("ters_repo", r1(st["ters_repo"] / 1000) if st.get("ters_repo") is not None else None)):
+            hf[k].append(v)
+    if len(hf["tarih"]) < 20:
+        raise RuntimeError("carry: haftalık veri yetersiz")
+    # Aylık
+    A, F = V["ay"], V.get("firma", {})
+    ay = {k: [] for k in ("ay", "bdypp", "swap", "vadeli", "diger", "fark", "tl", "haric", "swap_haric", "firma", "swp_yd", "swp_yi", "fwd_yd", "fwd_yi", "kur")}
+    for ym in sorted(set(A) | {g[:7] for g in gunler}):
+        y, m = int(ym[:4]), int(ym[5:])
+        son_gun = f"{y}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}"
+        a = A.get(ym)
+        kur = son("usd", son_gun, None, 25)
+        d = [G[g] for g in gunler if g.startswith(ym)]
+        ort = lambda k: r1(sum(x[k] for x in d if x.get(k) is not None) / max(1, sum(1 for x in d if x.get(k) is not None)) / 1000) if any(x.get(k) is not None for x in d) else None
+        f = F.get(ym)
+        satir = {"ay": f"{ym}-01", "kur": kur, "swp_yd": ort("swp_yd"), "swp_yi": ort("swp_yi"), "fwd_yd": ort("fwd_yd"), "fwd_yi": ort("fwd_yi"),
+                 "firma": r1((f["ty_kv"] - f["tv_kv"]) / 1000) if f and f.get("ty_kv") is not None and f.get("tv_kv") is not None else None}
+        if a and kur:
+            u = lambda v: v / kur / 1000
+            net = lambda k: u(a[k + "_sat_tp"] - a[k + "_al_tp"])
+            swap, vadeli, diger = net("swap"), net("fwd"), net("dig")
+            bdypp = u(a["bd_varlik"] - a["bd_yuk"])
+            sat, al, tlf = son("satim", son_gun) / 1000, son("alim", son_gun) / 1000, son("tlf", son_gun) / 1000
+            tl = swap + vadeli + diger
+            satir.update({"bdypp": r1(bdypp), "swap": r1(swap), "vadeli": r1(vadeli), "diger": r1(diger), "fark": r1(bdypp - tl), "tl": r1(tl),
+                          "haric": r1(tl + sat - al - tlf), "swap_haric": r1(swap + sat - al)})
+        if ym > max(A) and not any(satir.get(k) is not None for k in ("swp_yd", "swp_yi")):
+            continue
+        for k in ay:
+            ay[k].append(satir.get(k))
+    # TCMB'nin kendi işlemleri — günlük stoklar (milyar USD)
+    # Seriler aynı gün yayımlanmaz (swap stoku o akşam, TL uzlaşmalı vadeli pozisyon ertesi gün gelir): eksik değer SIFIR
+    # sayılmaz, son bilinen değer en çok 5 gözlem taşınır; daha eskiyse boş bırakılır. Özet için üçünün de dolu olduğu son gün alınır.
+    gn = {"tarih": [], "sat": [], "al": [], "tlf": []}
+    esle = (("satim", "sat"), ("alim", "al"), ("tlf", "tlf"))
+    bilinen, yas, tam_gun = {}, {}, None
+    for g in gunler:
+        x = G[g]
+        if not any(x.get(k) is not None for k, _ in esle):
+            continue
+        gn["tarih"].append(g)
+        for k, cikti in esle:
+            if x.get(k) is not None:
+                bilinen[k], yas[k] = x[k], 0
+            else:
+                yas[k] = yas.get(k, 99) + 1
+            gn[cikti].append(r1(bilinen[k] / 1000) if k in bilinen and yas[k] <= 5 else None)
+        if all(x.get(k) is not None for k, _ in esle):
+            tam_gun = len(gn["tarih"]) - 1
+    if tam_gun is None:
+        raise RuntimeError("carry: TCMB günlük verisi yok")
+    # Özet
+    son_h = len(hf["tarih"]) - 1
+    i_ay = max(i for i, v in enumerate(ay["swap_haric"]) if v is not None)
+    i_fr = max(i for i, v in enumerate(ay["firma"]) if v is not None)
+    i_st = max(i for i, v in enumerate(hf["dibs"]) if v is not None)
+    gt = lambda g: f"{g[8:10]}.{g[5:7]}.{g[:4]}"
+    ayad = lambda g: f"{AY[int(g[5:7])]} {g[:4]}"
+    rs = resmi[-1] if resmi else None
+    son = {
+        "tarih": gt(hf["tarih"][son_h]), "manset": hf["manset"][son_h], "manset_d": r1(hf["manset"][son_h] - hf["manset"][son_h - 1]),
+        "haric": hf["haric"][son_h], "tavan30": hf["tavan30"][son_h],
+        "tcmb_al": gn["al"][tam_gun], "tcmb_sat": gn["sat"][tam_gun], "tcmb_tlf": gn["tlf"][tam_gun], "tcmb_tarih": gt(gn["tarih"][tam_gun]),
+        "tcmb_net": r1(gn["al"][tam_gun] + gn["tlf"][tam_gun] - gn["sat"][tam_gun]),      # TCMB işlemlerinin göstergeye net etkisi (artı: yükseltir)
+        "swap_haric": ay["swap_haric"][i_ay], "swap_ay": ayad(ay["ay"][i_ay]), "vadeli": ay["vadeli"][i_ay], "diger": ay["diger"][i_ay],
+        "firma": ay["firma"][i_fr], "firma_ay": ayad(ay["ay"][i_fr]),
+        "dibs": hf["dibs"][i_st], "ost": hf["ost"][i_st], "ters_repo": hf["ters_repo"][i_st], "stok_tarih": gt(hf["tarih"][i_st]),
+    }
+    d = son["manset_d"]
+    degisim = "bir haftada değişmedi" if abs(d) < 0.05 else f"bir haftada {ht(abs(d))} milyar dolar {'arttı' if d > 0 else 'azaldı'}"
+    net = son["tcmb_net"]
+    ozet = (f"<b>{son['tarih']}</b> haftasında piyasada “carry trade” göstergesi olarak izlenen bankaların bilanço dışı yabancı para pozisyonu "
+            f"<b>{ht(son['manset'])} milyar dolar</b> ({degisim}); TCMB'nin kendi işlemleri ayıklanınca {ht(son['haric'])} milyar dolar. "
+            + (f"TCMB'nin açıkladığı kırılıma göre <b>{gt(rs['tarih'])}</b> tarihinde {ht(rs['toplam'])} milyar dolarlık pozisyonun <b>{ht(rs['yurt_disi'])} milyar doları</b> "
+               f"yurt dışı yerleşiklerle, {ht(rs['yurt_ici'])} milyar doları yurt içi yerleşiklerleydi (yabancı payı %{ht(rs['yurt_disi'] / rs['toplam'] * 100, 0)}). " if rs else "")
+            + f"Yabancıya en yakın kamuya açık ölçü olan swap kanalı {son['swap_ay']} sonunda <b>{ht(son['swap_haric'])} milyar dolar</b>; "
+              f"yabancıların DİBS stoku {ht(son['dibs'])} milyar dolar. "
+            + (f"TCMB'nin kendi işlemleri {son['tcmb_tarih']} itibarıyla göstergeyi tek başına <b>{ht(abs(net))} milyar dolar {'yükseltiyor' if net > 0 else 'düşürüyor'}</b> "
+               f"(alım yönlü swap {ht(son['tcmb_al'])}, TL uzlaşmalı vadeli döviz satımı {ht(son['tcmb_tlf'])}, satım yönlü swap {ht(son['tcmb_sat'])} milyar dolar)."
+               if abs(net) >= 0.05 else f"TCMB'nin kendi işlemlerinin göstergeye net etkisi {son['tcmb_tarih']} itibarıyla sıfıra yakın."))
+    dump("carry.json", {"updated": V.get("guncelleme") or mtime(BASE / "carry" / "carry_veri.json"), "ozet_html": ozet, "son": son,
+                        "hafta": hf, "ay": ay, "gunluk": gn, "resmi": resmi})
+
+
 def build_piyasa_defter():
     """site/data/piyasa_defter.json — günlük kapanış defteri (piyasa/defter.py; asıl olarak sabah bülteni koşusunda çalışır)."""
     kok = BASE / "piyasa"
@@ -1314,7 +1443,7 @@ _AT_SAYFA = {"tcmb-faiz.html": "Para Politikası & Beklentiler", "enflasyon.html
              "cari.html": "Cari Denge", "butce.html": "Bütçe Dengesi", "nakit.html": "Hazine Nakit Gerçekleşmeleri",
              "kredi.html": "Kredi Faizleri", "mevduat.html": "Mevduat Faizleri", "dth.html": "Yabancı Para Hareketi",
              "tcmb-stok.html": "TCMB Haftalık Stok", "tcmb-alim.html": "TCMB Doğrudan Alım", "hazine.html": "Hazine İhale Verileri",
-             "bankacilik.html": "Bankacılık Monitörü", "piyasa-defteri.html": "Piyasa Defteri"}
+             "bankacilik.html": "Bankacılık Monitörü", "piyasa-defteri.html": "Piyasa Defteri", "carry-trade.html": "Carry Trade Monitörü"}
 
 
 def _at(kid, ad, uzun, grup, birim, ondalik, tur, frekans, kaynak, sayfa, dosya, t, d, carpan=1, nt="", cizim=""):
@@ -1385,6 +1514,14 @@ def _at_katalog():
         _at("yabanci_toplam_4h", "Yabancı net alımı — 4 haftalık toplam", "Yurt dışı yerleşiklerin net menkul kıymet alımı, 4 haftalık toplam", "yabanci", "milyon USD", 0, "akim", "haftalık", "TCMB", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.toplam_4h"),
         _at("yabanci_hisse", "Yabancı net hisse alımı (haftalık)", "Yurt dışı yerleşiklerin net hisse senedi alımı", "yabanci", "milyon USD", 0, "akim", "haftalık", "TCMB", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.hisse", nt="eksi değer: net satış"),
         _at("yabanci_dibs", "Yabancı net DİBS alımı (haftalık)", "Yurt dışı yerleşiklerin net DİBS alımı — kesin alım", "yabanci", "milyon USD", 0, "akim", "haftalık", "TCMB", "tcmb-stok.html", "tcmb_stok.json", "hareket.tarih", "hareket.dibs_kesin", nt="eksi değer: net satış"),
+        _at("carry_gosterge", "Carry göstergesi (bilanço dışı YP pozisyonu)", "Bankaların bilanço dışı yabancı para pozisyonu — piyasada carry trade göstergesi olarak izlenir", "yabanci", "milyar USD", 1, "akim", "haftalık", "BDDK", "carry-trade.html", "carry.json", "hafta.tarih", "hafta.manset", nt="yalnız yabancıyı ölçmez: TCMB işlemleri ve yerli karşı taraflar da içindedir"),
+        _at("carry_tcmb_haric", "Carry göstergesi — TCMB işlemleri ayıklanmış", "Bilanço dışı yabancı para pozisyonu, TCMB'nin swap ve TL uzlaşmalı vadeli döviz işlemleri ayıklanmış", "yabanci", "milyar USD", 1, "akim", "haftalık", "BDDK, TCMB", "carry-trade.html", "carry.json", "hafta.tarih", "hafta.haric"),
+        _at("carry_swap", "Swap kanalı (TCMB hariç)", "Bankaların para swaplarında TL bacağı neti, TCMB swapları ayıklanmış — yabancı türev pozisyonuna en yakın kamuya açık ölçü", "yabanci", "milyar USD", 1, "akim", "aylık", "BDDK, TCMB", "carry-trade.html", "carry.json", "ay.ay", "ay.swap_haric"),
+        _at("yabanci_dibs_stok", "Yabancıların DİBS stoku", "Yurt dışı yerleşiklerin DİBS stoku — kesin alım", "yabanci", "milyar USD", 1, "duzey", "haftalık", "TCMB", "carry-trade.html", "carry.json", "hafta.tarih", "hafta.dibs"),
+        _at("tcmb_swap_alim", "TCMB swap stoku — alım yönlü", "TCMB taraflı swap stoku, alım yönlü (TCMB döviz ya da altın alır, TL verir)", "yabanci", "milyar USD", 1, "duzey", "günlük", "TCMB", "carry-trade.html", "carry.json", "gunluk.tarih", "gunluk.al"),
+        _at("tcmb_swap_satim", "TCMB swap stoku — satım yönlü", "TCMB taraflı swap stoku, satım yönlü (TCMB döviz ya da altın verir, TL çeker)", "yabanci", "milyar USD", 1, "duzey", "günlük", "TCMB", "carry-trade.html", "carry.json", "gunluk.tarih", "gunluk.sat"),
+        _at("tcmb_vadeli_satim", "TCMB TL uzlaşmalı vadeli döviz satımı", "TCMB'nin TL uzlaşmalı vadeli döviz satım pozisyonu (stok)", "yabanci", "milyar USD", 1, "duzey", "günlük", "TCMB", "carry-trade.html", "carry.json", "gunluk.tarih", "gunluk.tlf"),
+        _at("sirket_turev", "Şirketlerin kısa vadeli türev pozisyonu", "Finansal kesim dışındaki firmaların kısa vadeli türev yükümlülükleri eksi varlıkları", "yabanci", "milyar USD", 1, "akim", "aylık", "TCMB", "carry-trade.html", "carry.json", "ay.ay", "ay.firma", nt="artı değer: şirketler TL lehine (vadede döviz satacak)"),
         # Kamu maliyesi ve Hazine
         _at("butce_dengesi", "Bütçe dengesi (aylık)", "Merkezi yönetim bütçe dengesi", "kamu", "milyar TL", 1, "akim", "aylık", "HMB", "butce.html", "butce.json", "aylik.tarih", "aylik.denge", 0.001, "eksi değer: açık"),
         _at("butce_gelir", "Bütçe gelirleri (aylık)", "Merkezi yönetim bütçe gelirleri", "kamu", "milyar TL", 1, "duzey", "aylık", "HMB", "butce.html", "butce.json", "aylik.tarih", "aylik.gelir", 0.001),
@@ -1593,6 +1730,17 @@ def build_home():
             f"(tüzel {ht(L['tuzel_kisiler'] / 1000, 1, True)}, gerçek {ht(L['gercek_kisiler'] / 1000, 1, True)} milyar). "
             f"Son 4 haftada kümülatif <b>{ht(abs(s4) / 1000)} milyar USD {w4}</b>; "
             f"yılbaşından beri {ht(abs(yflow) / 1000)} milyar USD {wy}.", "dth.html")
+    except Exception:
+        pass
+    try:
+        cr = json.loads((DATA / "carry.json").read_text(encoding="utf-8"))
+        cs, rs_ = cr["son"], (cr.get("resmi") or [None])[-1]
+        add("💹", "Carry Trade Monitörü",
+            f"Piyasada “carry trade” göstergesi olarak izlenen bankaların bilanço dışı yabancı para pozisyonu <b>{cs['tarih']}</b> haftasında "
+            f"<b>{ht(cs['manset'])} milyar dolar</b>; TCMB'nin kendi işlemleri ayıklanınca {ht(cs['haric'])} milyar dolar. "
+            + (f"TCMB'nin {rs_['tarih'][8:10]}.{rs_['tarih'][5:7]}.{rs_['tarih'][:4]} tarihli kırılımında {ht(rs_['toplam'])} milyar dolarlık pozisyonun yalnızca "
+               f"<b>{ht(rs_['yurt_disi'])} milyar doları</b> yurt dışı yerleşiklerleydi. " if rs_ else "")
+            + "Göstergenin içinde ne var: swap ve vadeli döviz kırılımı, TCMB işlemleri, şirketler ve yabancıların DİBS stoku.", "carry-trade.html")
     except Exception:
         pass
     try:
@@ -1822,7 +1970,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "piyasa-defteri.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "piyasa-defteri.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
@@ -1848,7 +1996,8 @@ def ozet_gom():
             "mevduat.html": "mevduat.json", "butce.html": "butce.json",
             "nakit.html": "nakit.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
-            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json"}
+            "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json",
+            "carry-trade.html": "carry.json"}
     for sayfa, js in esle.items():
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
@@ -1877,7 +2026,7 @@ def main():
                      ("bddk", build_bddk), ("hazine", build_hazine),
                      ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz),
                      ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
-                     ("piyasa_defter", build_piyasa_defter),
+                     ("piyasa_defter", build_piyasa_defter), ("carry", build_carry),
                      ("atolye", build_atolye)]:        # en sonda: öbür paketlerin yazdığı dosyaları okur
         try:
             fn()

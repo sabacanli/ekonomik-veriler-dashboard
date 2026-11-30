@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carry Trade Monitörü — Yabancının TL Pozisyonu Gerçekte Ne Kadar? | Ekordion</title>
+  <meta name="description" content="Piyasada carry trade göstergesi olarak izlenen bankaların bilanço dışı yabancı para pozisyonu, parçalarına ayrılmış hâliyle: TCMB'nin kendi işlemleri, swap ve vadeli döviz kırılımı, şirketlerin payı, TCMB'nin açıkladığı yurt içi–yurt dışı dağılımı ve yabancıların DİBS stoku. Her hafta güncellenir.">
+  <link rel="canonical" href="https://ekordion.com.tr/carry-trade.html">
+  <meta property="og:title" content="Carry Trade Monitörü | Ekordion">
+  <meta property="og:description" content="Carry trade göstergesinin içinde ne var: TCMB işlemleri, swap ve vadeli döviz kırılımı, şirketler ve TCMB'nin açıkladığı yurt içi–yurt dışı dağılımı.">
+  <meta property="og:url" content="https://ekordion.com.tr/carry-trade.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=33">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    .ct-anlat { font-size: 14.5px; line-height: 1.7; max-width: 980px; }
+    .ct-anlat ul { margin: 6px 0 4px; padding-left: 20px; }
+    .ct-anlat li { margin-bottom: 5px; }
+    .ct-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    table.heat.ct-tablo { min-width: 0; }
+    table.heat.ct-tablo td, table.heat.ct-tablo th { padding: 7px 9px; }
+    table.heat.ct-tablo th { white-space: normal; line-height: 1.3; }
+    table.heat.ct-tablo td.lbl { min-width: 0; white-space: normal; line-height: 1.35; }
+    table.heat.ct-tablo tr.top td { font-weight: 700; border-top: 2px solid var(--border); }
+    table.heat.ct-tablo td.vurgu { font-weight: 700; color: var(--amber); }
+    .ct-not { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 8px 0 2px; }
+    .ct-not a, .ct-anlat a { color: var(--blue); }
+    @media (max-width: 1080px) { .ct-iki { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Carry Trade Monitörü</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 20.11.2026 haftasında piyasada “carry trade” göstergesi olarak izlenen bankaların bilanço dışı yabancı para pozisyonu 46,0 milyar dolar (bir haftada 6,9 milyar dolar azaldı); TCMB'nin kendi işlemleri ayıklanınca 50,1 milyar dolar. TCMB'nin açıkladığı kırılıma göre 13.11.2026 tarihinde 52,6 milyar dolarlık pozisyonun 26,1 milyar doları yurt dışı yerleşiklerle, 26,5 milyar doları yurt içi yerleşiklerleydi (yabancı payı %50). Yabancıya en yakın kamuya açık ölçü olan swap kanalı Ekim 2026 sonunda 32,0 milyar dolar; yabancıların DİBS stoku 15,3 milyar dolar. TCMB'nin kendi işlemleri 27.11.2026 itibarıyla göstergeyi tek başına 15,7 milyar dolar yükseltiyor (alım yönlü swap 12,6, TL uzlaşmalı vadeli döviz satımı 4,9, satım yönlü swap 1,8 milyar dolar).</div>
+    <div class="metrics" id="metrics"></div>
+
+    <section class="chart-card" id="secAnlat">
+      <h3>Bu Sayfa Neyi Gösteriyor?</h3>
+      <div class="ct-anlat">
+        Yabancı yatırımcı dövizini bankalarla swap yaparak TL'ye çevirir ve yüksek TL faizini alır; buna <b>carry trade</b> denir. Piyasada bunun büyüklüğü,
+        bankaların <b>bilanço dışı yabancı para pozisyonuna</b> bakılarak izlenir: banka vadede döviz alacaksa karşısındaki taraf TL lehine pozisyon almıştır.
+        Ancak bu rakam yalnızca yabancıyı ölçmez:
+        <ul>
+          <li><b>TCMB'nin kendi işlemleri</b> (swap ve TL uzlaşmalı vadeli döviz satımı) rakamı bir yukarı bir aşağı çeker.</li>
+          <li>Bankanın karşısında <b>yerli</b> de olabilir: vadeli döviz satan ihracatçılar ve şirketler, yatırım fonları, aracı kurumlar.</li>
+          <li>Henüz takası yapılmamış (<b>valörlü</b>) döviz alımları ile altın ve döviz–döviz işlemleri de rakamı etkiler.</li>
+        </ul>
+        TCMB, Kasım 2026 Finansal İstikrar Raporu'nda karşı taraf kırılımını açıkladı: göstergenin <b>yaklaşık yarısı</b> yurt dışı yerleşiklerle, yarısı yurt içi
+        yerleşiklerle. Yabancı tarafın neredeyse tamamı <b>para takası (swap)</b>, yerli taraf ise ağırlıkla <b>vadeli döviz</b>. Bu sayfa göstergeyi kamuya açık verilerle
+        parçalarına ayırır ve TCMB'nin açıkladığı kırılımı referans noktası olarak gösterir.
+      </div>
+    </section>
+
+    <div class="range" id="range"></div>
+
+    <section class="chart-card" id="sec1">
+      <h3>Gösterge ve TCMB İşlemleri Ayıklanmış Hâli</h3>
+      <p class="cap">Milyar ABD doları · Haftalık (Cuma) — bankaların bilanço dışı yabancı para pozisyonu; kesikli çizgi: yasal özkaynağın %30'u (yurt dışı yerleşiklerle vadede TL satım yönlü işlemlere BDDK sınırı); ◆ TCMB'nin açıkladığı toplam ve yurt dışı yerleşik payı</p>
+      <button class="btn apko-btn" data-sec="sec1">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="sec1">🖼 Resim olarak kopyala</button>
+      <div id="ch1"></div>
+    </section>
+
+    <section class="chart-card" id="sec2">
+      <h3>Göstergenin İçinde Ne Var? — İşlem Türüne Göre</h3>
+      <p class="cap">Milyar ABD doları · Aylık (ay sonu) — bankaların vadede teslim edeceği TL eksi teslim alacağı TL: para takası (swap), vadeli döviz, diğer türevler; “Valörlü işlemler ve fark”: göstergenin bu üç kalemle açıklanmayan kısmı (henüz takası yapılmamış döviz alımları, altın ve döviz–döviz işlemleri, değerleme farkları). Çizgi: gösterge (toplam)</p>
+      <button class="btn apko-btn" data-sec="sec2">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="sec2">🖼 Resim olarak kopyala</button>
+      <div id="ch2"></div>
+    </section>
+
+    <section class="chart-card" id="sec3">
+      <h3>Swap Kanalı: Yabancıya En Yakın Ölçü</h3>
+      <p class="cap">Milyar ABD doları · Aylık (ay sonu) — swapların TL bacağı neti, TCMB'nin swapları ayıklanmış; ◆ TCMB'nin açıkladığı yurt dışı yerleşik pozisyonu (toplam ve TL karşılığı işlemler). Swap kanalında az da olsa yerli taraf da bulunduğundan çizgi resmî rakamın biraz üstünde kalır</p>
+      <button class="btn apko-btn" data-sec="sec3">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="sec3">🖼 Resim olarak kopyala</button>
+      <div id="ch3"></div>
+    </section>
+
+    <section class="chart-card" id="sec4">
+      <h3>TCMB'nin Kendi İşlemleri</h3>
+      <p class="cap">Milyar ABD doları · İş günü, stok — alım yönlü swap (TCMB döviz ya da altın alır, TL verir), satım yönlü swap (TCMB döviz ya da altın verir, TL çeker) ve TL uzlaşmalı vadeli döviz satımı. Bunlar göstergeyi yabancı pozisyonundan bağımsız olarak oynatır</p>
+      <button class="btn apko-btn" data-sec="sec4">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="sec4">🖼 Resim olarak kopyala</button>
+      <div id="ch4"></div>
+    </section>
+
+    <div class="ct-iki">
+      <section class="chart-card" id="sec5">
+        <h3>Şirketlerin Kısa Vadeli Türev Pozisyonu</h3>
+        <p class="cap">Milyar ABD doları · Aylık — finansal kesim dışındaki firmaların kısa vadeli türev yükümlülükleri eksi varlıkları; artı değer: şirketler TL lehine (vadede döviz satacak)</p>
+        <button class="btn apko-btn" data-sec="sec5">🖨 Beyaz zemin (sunum)</button>
+        <button class="btn resim-btn" data-sec="sec5">🖼 Resim olarak kopyala</button>
+        <div id="ch5"></div>
+      </section>
+      <section class="chart-card" id="sec6">
+        <h3>Kim İşlem Yapıyor? — Swap Hacmi</h3>
+        <p class="cap">Milyar ABD doları · Günlük ortalama, aylık — bankaların TL karşılığı swap işlemleri: yurt dışı banka, kuruluş ve müşterilerle / yurt içi müşterilerle</p>
+        <button class="btn apko-btn" data-sec="sec6">🖨 Beyaz zemin (sunum)</button>
+        <button class="btn resim-btn" data-sec="sec6">🖼 Resim olarak kopyala</button>
+        <div id="ch6"></div>
+      </section>
+    </div>
+
+    <section class="chart-card" id="sec7">
+      <h3>Nakit Tarafı: Yabancıların TL Menkul Kıymetleri</h3>
+      <p class="cap">Milyar ABD doları · Haftalık, stok — yurt dışı yerleşiklerin DİBS (kesin alım), özel sektör borçlanma senedi ve ters repo yoluyla tuttuğu DİBS. Carry yalnızca swaptan ibaret değildir; yabancı TL faizini tahvil alarak da taşır</p>
+      <button class="btn apko-btn" data-sec="sec7">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="sec7">🖼 Resim olarak kopyala</button>
+      <div id="ch7"></div>
+    </section>
+
+    <div class="ct-iki">
+      <section class="chart-card" id="secResmi">
+        <h3>TCMB'nin Açıkladığı Kırılım</h3>
+        <p class="cap" id="capResmi"></p>
+        <div class="table-wrap"><table class="heat ct-tablo" id="tResmi"></table></div>
+        <p class="ct-not" id="notResmi"></p>
+      </section>
+      <section class="chart-card" id="secToplam">
+        <h3>Yabancıların TL Pozisyonu — Yaklaşık Toplam</h3>
+        <p class="cap">Milyar ABD doları — kamuya açık son veriler bir arada</p>
+        <div class="table-wrap"><table class="heat ct-tablo" id="tToplam"></table></div>
+        <p class="ct-not">Kalemler farklı tarihlidir ve kısmen üst üste biner: swapla alınan TL ile tahvil alan yabancı iki kalemde de görünür. Buna karşılık hiçbir
+          istatistikte görünmeyen işlemler de vardır. Bu yüzden toplam, kesin bir rakam değil büyüklük hakkında fikir veren bir yaklaşımdır.</p>
+      </section>
+    </div>
+
+    <footer><b>Yöntem.</b> Gösterge: BDDK Haftalık Bülten, “Yabancı Para Pozisyonu” tablosundaki bilanço dışı yabancı para pozisyonu (sektör). TCMB hariç hâli = gösterge
+      + TCMB satım yönlü swap stoku − alım yönlü swap stoku − TL uzlaşmalı vadeli döviz satım pozisyonu. İşlem türü kırılımı: BDDK Aylık Bülten, “Bilanço Dışı İşlemler”
+      tablosunda vadeli döviz, para swapı ve diğer türevlerin (opsiyon, vadeli işlem sözleşmesi) TP satım eksi TP alım tutarları, ay sonu TCMB döviz alış kuruyla dolara çevrilmiştir;
+      “valörlü işlemler ve fark” göstergenin aylık karşılığı ile bu toplamın farkıdır (TCMB tablosunda valörlü döviz alımı ayrı satırdır). Swap kanalı = swap TL bacağı neti + TCMB satım yönlü − alım yönlü swap (TCMB stokları TL karşılığı döviz ve altın swaplarını kapsar). %30 sınırı banka bazında ve bir yıla kadar vadeli işlemler içindir; sektör toplamı yalnızca üst sınır hakkında fikir verir. Şirketler: TCMB “Finansal Kesim Dışındaki Firmaların
+      Döviz Varlık ve Yükümlülükleri”. Hacim: TCMB “Bankaların Türk Lirası Karşılığı Döviz İşlem Hacimleri”. Yabancı stokları: TCMB Menkul Kıymet İstatistikleri.
+      <b>Sınırlar.</b> Yabancının payını kesin olarak veren tek kaynak TCMB'nin işlem bazlı verisidir ve yalnızca Finansal İstikrar Raporu'nda yayımlanır; aradaki dönemler için
+      bu sayfadaki ayrıştırma bir yaklaşımdır. Aylık BDDK verisi yaklaşık beş hafta gecikmeyle gelir. <b>Kaynak ve atıf.</b> Ayrıştırma yaklaşımı Ahmet Baran Çekim'in
+      <a href="https://monetaryreflections.substack.com/p/carry-trade-tartsmasna-son" target="_blank" rel="noopener">“Carry Trade Tartışmasına Son!”</a> (6 Ekim 2026) yazısını izler;
+      resmî kırılım <a id="fsrBag" href="https://www.tcmb.gov.tr" target="_blank" rel="noopener">TCMB Finansal İstikrar Raporu</a>'ndan alınmıştır. Veriler: BDDK, TCMB EVDS.
+      Yatırım tavsiyesi değildir.</footer>
+  </main>
+
+  <script src="assets/app.js?v=42"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/carry.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const s = D.son, H = D.hafta, A = D.ay, G = D.gunluk, R = D.resmi || [];
+      const el = id => document.getElementById(id);
+      const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const trGun = iso => iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+      const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const ayAd = iso => AYLAR[+iso.slice(5, 7) - 1] + " " + iso.slice(0, 4);
+      const rs = R.length ? R[R.length - 1] : null;
+      if (rs && rs.url) el("fsrBag").href = rs.url;
+
+      setMetrics([
+        ["Gösterge (bilanço dışı YP pozisyonu)", trNum(s.manset, 1) + " mlr $", s.tarih + " · haftalık " + trNum(s.manset_d, 1, true), "flat"],
+        ["TCMB İşlemleri Ayıklanınca", trNum(s.haric, 1) + " mlr $", "bankaların karşısındaki herkes", "flat"],
+        ["TCMB İşlemlerinin Etkisi", trNum(s.tcmb_net, 1, true) + " mlr $", s.tcmb_tarih + " · alım " + trNum(s.tcmb_al, 1) + " · vadeli " + trNum(s.tcmb_tlf, 1) + " · satım " + trNum(s.tcmb_sat, 1), "flat"],
+        rs ? ["TCMB'ye Göre Yabancı Payı", trNum(rs.yurt_disi, 1) + " mlr $", trGun(rs.tarih) + " · toplamın %" + trNum(rs.yurt_disi / rs.toplam * 100, 0), "flat"] : null,
+        ["Swap Kanalı", trNum(s.swap_haric, 1) + " mlr $", s.swap_ay + " sonu · yabancıya en yakın ölçü", "flat"],
+        ["Yabancıların DİBS Stoku", trNum(s.dibs, 1) + " mlr $", s.stok_tarih + " · ÖST " + trNum(s.ost, 1) + " · ters repo " + trNum(s.ters_repo, 1), "flat"],
+        ["Şirketlerin Türev Pozisyonu", trNum(s.firma, 1, true) + " mlr $", s.firma_ay + " · kısa vadeli, artı: TL lehine", "flat"],
+      ].filter(Boolean));
+
+      let AYLIK = 24;                                   // gösterilen dönem (ay); 9999 = tümü
+      const TEMA = { sec1: false, sec2: false, sec3: false, sec4: false, sec5: false, sec6: false, sec7: false };
+      const baslangic = () => { if (AYLIK >= 9999) return "0000"; const d = new Date(H.tarih[H.tarih.length - 1] + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() - AYLIK); return d.toISOString().slice(0, 10); };
+      const kes = (t, ...diziler) => { const b = baslangic(); let i = 0; while (i < t.length && t[i] < b) i++; return [t.slice(i)].concat(diziler.map(d => d.slice(i))); };
+      const gunFmt = "%{x|%d.%m.%Y}", ayFmt = "%{x|%m.%Y}";
+      const cizgi = (x, y, ad, renk, ek) => Object.assign({ type: "scatter", mode: "lines", x: x, y: y, name: ad, line: { color: renk, width: 2.2 }, connectgaps: true,
+        hovertemplate: gunFmt + "<br>" + ad + ": %{y:,.1f}<extra></extra>" }, ek || {});
+      const resmiIz = (alan, ad, renk, sembol) => ({ type: "scatter", mode: "markers+text", x: R.map(r => r.tarih), y: R.map(r => r[alan]), name: ad,
+        text: R.map(r => trNum(r[alan], 1)), textposition: "middle right", textfont: Object.assign({ color: renk, size: 12.5 }, ANN_FONT),
+        marker: { symbol: sembol || "diamond", size: 11, color: renk, line: { color: "#FFFFFF", width: 1.2 } }, cliponaxis: false,
+        hovertemplate: gunFmt + "<br>" + ad + ": %{y:,.1f}<extra></extra>" });
+      const GUN = 86400000;
+      const TARIH_EKSEN = { tickformatstops: [{ dtickrange: [null, 20 * GUN], value: "%d.%m.%Y" }, { dtickrange: [20 * GUN, "M11"], value: "%m.%Y" }, { dtickrange: ["M12", null], value: "%Y" }] };
+      const duzen = (yuk, ek) => Object.assign({ height: yuk, margin: { l: 50, r: 46, t: 26, b: 40 }, yaxis: { zeroline: true }, xaxis: TARIH_EKSEN }, ek || {});
+
+      const CIZ = {
+        sec1: () => {
+          const [x, m, h, t] = kes(H.tarih, H.manset, H.haric, H.tavan30);
+          const b = baslangic();
+          return sirayla("ch1", () => draw("ch1", [
+            cizgi(x, m, "Gösterge (bilanço dışı YP pozisyonu)", C.amber, { line: { color: C.amber, width: 2.6 } }),
+            cizgi(x, h, "TCMB işlemleri ayıklanmış", C.toplam),
+            cizgi(x, t, "Özkaynağın %30'u (yabancı işlem sınırı)", C.ost, { line: { color: C.ost, width: 1.5, dash: "dash" } }),
+          ].concat(R.some(r => r.tarih >= b) ? [resmiIz("toplam", "TCMB: toplam", C.amber), resmiIz("yurt_disi", "TCMB: yurt dışı yerleşik", C.green, "diamond")] : []),
+            duzen(430), TEMA.sec1));
+        },
+        sec2: () => {
+          const [x, sw, vd, dg, fk, bd] = kes(A.ay, A.swap, A.vadeli, A.diger, A.fark, A.bdypp);
+          const cubuk = (y, ad, renk) => ({ type: "bar", x: x, y: y, name: ad, marker: { color: renk }, hovertemplate: ayFmt + "<br>" + ad + ": %{y:,.1f}<extra></extra>" });
+          return sirayla("ch2", () => draw("ch2", [
+            cubuk(sw, "Para takası (swap)", C.toplam), cubuk(vd, "Vadeli döviz", C.kesin), cubuk(dg, "Diğer türevler", PAL.turuncu), cubuk(fk, "Valörlü işlemler ve fark", C.ost),
+            { type: "scatter", mode: "lines+markers", x: x, y: bd, name: "Gösterge (toplam)", line: { color: C.amber, width: 2.4 }, marker: { size: 5 }, connectgaps: false,
+              hovertemplate: ayFmt + "<br>Gösterge: %{y:,.1f}<extra></extra>" },
+          ], duzen(430, { barmode: "relative", bargap: 0.25 }), TEMA.sec2));
+        },
+        sec3: () => {
+          const [x, sh] = kes(A.ay, A.swap_haric);
+          const b = baslangic();
+          return sirayla("ch3", () => draw("ch3", [
+            { type: "scatter", mode: "lines+markers", x: x, y: sh, name: "Swap kanalı (TCMB hariç)", line: { color: C.toplam, width: 2.4 }, marker: { size: 5 }, connectgaps: false,
+              hovertemplate: ayFmt + " sonu<br>Swap kanalı: %{y:,.1f}<extra></extra>" },
+          ].concat(R.some(r => r.tarih >= b) ? [resmiIz("yurt_disi_tl", "TCMB: yurt dışı yerleşik, TL karşılığı işlemler", C.amber), resmiIz("yurt_disi", "TCMB: yurt dışı yerleşik, toplam", C.green)] : []),
+            duzen(380), TEMA.sec3));
+        },
+        sec4: () => {
+          const [x, al, sat, tlf] = kes(G.tarih, G.al, G.sat, G.tlf);
+          return sirayla("ch4", () => draw("ch4", [
+            cizgi(x, al, "Alım yönlü swap", C.toplam), cizgi(x, sat, "Satım yönlü swap", C.amber), cizgi(x, tlf, "TL uzlaşmalı vadeli döviz satımı", PAL.turuncu),
+          ], duzen(360), TEMA.sec4));
+        },
+        sec5: () => {
+          const [x, f] = kes(A.ay, A.firma);
+          return sirayla("ch5", () => draw("ch5", [{ type: "bar", x: x, y: f, name: "Kısa vadeli net", marker: { color: f.map(v => (v !== null && v < 0) ? C.red : C.toplam) },
+            hovertemplate: ayFmt + "<br>%{y:,.1f} milyar $<extra></extra>" }], duzen(340, { showlegend: false, bargap: 0.25 }), TEMA.sec5));
+        },
+        sec6: () => {
+          const [x, yd, yi] = kes(A.ay, A.swp_yd, A.swp_yi);
+          const iz = (y, ad, renk) => ({ type: "scatter", mode: "lines", x: x, y: y, name: ad, line: { color: renk, width: 2.3 }, connectgaps: true, hovertemplate: ayFmt + "<br>" + ad + ": %{y:,.2f}<extra></extra>" });
+          return sirayla("ch6", () => draw("ch6", [iz(yd, "Yurt dışı (banka, kuruluş, müşteri)", C.amber), iz(yi, "Yurt içi müşteri", C.toplam)],
+            duzen(340), TEMA.sec6));
+        },
+        sec7: () => {
+          const [x, db, os, tr] = kes(H.tarih, H.dibs, H.ost, H.ters_repo);
+          const alan = (y, ad, renk) => ({ type: "scatter", mode: "lines", x: x, y: y, name: ad, stackgroup: "s", line: { color: renk, width: 0.8 }, connectgaps: true,
+            hovertemplate: gunFmt + "<br>" + ad + ": %{y:,.1f}<extra></extra>" });
+          return sirayla("ch7", () => draw("ch7", [alan(db, "DİBS (kesin alım)", C.toplam), alan(os, "Özel sektör borçlanma senedi", C.kesin), alan(tr, "DİBS (ters repo)", PAL.turuncu)],
+            duzen(360), TEMA.sec7));
+        },
+      };
+      const hepsi = () => Object.keys(CIZ).forEach(k => CIZ[k]());
+      rangeCtl(el("range"), [["1 Yıl", 12], ["2 Yıl", 24], ["3 Yıl", 36], ["Tümü", 9999]], 24, n => { AYLIK = n; hepsi(); });
+      hepsi();
+      sunumAraclariKur(TEMA, CIZ);
+
+      // TCMB'nin açıkladığı kırılım
+      if (rs) {
+        el("capResmi").textContent = "Bankaların türev işlem net pozisyonu, milyar ABD doları · " + trGun(rs.tarih) + " · " + rs.kaynak;
+        el("tResmi").innerHTML = "<thead><tr><th style=\"text-align:left\">İşlem türü</th>" + rs.sutunlar.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+          rs.satirlar.map((r, i) => "<tr" + (i === rs.satirlar.length - 1 ? ' class="top"' : "") + '><td class="lbl">' + esc(r[0]) + "</td>" +
+            r.slice(1).map((v, j) => '<td class="num' + (j === 2 ? " vurgu" : "") + '">' + trNum(v, 1) + "</td>").join("") + "</tr>").join("") + "</tbody>";
+        el("notResmi").innerHTML = esc(rs.not) + (rs.url ? ' <a href="' + esc(rs.url) + '" target="_blank" rel="noopener">Raporun tam metni ↗</a>' : "");
+      } else el("secResmi").style.display = "none";
+
+      // Yaklaşık toplam
+      const kalem = [["Swap kanalı (TCMB hariç)", s.swap_haric, s.swap_ay + " sonu"], ["DİBS (kesin alım)", s.dibs, s.stok_tarih],
+                     ["Özel sektör borçlanma senedi", s.ost, s.stok_tarih], ["DİBS (ters repo)", s.ters_repo, s.stok_tarih]];
+      const toplam = kalem.reduce((t, k) => t + (k[1] || 0), 0);
+      el("tToplam").innerHTML = '<thead><tr><th style="text-align:left">Kalem</th><th>Milyar $</th><th>Tarih</th></tr></thead><tbody>' +
+        kalem.map(k => '<tr><td class="lbl">' + k[0] + '</td><td class="num">' + trNum(k[1], 1) + '</td><td class="num">' + k[2] + "</td></tr>").join("") +
+        '<tr class="top"><td class="lbl">Yaklaşık toplam</td><td class="num">' + trNum(toplam, 1) + "</td><td></td></tr>" +
+        (rs ? '<tr><td class="lbl" style="color:var(--muted)">Kıyas: TCMB\'ye göre yurt dışı yerleşiklerin TL karşılığı türev pozisyonu (swap kanalının resmî karşılığı)</td><td class="num" style="color:var(--muted)">' + trNum(rs.yurt_disi_tl != null ? rs.yurt_disi_tl : rs.yurt_disi, 1) +
+          '</td><td class="num" style="color:var(--muted)">' + trGun(rs.tarih) + "</td></tr>" : "") + "</tbody>";
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>
