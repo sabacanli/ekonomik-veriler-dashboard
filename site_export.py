@@ -1283,8 +1283,7 @@ def build_carry():
     # Haftalık
     H = V["hafta"]
     stok, stok_gun = V.get("stok", {}), sorted(V.get("stok", {}))
-    hf = {k: [] for k in ("tarih", "manset", "haric", "sat", "al", "tlf", "tavan30", "ic", "dibs", "ost", "ters_repo", "yd_mevduat", "ydb_mevduat")}
-    MV = V.get("mevduat", {})      # yurt dışı yerleşiklerin TL mevduatı (bin TL) — yalnız bilgi; toplamlara girmez (bireyler dahil)
+    hf = {k: [] for k in ("tarih", "manset", "haric", "sat", "al", "tlf", "tavan30", "ic", "dibs", "ost", "ters_repo")}
     for g in sorted(H):
         h = H[g]
         if h.get("bd_usd") is None or g < gunler[0]:      # TCMB swap stok serisi başlamadan önceki haftalar ayıklanamaz
@@ -1297,9 +1296,7 @@ def build_carry():
         for k, v in (("tarih", g), ("manset", r1(manset)), ("haric", r1(manset + sat - al - tlf)), ("sat", r1(sat)), ("al", r1(al)), ("tlf", r1(tlf)),
                      ("tavan30", r1(h["ozk_tl"] * 0.30 / kur / 1000) if kur and h.get("ozk_tl") else None), ("ic", r1(h["bi_usd"] / 1000) if h.get("bi_usd") is not None else None),
                      ("dibs", r1(st["dibs"] / 1000) if st.get("dibs") is not None else None), ("ost", r1(st["ost"] / 1000) if st.get("ost") is not None else None),
-                     ("ters_repo", r1(st["ters_repo"] / 1000) if st.get("ters_repo") is not None else None),
-                     ("yd_mevduat", r1(MV[g]["yd"] / kur / 1e6) if kur and MV.get(g, {}).get("yd") is not None else None),
-                     ("ydb_mevduat", r1(MV[g]["ydb"] / kur / 1e6) if kur and MV.get(g, {}).get("ydb") is not None else None)):
+                     ("ters_repo", r1(st["ters_repo"] / 1000) if st.get("ters_repo") is not None else None)):
             hf[k].append(v)
     if len(hf["tarih"]) < 20:
         raise RuntimeError("carry: haftalık veri yetersiz")
@@ -1367,9 +1364,6 @@ def build_carry():
         "firma": ay["firma"][i_fr], "firma_ay": ayad(ay["ay"][i_fr]),
         "dibs": hf["dibs"][i_st], "ost": hf["ost"][i_st], "ters_repo": hf["ters_repo"][i_st], "stok_tarih": gt(hf["tarih"][i_st]),
     }
-    i_mv = max((i for i, v in enumerate(hf["yd_mevduat"]) if v is not None), default=None)
-    if i_mv is not None:
-        son.update({"yd_mevduat": hf["yd_mevduat"][i_mv], "ydb_mevduat": hf["ydb_mevduat"][i_mv], "mevduat_tarih": gt(hf["tarih"][i_mv])})
     d = son["manset_d"]
     degisim = "bir haftada değişmedi" if abs(d) < 0.05 else f"bir haftada {ht(abs(d))} milyar dolar {'arttı' if d > 0 else 'azaldı'}"
     net = son["tcmb_net"]
@@ -1553,8 +1547,6 @@ def _at_katalog():
         _at("carry_tcmb_haric", "Carry göstergesi — TCMB işlemleri ayıklanmış", "Bilanço dışı yabancı para pozisyonu, TCMB'nin swap ve TL uzlaşmalı vadeli döviz işlemleri ayıklanmış", "yabanci", "milyar USD", 1, "akim", "haftalık", "BDDK, TCMB", "carry-trade.html", "carry.json", "hafta.tarih", "hafta.haric"),
         _at("carry_swap", "Swap kanalı (TCMB hariç)", "Bankaların para swaplarında TL bacağı neti, TCMB swapları ayıklanmış — yabancı türev pozisyonuna en yakın kamuya açık ölçü", "yabanci", "milyar USD", 1, "akim", "aylık", "BDDK, TCMB", "carry-trade.html", "carry.json", "ay.ay", "ay.swap_haric"),
         _at("yabanci_dibs_stok", "Yabancıların DİBS stoku", "Yurt dışı yerleşiklerin DİBS stoku — kesin alım", "yabanci", "milyar USD", 1, "duzey", "haftalık", "TCMB", "carry-trade.html", "carry.json", "hafta.tarih", "hafta.dibs"),
-        _at("yabanci_tl_mevduat", "Yurt dışı yerleşiklerin TL mevduatı", "Yurt dışı yerleşiklerin bankalardaki TL mevduatı (bireyler dahil; yurt dışı bankalar hariç)", "yabanci", "milyar USD", 1, "duzey", "haftalık", "TCMB", "carry-trade.html", "carry.json", "hafta.tarih", "hafta.yd_mevduat", nt="yurt dışında yaşayan bireyler de içindedir; carry göstergesi değildir"),
-        _at("yabanci_banka_tl_mevduat", "Yurt dışı bankaların TL mevduatı", "Yurt dışı yerleşik bankaların Türkiye'deki bankalarda tuttuğu TL mevduat", "yabanci", "milyar USD", 1, "duzey", "haftalık", "TCMB", "carry-trade.html", "carry.json", "hafta.tarih", "hafta.ydb_mevduat"),
         _at("tcmb_swap_alim", "TCMB swap stoku — alım yönlü", "TCMB taraflı swap stoku, alım yönlü (TCMB döviz ya da altın alır, TL verir)", "yabanci", "milyar USD", 1, "duzey", "günlük", "TCMB", "carry-trade.html", "carry.json", "gunluk.tarih", "gunluk.al"),
         _at("tcmb_swap_satim", "TCMB swap stoku — satım yönlü", "TCMB taraflı swap stoku, satım yönlü (TCMB döviz ya da altın verir, TL çeker)", "yabanci", "milyar USD", 1, "duzey", "günlük", "TCMB", "carry-trade.html", "carry.json", "gunluk.tarih", "gunluk.sat"),
         _at("tcmb_vadeli_satim", "TCMB TL uzlaşmalı vadeli döviz satımı", "TCMB'nin TL uzlaşmalı vadeli döviz satım pozisyonu (stok)", "yabanci", "milyar USD", 1, "duzey", "günlük", "TCMB", "carry-trade.html", "carry.json", "gunluk.tarih", "gunluk.tlf"),

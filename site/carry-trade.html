@@ -139,10 +139,7 @@
         <p class="cap">Milyar ABD doları — kamuya açık son veriler bir arada</p>
         <div class="table-wrap"><table class="heat ct-tablo" id="tToplam"></table></div>
         <p class="ct-not">Kalemler farklı tarihlidir ve kısmen üst üste biner: swapla alınan TL ile tahvil alan yabancı iki kalemde de görünür. Buna karşılık hiçbir
-          istatistikte görünmeyen işlemler de vardır. Bu yüzden toplam, kesin bir rakam değil büyüklük hakkında fikir veren bir yaklaşımdır.
-          <b>Toplamda olmayanlar.</b> Mevduat rakamı yurt dışında yaşayan bireyleri de içerir ve 2024'ten beri 11–13 milyar dolar arasında yatay seyreder;
-          kurumsal yatırımcının payı ayrıştırılamadığı için toplama eklenmez. Yabancıların yatırım fonu payını MKK Veri Analiz Platformu aylık yayımlar
-          (Fon → Yabancı); MKK'nın kullanım koşulları verinin başka yerde yayımlanmasına izin vermediğinden burada yalnızca bağlantısı verilir.</p>
+          istatistikte görünmeyen işlemler de vardır. Bu yüzden toplam, kesin bir rakam değil büyüklük hakkında fikir veren bir yaklaşımdır.</p>
       </section>
     </div>
 
@@ -150,7 +147,7 @@
       + TCMB satım yönlü swap stoku − alım yönlü swap stoku − TL uzlaşmalı vadeli döviz satım pozisyonu. İşlem türü kırılımı: BDDK Aylık Bülten, “Bilanço Dışı İşlemler”
       tablosunda vadeli döviz, para swapı ve diğer türevlerin (opsiyon, vadeli işlem sözleşmesi) TP satım eksi TP alım tutarları, ay sonu TCMB döviz alış kuruyla dolara çevrilmiştir;
       “valörlü işlemler ve fark” göstergenin aylık karşılığı ile bu toplamın farkıdır (TCMB tablosunda valörlü döviz alımı ayrı satırdır). Swap kanalı = swap TL bacağı neti + TCMB satım yönlü − alım yönlü swap (TCMB stokları TL karşılığı döviz ve altın swaplarını kapsar). %30 sınırı banka bazında ve bir yıla kadar vadeli işlemler içindir; sektör toplamı yalnızca üst sınır hakkında fikir verir. Şirketler: TCMB “Finansal Kesim Dışındaki Firmaların
-      Döviz Varlık ve Yükümlülükleri”. Hacim: TCMB “Bankaların Türk Lirası Karşılığı Döviz İşlem Hacimleri”. Yabancı stokları: TCMB Menkul Kıymet İstatistikleri. Mevduat: TCMB Haftalık Para ve Banka İstatistikleri (“Bankacılık Sektörü Türk Lirası Mevduatı”).
+      Döviz Varlık ve Yükümlülükleri”. Hacim: TCMB “Bankaların Türk Lirası Karşılığı Döviz İşlem Hacimleri”. Yabancı stokları: TCMB Menkul Kıymet İstatistikleri.
       <b>Sınırlar.</b> Yabancının payını kesin olarak veren tek kaynak TCMB'nin işlem bazlı verisidir ve yalnızca Finansal İstikrar Raporu'nda yayımlanır; aradaki dönemler için
       bu sayfadaki ayrıştırma bir yaklaşımdır. Aylık BDDK verisi yaklaşık beş hafta gecikmeyle gelir. <b>Kaynak ve atıf.</b> Ayrıştırma yaklaşımı Ahmet Baran Çekim'in
       <a href="https://monetaryreflections.substack.com/p/carry-trade-tartsmasna-son" target="_blank" rel="noopener">“Carry Trade Tartışmasına Son!”</a> (6 Ekim 2026) yazısını izler;
@@ -274,13 +271,7 @@
         kalem.map(k => '<tr><td class="lbl">' + k[0] + '</td><td class="num">' + trNum(k[1], 1) + '</td><td class="num">' + k[2] + "</td></tr>").join("") +
         '<tr class="top"><td class="lbl">Yaklaşık toplam</td><td class="num">' + trNum(toplam, 1) + "</td><td></td></tr>" +
         (rs ? '<tr><td class="lbl" style="color:var(--muted)">Kıyas: TCMB\'ye göre yurt dışı yerleşiklerin TL karşılığı türev pozisyonu (swap kanalının resmî karşılığı)</td><td class="num" style="color:var(--muted)">' + trNum(rs.yurt_disi_tl != null ? rs.yurt_disi_tl : rs.yurt_disi, 1) +
-          '</td><td class="num" style="color:var(--muted)">' + trGun(rs.tarih) + "</td></tr>" : "") +
-        // toplama girmeyen kalemler: yalnız bilgi
-        (s.yd_mevduat != null ? '<tr><td class="lbl" style="color:var(--muted)">Toplamda yok: yurt dışı yerleşiklerin TL mevduatı (bireyler dahil)</td><td class="num" style="color:var(--muted)">' + trNum(s.yd_mevduat, 1) +
-          '</td><td class="num" style="color:var(--muted)">' + s.mevduat_tarih + '</td></tr><tr><td class="lbl" style="color:var(--muted)">Toplamda yok: yurt dışı bankaların TL mevduatı</td><td class="num" style="color:var(--muted)">' + trNum(s.ydb_mevduat, 1) +
-          '</td><td class="num" style="color:var(--muted)">' + s.mevduat_tarih + "</td></tr>" : "") +
-        '<tr><td class="lbl" style="color:var(--muted)">Toplamda yok: yabancıların yatırım fonu payı</td><td class="num" colspan="2" style="color:var(--muted)"><a href="https://www.vap.org.tr/uyruk-bazinda-yatirimci-sayilari" target="_blank" rel="noopener">MKK\'da aylık ↗</a></td></tr>' +
-        "</tbody>";
+          '</td><td class="num" style="color:var(--muted)">' + trGun(rs.tarih) + "</td></tr>" : "") + "</tbody>";
     })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
   </script>
 </body>
