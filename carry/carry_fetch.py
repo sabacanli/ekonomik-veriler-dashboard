@@ -247,15 +247,23 @@ def main():
 
     for s_ in sorun:
         print("  ~", s_)
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::warning::Carry Trade — {s_}")
     if len(sorun) == 3:
         print("HATA: hiçbir kaynak güncellenemedi", file=sys.stderr)
         return 1
     V = {k: dict(sorted(V[k].items())) for k in ("hafta", "ay", "gunluk", "stok", "firma")}
-    if onceki and all(onceki.get(k) == V[k] for k in V):
+    # Okunamayan kaynakların adı dosyaya yazılır (yalnız ad; liste değişmedikçe dosya da değişmez). Betik kısmi başarıda 0 ile
+    # bittiği için koşu yeşil kalır; sabah kontrolcüsü bu listeyi sayfanın verisinden okuyup uyarır (bulut IP'si engellenirse vb.).
+    kaynak_sorun = sorted(s_.split(":")[0] for s_ in sorun)
+    veri_ayni = bool(onceki) and all(onceki.get(k) == V[k] for k in V)
+    if veri_ayni and (onceki.get("sorun") or []) == kaynak_sorun:
         # yeni veri yok: dosyaya dokunulmaz (koşu boş commit üretmez; sayfadaki tarih verinin son değiştiği andır)
         print("Yeni veri yok — carry_veri.json değişmedi" + (" (bazı kaynaklar güncellenemedi)" if sorun else ""))
     else:
-        V["guncelleme"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M")      # Türkiye saati (bulut koşusu UTC'dedir)
+        V["sorun"] = kaynak_sorun
+        V["guncelleme"] = (onceki.get("guncelleme") if veri_ayni else None) or \
+            dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M")      # Türkiye saati (bulut koşusu UTC'dedir)
         CIKTI.write_text(json.dumps(V, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"Kaydedildi: carry/carry_veri.json ({CIKTI.stat().st_size // 1024} KB)" + (" — bazı kaynaklar güncellenemedi" if sorun else ""))
     print("BAŞARILI" if not sorun else "KISMEN")

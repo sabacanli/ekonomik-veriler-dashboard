@@ -498,7 +498,11 @@ def kontrol_carry(n):
         ay_sonu = dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)
         if (bugun - ay_sonu).days > 80:           # BDDK aylık bülten ay sonundan 4–5 hafta sonra çıkar
             eksik.append(f"aylık kırılım {m:02d}.{y} döneminde kalmış")
-    if eksik:
+    okunamayan = d.get("kaynak_sorun") or []
+    if okunamayan:
+        ekle("uyari", "Carry Trade Monitörü: son koşuda bazı kaynaklar okunamadı", ", ".join(okunamayan) + ("; " + "; ".join(eksik) if eksik else "") + ".",
+             "Tek seferlikse kendiliğinden düzelir. Sürerse (ör. BDDK bulut koşusunu engelliyorsa) veri yerelden çekilmeli: python3 carry/carry_fetch.py")
+    elif eksik:
         ekle("uyari", "Carry Trade Monitörü güncellenmiyor", "; ".join(eksik) + ".",
              "Veri Güncelleme koşusundaki 'Carry Trade' satırına bakılmalı. Yerelde denemek için: python3 carry/carry_fetch.py")
     rs = (d.get("resmi") or [None])[-1]
@@ -506,7 +510,7 @@ def kontrol_carry(n):
         ekle("uyari", "Carry Trade Monitörü: yeni Finansal İstikrar Raporu çıkmış olabilir",
              f"Sayfadaki resmî yurt içi–yurt dışı kırılımı {rs['yayin'][8:10]}.{rs['yayin'][5:7]}.{rs['yayin'][:4]} tarihli rapordan.",
              "TCMB raporu Mayıs ve Kasım sonunda yayımlar. Bu oturumda 'carry sayfasının resmî tablosunu güncelle' denebilir (carry/resmi.json).")
-    if not eksik:
+    if not eksik and not okunamayan:
         ekle("bilgi", f"Carry Trade Monitörü güncel (haftalık {son_h:%d.%m.%Y}, günlük {son_g:%d.%m.%Y})")
 
 

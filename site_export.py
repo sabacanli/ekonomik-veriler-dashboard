@@ -1353,6 +1353,7 @@ def build_carry():
                f"(alım yönlü swap {ht(son['tcmb_al'])}, TL uzlaşmalı vadeli döviz satımı {ht(son['tcmb_tlf'])}, satım yönlü swap {ht(son['tcmb_sat'])} milyar dolar)."
                if abs(net) >= 0.05 else f"TCMB'nin kendi işlemlerinin göstergeye net etkisi {son['tcmb_tarih']} itibarıyla sıfıra yakın."))
     dump("carry.json", {"updated": V.get("guncelleme") or mtime(BASE / "carry" / "carry_veri.json"), "ozet_html": ozet, "son": son,
+                        "kaynak_sorun": V.get("sorun") or [],        # son koşuda okunamayan kaynaklar (sabah kontrolü okur)
                         "hafta": hf, "ay": ay, "gunluk": gn, "resmi": resmi})
 
 
