@@ -388,13 +388,18 @@ def _rezerv_hesapla():
         lk0 = pd.read_excel(BASE / "net rezerv" / "likidite.xlsx")
         lk0["tarih"] = pd.to_datetime(lk0["tarih"]); lk0 = lk0.dropna(subset=["swap_forward"]).sort_values("tarih")
         dv = "net_swap_doviz" if "net_swap_doviz" in r.columns else "net_swap"      # eski dosyada kolon yoksa önceki davranış
-        rr = r[["tarih", "net_ur", "net_swap"] + ([dv] if dv != "net_swap" else [])].copy()
+        nur_var = "nur" in r.columns and r["nur"].notna().any()      # resmî tanımlı NUR (net_rezerv_fetch.py; kamu döviz mevduatı düşülmez)
+        rr = r[["tarih", "net_ur", "net_swap"] + ([dv] if dv != "net_swap" else []) + (["nur"] if nur_var else [])].copy()
         ik = pd.merge_asof(lk0[["tarih", "swap_forward"]], rr[["tarih", dv]], on="tarih")
         ik["ikili"] = -ik["swap_forward"] - ik[dv]
         rr = pd.merge_asof(rr, ik[["tarih", "ikili"]], on="tarih")
         rr["ikili"] = rr["ikili"].bfill().ffill()
         rr["swap_haric_g"] = rr["net_ur"] - rr["net_swap"] - rr["ikili"]
-        r = r.merge(rr[["tarih", "ikili", "swap_haric_g"]], on="tarih", how="left")
+        # Piyasa tanımı (30.11.2026, kullanıcı isteği): TCMB'nin resmî Net Uluslararası Rezervi − aynı swaplar. Piyasa
+        # bültenlerindeki "swap hariç net rezerv" budur (26.11.2026: 4,9; Bürümcekçi 5,0).
+        if nur_var:
+            rr["swap_haric_nur"] = rr["nur"] - rr["net_swap"] - rr["ikili"]
+        r = r.merge(rr[["tarih", "ikili", "swap_haric_g"] + (["swap_haric_nur"] if nur_var else [])], on="tarih", how="left")
         L = r.iloc[-1]
         swap_g = {"son": f(L["swap_haric_g"]), "ikili": f(L["ikili"]), "yurtici": f(L["net_swap"])}
     except Exception as e:
@@ -424,8 +429,16 @@ def _rezerv_hesapla():
         wsg = r.set_index("tarih")["swap_haric_g"].resample("W-FRI").last().dropna()
         wg = {"d_hafta": f(wsg.diff().iloc[-1]) if len(wsg) > 1 else None, "ytd": ytd(r.dropna(subset=["swap_haric_g"]), "swap_haric_g", L)}
         swap_g.update(wg)
+    swap_n = None      # piyasa tanımı: resmî NUR ve swap hariç hâli
+    if "swap_haric_nur" in r.columns and pd.notna(L.get("swap_haric_nur")):
+        wn = r.set_index("tarih")[["nur", "swap_haric_nur"]].resample("W-FRI").last().dropna()
+        rn = r.dropna(subset=["swap_haric_nur"])
+        swap_n = {"son": f(L["swap_haric_nur"]), "nur": f(L["nur"]),
+                  "d_hafta": f(wn["swap_haric_nur"].diff().iloc[-1]) if len(wn) > 1 else None,
+                  "d_nur": f(wn["nur"].diff().iloc[-1]) if len(wn) > 1 else None,
+                  "ytd": ytd(rn, "swap_haric_nur", L), "ytd_nur": ytd(rn, "nur", L)}
     return {
-        "fp": fp, "r": r, "h": h, "wd": wd, "swap_g": swap_g,
+        "fp": fp, "r": r, "h": h, "wd": wd, "swap_g": swap_g, "swap_n": swap_n,
         "tarih": L["tarih"], "brut": float(L["dis_varliklar"]), "net_ur": float(L["net_ur"]),
         "d_brut": f(dW["dis_varliklar"]), "d_net_ur": f(dW["net_ur"]),
         "ytd_net_ur": ytd(r, "net_ur", L),
@@ -467,6 +480,11 @@ def build_rezerv():
         ozet += (f" <b>Swap hariç net rezerv {ht(R['swap_haric'] / 1000)} milyar USD</b> "
                  f"({R['swap_tarih']} likidite tablosu; toplam swap/forward pozisyonu "
                  f"{ht(R['swap_toplam'] / 1000, 1)} milyar USD).")
+    if R.get("swap_n"):
+        sn = R["swap_n"]
+        ozet += (f" Piyasada kullanılan tanımla (TCMB'nin resmî net uluslararası rezervi; kamu döviz mevduatı düşülmez) net rezerv "
+                 f"{ht(sn['nur'] / 1000)} milyar USD, <b>swap hariç net rezerv {ht(sn['son'] / 1000)} milyar USD</b> "
+                 f"(haftalık {ht(m(sn.get('d_hafta')), 1, True)}, yıl başından beri {ht(sn.get('ytd'), 1, True)} milyar USD).")
 
     dump("rezerv.json", {
         "updated": mtime(fp),
@@ -476,12 +494,14 @@ def build_rezerv():
                 "d_brut": R["d_brut"], "d_net_ur": R["d_net_ur"], "ytd_net_ur": R["ytd_net_ur"],
                 "resmi": dict(rs, tarih=rs["tarih"].strftime("%d.%m.%Y")),
                 "swap_haric": R["swap_haric"], "swap_tarih": R["swap_tarih"],
-                "swap_toplam": R["swap_toplam"], "swap_g": R.get("swap_g")},
+                "swap_toplam": R["swap_toplam"], "swap_g": R.get("swap_g"), "swap_n": R.get("swap_n")},
         "seri": {
             "tarih": [t.strftime("%Y-%m-%d") for t in r["tarih"]],
             "brut": col(r, "dis_varliklar", 0),
             "net_ur": col(r, "net_ur", 0),
             "swap_haric_g": col(r, "swap_haric_g", 0) if "swap_haric_g" in r.columns else None,
+            "nur": col(r, "nur", 0) if R.get("swap_n") else None,                              # resmî tanımlı NUR (günlüğe taşınmış)
+            "swap_haric_nur": col(r, "swap_haric_nur", 0) if R.get("swap_n") else None,        # piyasa tanımıyla swap hariç
             "swap_yurtici": col(r, "net_swap", 0),
         },
         "resmi": {
@@ -1506,6 +1526,8 @@ def _at_katalog():
         _at("rezerv_brut", "Brüt rezerv", "TCMB brüt rezervi (altın + döviz), analitik bilanço", "rezerv", "milyar USD", 1, "duzey", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.brut", 0.001),
         _at("rezerv_net", "Net rezerv (swap dahil)", "TCMB net uluslararası rezervi, swap dahil", "rezerv", "milyar USD", 1, "akim", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.net_ur", 0.001),
         _at("rezerv_swap_haric", "Swap hariç net rezerv", "TCMB swap hariç net rezervi (günlük hesap)", "rezerv", "milyar USD", 1, "akim", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.swap_haric_g", 0.001, "resmî aylık tablodan küçük fark gösterebilir"),
+        _at("rezerv_nur", "Net uluslararası rezerv (resmî tanım)", "TCMB net uluslararası rezervi — resmî tanım (kamu döviz mevduatı düşülmez), haftalık resmî değerden günlüğe taşınmış", "rezerv", "milyar USD", 1, "akim", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.nur", 0.001, "Cuma günleri TCMB'nin açıkladığı değere eşittir"),
+        _at("rezerv_swap_haric_piyasa", "Swap hariç net rezerv — piyasa tanımı", "Resmî net uluslararası rezerv eksi yurt içi ve yabancı merkez bankası swapları (piyasa bültenlerindeki tanım)", "rezerv", "milyar USD", 1, "akim", "günlük", "TCMB", "net-rezerv.html", R, "seri.tarih", "seri.swap_haric_nur", 0.001, "kamu döviz mevduatı düşülmez"),
         _at("rezerv_altin", "Altın rezervi (haftalık)", "TCMB altın rezervi — resmî haftalık tablo", "rezerv", "milyar USD", 1, "duzey", "haftalık", "TCMB", "net-rezerv.html", R, "resmi.tarih", "resmi.altin", 0.001),
         _at("rezerv_doviz", "Döviz rezervi (haftalık)", "TCMB döviz rezervi — resmî haftalık tablo", "rezerv", "milyar USD", 1, "duzey", "haftalık", "TCMB", "net-rezerv.html", R, "resmi.tarih", "resmi.doviz", 0.001),
         _at("cari_12ay", "Cari denge (12 aylık)", "Cari işlemler dengesi, 12 aylık birikimli", "rezerv", "milyar USD", 1, "akim", "aylık", "TCMB", "cari.html", C, "bilesen.tarih", "bilesen.cari_12", nt="eksi değer: açık"),
@@ -1761,6 +1783,8 @@ def build_home():
             metin += f" Swap hariç net döviz pozisyonu <b>{ht(R['swap_g']['son'] / 1000)} milyar USD</b> (haftalık {ht(m(R['swap_g'].get('d_hafta')), 1, True)})."
         elif R["swap_haric"] is not None:
             metin += f" Swap hariç net rezerv {ht(R['swap_haric'] / 1000)} milyar USD ({R['swap_tarih']})."
+        if R.get("swap_n"):
+            metin += f" Piyasa tanımıyla (kamu mevduatı düşülmeden) swap hariç net rezerv <b>{ht(R['swap_n']['son'] / 1000)} milyar USD</b>."
         add("💵", "TCMB Rezervleri", metin, "net-rezerv.html")
     except Exception:
         pass

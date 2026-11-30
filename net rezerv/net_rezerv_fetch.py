@@ -9,6 +9,13 @@ Günlük (iş günü, analitik bilanço, Bin TL → günün USD kuruyla milyon U
   → Net rezerv (analitik bilanço) = A02 − A11 − A13 − A14   (dış varlıklar swap dövizini içerir → "swap dahil")
 Haftalık (Cuma, resmî "Merkez Bankası Rezervleri" tablosu, milyon USD):
   TP.AB.C1 Altın · TP.AB.C2 Döviz · TP.AB.TOPLAM Toplam
+Haftalık (Cuma, "Merkez Bankası Bilançosu - Stand By (Cari)", bin TL):
+  TP.AB.N06  2A Net Uluslararası Rezervler — RESMÎ / piyasanın kullandığı NUR tanımı (30.11.2026):
+             brüt döviz rezervleri − (bankaların döviz mevduatı + IMF/SDR tahsisatı + diğer dış yükümlülükler).
+             Kamu döviz mevduatı (analitik bilançoda A13) burada DÜŞÜLMEZ; o kalem "net iç varlıklar"dadır.
+  → Günlük NUR ("nur"): analitik karşılık (A02 − A11 − A14) eksi Cuma günü ölçülen fark (≈ orta vadeli dış krediler
+    + diğer, ~1,5–2 milyar USD); fark bir sonraki resmî değere kadar sabit tutulur. Piyasa bültenlerindeki günlük NUR
+    hesabının aynısıdır (26.11.2026: 23,4 milyar USD — Bürümcekçi bülteniyle tutuyor).
 Yardımcı: TP.DK.USD.A.YTL kur; TP.SWAPTEKTAR.* tek taraflı swap ihale stoku (eski hesap kolonları için).
 
 DİKKAT (23.09.2026 düzeltmesi): A18 = "Bankalar Mevduatı", A20 = "Serbest Mevduat" — TL yükümlülük
@@ -41,7 +48,8 @@ GUNLUK = {
     "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR": "swap_satim_altin",        # altın karşılığı TL swap ihaleleri — stok, satım yönlü
 }
 ALTIN_SWAP = ["swap_alim_altin_piyasa", "swap_alim_altin_ihale", "swap_satim_altin"]
-HAFTALIK = {"TP.AB.C1": "altin_resmi", "TP.AB.C2": "doviz_resmi", "TP.AB.TOPLAM": "toplam_resmi"}
+HAFTALIK = {"TP.AB.C1": "altin_resmi", "TP.AB.C2": "doviz_resmi", "TP.AB.TOPLAM": "toplam_resmi",
+            "TP.AB.N06": "nur_resmi_tl"}
 
 
 def fetch(codes, start, end):
@@ -89,6 +97,16 @@ def compute(df, haftalik):
                                    - df["kamu_mevduati"] - df["banka_mevduati"])
     df["net_rezerv_swap_haric"] = df["net_rezerv_swap_dahil"] - df["net_swap"]
     df["net_ur"] = df["net_rezerv_swap_dahil"]          # analitik bilanço net rezervi
+    # Resmî tanımlı NUR'un günlük karşılığı (kamu döviz mevduatı düşülmez) — bkz. dosya başı
+    df["nur_analitik"] = df["dis_varliklar"] - df["dis_yukumlulukler"] - df["banka_mevduati"]
+    df["nur_resmi"] = float("nan")
+    df["nur"] = float("nan")
+    if "nur_resmi_tl" in haftalik.columns and haftalik["nur_resmi_tl"].notna().any():
+        hn = haftalik[["tarih", "nur_resmi_tl"]].dropna()
+        df = df.merge(hn, on="tarih", how="left")
+        df["nur_resmi"] = df["nur_resmi_tl"] / df["usdtry"] / 1000.0          # yalnız resmî değerin bulunduğu Cuma günleri dolu
+        fark = (df["nur_analitik"] - df["nur_resmi"]).ffill().bfill()
+        df["nur"] = df["nur_analitik"] - fark
     df["brut_toplam"] = df["dis_varliklar"]             # altın dahil (çift sayım yok)
     # Resmî haftalık altın günlük çerçeveye: o güne kadar açıklanmış son Cuma değeri
     h = haftalik[["tarih", "altin_resmi"]].dropna().rename(columns={"altin_resmi": "altin"})
@@ -116,7 +134,7 @@ def main():
     cols = ["tarih", "usdtry", "dis_varliklar", "altin", "brut_toplam", "net_ur",
             "dis_yukumlulukler", "kamu_mevduati", "banka_mevduati",
             "swap_alim", "swap_satim", "net_swap", "swap_alim_altin", "swap_satim_altin", "net_swap_doviz",
-            "net_rezerv_swap_dahil", "net_rezerv_swap_haric",
+            "net_rezerv_swap_dahil", "net_rezerv_swap_haric", "nur", "nur_resmi",
             "dis_varliklar_tl", "dis_yukumlulukler_tl", "kamu_mevduati_tl", "banka_mevduati_tl"]
     with pd.ExcelWriter(out) as w:
         df[cols].to_excel(w, sheet_name="Gunluk", index=False)
@@ -126,6 +144,8 @@ def main():
           f"net rezerv {L['net_ur']/1000:,.1f} milyar USD")
     print(f"  resmî {H['tarih'].date()}: altın {H['altin_resmi']/1000:,.1f} + döviz {H['doviz_resmi']/1000:,.1f} "
           f"= {H['toplam_resmi']/1000:,.1f} milyar USD")
+    if df["nur"].notna().any():
+        print(f"  NUR (resmî tanım, günlüğe taşınmış) {L['nur']/1000:,.1f} milyar USD")
     print(f"Kaydedildi: {out.name}")
     print("BAŞARILI")
 
