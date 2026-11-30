@@ -32,14 +32,14 @@
   <main>
     <h1 class="page-title">TCMB Uluslararası Rezervler</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 27.11.2026 itibarıyla TCMB'nin brüt rezervleri (analitik bilanço dış varlıkları, altın dahil) 139,2 milyar USD (haftalık -5,0). Resmî haftalık tablo (20.11.2026): toplam rezerv 142,0 milyar USD = altın 91,6 (haftalık -8,1) + döviz 50,4 milyar USD (haftalık -8,9). Net rezerv (dış varlıklar − toplam döviz yükümlülükleri; swap dahil) bir önceki haftaya göre 1,8 milyar USD artışla 21,7 milyar USD seviyesinde; yıl başından beri -44,4 milyar USD. Swap hariç net döviz pozisyonu -9,7 milyar USD (günlük; haftalık -13,1, yıl başından beri -59,5 milyar USD; yurt içi ve yabancı merkez bankası swap pozisyonu toplam 31,4 milyar USD düşülerek).</div>
+    <div class="info-box" id="ozet">📋 27.11.2026 itibarıyla TCMB'nin brüt rezervleri (analitik bilanço dış varlıkları, altın dahil) 139,2 milyar USD (haftalık -5,0). Resmî haftalık tablo (20.11.2026): toplam rezerv 142,0 milyar USD = altın 91,6 (haftalık -8,1) + döviz 50,4 milyar USD (haftalık -8,9). Net rezerv (dış varlıklar − toplam döviz yükümlülükleri; swap dahil) bir önceki haftaya göre 1,8 milyar USD artışla 21,7 milyar USD seviyesinde; yıl başından beri -44,4 milyar USD. Swap hariç net döviz pozisyonu -5,6 milyar USD (günlük; haftalık -13,1, yıl başından beri -59,1 milyar USD; yurt içi ve yabancı merkez bankası swap pozisyonu toplam 27,3 milyar USD düşülerek).</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
 
     <section class="chart-card" id="secPoz">
       <h3>Net Döviz Pozisyonu — Swap Hariç (Günlük)</h3>
       <p class="cap">Milyar USD · 2024'ten bugüne — analitik bilanço net rezervi eksi TCMB'nin yurt içi bankalarla swap stoku (günlük, EVDS) ve
-        yabancı merkez bankalarıyla swap hatları (likidite tablosundan, aylık sabit); kamu döviz mevduatı düşülmüştür</p>
+        yabancı merkez bankalarıyla swap hatları (likidite tablosundan; tablo tarihleri arasında sabit); kamu döviz mevduatı düşülmüştür</p>
       <button class="btn apko-btn" data-sec="secPoz">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="secPoz">🖼 Resim olarak kopyala</button>
       <div id="chPoz"></div>
@@ -75,9 +75,9 @@
     </section>
 
     <section class="chart-card" id="secLk" style="display:none">
-      <h3>Swap Pozisyonu &amp; Swap Hariç Net Rezerv — Haftalık</h3>
-      <p class="cap" id="capLk">Milyar USD · URDL şablonları — geçmiş noktalar web arşivinden geri dolduruldu, her haftalık
-        güncellemede yeni nokta eklenir (noktalar arası boşluklar arşivde kayıt bulunmayan dönemlerdir)</p>
+      <h3>Swap Pozisyonu &amp; Swap Hariç Net Rezerv — Likidite Tablosu</h3>
+      <p class="cap" id="capLk">Milyar USD · TCMB "Uluslararası Rezervler ve Döviz Likiditesi" şablonu — 2022'den itibaren ay sonları
+        (aylık tablo), son dönemde haftalık; her güncellemede yeni nokta eklenir</p>
       <div id="ch4"></div>
     </section>
 
@@ -88,8 +88,8 @@
       (dış yükümlülükler + kamu döviz mevduatı + bankalar döviz mevduatı); swap yoluyla alınan döviz dış varlıklarda
       olduğundan "swap dahil"dir · <b>Swap hariç net döviz pozisyonu (günlük)</b> = net rezerv − TCMB'nin yurt içi bankalarla swap stoku
       (EVDS, günlük; alım yönlü − satım yönlü) − yabancı merkez bankalarıyla swap hatları (likidite tablosunun II.2 kalemi ile
-      yurt içi stok farkı, tablo tarihleri arasında sabit). Kamu ve diğer döviz mevduatının tamamı düşüldüğünden yalnız Hazine
-      mevduatını düşen hesaplardan birkaç milyar USD daha düşük çıkar · <b>Haftalık swap hariç noktaları</b> = net rezerv − toplam
+      yurt içi döviz swap stoku farkı, tablo tarihleri arasında sabit; altın karşılığı swaplar şablonda II.3 kaleminde izlenir). Kamu ve diğer döviz mevduatının tamamı düşüldüğünden, bu kalemi
+      düşmeyen piyasa hesaplarından kalemin büyüklüğü kadar (birkaç milyar USD) daha düşük çıkar · <b>Likidite tablosu swap hariç noktaları</b> = net rezerv − toplam
       swap/forward pozisyonu (şablonun II.2 + II.3 kalemleri), likidite tablosu tarihiyle.</footer>
   </main>
 
@@ -193,7 +193,7 @@
         sunumAraclariKur(TEMA, CIZ);
       }
 
-      // ── Swap pozisyonu & swap hariç (haftalık, biriken seri) ──
+      // ── Swap pozisyonu & swap hariç (likidite tablosu: ay sonları + son dönem haftalık) ──
       const LK = D.likidite;
       if (LK && LK.tarih && LK.tarih.length) {
         document.getElementById("secLk").style.display = "";

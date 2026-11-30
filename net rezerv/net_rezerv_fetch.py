@@ -34,7 +34,13 @@ GUNLUK = {
     "TP.DK.USD.A.YTL": "usdtry",
     "TP.SWAPTEKTAR.TOTALSTOKALIMYONLU": "swap_alim",
     "TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU": "swap_satim",
+    # Toplam stokların ALTIN karşılığı TL swap kısmı (30.11.2026): likidite şablonu döviz swaplarını II.2'de, altın
+    # swaplarını II.3'te gösterir; yabancı merkez bankası swapları II.2'den türetilirken yalnız DÖVİZ swapları düşülür.
+    "TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR": "swap_alim_altin_piyasa",       # TL karşılığı altın swap piyasası — stok (alım yönlü)
+    "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR": "swap_alim_altin_ihale",    # altın karşılığı TL swap ihaleleri — stok, alım yönlü
+    "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR": "swap_satim_altin",        # altın karşılığı TL swap ihaleleri — stok, satım yönlü
 }
+ALTIN_SWAP = ["swap_alim_altin_piyasa", "swap_alim_altin_ihale", "swap_satim_altin"]
 HAFTALIK = {"TP.AB.C1": "altin_resmi", "TP.AB.C2": "doviz_resmi", "TP.AB.TOPLAM": "toplam_resmi"}
 
 
@@ -71,11 +77,14 @@ def compute(df, haftalik):
     aux = ["usdtry", "swap_alim", "swap_satim"]
     # Kur + swap stoku ileri doldurulur; bilanço kalemleri DOLDURULMAZ (her bilanço günü kendi kuruyla)
     df[aux] = df[aux].ffill()
+    df[ALTIN_SWAP] = df[ALTIN_SWAP].ffill().fillna(0.0)      # seri başlamadan önce stok yok
     df = df.dropna(subset=bs + aux).reset_index(drop=True)
     for tl, usd in [("dis_varliklar_tl", "dis_varliklar"), ("dis_yukumlulukler_tl", "dis_yukumlulukler"),
                     ("kamu_mevduati_tl", "kamu_mevduati"), ("banka_mevduati_tl", "banka_mevduati")]:
         df[usd] = df[tl] / df["usdtry"] / 1000.0
     df["net_swap"] = df["swap_alim"] - df["swap_satim"]
+    df["swap_alim_altin"] = df["swap_alim_altin_piyasa"] + df["swap_alim_altin_ihale"]
+    df["net_swap_doviz"] = (df["swap_alim"] - df["swap_alim_altin"]) - (df["swap_satim"] - df["swap_satim_altin"])      # yalnız döviz swapları
     df["net_rezerv_swap_dahil"] = (df["dis_varliklar"] - df["dis_yukumlulukler"]
                                    - df["kamu_mevduati"] - df["banka_mevduati"])
     df["net_rezerv_swap_haric"] = df["net_rezerv_swap_dahil"] - df["net_swap"]
@@ -106,7 +115,8 @@ def main():
     out = Path(__file__).parent / "net_rezerv.xlsx"
     cols = ["tarih", "usdtry", "dis_varliklar", "altin", "brut_toplam", "net_ur",
             "dis_yukumlulukler", "kamu_mevduati", "banka_mevduati",
-            "swap_alim", "swap_satim", "net_swap", "net_rezerv_swap_dahil", "net_rezerv_swap_haric",
+            "swap_alim", "swap_satim", "net_swap", "swap_alim_altin", "swap_satim_altin", "net_swap_doviz",
+            "net_rezerv_swap_dahil", "net_rezerv_swap_haric",
             "dis_varliklar_tl", "dis_yukumlulukler_tl", "kamu_mevduati_tl", "banka_mevduati_tl"]
     with pd.ExcelWriter(out) as w:
         df[cols].to_excel(w, sheet_name="Gunluk", index=False)

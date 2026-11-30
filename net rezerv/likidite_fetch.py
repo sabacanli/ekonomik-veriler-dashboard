@@ -16,9 +16,14 @@ Dosyada yalnız son 3 kolon (önceki ay sonu + son 2 Cuma) bulunur; script her
 koşuda mevcut likidite.xlsx ile BİRLEŞTİRİR (tarih bazlı upsert) — zamanla
 tarihsel seri birikir.
 
+Geçmişteki boşluklar (30.11.2026): aynı şablonun AYLIK serisi EVDS'de vardır (bie_ulusdovlkd); dosyada olmayan ay
+sonları oradan tamamlanır (EVDS_API_KEY varsa). Böylece yabancı merkez bankası swaplarının (−II.2 − yurt içi döviz
+swap stoku) geçmişi aylık çözünürlükte kesintisiz olur; anahtar yoksa ya da çağrı düşerse haftalık akış aynen çalışır.
+
 Çıktı: likidite.xlsx
 """
 import io
+import os
 import re
 import sys
 import zipfile
@@ -46,6 +51,35 @@ SATIRLAR = [
     ("II.2. Yurt içi para karşılığında", "swap_forward"),
     ("II.3. Diğer", "diger"),
 ]
+
+
+EVDS = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
+# EVDS aylık şablon (bie_ulusdovlkd) → dosyadaki kolonlar
+AYLIK = {"TP.REZVARPD.K1": "resmi_rezerv", "TP.REZVARPD.K2": "doviz", "TP.REZVARPD.K10": "altin",
+         "TP.DOVVARNC.K14": "swap_forward", "TP.DOVVARNC.K23": "diger"}
+
+
+def evds_aylik():
+    """Şablonun aylık geçmişi (ay sonu tarihli). Anahtar yoksa boş tablo döner."""
+    anahtar = os.environ.get("EVDS_API_KEY") or os.environ.get("TCMB_API_KEY")
+    if not anahtar:
+        return pd.DataFrame()
+    url = f"{EVDS}/series={'-'.join(AYLIK)}&startDate=01-12-2021&endDate={pd.Timestamp.today():%d-%m-%Y}&type=json"
+    r = requests.get(url, headers={"key": anahtar, "User-Agent": "Mozilla/5.0"}, timeout=60)
+    r.raise_for_status()
+    satirlar = []
+    for it in r.json().get("items", []):
+        yil, ay = str(it["Tarih"]).split("-")
+        d = {"tarih": pd.Timestamp(int(yil), int(ay), 1) + pd.offsets.MonthEnd(0)}
+        for kod, ad in AYLIK.items():
+            v = it.get(kod.replace(".", "_"))
+            d[ad] = None if v in (None, "", "ND") else float(v)
+        if d.get("swap_forward") is not None:
+            satirlar.append(d)
+    df = pd.DataFrame(satirlar)
+    if len(df):
+        df["swap_toplam"] = df[["swap_forward", "diger"]].sum(axis=1, min_count=1)
+    return df
 
 
 def zip_url_bul():
@@ -119,6 +153,14 @@ def main():
     else:
         birlesik = yeni
     birlesik = birlesik.sort_values("tarih").reset_index(drop=True)
+    try:   # dosyada olmayan ay sonlarını EVDS aylık tablosundan tamamla (haftalık dosyadan gelen kayıtlara dokunulmaz)
+        ay = evds_aylik()
+        ek = ay[~ay["tarih"].isin(birlesik["tarih"])] if len(ay) else ay
+        if len(ek):
+            birlesik = pd.concat([birlesik, ek]).sort_values("tarih").reset_index(drop=True)
+            print(f"  EVDS aylık tablodan {len(ek)} ay sonu eklendi ({ek['tarih'].min().date()} → {ek['tarih'].max().date()})")
+    except Exception as e:
+        print(f"  ~ EVDS aylık geçmiş alınamadı ({type(e).__name__}: {str(e)[:80]}) — haftalık veriyle devam")
     birlesik.to_excel(OUT, index=False)
 
     print(f"  {len(yeni)} dönem işlendi; dosyada toplam {len(birlesik)} kayıt.")

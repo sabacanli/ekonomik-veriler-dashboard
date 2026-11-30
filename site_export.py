@@ -379,14 +379,18 @@ def _rezerv_hesapla():
 
     # Günlük swap hariç net döviz pozisyonu (PCF/analist çerçevesi):
     #   net rezerv (analitik) − yurt içi swap stoku (EVDS TOTALSTOK alım − satım, günlük)
-    #   − yabancı merkez bankası swapları (likidite tablosu II.2'den: −II.2 − yurt içi stok, URDL tarihleri arası sabit)
+    #   − yabancı merkez bankası swapları (likidite tablosu II.2'den: −II.2 − yurt içi DÖVİZ swap stoku, URDL tarihleri arası sabit)
+    # 30.11.2026 düzeltmesi: şablon altın karşılığı TL swaplarını II.2'de değil II.3'te gösterir (46 tabloda II.3 ≈ altın satım − alım
+    # stoku; II.2 altın stoku değişirken sabit). Eski hesap toplam stoku (altın dahil) düşüyor, altın swapını yabancı merkez bankası
+    # swapı gibi ikinci kez sayıyordu: 2025–2026'da swap hariç rakam 2–6 milyar USD düşük çıkıyordu.
     swap_g = None
     try:
         lk0 = pd.read_excel(BASE / "net rezerv" / "likidite.xlsx")
         lk0["tarih"] = pd.to_datetime(lk0["tarih"]); lk0 = lk0.dropna(subset=["swap_forward"]).sort_values("tarih")
-        rr = r[["tarih", "net_ur", "net_swap"]].copy()
-        ik = pd.merge_asof(lk0[["tarih", "swap_forward"]], rr[["tarih", "net_swap"]], on="tarih")
-        ik["ikili"] = -ik["swap_forward"] - ik["net_swap"]
+        dv = "net_swap_doviz" if "net_swap_doviz" in r.columns else "net_swap"      # eski dosyada kolon yoksa önceki davranış
+        rr = r[["tarih", "net_ur", "net_swap"] + ([dv] if dv != "net_swap" else [])].copy()
+        ik = pd.merge_asof(lk0[["tarih", "swap_forward"]], rr[["tarih", dv]], on="tarih")
+        ik["ikili"] = -ik["swap_forward"] - ik[dv]
         rr = pd.merge_asof(rr, ik[["tarih", "ikili"]], on="tarih")
         rr["ikili"] = rr["ikili"].bfill().ffill()
         rr["swap_haric_g"] = rr["net_ur"] - rr["net_swap"] - rr["ikili"]
