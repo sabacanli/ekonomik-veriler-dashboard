@@ -71,6 +71,20 @@
      ]
     }
    ]
+  },
+  {
+   "zaman": "02.12.2026 08:57",
+   "model": "claude-opus-5-5",
+   "sonuclar": [
+    {
+     "id": "2026-12-04-carry-gostergesinin-yarisi-yabanci-degil",
+     "uygun": false,
+     "sorunlar": [
+      "'Tabloda yurt içi yerleşiklerin 26,5 milyar dolarlık payı başlıca üç kalemden geliyor' cümlesi ve ardından TCMB'nin kendi işlemlerinin bu üç kalemden biri olarak sayılması yanlış bir okuma. TCMB işlemleri tabloda ayrı bir satır değil; swap ve vadeli satırlarının içinde dağılmış durumda. Daha önemlisi, yazının kendi verdiği rakama göre (13 Kasım: gösterge 52,9, ayıklanmış hâli 56,8) TCMB işlemleri o tarihte pozisyonu 3,9 milyar dolar KÜÇÜLTÜYORDU, yani 26,5 milyar dolara eksi katkı yapıyordu. Rak",
+      "'Yabancının toplam TL pozisyonu' ara başlığı içerikten fazlasını iddia ediyor. Toplama katılan 32,0 milyar dolarlık swap kanalının, yazının kendi ifadesiyle 'TCMB dışındaki yerli taraflarla yapılan swapları da' içerdiği belirtiliyor. Gövde metni 'kesin bir rakam değil, büyüklük hakkında bir fikir' diye yumuşatsa da başlık bu toplamı yabancının pozisyonu olarak adlandırıyor; bu, carry göstergesini 'yabancının pozisyonu' diye adlandırma hatasının bir benzeri. Başlık 'Yabancının TL pozisyonuna kaba"
+     ]
+    }
+   ]
   }
  ]
 }

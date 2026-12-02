@@ -18,5 +18,15 @@
   "cikti": 9654,
   "usd": 0.533,
   "sonuc": "sinama"
+ },
+ {
+  "zaman": "02.12.2026 08:57",
+  "tur": "editor-sinama",
+  "model": "claude-opus-5-5",
+  "cagri": 1,
+  "girdi": 43805,
+  "cikti": 5839,
+  "usd": 0.292,
+  "sonuc": "sinama"
  }
 ]
