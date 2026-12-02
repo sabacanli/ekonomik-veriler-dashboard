@@ -42,5 +42,35 @@
     "zamanlandi": null
    }
   }
- }
+ },
+ "editor_sinama": [
+  {
+   "zaman": "02.12.2026 08:49",
+   "model": "claude-opus-5-5",
+   "sonuclar": [
+    {
+     "id": "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden",
+     "uygun": false,
+     "sorunlar": [
+      "'TL azalmadı, pahalandı' ara başlığı ve 'sıkılaşma piyasadaki TL miktarını azaltarak gelmedi' cümlesi göstergeyi ters okuyor. Net fonlama 19 Kasım'daki −574,7 milyar TL'den 1 Aralık'ta +287,4 milyar TL'ye çıktı. Eksiden artıya geçiş, sistemdeki TL fazlasının bittiğini ve TL açığı oluştuğunu, yani piyasadaki TL'nin AZALDIĞINI gösterir. Rakam yazının vardığı sonucun tersini destekliyor. Başlık ve cümle düzeltilmeli; bu bağlamda TCMB'nin döviz satışının piyasadan TL çektiği de anılabilir.",
+      "Spottaki 'Bu sıkılaşma bir faiz kararıyla gelmedi. 26 Kasım'da bir hafta vadeli repo ihalelerine ara verilmesiyle birlikte likidite kanalından geldi' cümlesinde zamanlama hatası ve kesin dilli nedensellik var. Gecelik repo faizi 26 Kasım kararından ÖNCE, 25 Kasım'da yüzde 37,28'e çıkmıştı; 24 Kasım'da yüzde 35,96 idi. Net fonlama da 20 Kasım'da eksiden artıya (+184) dönmüştü. Yükseliş 25 Kasım'da başladı ve likidite sıkışması 20 Kasım'dan itibaren görülüyor. Bu nedenle gelişme tek başına 26 Kası",
+      "'Faiz 24 Kasım 2026 günü yüzde 35,96 idi. 1 Aralık 2026 itibarıyla yüzde 38,99 oldu; bir haftada 3,03 puan yükseldi' rakamı, yazının akışında 26 Kasım kararının sonucu gibi sunuluyor. Oysa bu artışın bir kısmı (25 Kasım'da 37,28'e çıkış) karardan önce gerçekleşti. Artışın karar öncesinde başladığı belirtilmeli."
+     ]
+    },
+    {
+     "id": "2026-12-04-carry-gostergesinin-yarisi-yabanci-degil",
+     "uygun": false,
+     "sorunlar": [
+      "\"Bu yöntemle bulunan gösterge 21 Ağustos 2026 haftasında 64,8 milyar dolara kadar çıkmış ve piyasada yabancının carry pozisyonunda rekor diye okunmuştu.\" Piyasanın bu rakamı rekor diye okuduğuna dair veride ya da bağlamda hiçbir dayanak yok. Ayrıca 64,8 milyar dolar BDDK göstergesinin kendisi değil; gösterge 21 Ağustos'ta 59,68 milyar dolardı, 64,8 buna TCMB ters swapları eklenerek hesaplanmış bir toplam. Cümle bu farkı açıkça söylemeli, rekor iddiası çıkarılmalı.",
+      "\"Gösterge neden yabancıdan büyük?\" bölümündeki \"30 Kasım 2026 itibarıyla göstergenin içinde TCMB işlemlerinden gelen kısım +18,2 milyar dolar.\" Göstergenin son gözlemi 20 Kasım; 30 Kasım'daki TCMB pozisyonu henüz yayımlanmış hiçbir gösterge değerinin içinde değil. Daha önemlisi, açıklanması gereken fark 13 Kasım tablosuna ait. O tarihte TCMB işlemleri göstergeyi büyütmüyor, küçültüyordu: gösterge 52,94, ayıklanmış hâli 56,82 milyar dolar, yani TCMB katkısı yaklaşık -3,9 milyar dolar. 20 Kasım'da",
+      "\"Takası bekleyen işlemler ... TCMB tablosunda 4,1 milyar dolar.\" Bu kalem, göstergenin yabancı payından büyük olmasının nedeni olarak sunuluyor. Oysa 4,1 milyar doların 1,7 milyarı yurt dışı yerleşiklerle; yabancı dışı farka katkısı yalnız 2,4 milyar dolar. Rakam sunulan sonucu bu hâliyle desteklemiyor.",
+      "\"Bu ölçü Ekim 2026 sonunda 32,0 milyar dolar. TCMB'nin açıkladığı yabancı pozisyonunun (... 28,5 milyar dolar) biraz üstünde kalıyor, çünkü swap yapan yerli taraflar da var.\" Kesin dille kurulmuş nedensellik ve veriyle desteklenmeyen sonuç. İki rakam farklı tarihlere ait (Ekim sonu ile 13 Kasım). TCMB tablosunda yurt içi yerleşiklerle swap yalnız 0,8 milyar dolar; 3,5 milyar dolarlık farkı açıklamıyor. Karşılaştırmaya da tutarlı ölçü seçilmemiş: yabancı tarafın yalnız swap ve yalnız TL karşılığı",
+      "\"Bu ayrıştırmayı kamuya açık verilerle yapan Ahmet Baran Çekim'in Ekim başında yayımladığı tahmin de, TCMB'nin 13 Kasım 2026 için açıkladığı rakamla (26,1 milyar dolar) uyumluydu.\" Böyle bir tahminin varlığına ve içeriğine dair veride ya da bağlamda dayanak yok. Ayrıca bir kişiyi öven, onaylayan bir ifade. Çıkarılmalı.",
+      "\"Kasım'ın son haftasında TCMB yeniden bankalarla alım yönlü swap yapmaya ... başladı\" cümlesindeki \"yeniden\" dayanaksız. Alım yönlü swap stoku iki yıllık geçmişte hep 0 (1 yıl ve 3 ay önce 0, 30 Ekim'de 0); en yüksek değer bugünkü 15,71 milyar dolar. Veride önceki bir alım yönlü swap dönemi görünmüyor.",
+      "\"Bakılması gereken, TCMB işlemleri ayıklanmış rakam: 20 Kasım 2026 haftasında 50,1 milyar dolar.\" ve Akılda kalsın'daki \"Yabancıyı izlemek için ayıklanmış rakama ... bakmak gerekir\" yanlış okuma. TCMB işlemleri ayıklanmış gösterge yerli şirketleri ve diğer yurt içi karşı tarafları hâlâ içeriyor. 13 Kasım'da bu ölçü 56,82 milyar dolarken TCMB tablosundaki yabancı payı 26,1 milyar dolardı, yani ayıklanmış rakam yabancı pozisyonunun iki katından fazla. Bu ölçü TCMB etkisini temizler ama yabancıyı ö"
+     ]
+    }
+   ]
+  }
+ ]
 }
