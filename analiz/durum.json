@@ -32,5 +32,15 @@
   "girdi": 126005,
   "cikti": 14101,
   "usd": 0.786
+ },
+ "eposta": {
+  "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden": {
+   "deneme": {
+    "zaman": "02.12.2026 08:39",
+    "adet": 1,
+    "hata": 0,
+    "zamanlandi": null
+   }
+  }
  }
 }
