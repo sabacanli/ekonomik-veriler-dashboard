@@ -64,6 +64,18 @@
     "adet": 1,
     "hata": 0,
     "zamanlandi": null
+   },
+   "yayin": {
+    "zaman": "02.12.2026 09:40",
+    "adet": 4,
+    "hata": 0,
+    "zamanlandi": "2026-12-02T12:00:00+03:00",
+    "kimlikler": [
+     "01a2357b-5558-7c64-8267-29619dd3edfe",
+     "01a2357b-5831-7e0b-92df-ee89e64f74c2",
+     "01a2357b-5b12-7eeb-b460-93ee1a7b67be",
+     "01a2357b-5e15-7cf2-ac63-1a11bb3684da"
+    ]
    }
   }
  },
