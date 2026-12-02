@@ -1,0 +1,222 @@
+{
+ "id": "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden",
+ "tur": "haftanin-analizi",
+ "tarih": "2026-12-02",
+ "baslik": "Politika faizi yerinde, fiili sıkılaşma likidite kanalından geldi",
+ "spot": "TCMB politika faizini yüzde {politika_son} düzeyinde tutuyor. Gecelik piyasa faizi ise bir haftada {onrepo_fark0} puan {onrepo_fark0:yon2} ve yüzde {onrepo_son} oldu. Bu sıkılaşma bir faiz kararıyla gelmedi. 26 Kasım'da bir hafta vadeli repo ihalelerine ara verilmesiyle birlikte likidite kanalından geldi.",
+ "olgular": {
+  "politika_son": {
+   "seri": "politika",
+   "son": true,
+   "beklenen": 36,
+   "ondalik": 0
+  },
+  "pol_eski": {
+   "seri": "politika",
+   "tarih": "2026-10-21",
+   "beklenen": 37,
+   "ondalik": 0
+  },
+  "aofm_once": {
+   "seri": "aofm",
+   "tarih": "2026-11-26",
+   "beklenen": 36,
+   "ondalik": 2
+  },
+  "aofm_son": {
+   "seri": "aofm",
+   "son": true,
+   "beklenen": 38.86,
+   "ondalik": 2
+  },
+  "aofm_fark": {
+   "hesap": "aofm_son - politika_son",
+   "beklenen": 2.86,
+   "ondalik": 2
+  },
+  "onrepo_once": {
+   "seri": "on_repo",
+   "tarih": "2026-11-24",
+   "beklenen": 35.96,
+   "ondalik": 2
+  },
+  "onrepo_son": {
+   "seri": "on_repo",
+   "son": true,
+   "beklenen": 38.99,
+   "ondalik": 2
+  },
+  "onrepo_fark": {
+   "hesap": "onrepo_son - onrepo_once",
+   "beklenen": 3.03,
+   "ondalik": 2
+  },
+  "onrepo_fark0": {
+   "hesap": "onrepo_son - onrepo_once",
+   "beklenen": 3,
+   "ondalik": 0
+  },
+  "tlref_son": {
+   "seri": "tlref",
+   "son": true,
+   "beklenen": 38.99,
+   "ondalik": 2
+  },
+  "nf_once": {
+   "seri": "net_fonlama",
+   "tarih": "2026-11-19",
+   "beklenen": -574.7,
+   "ondalik": 1
+  },
+  "nf_son": {
+   "seri": "net_fonlama",
+   "son": true,
+   "beklenen": 287.4,
+   "ondalik": 1
+  },
+  "tr2y_once": {
+   "seri": "tr2y",
+   "tarih": "2026-11-24",
+   "beklenen": 36.68,
+   "ondalik": 2
+  },
+  "tr2y_son": {
+   "seri": "tr2y",
+   "son": true,
+   "beklenen": 38.11,
+   "ondalik": 2
+  },
+  "aofm_bahar": {
+   "seri": "aofm",
+   "tarih": "2026-06-10",
+   "beklenen": 40,
+   "ondalik": 0
+  },
+  "pol_bahar": {
+   "seri": "politika",
+   "tarih": "2026-06-10",
+   "beklenen": 37,
+   "ondalik": 0
+  },
+  "mev": {
+   "seri": "mevduat_faizi",
+   "son": true,
+   "beklenen": 41.62,
+   "ondalik": 2
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Ne oldu?"
+  },
+  {
+   "tip": "p",
+   "metin": "TCMB bankalara TL'yi normalde bir hafta vadeli repo ihalesiyle verir. Bu ihalelerin faizi politika faizidir. Politika faizi son olarak 22 Ekim'deki toplantıda yüzde {pol_eski} düzeyinden yüzde {politika_son} düzeyine indirilmişti. TCMB 26 Kasım'da bu ihalelere geçici olarak ara verdi. Aynı gün TL zorunlu karşılıklara ödenen faiz oranını da yükseltti."
+  },
+  {
+   "tip": "p",
+   "metin": "Politika faizi değişmedi, bankaların fiilen ödediği faiz ise değişti. **Ağırlıklı ortalama fonlama maliyeti** (AOFM), TCMB'nin bankalara verdiği TL'nin ortalama faizidir. Bu oran {aofm_once:tarih} günü yüzde {aofm_once} idi. {aofm_son:tarih} itibarıyla yüzde {aofm_son} düzeyinde ve politika faizinin {aofm_fark} puan üstünde."
+  },
+  {
+   "tip": "p",
+   "metin": "Gecelik repo piyasasında da tablo aynı. Bu piyasada bankalar ve aracı kurumlar birbirine bir günlüğüne borç verir. Faiz {onrepo_once:tarih} günü yüzde {onrepo_once} idi. {onrepo_son:tarih} itibarıyla yüzde {onrepo_son} oldu; bir haftada {onrepo_fark:mutlak} puan {onrepo_fark:yon2}. Gecelik referans faiz TLREF de {tlref_son:tarih} itibarıyla yüzde {tlref_son}."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Politika faizi sabit, fiili faizler yukarıda",
+   "aciklama": "Yüzde · günlük · işaretler: ihalelere ara verilmeden önceki gecelik repo faizi ve son fonlama maliyeti",
+   "cizim": "cizgi",
+   "bas": "2026-09-01",
+   "seriler": [
+    {
+     "seri": "politika",
+     "ad": "Politika faizi"
+    },
+    {
+     "seri": "aofm",
+     "ad": "TCMB fonlama maliyeti"
+    },
+    {
+     "seri": "on_repo",
+     "ad": "Gecelik repo"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "onrepo_once",
+     "ad": "Ara öncesi"
+    },
+    {
+     "olgu": "aofm_son",
+     "ad": "AOFM son"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "TL azalmadı, pahalandı"
+  },
+  {
+   "tip": "p",
+   "metin": "Burada dikkat çeken bir ayrıntı var: sıkılaşma piyasadaki TL miktarını azaltarak gelmedi. **TCMB net fonlaması**, TCMB'nin bankalara verdiği TL ile onlardan çektiği TL arasındaki farktır. Eksi değer, TCMB'nin piyasadan fazla TL çektiğini gösterir. Bu rakam {nf_once:tarih} günü {nf_once} milyar TL idi. {nf_son:tarih} itibarıyla {nf_son:+} milyar TL. Yani bankalar TCMB'den net olarak borç alıyor, ama bunu artık politika faizinden yapamıyor. Ortalama maliyetin yükselmesi, fonlamanın daha pahalı kanallara kaydığına işaret ediyor."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "TCMB net fonlaması eksiden artıya geçti",
+   "aciklama": "Milyar TL · günlük · eksi değer: TCMB piyasadan TL çekiyor",
+   "cizim": "sutun",
+   "bas": "2026-10-01",
+   "seriler": [
+    {
+     "seri": "net_fonlama",
+     "ad": "Net fonlama"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "nf_once",
+     "ad": "Geçişten önce"
+    },
+    {
+     "olgu": "nf_son",
+     "ad": "Son"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Neden önemli?"
+  },
+  {
+   "tip": "p",
+   "metin": "Bankalar mevduat ve kredi faizini belirlerken çoğu zaman ilan edilen faizden çok fonlamanın fiili maliyetine bakar. Aynı dönemde vadeli faizler de hareketlendi. İki yıllık tahvil faizi {tr2y_once:tarih} günü yüzde {tr2y_once} idi; {tr2y_son:tarih} itibarıyla yüzde {tr2y_son} oldu."
+  },
+  {
+   "tip": "p",
+   "metin": "Bu ayrışma yeni değil. Bu yılın ilkbahar ve yaz aylarında da fonlama maliyeti politika faizinin üstündeydi. {aofm_bahar:tarih} itibarıyla politika faizi yüzde {pol_bahar}, fonlama maliyeti yüzde {aofm_bahar} idi. Bu yüzden yalnız faiz kararını izleyen biri, para politikasının fiili duruşunu eksik okuyabilir."
+  },
+  {
+   "tip": "h",
+   "metin": "Bundan sonra neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "İlk iz mevduat faizlerinde görülebilir. Haftalık mevduat faizi verisinin son gözlemi {mev:tarih} haftasına ait ve henüz bu hareketi kapsamıyor. O hafta yeni açılan TL mevduatın ortalama faizi yüzde {mev} idi. Önümüzdeki haftaların verisi, fiili faizdeki artışın mevduata ve krediye ne ölçüde geçtiğini gösterecek. İkinci adres 10 Aralık'taki PPK toplantısı. O gün politika faizi kadar, bir hafta vadeli repo ihalelerine verilen aranın sürüp sürmeyeceği de önemli olacak. Fiili faizi belirleyecek olan bu ikisinin birlikte aldığı yön."
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "Borsa İstanbul (TLREF ve gecelik repo)",
+   "url": "https://www.borsaistanbul.com"
+  },
+  {
+   "ad": "Ekordion Para Politikası",
+   "url": "https://ekordion.com.tr/para-politikasi.html"
+  }
+ ]
+}

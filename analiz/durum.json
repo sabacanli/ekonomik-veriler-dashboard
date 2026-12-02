@@ -1,0 +1,36 @@
+{
+ "kosular": [
+  {
+   "zaman": "02.12.2026 08:37",
+   "gun": "2026-12-02",
+   "tur": "haftanin-analizi",
+   "kip": "deneme",
+   "sonuc": "yayimlandi",
+   "id": "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden",
+   "baslik": "Politika faizi yerinde, fiili sıkılaşma likidite kanalından geldi",
+   "rakam": 17,
+   "yayin": "2026-12-02T12:00:00+03:00",
+   "model": "claude-opus-5-5",
+   "cagri": 3,
+   "girdi": 126005,
+   "cikti": 14101,
+   "usd": 0.786
+  }
+ ],
+ "son": {
+  "zaman": "02.12.2026 08:37",
+  "gun": "2026-12-02",
+  "tur": "haftanin-analizi",
+  "kip": "deneme",
+  "sonuc": "yayimlandi",
+  "id": "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden",
+  "baslik": "Politika faizi yerinde, fiili sıkılaşma likidite kanalından geldi",
+  "rakam": 17,
+  "yayin": "2026-12-02T12:00:00+03:00",
+  "model": "claude-opus-5-5",
+  "cagri": 3,
+  "girdi": 126005,
+  "cikti": 14101,
+  "usd": 0.786
+ }
+}
