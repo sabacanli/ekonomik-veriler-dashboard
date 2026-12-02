@@ -191,7 +191,7 @@
   },
   {
    "tip": "p",
-   "metin": "**Mevduat ve kredi faizleri.** Haftalık faiz verisi yeni açılan hesapları kapsar ve yaklaşık bir hafta gecikmeli yayımlanır. Son gözlem {mev_son:tarih} haftasına ait: yüzde {mev_son}. Yani fonlama maliyetindeki değişimi henüz kapsamıyor; önümüzdeki haftalarda bu faizlerin AOFM'ye uyum sağlayıp sağlamadığı izlenebilir."
+   "metin": "**Mevduat ve kredi faizleri.** Haftalık faiz verisi yeni açılan hesapları kapsar ve yaklaşık bir hafta gecikmeli yayımlanır. Yeni açılan TL mevduatın ortalama faizinde son gözlem {mev_son:tarih} haftasına ait: yüzde {mev_son}. Yani fonlama maliyetindeki değişimi henüz kapsamıyor; önümüzdeki haftalarda bu faizlerin AOFM'ye uyum sağlayıp sağlamadığı izlenebilir."
   },
   {
    "tip": "p",

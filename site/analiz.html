@@ -65,7 +65,7 @@
     <section class="yz-liste" id="liste"></section>
   </main>
 
-  <script src="assets/app.js?v=42"></script>
+  <script src="assets/app.js?v=43"></script>
   <script>
     (async () => {
       const el = id => document.getElementById(id);
@@ -80,6 +80,7 @@
       const kimlik = () => decodeURIComponent(location.hash.replace(/^#/, "")) || (liste()[0] || {}).id;
       const RENK = () => [C.amber, C.toplam, C.kesin, PAL.turuncu, C.ost, C.green];
       const GUN = 86400000;
+      const TAKVIM = "Her Pazartesi 12:00'de Haftanın Analizi, her Cuma 16:00'da Hafta Sonu Okuması yayımlanır.";
       const TARIH_EKSEN = { tickformatstops: [{ dtickrange: [null, 20 * GUN], value: "%d.%m.%Y" }, { dtickrange: [20 * GUN, "M11"], value: "%m.%Y" }, { dtickrange: ["M12", null], value: "%Y" }] };
 
       function grafik(id, b) {
@@ -102,7 +103,11 @@
 
       async function goster() {
         const id = kimlik();
-        if (!id) { el("durum").textContent = "Henüz yayımlanmış yazı yok."; return; }
+        if (!id) {      // görünür yazı yok: sırada zamanlanmış bir yazı varsa saatini söyle
+          const sira = DIZIN.yazilar.filter(y => !y.deneme && y.yayin && new Date(y.yayin) > new Date()).sort((a, b) => (a.yayin < b.yayin ? -1 : 1))[0];
+          el("durum").textContent = (sira ? "Sıradaki yazı: " + trGun(sira.yayin.slice(0, 10)) + ", saat " + sira.yayin.slice(11, 16) + ". " : "Henüz yayımlanmış yazı yok. ") + TAKVIM;
+          return;
+        }
         let Y;
         try { Y = await getJSON("data/analiz/" + encodeURIComponent(id) + ".json"); }
         catch (e) { el("yazi").innerHTML = '<p class="govde">Yazı bulunamadı.</p>'; return; }
@@ -130,7 +135,8 @@
         el("yazi").innerHTML = parca.join("");
         grafikler.forEach(([i, b]) => grafik("yg" + i, b));
         const diger = liste().filter(y => y.id !== id);
-        el("liste").innerHTML = diger.length ? "<h3>Diğer yazılar</h3>" + diger.map(y => '<a class="oge" href="#' + encodeURIComponent(y.id) + '"><b>' + y.baslik + "</b><span>" + esc(y.tur_ad) + " · " + trGun(y.tarih) + "</span></a>").join("") : "";
+        el("liste").innerHTML = (diger.length ? "<h3>Diğer yazılar</h3>" + diger.map(y => '<a class="oge" href="#' + encodeURIComponent(y.id) + '"><b>' + y.baslik + "</b><span>" + esc(y.tur_ad) + " · " + trGun(y.tarih) + "</span></a>").join("") : "") +
+          '<p style="margin:18px 0 0;color:var(--muted);font-size:13.5px">' + TAKVIM + "</p>";
         window.scrollTo(0, 0);
       }
       window.addEventListener("hashchange", goster);

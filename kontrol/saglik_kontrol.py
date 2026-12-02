@@ -533,8 +533,9 @@ def kontrol_analiz(n):
     # denetlenecek gün: bugün analiz günüyse ve saat 09:00'u geçtiyse bugün; değilse son 4 gündeki en yakın analiz günü
     for geri in range(0, 5):
         g = n.date() - dt.timedelta(days=geri)
-        tur = next((t for t, v in ayar["turler"].items() if v["gun"] == g.isoweekday()), None)
-        if not tur or (geri == 0 and n.hour < 9) or g.isoformat() < (ayar.get("baslangic") or "2026-12-04"):
+        ozel = next((o["tur"] for o in ayar.get("ozel", []) if o.get("tarih") == g.isoformat() and o.get("tur") in ayar["turler"]), None)
+        tur = next((t for t, v in ayar["turler"].items() if v["gun"] == g.isoweekday()), None) or ozel      # ozel: tek seferlik yayın günü
+        if not tur or (geri == 0 and n.hour < 9) or (not ozel and g.isoformat() < (ayar.get("baslangic") or "2026-12-04")):
             continue                              # baslangic: ilk yazı günü — ondan önceki günler için "üretilmedi" denmez
         yazi = next((y for y in dizin if y["tarih"] == g.isoformat() and y["tur"] == tur), None)
         kosu = next((k for k in reversed(durum.get("kosular", [])) if k.get("gun") == g.isoformat() and k.get("tur") == tur), None)
@@ -550,7 +551,11 @@ def kontrol_analiz(n):
         else:
             e = durum.get("eposta", {}).get(yazi["id"], {})
             kip = "yayin" if e.get("yayin") else ("deneme" if e.get("deneme") else None)
-            if kip is None:
+            if e.get("durduruldu"):
+                dd = e["durduruldu"]
+                ekle("uyari" if dd.get("hata") else "bilgi", f"{g:%d.%m.%Y} {adlar[tur]} durduruldu: “{yazi['baslik'][:70]}”",
+                     f"zamanlanmış {dd.get('zamanlanmis', 0)} e-postanın {dd.get('iptal_edilen', 0)} tanesi iptal edildi" + (f"; {dd['hata']} tanesi iptal EDİLEMEDİ (gönderilmiş olabilir)" if dd.get("hata") else ""))
+            elif kip is None:
                 ekle("uyari", f"{g:%d.%m.%Y} {adlar[tur]} hazır ama e-postası gönderilmemiş", f"“{yazi['baslik'][:90]}”",
                      "Analiz yazısı koşusundaki 'E-postayı gönder / zamanla' adımına bakılmalı (Resend anahtarı, alıcı listesi).")
             else:

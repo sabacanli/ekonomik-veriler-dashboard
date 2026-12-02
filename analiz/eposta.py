@@ -133,8 +133,9 @@ def hazirla(gun, kip, ayar=None):
 
 
 # ── e-posta gövdesi ─────────────────────────────────────────────────────────────────────────────────────────────────
-def html_yap(Y, bicim):
-    """bicim: 'yayin' (listeye giden) · 'deneme' (yalnız sahibine, liste almadı) · 'onizleme' (sahibine; listeye saatinde gidecek)"""
+def html_yap(Y, bicim, durdurulabilir=False):
+    """bicim: 'yayin' (listeye giden) · 'deneme' (yalnız sahibine, liste almadı) · 'onizleme' (sahibine; listeye saatinde gidecek).
+    durdurulabilir: Resend'de iptalin çalıştığı sınandıysa (durum.json → resend_sinama) önizlemede durdurma yolu söylenir."""
     bag = f"{SITE}analiz.html#{Y['id']}"
     P = [f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{temiz(Y['baslik'])}</title></head>
@@ -154,8 +155,9 @@ def html_yap(Y, bicim):
                  '“analiz yazılarını listeye aç” yazmanız yeterli.</div>')
     elif bicim == "onizleme":
         saat = Y.get("yayin", "")[11:16]
-        P.append(kutu + f'<b>Önizleme.</b> Bu yazı bugün {saat}’te listeye gönderilecek; bu kopya yalnız size geldi. Durdurmak isterseniz '
-                 'o saatten önce Claude oturumunda “analiz yazısını durdur” yazmanız yeterli.</div>')
+        P.append(kutu + f'<b>Önizleme.</b> Bu yazı bugün saat {saat} için listeye zamanlandı; bu kopya yalnız size geldi. '
+                 + ('Durdurmak isterseniz o saatten önce Claude oturumunda “analiz yazısını durdur” yazmanız yeterli.' if durdurulabilir
+                    else 'Zamanlanan e-posta geri alınamaz.') + '</div>')
     if Y.get("duyuru"):
         P.append('<div style="background:#EEF3FA;border:1px solid #C9D7EA;border-radius:8px;padding:11px 14px;font-size:14px;line-height:1.55;color:#1C3044;margin-bottom:18px;">'
                  + htmllib.escape(Y["duyuru"]) + "</div>")
@@ -315,7 +317,8 @@ def gonder(gun, kip):
         if zaman and (tamam or yinelenen) and not k.get("deneme") and not k.get("onizleme"):
             iz = hashlib.sha256(f"{Y['id']}|onizleme|{alicilar[0].lower()}|{surum}".encode()).hexdigest()[:32]
             sonuc, ek = _postala(anahtar, {**{a: b for a, b in yuk0.items() if a != "scheduled_at"}, "subject": "[Önizleme] " + konu,
-                                           "html": html_yap(Y, "onizleme")}, alicilar[0], f"analiz-{Y['id'][:40]}-{iz}")
+                                           "html": html_yap(Y, "onizleme", durum.get("resend_sinama", {}).get("sonuc") == "calisiyor")},
+                                 alicilar[0], f"analiz-{Y['id'][:40]}-{iz}")
             print("    önizleme (yalnız ilk alıcıya, hemen): " + (sonuc if sonuc != "hata" else f"hata — {ek}"))
             if sonuc != "hata":
                 k["onizleme"] = {"zaman": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M")}

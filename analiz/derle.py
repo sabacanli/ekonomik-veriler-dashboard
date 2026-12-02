@@ -27,6 +27,9 @@ Kullanım:  python analiz/derle.py analiz/yazilar/<dosya>.json [--yaz] [--dis-at
            python analiz/derle.py --geri-cek <yazı kimliği> [--neden "…"]
            yayımlanmış bir yazıyı siteden kaldırır (çıktı, e-posta görselleri, kaynak); dizini yeniler, durum.json'a not düşer.
            Gönderilmiş e-postayı geri alamaz. Sonrasında değişiklik commit'lenip gönderilmelidir (site yayını kendiliğinden başlar).
+           python analiz/derle.py --yeniden <yazı kimliği>
+           kaynağı (analiz/yazilar/<kimlik>.json) elle düzeltilen yayımlanmış yazıyı yeniden denetleyip derler; yayın alanları
+           (yayın saati, deneme, duyuru, durduruldu) korunur.
 """
 import ast
 import datetime as dt
@@ -475,7 +478,30 @@ def geri_cek(kimlik, neden=""):
     return silinen, n
 
 
+def yeniden_derle(kimlik):
+    """Kaynağı elle düzeltilen yayımlanmış yazı: bütün denetimlerden yeniden geçer; yayın alanları eski çıktıdan korunur."""
+    hedef = CIKTI / f"{kimlik}.json"
+    if not hedef.is_file():
+        raise Hata(f"yayımlanmış yazı yok: {kimlik}")
+    eski = json.loads(hedef.read_text(encoding="utf-8"))
+    out, ozet = derle(DIZIN / "yazilar" / f"{kimlik}.json")
+    for alan in ("yayin", "deneme", "duyuru", "durduruldu"):
+        if alan in eski:
+            out[alan] = eski[alan]
+    hedef.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    dizini_yaz()
+    return out, ozet
+
+
 def main():
+    if "--yeniden" in sys.argv:
+        i = sys.argv.index("--yeniden")
+        try:
+            out, ozet = yeniden_derle(sys.argv[i + 1] if len(sys.argv) > i + 1 else "")
+        except Hata as e:
+            print(f"✗ {e}", file=sys.stderr); return 1
+        print(f"✓ {out['id']}: yeniden derlendi · {ozet['kelime']} kelime · {ozet['olgu']} rakam veriyle karşılaştırıldı · yayın {out.get('yayin')} · deneme {out.get('deneme', False)}")
+        return 0
     if "--geri-cek" in sys.argv:
         deger = lambda bayrak: sys.argv[sys.argv.index(bayrak) + 1] if bayrak in sys.argv and len(sys.argv) > sys.argv.index(bayrak) + 1 else ""
         try:
