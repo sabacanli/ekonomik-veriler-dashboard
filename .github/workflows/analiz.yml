@@ -15,7 +15,9 @@
 #
 # Secret'lar: ANTHROPIC_API_KEY, RESEND_API_KEY, BULTEN_ALICILAR (adresler yalnız burada; ASLA yazdırılmaz), BULTEN_YANIT
 # Variable'lar: ANALIZ_MODEL (varsayılan claude-opus-5-5), BULTEN_GONDEREN
-# Maliyet: her koşunun belirteç sayısı ve yaklaşık tutarı analiz/kullanim.json'a yazılır.
+# Maliyet: her koşunun belirteç sayısı ve yaklaşık tutarı analiz/kullanim.json'a yazılır; tek koşunun harcama tavanı 3 USD (uret.py).
+# Bulut sınaması: ayar.json → "sinama": {"tarih": "<bugün>", "tur": "haftanin-analizi"} yazıp göndermek, analiz günü olmayan
+# bir günde gerçek modelle bir DENEME yazısı ürettirir (liste almaz). Tarih geçince kendiliğinden etkisizdir.
 name: Analiz yazısı (Pazartesi / Cuma)
 
 on:
@@ -59,23 +61,32 @@ jobs:
         with:
           ref: main
 
+      # Çıktılar: calis (true/false) · arg (uret.py'ye tür) · kip (boş = ayar.json'daki kip; 'deneme' = bulut sınaması).
+      # Bulut sınaması: ayar.json'daki "sinama" bugünün tarihini taşıyorsa ve bugün analiz günü DEĞİLSE o türde bir deneme
+      # yazısı üretilir — her zaman deneme kipinde (liste almaz, sitede listelenmez), ayar.json'daki kip ne olursa olsun.
       - name: Bugün analiz günü mü?
         id: gun
+        env:
+          ELLE_TUR: ${{ github.event.inputs.tur }}
         run: |
-          TUR="${{ github.event.inputs.tur }}"
-          if [ -n "$TUR" ] && [ "$TUR" != "otomatik" ]; then
-            echo "calis=true" >> "$GITHUB_OUTPUT"; echo "arg=--tur $TUR" >> "$GITHUB_OUTPUT"
-            echo "Elle çalıştırma: $TUR"
-          else
-            G=$(TZ=Europe/Istanbul date +%u)
-            if python3 -c "import json,sys; sys.exit(0 if any(v['gun'] == int('$G') for v in json.load(open('analiz/ayar.json'))['turler'].values()) else 1)"; then
-              echo "calis=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "calis=false" >> "$GITHUB_OUTPUT"
-              echo "Bugün analiz günü değil — yapılacak iş yok."
-            fi
-            echo "arg=" >> "$GITHUB_OUTPUT"
-          fi
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import datetime as dt, json, os, sys
+          ayar = json.load(open("analiz/ayar.json", encoding="utf-8"))
+          bugun = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).date()
+          elle = os.environ.get("ELLE_TUR", "").strip()
+          sinama = ayar.get("sinama") or {}
+          gunun_turu = next((t for t, v in ayar["turler"].items() if v["gun"] == bugun.isoweekday()), None)
+          if elle in ayar["turler"]:
+              calis, arg, kip, not_ = "true", f"--tur {elle}", "", f"Elle çalıştırma: {elle}"
+          elif gunun_turu:
+              calis, arg, kip, not_ = "true", "", "", f"Bugün analiz günü: {gunun_turu}"
+          elif sinama.get("tarih") == bugun.isoformat() and sinama.get("tur") in ayar["turler"]:
+              calis, arg, kip, not_ = "true", f"--tur {sinama['tur']}", "deneme", f"Bulut sınaması: {sinama['tur']} (deneme kipinde)"
+          else:
+              calis, arg, kip, not_ = "false", "", "", "Bugün analiz günü değil — yapılacak iş yok."
+          print(f"calis={calis}\narg={arg}\nkip={kip}")
+          print(not_, file=sys.stderr)
+          PY
 
       - name: Python kur
         if: steps.gun.outputs.calis == 'true'
@@ -97,10 +108,13 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANALIZ_MODEL: ${{ vars.ANALIZ_MODEL || 'claude-opus-5-5' }}
+          ANALIZ_KIP: ${{ steps.gun.outputs.kip }}
         run: python analiz/uret.py ${{ steps.gun.outputs.arg }}
 
       - name: E-posta görsellerini hazırla
         if: steps.gun.outputs.calis == 'true'
+        env:
+          ANALIZ_KIP: ${{ steps.gun.outputs.kip }}
         run: python analiz/eposta.py --hazirla
 
       - name: Değişiklikleri commit + push
@@ -172,6 +186,7 @@ jobs:
           BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
           BULTEN_YANIT: ${{ secrets.BULTEN_YANIT }}
           BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
+          ANALIZ_KIP: ${{ steps.gun.outputs.kip }}
         run: python analiz/eposta.py --gonder
 
       - name: Gönderim kaydını işle

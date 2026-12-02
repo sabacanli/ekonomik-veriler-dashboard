@@ -29,6 +29,8 @@ import json
 import os
 import re
 import sys
+import time
+import traceback
 from pathlib import Path
 
 DIZIN = Path(__file__).resolve().parent
@@ -42,6 +44,9 @@ TR = dt.timezone(dt.timedelta(hours=3))
 MODEL = os.environ.get("ANALIZ_MODEL", "").strip() or "claude-opus-5-5"
 FIYAT = {"claude-opus-5-5": (4, 20), "claude-opus-5": (5, 25), "claude-sonnet-5-5": (2, 10), "claude-fable-5-2": (8, 40)}   # USD / milyon belirteç (girdi, çıktı)
 DIS_ALAN = ("tcmb.gov.tr", "bddk.org.tr", "tuik.gov.tr", "data.tuik.gov.tr", "hmb.gov.tr", "spk.gov.tr", "imf.org", "bis.org")
+# Çıktı sınırları: Opus 5.5'te düşünme kapatılamaz ve düşünme belirteçleri de bu sınıra sayılır; dar sınır yazıyı yarıda keser.
+YAZI_AZAMI, KISA_AZAMI = 40000, 16000
+USD_SINIR = float(os.environ.get("ANALIZ_USD_SINIR", "").strip() or 3.0)      # tek koşunun harcama tavanı (aşılırsa o gün yazı çıkmaz)
 EK_VERI = {          # katalogda olmayan ama yol olgusuyla okunabilen değerler: dosya → gösterilecek yollar
     "carry.json": ["son", "resmi.-1"],
     "rezerv.json": ["son"],
@@ -70,6 +75,14 @@ EDITOR_SEMA = {
 
 class Durdur(Exception):
     """Yazı bu koşuda yayımlanamaz; ileti durum.json'a yazılır."""
+
+
+class Kesildi(Durdur):
+    """Model yanıtı uzunluk sınırında kesildi: yazım turunda yeniden denenir, öteki çağrılarda koşuyu durdurur."""
+
+
+class YaridaKaldi(Exception):
+    """Akış, bitiş bilgisi (stop_reason) gelmeden sona erdi: yanıt eksik olabilir; istek bir kez yeniden denenir."""
 
 
 # ── bağlam ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -225,24 +238,52 @@ class Model:
     def __init__(self):
         import anthropic
         self.anthropic = anthropic
-        self.client = anthropic.Anthropic(timeout=580.0, max_retries=1)
+        self.client = anthropic.Anthropic(timeout=580.0, max_retries=2)
         self.girdi = self.cikti = self.cagri = 0
 
-    def sor(self, sistem, iletiler, efor="high", sema=None, azami=18000):
-        istek = dict(model=MODEL, max_tokens=azami, system=[{"type": "text", "text": sistem}], messages=iletiler,
-                     output_config={"effort": efor, **({"format": {"type": "json_schema", "schema": sema}} if sema else {})})
+    def _akis(self, istek):
+        """Tek istek, AKIŞLI: düşünme + uzun yazı dakikalar sürer; akışsız istekte bağlantı zaman aşımına düşebilir."""
         try:
             # Güvenlik sınıflandırıcısı isteği geri çevirirse sunucu aynı isteği önerilen yedek modelde yeniden dener
-            r = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **istek)
+            with self.client.beta.messages.stream(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **istek) as s:
+                return s.get_final_message()
         except (self.anthropic.BadRequestError, TypeError):
-            r = self.client.messages.create(**istek)      # yedek özelliği yoksa yedeksiz (duzenleme/guncelle.py ile aynı düzen)
+            with self.client.messages.stream(**istek) as s:      # yedek özelliği yoksa yedeksiz (duzenleme/guncelle.py ile aynı düzen)
+                return s.get_final_message()
+
+    def _gecici(self, e):
+        """Bir kez daha denemeye değer mi? Bağlantı koptu, zaman aşımı, sunucu yoğun (akış ortasındaki hata 200 koduyla gelir)."""
+        a = self.anthropic
+        if isinstance(e, (a.APIConnectionError, YaridaKaldi)):
+            return True
+        if isinstance(e, a.APIStatusError):
+            return getattr(e, "status_code", 0) in (200, 408, 409, 429, 500, 502, 503, 504, 529)
+        return type(e).__module__.split(".")[0] in ("httpx", "httpx2", "httpcore", "httpcore2")
+
+    def sor(self, sistem, iletiler, efor="high", sema=None, azami=KISA_AZAMI):
+        m = self.maliyet()
+        if m is not None and m >= USD_SINIR:
+            raise Durdur(f"koşunun harcama tavanı aşıldı ({m} USD; tavan {USD_SINIR} USD)")
+        istek = dict(model=MODEL, max_tokens=azami, system=[{"type": "text", "text": sistem}], messages=iletiler,
+                     output_config={"effort": efor, **({"format": {"type": "json_schema", "schema": sema}} if sema else {})})
+        for tur in (1, 2):
+            try:
+                r = self._akis(istek)
+                if getattr(r, "stop_reason", None) is None:
+                    raise YaridaKaldi("akış bitiş bilgisi gelmeden sona erdi")
+                break
+            except Exception as e:
+                if tur == 2 or not self._gecici(e):
+                    raise
+                print(f"  model çağrısı yarıda kaldı ({type(e).__name__}) — 20 sn sonra bir kez daha deneniyor")
+                time.sleep(float(os.environ.get("ANALIZ_BEKLE", "20")))
         self.cagri += 1
         self.girdi += r.usage.input_tokens
         self.cikti += r.usage.output_tokens
         if r.stop_reason == "refusal":
             raise Durdur("model yanıt vermedi (refusal)")
         if r.stop_reason == "max_tokens":
-            raise Durdur("model yanıtı uzunluk sınırında kesildi")
+            raise Kesildi("model yanıtı uzunluk sınırında kesildi")
         return next((b.text for b in r.content if b.type == "text"), "")
 
     def maliyet(self):
@@ -329,7 +370,7 @@ def uret(bugun, tur, model, taslak=None, sahte=None):
     if taslak is None:
         plan = json.loads(model.sor(sistem, [{"role": "user", "content": baglam + "\n\nGÖREV 1/2: Konuyu seç. Yazının söyleyeceği tek bulguyu ve "
                                                                                   "ayrıntılı geçmişini görmek istediğin serileri (en çok 10 kimlik) ver."}],
-                                    efor="medium", sema=PLAN_SEMA, azami=10000))
+                                    efor="medium", sema=PLAN_SEMA))
         print(f"  konu: {plan['konu']}\n  bulgu: {plan['bulgu']}\n  seriler: {', '.join(plan['seriler'][:10])}")
         iletiler = [{"role": "user", "content": baglam + f"\n\nSEÇİLEN KONU: {plan['konu']}\nBULGU: {plan['bulgu']}\n\nSEÇİLEN SERİLERİN GEÇMİŞİ "
                      f"(tarih=değer; `tarih` olgularında yalnız burada gördüğün tarihleri kullan):\n{seri_gecmisi(plan['seriler'])}\n\n"
@@ -360,11 +401,14 @@ def uret(bugun, tur, model, taslak=None, sahte=None):
                     icerik += "\n\nÖNCEKİ DENEMEN:\n" + onceki_yanit[:40000]
                 icerik += ("\n\nBu deneme reddedildi. Neden:\n" + hata +
                            "\n\nYalnız bu sorunu gider; yazının TAMAMINI yeniden tek bir JSON nesnesi olarak ver.")
-            yanit = model.sor(sistem, [{"role": "user", "content": icerik}], efor="high", azami=20000)
             try:
+                yanit = model.sor(sistem, [{"role": "user", "content": icerik}], efor="high", azami=YAZI_AZAMI)
                 aday = yaziya_cevir(json_ayikla(yanit), bugun, tur, izinli)
                 if taslak is not None:
                     aday["id"] = taslak["id"]
+            except Kesildi:
+                aday, hata = None, ("yanıt uzunluk sınırında kesildi: yazıyı kılavuzdaki uzunlukta tut, gereğinden çok olgu tanımlama "
+                                    "ve yanıt olarak yalnız JSON nesnesini ver")
             except D.Hata as e:
                 aday, hata = None, str(e)
             except (json.JSONDecodeError, ValueError) as e:
@@ -386,7 +430,7 @@ def uret(bugun, tur, model, taslak=None, sahte=None):
                 print("  taslak güncel veriyle tutuyor")
             editor_turu += 1                                  # editör denetimi (en çok iki tur)
             e = json.loads(model.sor(EDITOR_SISTEM, [{"role": "user", "content": "VERİ ÖZETİ VE BAĞLAM:\n" + baglam + "\n\n=== YAZI ===\n" + duz_metin(out)}],
-                                     efor="medium", sema=EDITOR_SEMA, azami=10000))
+                                     efor="medium", sema=EDITOR_SEMA))
             if e["uygun"] or not e["sorunlar"]:
                 print(f"  editör denetimi: uygun ({editor_turu}. tur)")
                 return kaynak, out
@@ -436,6 +480,7 @@ def main():
     ap.add_argument("--sahte")
     a = ap.parse_args()
     ayar = json.loads((DIZIN / "ayar.json").read_text(encoding="utf-8"))
+    kip = os.environ.get("ANALIZ_KIP", "").strip() or ayar["kip"]       # bulut sınamasında iş akışı 'deneme'ye zorlar
     simdi = dt.datetime.now(TR)
     bugun = dt.date.fromisoformat(a.gun) if a.gun else simdi.date()
     tur = a.tur or next((t for t, v in ayar["turler"].items() if v["gun"] == bugun.isoweekday()), None)
@@ -443,7 +488,7 @@ def main():
         print(f"Bugün ({bugun}) analiz günü değil — çıkılıyor."); return 0
     saat = ayar["turler"][tur]["saat"]
     yayin = f"{bugun.isoformat()}T{saat}:00+03:00"
-    print(f"Analiz yazısı — {D.TURLER[tur]} · {bugun} · yayın {saat} · kip: {ayar['kip']} · model: {MODEL}")
+    print(f"Analiz yazısı — {D.TURLER[tur]} · {bugun} · yayın {saat} · kip: {kip} · model: {MODEL}")
 
     mevcut = [p for p in sorted((DATA / "analiz").glob(f"{bugun.isoformat()}-*.json")) if json.loads(p.read_text(encoding="utf-8")).get("tur") == tur]
     if mevcut and not a.kuru:
@@ -463,7 +508,7 @@ def main():
 
     sahte = json.loads(Path(a.sahte).read_text(encoding="utf-8")) if a.sahte else None
     model = None
-    kayit = {"zaman": simdi.strftime("%d.%m.%Y %H:%M"), "gun": bugun.isoformat(), "tur": tur, "kip": ayar["kip"]}
+    kayit = {"zaman": simdi.strftime("%d.%m.%Y %H:%M"), "gun": bugun.isoformat(), "tur": tur, "kip": kip}
     try:
         if sahte is None:
             try:
@@ -479,12 +524,13 @@ def main():
             raise
         except D.Hata as e:
             raise Durdur(f"denetleyici: {e}")
-        except Exception as e:
+        except Exception as e:              # hangi hata olursa olsun neden durum.json'a yazılsın (sabah kontrolcüsü okur)
             if model and isinstance(e, model.anthropic.APIError):
                 raise Durdur(f"Claude API hatası: {type(e).__name__}: {str(getattr(e, 'message', e))[:160]}")
-            raise
+            traceback.print_exc()
+            raise Durdur(f"beklenmeyen hata: {type(e).__name__}: {str(e)[:160]}")
         out["yayin"] = yayin
-        if ayar["kip"] != "yayin":
+        if kip != "yayin":
             out["deneme"] = True
         YAZILAR.mkdir(exist_ok=True)
         (YAZILAR / f"{kaynak['id']}.json").write_text(json.dumps(kaynak, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -534,8 +534,8 @@ def kontrol_analiz(n):
     for geri in range(0, 5):
         g = n.date() - dt.timedelta(days=geri)
         tur = next((t for t, v in ayar["turler"].items() if v["gun"] == g.isoweekday()), None)
-        if not tur or (geri == 0 and n.hour < 9):
-            continue
+        if not tur or (geri == 0 and n.hour < 9) or g.isoformat() < (ayar.get("baslangic") or "2026-12-04"):
+            continue                              # baslangic: ilk yazı günü — ondan önceki günler için "üretilmedi" denmez
         yazi = next((y for y in dizin if y["tarih"] == g.isoformat() and y["tur"] == tur), None)
         kosu = next((k for k in reversed(durum.get("kosular", [])) if k.get("gun") == g.isoformat() and k.get("tur") == tur), None)
         if not yazi:

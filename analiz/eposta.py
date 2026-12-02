@@ -271,7 +271,7 @@ def main():
     ap.add_argument("--kuru", metavar="DOSYA")
     ap.add_argument("--gun", default=dt.datetime.now(TR).strftime("%Y-%m-%d"))
     a = ap.parse_args()
-    kip = json.loads((DIZIN / "ayar.json").read_text(encoding="utf-8"))["kip"]
+    kip = os.environ.get("ANALIZ_KIP", "").strip() or json.loads((DIZIN / "ayar.json").read_text(encoding="utf-8"))["kip"]
     print(f"Analiz e-postası — {a.gun} · kip: {kip}")
     if a.hazirla:
         hazirla(a.gun, kip)
