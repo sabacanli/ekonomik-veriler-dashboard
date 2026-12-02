@@ -7,12 +7,19 @@ Kaynak: TradingView tarayıcı uç noktası (tek POST, gecikmeli/kapanış veris
 TLREF: EVDS (TP.BISTTLREF.ORAN) — EVDS_API_KEY varsa eklenir.
 Her satır: {ad, deger, degisim (mutlak), degisim_pct, hafta_pct, ay_pct, ytd_pct, birim, tur ('fiyat'|'faiz'), zaman}
 Faiz satırlarında ayrıca hafta_puan (haftalık mutlak değişim, puan) — haftalık bülten tablosu için.
-Sabah koşusunda değerler bir önceki günün kapanışıdır; 'zaman' TR saatiyle son bar zamanıdır.
+'zaman' TR saatiyle son bar zamanıdır.
+
+TAHVİL FAİZLERİ (TradingView kaynaklı 'faiz' satırları) her zaman SON BİTMİŞ GÜNÜN KAPANIŞIDIR ve değişim bir önceki kapanışa
+göredir. Neden ayrı hesap: TradingView'un 'change' alanı içinde bulunulan günün mumuna aittir. Sabah 07:50'de o mum açılmıştır
+ama Türkiye tahvillerinde henüz işlem yoktur, ABD tahvilinde yalnız birkaç saatlik Asya işlemi vardır → değişim hep 0 görünür
+(02.12.2026'da kullanıcı fark etti; rakamlar doğru, değişim sütunu yanlıştı). Bu yüzden: kapanış = değer − mumun değişimi,
+önceki kapanış = Piyasa Defteri'ndeki (site/data/piyasa_defter.json) bir önceki günün kapanışı.
 Kullanım: python piyasa/piyasa_fetch.py
 """
 import datetime as dt
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -20,6 +27,8 @@ import requests
 
 BASE = Path(__file__).resolve().parent.parent
 OUT = BASE / "site" / "data" / "piyasa.json"
+DEFTER = BASE / "site" / "data" / "piyasa_defter.json"
+DEFTER_KIMLIK = {"2 yıllık gösterge tahvil": "tr2y", "5 yıllık tahvil": "tr5y", "10 yıllık tahvil": "tr10y", "ABD 10 yıllık tahvil": "us10y"}
 TR = dt.timezone(dt.timedelta(hours=3))
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"}
 
@@ -58,6 +67,55 @@ def tradingview():
         if tur == "faiz" and d[4] is not None:
             out[ad]["hafta_puan"] = round(son - son / (1 + float(d[4]) / 100), ond)
     return out
+
+
+def onceki_is_gunu(t):
+    t -= dt.timedelta(days=1)
+    while t.weekday() >= 5:
+        t -= dt.timedelta(days=1)
+    return t
+
+
+def defter_kapanislari():
+    """{kimlik: [(tarih, kapanış), …]} — Piyasa Defteri'ndeki günlük kapanışlar (bir önceki koşunun bıraktığı hâl)."""
+    try:
+        d = json.loads(DEFTER.read_text(encoding="utf-8"))
+        return {k: [(dt.date.fromisoformat(g), float(v)) for g, v in zip(d["gunler"], dizi) if v is not None]
+                for k, dizi in d.get("degerler", {}).items()}
+    except Exception:
+        return {}
+
+
+def faiz_kapanisa_cevir(satir, D, dosya_gunu):
+    """Tahvil faizi satırını "son bitmiş günün kapanışı + bir önceki kapanışa göre değişim" hâline getirir (yerinde değiştirir).
+    satir: {deger, degisim (içinde bulunulan mumun değişimi), zaman 'GG.AA SS:DD' | 'GG.AA kapanış', ondalik}
+    D: o göstergenin defterdeki kapanışları [(tarih, değer)], tarihe göre sıralı. Önceki kapanış bulunamazsa satıra dokunulmaz."""
+    m = re.match(r"^\s*(\d{1,2})\.(\d{1,2})", str(satir.get("zaman") or ""))
+    if not m or satir.get("deger") is None or satir.get("degisim") is None:
+        return False
+    try:
+        bar = dt.date(dosya_gunu.year, int(m.group(2)), int(m.group(1)))
+    except ValueError:
+        return False
+    if bar > dosya_gunu + dt.timedelta(days=1):               # yılbaşı geçişi
+        bar = bar.replace(year=bar.year - 1)
+    ond = int(satir.get("ondalik", 2))
+    if bar >= dosya_gunu:                                     # içinde bulunulan günün mumu: bitmiş son kapanış = değer − mumun değişimi
+        kapanis, beklenen = float(satir["deger"]) - float(satir["degisim"]), onceki_is_gunu(dosya_gunu)
+    else:                                                     # mum bitmiş: değer o günün kapanışı
+        kapanis, beklenen = float(satir["deger"]), bar
+    onceki_ler = [x for x in D if x[0] < beklenen]
+    if any(x[0] == beklenen for x in D):                      # bu kapanış defterde var (hafta sonu, pazartesi sabahı, günün ikinci koşusu)
+        tarih, onceki = beklenen, (onceki_ler[-1][1] if onceki_ler else None)
+    elif D and D[-1][0] > beklenen:                           # eski bir dosya ve o gün tatil: defterdeki son gerçek kapanışa bak
+        tarih, onceki = (onceki_ler[-1][0], onceki_ler[-2][1] if len(onceki_ler) >= 2 else None) if onceki_ler else (beklenen, None)
+    else:                                                     # olağan sabah: dünün kapanışı deftere henüz yazılmadı
+        tarih, onceki = beklenen, (D[-1][1] if D else None)
+    if onceki is None:
+        return False
+    satir.update(deger=round(kapanis, ond), degisim=round(kapanis - onceki, ond),
+                 degisim_pct=round((kapanis / onceki - 1) * 100, 2) if onceki else None, zaman=tarih.strftime("%d.%m") + " kapanış")
+    return True
 
 
 def yfinance_yedek(eksik):
@@ -139,9 +197,14 @@ def main():
         except Exception as e:
             print(f"  ~ yfinance kullanılamadı ({type(e).__name__})")
     satirlar = []
+    kapanislar, bugun = defter_kapanislari(), dt.datetime.now(TR).date()
     for ad, _, _, ond, tur, birim in SATIRLAR:
         if ad in veri:
-            satirlar.append({"ad": ad, "tur": tur, "birim": birim, "ondalik": ond, **veri[ad]})
+            s = {"ad": ad, "tur": tur, "birim": birim, "ondalik": ond, **veri[ad]}
+            if tur == "faiz" and s.get("kaynak") == "TradingView" and ad in DEFTER_KIMLIK:
+                if not faiz_kapanisa_cevir(s, kapanislar.get(DEFTER_KIMLIK[ad], []), bugun):
+                    print(f"  ~ {ad}: önceki kapanış defterde bulunamadı — TradingView'un mum değişimi kullanıldı")
+            satirlar.append(s)
     try:
         t = tlref()
         if t:

@@ -186,7 +186,7 @@
         $("h3Piyasa").textContent = "💹 Günün Rakamları";
         $("secPiyasa").style.display = P && P.satirlar && P.satirlar.length ? "" : "none";
         if (P && P.satirlar && P.satirlar.length) {
-          $("capPiyasa").textContent = "Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı · " +
+          $("capPiyasa").textContent = "Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı, değişim bir önceki kapanışa göre; TLREF, TCMB'nin yayımladığı son değer (bir iş günü gecikebilir) · " +
             P.updated + " · Kaynak: TradingView, TCMB EVDS, Yahoo Finance";
           $("tblPiyasa").innerHTML = rakamTablo(P.satirlar, false);
         }

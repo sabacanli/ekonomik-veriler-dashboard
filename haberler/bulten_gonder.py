@@ -123,6 +123,7 @@ def html_yap(D):
                      f'<td align="right" style="padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;font-weight:700;white-space:nowrap;">{trn(s["deger"], s.get("ondalik", 2))}{birim}</td>'
                      f'<td align="right" style="padding:6px 0 6px 14px;border-bottom:1px solid #EEF1F6;color:{renk};white-space:nowrap;width:84px;">{dg}</td></tr>')
         P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı, değişim bir önceki kapanışa göre. '
+                 'TLREF, TCMB’nin yayımladığı son değerdir (bir iş günü gecikebilir). '
                  'Kaynak: TradingView, TCMB EVDS, Yahoo Finance.</div>')
     T = D.get("takvim")
     if T is not None:
