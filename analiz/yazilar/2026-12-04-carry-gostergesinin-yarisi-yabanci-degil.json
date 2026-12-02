@@ -327,7 +327,7 @@
   },
   {
    "tip": "p",
-   "metin": "Çünkü gösterge bankanın karşısındaki herkesi sayıyor. Tabloda yurt içi yerleşiklerin {r_yi} milyar dolarlık payı başlıca üç kalemden geliyor."
+   "metin": "Çünkü gösterge bankanın karşısındaki herkesi sayıyor. Tabloda yurt içi yerleşiklerin {r_yi} milyar dolarlık payı başlıca üç kalemden geliyor: vadeli döviz işlemleri, vadeli işlem sözleşmeleri ve valörlü işlemler."
   },
   {
    "tip": "p",
@@ -338,8 +338,12 @@
    "metin": "**Vadeli işlem sözleşmeleri ve valörlü işlemler.** Vadeli işlem sözleşmeleri ({t_fut_yi} milyar dolar) ile bugün yapılıp takası birkaç gün sonra gerçekleşecek döviz alımları ({t_val_yi} milyar dolar) da yerli tarafın pozisyonunda sayılıyor."
   },
   {
+   "tip": "h",
+   "metin": "TCMB'nin işlemleri nerede?"
+  },
+  {
    "tip": "p",
-   "metin": "**TCMB'nin kendi işlemleri.** Tablonun notuna göre yurt içi yerleşikler sütununda TCMB ile yapılan işlemler de var. TCMB'nin bankalarla yaptığı swaplar ve TL uzlaşmalı vadeli döviz işlemleri göstergeyi iki yöne de oynatır. {g13:tarih} haftasında gösterge {g13} milyar dolar, TCMB işlemleri ayıklanmış hâli {h13} milyar dolardı: TCMB'nin işlemleri o hafta rakamı {tcmb13:mutlak} milyar dolar küçültüyordu."
+   "metin": "Tablonun notuna göre TCMB ile yapılan işlemler ayrı bir satırda değil, yurt içi yerleşikler sütununun içinde. TCMB'nin bankalarla yaptığı swaplar ve TL uzlaşmalı vadeli döviz işlemleri göstergeyi iki yöne de oynatır. {g13:tarih} haftasında gösterge {g13} milyar dolar, TCMB işlemleri ayıklanmış hâli {h13} milyar dolardı: TCMB'nin işlemleri o hafta rakamı {tcmb13:mutlak} milyar dolar küçültüyordu. Yani yerli tarafın payının büyüklüğü o tarihte TCMB'den kaynaklanmıyordu."
   },
   {
    "tip": "grafik",
@@ -397,7 +401,7 @@
   },
   {
    "tip": "h",
-   "metin": "Yabancının toplam TL pozisyonu"
+   "metin": "Yabancının TL pozisyonu için kaba bir toplam"
   },
   {
    "tip": "p",
@@ -405,7 +409,7 @@
   },
   {
    "tip": "p",
-   "metin": "Bu toplam kesin bir rakam değil, büyüklük hakkında bir fikir. Kalemler aynı tarihe ait değil; aynı yabancı hem swap yapıp hem tahvil almış olabilir; yatırım fonları gibi burada görünmeyen kanallar da var."
+   "metin": "Bu toplam kesin bir rakam değil, büyüklük hakkında bir fikir. Kalemler aynı tarihe ait değil; swap kanalının içinde yerli taraflarla yapılan swaplar da var; aynı yabancı hem swap yapıp hem tahvil almış olabilir; yatırım fonları gibi burada görünmeyen kanallar da var."
   },
   {
    "tip": "grafik",

@@ -439,6 +439,11 @@ def dizini_yaz():
         y = json.loads(p.read_text(encoding="utf-8"))
         yazilar.append({k: y[k] for k in ("id", "tur", "tur_ad", "tarih", "baslik", "spot", "yayin", "deneme") if k in y})
     yazilar.sort(key=lambda y: y["id"], reverse=True)
+    try:                                              # liste değişmediyse dosyaya dokunma: zaman damgası değişip gereksiz site yayını tetiklemesin
+        if json.loads((DATA / "analiz.json").read_text(encoding="utf-8")).get("yazilar") == yazilar:
+            return len(yazilar)
+    except Exception:
+        pass
     (DATA / "analiz.json").write_text(json.dumps({"updated": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M"),
                                                    "yazilar": yazilar}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return len(yazilar)
