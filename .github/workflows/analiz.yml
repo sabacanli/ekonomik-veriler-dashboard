@@ -38,8 +38,12 @@ permissions:
   pages: write
   id-token: write
 
+# Kendi kuyruğu: "pages" kuyruğunu KULLANMAZ. site.yml (Site Yayınla) o kuyrukta cancel-in-progress: true ile çalışır ve aynı
+# anda süren başka koşuları iptal eder (02.12.2026'da bu iş akışının ilk koşusu öyle iptal oldu). Yazı üretimi ve e-posta
+# yarıda kesilmemeli. Sayfa yayını başka bir yayınla çakışırsa aşağıdaki ikinci deneme ve "sitede görünüyor mu" beklemesi var;
+# o da olmazsa yazı bir sonraki yayında (veri güncellemesi ya da site yayını) görünür — dosyalar commit'lenmiştir.
 concurrency:
-  group: pages
+  group: analiz
   cancel-in-progress: false
 
 jobs:
@@ -146,6 +150,18 @@ jobs:
         id: deployment2
         continue-on-error: true
         uses: actions/deploy-pages@v5
+
+      - name: Yazının sitede görünmesini bekle
+        if: ${{ !cancelled() && steps.gun.outputs.calis == 'true' }}
+        run: |
+          DOSYA=$(ls site/data/analiz/$(TZ=Europe/Istanbul date +%Y-%m-%d)-*.json 2>/dev/null | head -1)
+          if [ -z "$DOSYA" ]; then echo "Bugün için yazı yok."; exit 0; fi
+          AD=$(basename "$DOSYA")
+          for i in $(seq 1 14); do
+            if curl -sf -o /dev/null "https://ekordion.com.tr/data/analiz/$AD?z=$RANDOM"; then echo "Yazı sitede: $AD"; exit 0; fi
+            sleep 15
+          done
+          echo "::warning::Yazı henüz sitede görünmüyor ($AD) — bir sonraki site yayınında görünecek; e-posta yine de gönderiliyor/zamanlanıyor."
 
       # Site yayınından SONRA: e-postadaki grafik görselleri ve "sitede aç" bağlantısı yayımlanmış olur.
       # Kip "yayin" ise e-posta Resend'de yayın saatine zamanlanır; "deneme" ise yalnız ilk alıcıya hemen gider.
