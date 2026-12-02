@@ -13347,5 +13347,25 @@
   "baslik": "Basın Duyurusu",
   "url": "https://spk.gov.tr/duyurular/basin-duyurulari/2026/basin-duyurusu",
   "kr": 825
+ },
+ {
+  "id": "spk-basin-20261201-be04f666",
+  "kurum": "SPK",
+  "tur": "basin",
+  "tarih": "2026-12-01",
+  "baslik": "TEFAS’ta ve TEFAS Dışı Dağıtım Kanallarında Alım ve Satıma Kapalı Fonlara ve Kurulumuzca Hazırlanan Yatırımcı Bilgi Merkezine İlişkin Basın Duyurusu",
+  "url": "https://spk.gov.tr/duyurular/basin-duyurulari/2026/tefasta-ve-tefas-disi-dagitim-kanallarinda-alim-ve-satima-kapali-fonlara-ve-kurulumuzca-hazirlanan-yatirimci-bilgi-merkezine-iliskin-basin-duyurusu",
+  "kr": 1540
+ },
+ {
+  "id": "spk-bulten-2026-87",
+  "kurum": "SPK",
+  "tur": "bulten",
+  "no": "2026/87",
+  "tarih": "2026-12-01",
+  "baslik": "SPK Bülteni 2026/87",
+  "url": "https://spk.gov.tr/data/6b0e65438f95db11440f11cc/2026-87-.pdf",
+  "kr": 0,
+  "not": "duyuru/ilke bölümü yok"
  }
 ]
