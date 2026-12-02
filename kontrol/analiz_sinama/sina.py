@@ -274,7 +274,7 @@ except U.D.Hata:
 print("5) E-posta: deneme, zamanlama, önizleme, durdurma (sahte Resend sunucusu)")
 import threading                                                  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer   # noqa: E402
-POSTA, IPTAL, ANAHTARLAR, IPTAL_KODU = [], [], {}, [200]
+POSTA, IPTAL, ANAHTARLAR, IPTAL_KODU, GECICI = [], [], {}, [200], [0]
 
 
 class R(BaseHTTPRequestHandler):
@@ -285,7 +285,9 @@ class R(BaseHTTPRequestHandler):
             IPTAL.append(self.path.split("/")[-2]); kod, yanit = IPTAL_KODU[0], {"object": "email", "id": self.path.split("/")[-2]}
         else:
             iz, veri = self.headers.get("Idempotency-Key"), json.loads(govde)
-            if iz in ANAHTARLAR and ANAHTARLAR[iz][0] != veri:
+            if GECICI[0] > 0:                                      # geçici hata: oran sınırı
+                GECICI[0] -= 1; kod, yanit = 429, {"name": "rate_limit_exceeded"}
+            elif iz in ANAHTARLAR and ANAHTARLAR[iz][0] != veri:
                 kod, yanit = 409, {"name": "invalid_idempotent_request"}
             elif iz in ANAHTARLAR:
                 kod, yanit = 200, {"id": ANAHTARLAR[iz][1]}
@@ -397,6 +399,11 @@ else:
     E, kid, ay = ortam("yayin", "00:01")
     sessiz(E.gonder, gun, "yayin")
     say(len(POSTA) == 3 and all("scheduled_at" not in x for x in POSTA) and "kimlikler" not in durum_()["eposta"][kid]["yayin"], "yayın saati geçmişse hemen gönderilir; önizleme ve zamanlama yok")
+    # d2) oran sınırına takılan istek yeniden denenir
+    E, kid, ay = ortam("yayin", "00:01")
+    GECICI[0] = 2
+    kod = sessiz(E.gonder, gun, "yayin")
+    say(kod == 0 and len(POSTA) == 3 and durum_()["eposta"][kid]["yayin"] == {**durum_()["eposta"][kid]["yayin"], "adet": 3, "hata": 0}, "oran sınırı (429) → aynı anahtarla yeniden denenir, kimse atlanmaz")
     # e) Resend zamanlama + iptal sınaması
     POSTA.clear(); IPTAL.clear(); IPTAL_KODU[0] = 200
     kod = sessiz(E.iptal_sina)

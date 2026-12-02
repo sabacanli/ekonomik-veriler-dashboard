@@ -43,6 +43,11 @@ RENK = ["#D40031", "#1C3044", "#5E8BC5", "#B99464", "#9AA4B2", "#2E7D5B"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
 
+def buyuk(s):
+    """Türkçe büyük harf: i → İ, ı → I (Python'un upper() işlevi "FAIZ" üretir)."""
+    return s.replace("i", "İ").replace("ı", "I").upper()
+
+
 def temiz(h):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", h or "")).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").strip()
 
@@ -78,10 +83,13 @@ def grafik_png(b, yol):
         r = ["#D40031", "#2E7D5B", "#1C3044"][i % 3]
         x = dt.date.fromisoformat(m["x"])
         ax.scatter([x], [m["y"]], marker="D", s=46, color=r, edgecolors="white", linewidths=1, zorder=5, label=m["ad"])
-        ax.annotate(m["metin"], (x, m["y"]), xytext=(7, 0), textcoords="offset points", va="center", fontsize=9, fontweight="bold", color=r)
+        ax.annotate(m["metin"], (x, m["y"]), xytext=(8, 7), textcoords="offset points", va="bottom", fontsize=9, fontweight="bold", color=r, zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="none", alpha=0.88))
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}".replace(",", ".") if abs(v) >= 100 or float(v).is_integer() else f"{v:.1f}".replace(".", ",")))
-    ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=8))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m.%Y"))
+    tum_x = [dt.date.fromisoformat(t) for s_ in b["seriler"] for t in (s_["x"][0], s_["x"][-1])]
+    kisa = (max(tum_x) - min(tum_x)).days <= 200          # kısa dönemde gün-ay-yıl, uzun dönemde ay-yıl (ay etiketi yinelenmesin)
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=6 if kisa else 8))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d.%m.%Y" if kisa else "%m.%Y"))
     for k in ("top", "right"):
         ax.spines[k].set_visible(False)
     for k in ("left", "bottom"):
@@ -206,10 +214,10 @@ def html_yap(Y, bicim, durdurulabilir=False):
 
 
 def metin_yap(Y):
-    P = [f"Ekordion · {Y['tur_ad']} · {tarih_yazi(Y['tarih'])}", ""] + ([Y["duyuru"], ""] if Y.get("duyuru") else []) + [temiz(Y["baslik"]).upper(), "", temiz(Y["spot"]), ""]
+    P = [f"Ekordion · {Y['tur_ad']} · {tarih_yazi(Y['tarih'])}", ""] + ([Y["duyuru"], ""] if Y.get("duyuru") else []) + [buyuk(temiz(Y["baslik"])), "", temiz(Y["spot"]), ""]
     for b in Y["bloklar"]:
         if b["tip"] == "h":
-            P += ["", temiz(b["metin"]).upper()]
+            P += ["", buyuk(temiz(b["metin"]))]
         elif b["tip"] == "p":
             P += [temiz(b["metin"]), ""]
         elif b["tip"] == "kutu":
@@ -242,11 +250,18 @@ def _gonderen():
 def _postala(anahtar, yuk, alici, iz):
     """Tek alıcıya tek istek → ("tamam" | "yinelenen" | "hata", Resend e-posta kimliği ya da None). Adres ASLA yazdırılmaz."""
     import requests
-    try:
-        r = requests.post(f"{RESEND}/emails", json={**yuk, "to": [alici]}, timeout=30,
-                          headers={"Authorization": f"Bearer {anahtar}", "Idempotency-Key": iz})
-    except requests.RequestException as e:
-        return "hata", f"bağlantı hatası ({type(e).__name__})"
+    r = sorun = None
+    for deneme in range(3):                # oran sınırı (429) ya da geçici sunucu hatasında aynı anahtarla yeniden dene (çift gönderim olmaz)
+        try:
+            r = requests.post(f"{RESEND}/emails", json={**yuk, "to": [alici]}, timeout=30,
+                              headers={"Authorization": f"Bearer {anahtar}", "Idempotency-Key": iz})
+        except requests.RequestException as e:
+            r, sorun = None, f"bağlantı hatası ({type(e).__name__})"
+        if r is not None and r.status_code not in (429, 500, 502, 503, 504):
+            break
+        time.sleep(float(os.environ.get("ANALIZ_BEKLE", "2")) * (deneme + 1))
+    if r is None:
+        return "hata", sorun
     if r.status_code in (200, 201):
         try:
             return "tamam", r.json().get("id")
