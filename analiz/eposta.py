@@ -5,8 +5,14 @@
               deneme işaretini kaldırır ve dizini yeniler. Dosyalar commit'lenip siteyle birlikte yayımlanır.
   --gonder    yazıyı Resend ile gönderir:
                 kip 'deneme' → yalnız listenin İLK alıcısına (site sahibi), hemen, konu "[Deneme] …"
-                kip 'yayin'  → tüm listeye; yayın saati gelecekteyse o saate ZAMANLANIR (Resend scheduled_at), geçmişse hemen
+                kip 'yayin'  → tüm listeye; yayın saati gelecekteyse o saate ZAMANLANIR (Resend scheduled_at), geçmişse hemen.
+                               Zamanlanan yazının bir kopyası "[Önizleme]" başlığıyla hemen ilk alıcıya gider (deneme olarak
+                               daha önce gitmediyse): sahibi saatinden önce okuyup durdurabilsin.
               Aynı yazı aynı kipte bir alıcıya ikinci kez gitmez (Idempotency-Key + analiz/durum.json kaydı).
+  --iptal     ayar.json → "durdur" listesindeki yazıların ZAMANLANMIŞ e-postalarını Resend'de iptal eder, yazıyı siteden gizler
+              (deneme + durduruldu). Saati geçmiş (gönderilmiş) e-posta geri alınamaz.
+  --iptal-sina  Resend'de zamanlama ve iptalin çalıştığını dener: ilk alıcıya 25 dakika sonrasına bir sınama e-postası
+              zamanlar ve hemen iptal eder (iptal başarısızsa o e-posta sahibine ulaşır).
   --kuru DOSYA  göndermeden HTML önizlemeyi dosyaya yazar
 
 Ortam: RESEND_API_KEY, BULTEN_ALICILAR (secret — adresler ASLA yazdırılmaz), BULTEN_YANIT, BULTEN_GONDEREN.
@@ -14,6 +20,7 @@ Ortam: RESEND_API_KEY, BULTEN_ALICILAR (secret — adresler ASLA yazdırılmaz),
 import argparse
 import datetime as dt
 import hashlib
+import html as htmllib
 import json
 import os
 import re
@@ -29,6 +36,8 @@ KOK = DIZIN.parent
 CIKTI = KOK / "site" / "data" / "analiz"
 TR = dt.timezone(dt.timedelta(hours=3))
 SITE = "https://ekordion.com.tr/"
+# Resend adresi yalnız yerel sınamada (127.0.0.1'deki sahte sunucu) değiştirilebilir; başka hiçbir adrese anahtar gönderilmez.
+RESEND = os.environ.get("RESEND_URL", "").strip() if re.fullmatch(r"http://127\.0\.0\.1:\d+", os.environ.get("RESEND_URL", "").strip()) else "https://api.resend.com"
 ADRES_DESENI = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)+$")
 RENK = ["#D40031", "#1C3044", "#5E8BC5", "#B99464", "#9AA4B2", "#2E7D5B"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
@@ -91,13 +100,24 @@ def grafik_png(b, yol):
     plt.close(fig)
 
 
-def hazirla(gun, kip):
+def hazirla(gun, kip, ayar=None):
     n = 0
     for Y in bugunun_yazilari(gun):
-        if kip == "yayin" and Y.get("deneme"):
+        degisti = False
+        oz = next((o for o in (ayar or {}).get("ozel", []) if o.get("tarih") == Y["tarih"] and o.get("tur") == Y["tur"]), None)
+        if oz is not None and (str(oz["not"])[:600] if oz.get("not") else None) != Y.get("duyuru"):     # özel günün notu değiştiyse yazıya işle
+            if oz.get("not"):
+                Y["duyuru"] = str(oz["not"])[:600]
+            else:
+                Y.pop("duyuru", None)
+            degisti = True
+            print(f"  {Y['id']}: duyuru notu güncellendi")
+        if kip == "yayin" and Y.get("deneme") and not Y.get("durduruldu"):
             Y.pop("deneme")
-            (CIKTI / f"{Y['id']}.json").write_text(json.dumps(Y, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            degisti = True
             print(f"  {Y['id']}: deneme işareti kaldırıldı (kip: yayin)")
+        if degisti:
+            (CIKTI / f"{Y['id']}.json").write_text(json.dumps(Y, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         g = 0
         for b in Y["bloklar"]:
             if b["tip"] == "grafik":
@@ -113,7 +133,8 @@ def hazirla(gun, kip):
 
 
 # ── e-posta gövdesi ─────────────────────────────────────────────────────────────────────────────────────────────────
-def html_yap(Y, deneme):
+def html_yap(Y, bicim):
+    """bicim: 'yayin' (listeye giden) · 'deneme' (yalnız sahibine, liste almadı) · 'onizleme' (sahibine; listeye saatinde gidecek)"""
     bag = f"{SITE}analiz.html#{Y['id']}"
     P = [f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{temiz(Y['baslik'])}</title></head>
@@ -127,10 +148,17 @@ def html_yap(Y, deneme):
   <div style="color:#9AA4B2;font-size:13px;margin-top:4px;">{tarih_yazi(Y['tarih'])}</div>
 </td></tr>
 <tr><td style="padding:26px 28px 6px;">"""]
-    if deneme:
-        P.append('<div style="background:#FFF4E0;border:1px solid #FFCF87;border-radius:8px;padding:10px 14px;font-size:13px;color:#7A4B00;margin-bottom:18px;">'
-                 '<b>Deneme gönderimi.</b> Bu e-posta yalnız size geldi; liste henüz almadı. Uygun bulursanız Claude oturumunda '
+    kutu = '<div style="background:#FFF4E0;border:1px solid #FFCF87;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5;color:#7A4B00;margin-bottom:18px;">'
+    if bicim == "deneme":
+        P.append(kutu + '<b>Deneme gönderimi.</b> Bu e-posta yalnız size geldi; liste henüz almadı. Uygun bulursanız Claude oturumunda '
                  '“analiz yazılarını listeye aç” yazmanız yeterli.</div>')
+    elif bicim == "onizleme":
+        saat = Y.get("yayin", "")[11:16]
+        P.append(kutu + f'<b>Önizleme.</b> Bu yazı bugün {saat}’te listeye gönderilecek; bu kopya yalnız size geldi. Durdurmak isterseniz '
+                 'o saatten önce Claude oturumunda “analiz yazısını durdur” yazmanız yeterli.</div>')
+    if Y.get("duyuru"):
+        P.append('<div style="background:#EEF3FA;border:1px solid #C9D7EA;border-radius:8px;padding:11px 14px;font-size:14px;line-height:1.55;color:#1C3044;margin-bottom:18px;">'
+                 + htmllib.escape(Y["duyuru"]) + "</div>")
     P.append(f'<h1 style="margin:0 0 12px;font-size:25px;line-height:1.3;color:#1A2233;">{Y["baslik"]}</h1>'
              f'<p style="margin:0 0 20px;padding-left:12px;border-left:3px solid #D40031;font-size:16px;line-height:1.6;color:#1A2233;">{Y["spot"]}</p>')
     g = 0
@@ -176,7 +204,7 @@ def html_yap(Y, deneme):
 
 
 def metin_yap(Y):
-    P = [f"Ekordion · {Y['tur_ad']} · {tarih_yazi(Y['tarih'])}", "", temiz(Y["baslik"]).upper(), "", temiz(Y["spot"]), ""]
+    P = [f"Ekordion · {Y['tur_ad']} · {tarih_yazi(Y['tarih'])}", ""] + ([Y["duyuru"], ""] if Y.get("duyuru") else []) + [temiz(Y["baslik"]).upper(), "", temiz(Y["spot"]), ""]
     for b in Y["bloklar"]:
         if b["tip"] == "h":
             P += ["", temiz(b["metin"]).upper()]
@@ -205,8 +233,33 @@ def durum_oku():
         return {}
 
 
-def gonder(gun, kip):
+def _gonderen():
+    return os.environ.get("BULTEN_GONDEREN", "").strip() or "Ekordion Analiz <bulten@ekordion.com.tr>"
+
+
+def _postala(anahtar, yuk, alici, iz):
+    """Tek alıcıya tek istek → ("tamam" | "yinelenen" | "hata", Resend e-posta kimliği ya da None). Adres ASLA yazdırılmaz."""
     import requests
+    try:
+        r = requests.post(f"{RESEND}/emails", json={**yuk, "to": [alici]}, timeout=30,
+                          headers={"Authorization": f"Bearer {anahtar}", "Idempotency-Key": iz})
+    except requests.RequestException as e:
+        return "hata", f"bağlantı hatası ({type(e).__name__})"
+    if r.status_code in (200, 201):
+        try:
+            return "tamam", r.json().get("id")
+        except Exception:
+            return "tamam", None
+    if r.status_code == 409:              # aynı anahtarla daha önce kabul edilmiş istek: yeniden gönderilmez
+        return "yinelenen", None
+    try:
+        tur = r.json().get("name") or r.json().get("error") or ""
+    except Exception:
+        tur = ""
+    return "hata", f"HTTP {r.status_code} {str(tur)[:60]}"       # yanıt gövdesi adres içerebilir: yazdırma
+
+
+def gonder(gun, kip):
     anahtar, alicilar = os.environ.get("RESEND_API_KEY", "").strip(), alicilari_oku()
     yazilar = bugunun_yazilari(gun)
     if not yazilar:
@@ -217,13 +270,16 @@ def gonder(gun, kip):
     kayitlar = durum.setdefault("eposta", {})
     kod = 0
     for Y in yazilar:
-        if kayitlar.get(Y["id"], {}).get(kip):
+        k = kayitlar.setdefault(Y["id"], {})
+        if Y.get("durduruldu") or k.get("durduruldu"):
+            print(f"  {Y['id']}: durdurulmuş — gönderilmiyor"); continue
+        if k.get(kip):
             print(f"  {Y['id']}: bu kipte ({kip}) daha önce gönderilmiş — atlanıyor"); continue
         deneme = kip != "yayin"
         hedef = alicilar[:1] if deneme else alicilar
-        konu = ("[Deneme] " if deneme else "") + f"{Y['tur_ad']}: {temiz(Y['baslik'])}"
-        yuk0 = {"from": os.environ.get("BULTEN_GONDEREN", "").strip() or "Ekordion Analiz <bulten@ekordion.com.tr>",
-                "subject": konu, "html": html_yap(Y, deneme), "text": metin_yap(Y)}
+        surum = k.get("surum", 0)             # durdurulup yeniden gönderilen yazıda anahtarlar yenilensin
+        konu = f"{Y['tur_ad']}: {temiz(Y['baslik'])}"
+        yuk0 = {"from": _gonderen(), "subject": ("[Deneme] " if deneme else "") + konu, "html": html_yap(Y, "deneme" if deneme else "yayin"), "text": metin_yap(Y)}
         if os.environ.get("BULTEN_YANIT", "").strip():
             yuk0["reply_to"] = os.environ["BULTEN_YANIT"].strip()
         zaman = None
@@ -231,59 +287,152 @@ def gonder(gun, kip):
             y = dt.datetime.fromisoformat(Y["yayin"])
             if y > dt.datetime.now(TR) + dt.timedelta(minutes=3):
                 zaman = y.isoformat()
-                yuk0["scheduled_at"] = zaman
+                yuk0["scheduled_at"] = y.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")      # Resend belgelerindeki biçim (UTC, Z)
         print(f"  {Y['id']}: kip {kip} · alıcı {len(hedef)} (listede {len(alicilar)}) · " + (f"{zaman} için zamanlanıyor" if zaman else "hemen gönderiliyor"))
         tamam = yinelenen = hata = 0
+        kimlikler = []
         for i, alici in enumerate(hedef, 1):
-            iz = hashlib.sha256(f"{Y['id']}|{kip}|{alici.lower()}".encode()).hexdigest()[:32]
-            try:
-                r = requests.post("https://api.resend.com/emails", json={**yuk0, "to": [alici]}, timeout=30,
-                                  headers={"Authorization": f"Bearer {anahtar}", "Idempotency-Key": f"analiz-{Y['id'][:40]}-{iz}"})
-                if r.status_code in (200, 201):
-                    tamam += 1
-                elif r.status_code == 409:
-                    yinelenen += 1
-                else:
-                    hata += 1
-                    try:
-                        tur = r.json().get("name") or r.json().get("error") or ""
-                    except Exception:
-                        tur = ""
-                    print(f"    ✗ alıcı {i}: HTTP {r.status_code} {str(tur)[:60]}")       # yanıt gövdesi adres içerebilir: yazdırma
-            except requests.RequestException as e:
+            iz = hashlib.sha256(f"{Y['id']}|{kip}|{alici.lower()}|{surum}".encode()).hexdigest()[:32]
+            sonuc, ek = _postala(anahtar, yuk0, alici, f"analiz-{Y['id'][:40]}-{iz}")
+            if sonuc == "tamam":
+                tamam += 1
+                if ek:
+                    kimlikler.append(ek)
+            elif sonuc == "yinelenen":
+                yinelenen += 1
+            else:
                 hata += 1
-                print(f"    ✗ alıcı {i}: bağlantı hatası ({type(e).__name__})")
+                print(f"    ✗ alıcı {i}: {ek}")
             time.sleep(0.6)       # Resend oran sınırı
         print(f"    {tamam} kabul edildi · {yinelenen} yinelenen atlandı · {hata} hata")
         if tamam or yinelenen:
-            kayitlar.setdefault(Y["id"], {})[kip] = {"zaman": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M"), "adet": tamam + yinelenen,
-                                                     "hata": hata, "zamanlandi": zaman}
+            k[kip] = {"zaman": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M"), "adet": tamam + yinelenen, "hata": hata, "zamanlandi": zaman}
+            if zaman:
+                k[kip]["kimlikler"] = kimlikler      # Resend e-posta kimlikleri: saatinden önce durdurabilmek için (adres içermez)
         if hata and not tamam and not yinelenen:
             kod = 1
+        # Zamanlanan yazının önizlemesi: sahibi saatinden önce okuyup durdurabilsin (deneme olarak zaten aldıysa yinelenmez)
+        if zaman and (tamam or yinelenen) and not k.get("deneme") and not k.get("onizleme"):
+            iz = hashlib.sha256(f"{Y['id']}|onizleme|{alicilar[0].lower()}|{surum}".encode()).hexdigest()[:32]
+            sonuc, ek = _postala(anahtar, {**{a: b for a, b in yuk0.items() if a != "scheduled_at"}, "subject": "[Önizleme] " + konu,
+                                           "html": html_yap(Y, "onizleme")}, alicilar[0], f"analiz-{Y['id'][:40]}-{iz}")
+            print("    önizleme (yalnız ilk alıcıya, hemen): " + (sonuc if sonuc != "hata" else f"hata — {ek}"))
+            if sonuc != "hata":
+                k["onizleme"] = {"zaman": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M")}
     (DIZIN / "durum.json").write_text(json.dumps(durum, ensure_ascii=False, indent=1), encoding="utf-8")
     return kod
+
+
+def iptal(kimlikler):
+    """ayar.json → "durdur" listesindeki yazılar: zamanlanmış e-postalar Resend'de iptal edilir, yazı siteden gizlenir.
+    Saati geçmiş e-posta gönderilmiştir, geri alınamaz (o durumda iptal isteği hata döner ve kayda geçer)."""
+    import requests
+    anahtar = os.environ.get("RESEND_API_KEY", "").strip()
+    durum = durum_oku()
+    kayitlar = durum.setdefault("eposta", {})
+    kod, islenen = 0, 0
+    for kid in kimlikler:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{3,80}", str(kid)):
+            print("  geçersiz yazı kimliği — atlandı"); continue
+        k = kayitlar.setdefault(kid, {})
+        if k.get("durduruldu"):
+            continue                              # daha önce işlendi
+        zamanli = (k.get("yayin") or {}).get("kimlikler", [])
+        tamam = hata = 0
+        if zamanli and not anahtar:
+            print(f"  {kid}: RESEND_API_KEY yok — zamanlanmış {len(zamanli)} e-posta iptal EDİLEMEDİ"); hata = len(zamanli)
+        else:
+            for eid in zamanli:
+                try:
+                    r = requests.post(f"{RESEND}/emails/{eid}/cancel", timeout=30, headers={"Authorization": f"Bearer {anahtar}"})
+                    if r.status_code in (200, 201, 202, 204):
+                        tamam += 1
+                    else:
+                        hata += 1
+                        if hata <= 3:
+                            print(f"    ✗ iptal: HTTP {r.status_code}")
+                except requests.RequestException as e:
+                    hata += 1
+                    print(f"    ✗ iptal: bağlantı hatası ({type(e).__name__})")
+                time.sleep(0.6)
+        k["durduruldu"] = {"zaman": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M"), "zamanlanmis": len(zamanli), "iptal_edilen": tamam, "hata": hata}
+        k["surum"] = k.get("surum", 0) + 1
+        p = CIKTI / f"{kid}.json"
+        if p.is_file():
+            Y = json.loads(p.read_text(encoding="utf-8"))
+            Y["deneme"], Y["durduruldu"] = True, True          # listede görünmez; sonraki koşular yeniden açmaz ve göndermez
+            p.write_text(json.dumps(Y, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        islenen += 1
+        print(f"  {kid}: durduruldu · zamanlanmış {len(zamanli)} e-postanın {tamam} tanesi iptal edildi" + (f" · {hata} İPTAL EDİLEMEDİ" if hata else ""))
+        if hata:
+            kod = 1
+    if islenen:
+        D.dizini_yaz()
+        (DIZIN / "durum.json").write_text(json.dumps(durum, ensure_ascii=False, indent=1), encoding="utf-8")
+    else:
+        print("  durdurulacak yeni yazı yok")
+    return kod
+
+
+def iptal_sina():
+    """Resend'de zamanlama + iptal gerçekten çalışıyor mu? İlk alıcıya 25 dk sonrasına bir sınama e-postası zamanlar, hemen iptal eder."""
+    import requests
+    anahtar, alicilar = os.environ.get("RESEND_API_KEY", "").strip(), alicilari_oku()
+    if not anahtar or not alicilar:
+        print("  sınama atlandı: RESEND_API_KEY ve/veya BULTEN_ALICILAR tanımlı değil"); return 1
+    simdi = dt.datetime.now(TR)
+    zaman = (simdi + dt.timedelta(minutes=25)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    kayit = {"zaman": simdi.strftime("%d.%m.%Y %H:%M"), "zamanlama": None, "iptal": None}
+    try:
+        r = requests.post(f"{RESEND}/emails", timeout=30,
+                          json={"from": _gonderen(), "to": [alicilar[0]], "subject": "[Sınama] Ekordion zamanlama denemesi", "scheduled_at": zaman,
+                                "text": "Bu bir sınama e-postasıdır: zamanlanıp hemen iptal edilmesi gerekiyordu. Size ulaştıysa iptal çalışmamıştır."},
+                          headers={"Authorization": f"Bearer {anahtar}", "Idempotency-Key": "analiz-sinama-" + simdi.strftime("%Y%m%d%H%M%S")})
+        kayit["zamanlama"] = r.status_code
+        eid = r.json().get("id") if r.status_code in (200, 201) else None
+        if eid:
+            time.sleep(1.5)
+            r2 = requests.post(f"{RESEND}/emails/{eid}/cancel", timeout=30, headers={"Authorization": f"Bearer {anahtar}"})
+            kayit["iptal"] = r2.status_code
+    except requests.RequestException as e:
+        kayit["hata"] = type(e).__name__
+    tamam = kayit["zamanlama"] in (200, 201) and kayit["iptal"] in (200, 201, 202, 204)
+    kayit["sonuc"] = "calisiyor" if tamam else "SORUN"
+    durum = durum_oku()
+    durum["resend_sinama"] = kayit
+    (DIZIN / "durum.json").write_text(json.dumps(durum, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  Resend sınaması: zamanlama HTTP {kayit['zamanlama']} · iptal HTTP {kayit['iptal']} → {kayit['sonuc']}")
+    return 0 if tamam else 1
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hazirla", action="store_true")
     ap.add_argument("--gonder", action="store_true")
+    ap.add_argument("--iptal", action="store_true")
+    ap.add_argument("--iptal-sina", action="store_true")
     ap.add_argument("--kuru", metavar="DOSYA")
     ap.add_argument("--gun", default=dt.datetime.now(TR).strftime("%Y-%m-%d"))
     a = ap.parse_args()
-    kip = os.environ.get("ANALIZ_KIP", "").strip() or json.loads((DIZIN / "ayar.json").read_text(encoding="utf-8"))["kip"]
+    ayar = json.loads((DIZIN / "ayar.json").read_text(encoding="utf-8"))
+    kip = os.environ.get("ANALIZ_KIP", "").strip() or ayar["kip"]
     print(f"Analiz e-postası — {a.gun} · kip: {kip}")
+    kod = 0
+    if a.iptal:
+        kod = iptal(ayar.get("durdur", [])) or kod
+    if a.iptal_sina:
+        kod = iptal_sina() or kod
     if a.hazirla:
-        hazirla(a.gun, kip)
+        hazirla(a.gun, kip, ayar)
     if a.kuru:
         y = bugunun_yazilari(a.gun)
         if not y:
             print("  yazı yok"); return 1
-        Path(a.kuru).write_text(html_yap(y[0], kip != "yayin"), encoding="utf-8")
+        Path(a.kuru).write_text(html_yap(y[0], "deneme" if kip != "yayin" else "yayin"), encoding="utf-8")
         print(f"  önizleme yazıldı: {a.kuru}")
     if a.gonder:
-        return gonder(a.gun, kip)
-    return 0
+        kod = gonder(a.gun, kip) or kod
+    return kod
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ yerel bir sunucuya karşı üç şeyi dener:
                        hazır taslak (güncel / eskimiş)
   3. editör sınaması  — --editor-sina hiçbir yayım dosyasına dokunmaz
   4. geri çekme        — derle.py --geri-cek yazıyı, görsellerini ve kaynağını siler; dizini yeniler
+  5. e-posta           — sahte Resend sunucusuyla: deneme → yayın (saatine zamanlama) → durdurma; önizleme; özel gün ve duyuru
 
 Deponun YALITILMIŞ bir kopyasında çalışır (geçici klasör); gerçek depoya, siteye ve e-postaya dokunmaz.
 Sınama yazısı güncel veriden üretilir; veri değiştikçe eskimez.
@@ -268,6 +269,142 @@ try:
     U.D.geri_cek("../../x"); say(False, "geçersiz kimlik hata vermeli")
 except U.D.Hata:
     say(True, "geçersiz kimlik reddediliyor")
+
+# ── 5) e-posta: deneme → yayın (zamanlama) → durdurma ───────────────────────────────────────────────────────────────
+print("5) E-posta: deneme, zamanlama, önizleme, durdurma (sahte Resend sunucusu)")
+import threading                                                  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer   # noqa: E402
+POSTA, IPTAL, ANAHTARLAR, IPTAL_KODU = [], [], {}, [200]
+
+
+class R(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_POST(self):
+        govde = self.rfile.read(int(self.headers.get("content-length", 0)) or 0)
+        if self.path.endswith("/cancel"):
+            IPTAL.append(self.path.split("/")[-2]); kod, yanit = IPTAL_KODU[0], {"object": "email", "id": self.path.split("/")[-2]}
+        else:
+            iz, veri = self.headers.get("Idempotency-Key"), json.loads(govde)
+            if iz in ANAHTARLAR and ANAHTARLAR[iz][0] != veri:
+                kod, yanit = 409, {"name": "invalid_idempotent_request"}
+            elif iz in ANAHTARLAR:
+                kod, yanit = 200, {"id": ANAHTARLAR[iz][1]}
+            else:
+                eid = f"eposta-{len(ANAHTARLAR) + 1:03d}"; ANAHTARLAR[iz] = (veri, eid); POSTA.append({**veri, "_iz": iz, "_yetki": self.headers.get("Authorization")}); kod, yanit = 200, {"id": eid}
+        b = json.dumps(yanit).encode()
+        self.send_response(kod); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+
+rs = ThreadingHTTPServer(("127.0.0.1", 0), R); threading.Thread(target=rs.serve_forever, daemon=True).start()
+os.environ.update(RESEND_URL=f"http://127.0.0.1:{rs.server_address[1]}", RESEND_API_KEY="sahte-resend", BULTEN_ALICILAR="bir@ornek.test, iki@ornek.test; uc@ornek.test")
+os.environ.pop("BULTEN_GONDEREN", None); os.environ.pop("BULTEN_YANIT", None)
+simdi = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
+try:
+    import matplotlib      # noqa: F401
+    gorsel = True
+except ImportError:
+    gorsel = False
+if simdi.hour >= 21:
+    print("  (saat 21'den sonra zamanlama sınamaları atlanır)")
+else:
+    ILERI = f"{simdi.hour + 2:02d}:00"
+    BEKLENEN_UTC = simdi.replace(hour=simdi.hour + 2, minute=0, second=0, microsecond=0).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+    def ortam(kip, saat):
+        """Temiz kopya + ayar (özel gün bugün) + sahte modelle üretilmiş yazı → (eposta modülü, yazı kimliği, ayar)"""
+        global U
+        kopya_kur(); POSTA.clear(); IPTAL.clear(); ANAHTARLAR.clear(); IPTAL_KODU[0] = 200
+        ayp = os.path.join(KOPYA, "analiz", "ayar.json")
+        ay = json.load(open(ayp, encoding="utf-8")); ay["kip"] = kip
+        ay["ozel"] = [{"tarih": bugun.isoformat(), "tur": "haftanin-analizi", "saat": saat, "not": "DUYURU: bundan sonra Pazartesi & Cuma <yazı>"}]
+        json.dump(ay, open(ayp, "w", encoding="utf-8"), ensure_ascii=False)
+        S.KARAR[0] = lambda g: (("ok", json.dumps(PLAN, ensure_ascii=False)) if "konu" in json.dumps(g.get("output_config", {})) else
+                                ("ok", json.dumps({"uygun": True, "sorunlar": []})) if "uygun" in json.dumps(g.get("output_config", {})) else
+                                ("ok", json.dumps(YAZI, ensure_ascii=False)))
+        U = modulleri_yukle()
+        sys.argv = ["uret.py", "--gun", bugun.isoformat()]          # tür verilmez: özel günden bulunmalı
+        eski_ = sys.stdout; sys.stdout = open(os.devnull, "w")
+        try:
+            U.main()
+        finally:
+            sys.stdout = eski_
+        for m in [m for m in sys.modules if m == "eposta"]:
+            del sys.modules[m]
+        sys.path.insert(0, os.path.join(KOPYA, "analiz"))
+        import eposta as E
+        sys.path.pop(0)
+        assert str(E.DIZIN).startswith(GECICI) and E.RESEND.startswith("http://127.0.0.1:"), (E.DIZIN, E.RESEND)
+        return E, YAYIN[:-5], ay
+
+    def sessiz(f, *a):
+        eski_ = sys.stdout; sys.stdout = open(os.devnull, "w")
+        try:
+            return f(*a)
+        finally:
+            sys.stdout = eski_
+    yazi = lambda kid: json.load(open(os.path.join(KOPYA, "site", "data", "analiz", kid + ".json"), encoding="utf-8"))
+    durum_ = lambda: json.load(open(os.path.join(KOPYA, "analiz", "durum.json"), encoding="utf-8"))
+    dizin_ = lambda: json.load(open(os.path.join(KOPYA, "site", "data", "analiz.json"), encoding="utf-8"))["yazilar"]
+    gun = bugun.isoformat()
+
+    # a) bugünkü gerçek akış: önce deneme, sonra yayına çevir
+    E, kid, ay = ortam("deneme", ILERI)
+    Y = yazi(kid)
+    say(Y.get("deneme") is True and Y["yayin"] == f"{gun}T{ILERI}:00+03:00" and Y.get("duyuru", "").startswith("DUYURU"), "özel gün: tür ve saat ayardan, duyuru notu yazıda, deneme işaretli", str({k: Y.get(k) for k in ("deneme", "yayin", "duyuru")}))
+    if gorsel:
+        sessiz(E.hazirla, gun, "deneme", ay)
+        say(os.path.exists(os.path.join(KOPYA, "site", "data", "analiz", kid + "-g1.png")), "grafik görseli üretildi")
+    kod = sessiz(E.gonder, gun, "deneme")
+    m = POSTA[0] if POSTA else {}
+    say(kod == 0 and len(POSTA) == 1 and m["to"] == ["bir@ornek.test"] and m["subject"].startswith("[Deneme] Haftanın Analizi: ") and "scheduled_at" not in m
+        and "Deneme gönderimi" in m["html"] and "DUYURU: bundan sonra Pazartesi &amp; Cuma &lt;yazı&gt;" in m["html"] and m["_yetki"] == "Bearer sahte-resend",
+        "deneme: yalnız ilk alıcıya, hemen, duyuru kutusu (güvenli kaçışla) içinde", str({k: m.get(k) for k in ("to", "subject", "scheduled_at")}))
+    ay["kip"] = "yayin"
+    sessiz(E.hazirla, gun, "yayin", ay) if gorsel else None
+    if not gorsel:                                                 # matplotlib yoksa deneme işaretini elle kaldır (hazirla'nın yaptığı)
+        Y = yazi(kid); Y.pop("deneme", None); json.dump(Y, open(os.path.join(KOPYA, "site", "data", "analiz", kid + ".json"), "w", encoding="utf-8"), ensure_ascii=False); E.D.dizini_yaz()
+    say("deneme" not in yazi(kid) and not dizin_()[0].get("deneme"), "yayına çevrilince deneme işareti kalktı (yazıda ve dizinde)")
+    POSTA.clear()
+    kod = sessiz(E.gonder, gun, "yayin")
+    k = durum_()["eposta"][kid]
+    say(kod == 0 and len(POSTA) == 3 and sorted(x["to"][0] for x in POSTA) == ["bir@ornek.test", "iki@ornek.test", "uc@ornek.test"]
+        and all(x["scheduled_at"] == BEKLENEN_UTC and x["subject"].startswith("Haftanın Analizi: ") and "Deneme gönderimi" not in x["html"] and "Önizleme" not in x["html"] and "DUYURU" in x["html"] for x in POSTA)
+        and len({x["_iz"] for x in POSTA}) == 3, "yayın: tüm listeye, saatine zamanlandı (UTC), duyuru var, deneme/önizleme kutusu yok",
+        str([(x["to"], x.get("scheduled_at"), x["subject"][:30]) for x in POSTA]) + " beklenen " + BEKLENEN_UTC)
+    say(k["yayin"]["adet"] == 3 and k["yayin"]["hata"] == 0 and len(k["yayin"]["kimlikler"]) == 3 and k["yayin"]["zamanlandi"].endswith("+03:00") and "onizleme" not in k,
+        "kayıt: 3 alıcı, 3 Resend kimliği; deneme zaten gittiği için ayrıca önizleme gönderilmedi", str(k))
+    POSTA.clear(); sessiz(E.gonder, gun, "yayin")
+    say(not POSTA, "yeniden çalışınca ikinci kez gönderilmiyor")
+    # b) durdurma
+    kod = sessiz(E.iptal, [kid, "../kotu", "2026-01-01-olmayan-yazi"])
+    k, Y = durum_()["eposta"][kid], yazi(kid)
+    say(kod == 0 and sorted(IPTAL) == sorted(k["yayin"]["kimlikler"]) and k["durduruldu"]["iptal_edilen"] == 3 and k["durduruldu"]["hata"] == 0 and k["surum"] == 1
+        and Y.get("deneme") is True and Y.get("durduruldu") is True and dizin_()[0].get("deneme") is True, "durdur: 3 zamanlanmış e-posta iptal edildi, yazı siteden gizlendi", str(k.get("durduruldu")) + str(IPTAL))
+    IPTAL.clear(); POSTA.clear()
+    sessiz(E.hazirla, gun, "yayin", ay) if gorsel else None
+    sessiz(E.gonder, gun, "yayin"); sessiz(E.iptal, [kid])
+    say(yazi(kid).get("deneme") is True and not POSTA and not IPTAL, "durdurulan yazı sonraki koşuda yeniden açılmıyor, gönderilmiyor, ikinci kez iptal istenmiyor")
+    # c) iptal edilemeyen (saati geçmiş) e-posta
+    E, kid, ay = ortam("yayin", ILERI)
+    sessiz(E.gonder, gun, "yayin")
+    onz = [x for x in POSTA if x["subject"].startswith("[Önizleme] ")]
+    say("deneme" not in yazi(kid) and len(POSTA) == 4 and len(onz) == 1 and onz[0]["to"] == ["bir@ornek.test"] and "scheduled_at" not in onz[0] and "Önizleme." in onz[0]["html"]
+        and ILERI in onz[0]["html"] and "onizleme" in durum_()["eposta"][kid], "doğrudan yayın kipi: 3 zamanlanmış + sahibine hemen 1 önizleme", str([(x["to"], x["subject"][:22], x.get("scheduled_at")) for x in POSTA]))
+    IPTAL_KODU[0] = 422
+    kod = sessiz(E.iptal, [kid])
+    say(kod == 1 and durum_()["eposta"][kid]["durduruldu"]["hata"] == 3 and yazi(kid).get("durduruldu") is True, "iptal edilemezse hata kodu döner ve kayda geçer (yazı yine gizlenir)")
+    # d) yayın saati geçmişse hemen gönderilir, önizleme yok
+    E, kid, ay = ortam("yayin", "00:01")
+    sessiz(E.gonder, gun, "yayin")
+    say(len(POSTA) == 3 and all("scheduled_at" not in x for x in POSTA) and "kimlikler" not in durum_()["eposta"][kid]["yayin"], "yayın saati geçmişse hemen gönderilir; önizleme ve zamanlama yok")
+    # e) Resend zamanlama + iptal sınaması
+    POSTA.clear(); IPTAL.clear(); IPTAL_KODU[0] = 200
+    kod = sessiz(E.iptal_sina)
+    say(kod == 0 and len(POSTA) == 1 and POSTA[0]["to"] == ["bir@ornek.test"] and POSTA[0]["scheduled_at"].endswith("Z") and len(IPTAL) == 1 and durum_()["resend_sinama"]["sonuc"] == "calisiyor",
+        "Resend sınaması: bir e-posta zamanlanıp hemen iptal ediliyor")
+    IPTAL_KODU[0] = 500; time_ = __import__("time"); time_.sleep(1.1)
+    say(sessiz(E.iptal_sina) == 1 and durum_()["resend_sinama"]["sonuc"] == "SORUN", "Resend sınaması: iptal çalışmazsa SORUN der")
+rs.shutdown()
 
 print(f"\n{gecen} geçti · {kalan} kaldı")
 sunucu.shutdown()

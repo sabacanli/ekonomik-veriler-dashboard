@@ -10,7 +10,9 @@
 # Sabah bülteninden tamamen bağımsızdır: burada ne olursa olsun bülten etkilenmez.
 #
 # Kip (analiz/ayar.json): "deneme" = yazı sitede yalnız doğrudan bağlantıyla görünür, e-posta yalnız listenin ilk alıcısına
-# (site sahibine) hemen gider · "yayin" = yazı saatinde sitede görünür, e-posta aynı saatte tüm listeye gider.
+# (site sahibine) hemen gider · "yayin" = yazı saatinde sitede görünür, e-posta aynı saatte tüm listeye gider; sahibine hemen
+# bir "[Önizleme]" kopyası gider. Saatinden önce durdurmak için: ayar.json → "durdur": ["<yazı kimliği>"].
+# Özel gün (ayar.json → "ozel"): tek seferlik yayın günü/saati ve e-postanın başına konacak not (ör. "bu haftaya özel Çarşamba").
 # ayar.json değişince (kip açılınca) iş akışı kendiliğinden çalışır ve o günün yazısını yeni kipe göre gönderir.
 #
 # Secret'lar: ANTHROPIC_API_KEY, RESEND_API_KEY, BULTEN_ALICILAR (adresler yalnız burada; ASLA yazdırılmaz), BULTEN_YANIT
@@ -76,33 +78,67 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import datetime as dt, json, os, re, sys
           ayar = json.load(open("analiz/ayar.json", encoding="utf-8"))
+          try:
+              durum = json.load(open("analiz/durum.json", encoding="utf-8"))
+          except Exception:
+              durum = {}
           bugun = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).date()
           elle = os.environ.get("ELLE_TUR", "").strip()
+          push = os.environ.get("OLAY") == "push"
           sinama = ayar.get("sinama") or {}
+          if sinama.get("tarih") != bugun.isoformat():
+              sinama = {}
           gunun_turu = next((t for t, v in ayar["turler"].items() if v["gun"] == bugun.isoweekday()), None)
+          ozel = next((o for o in ayar.get("ozel", []) if o.get("tarih") == bugun.isoformat() and o.get("tur") in ayar["turler"]), None)
+          kimlik = lambda x: re.fullmatch(r"[0-9a-z-]{8,90}", str(x))
           if elle in ayar["turler"]:
               calis, arg, kip, not_ = "true", f"--tur {elle}", "", f"Elle çalıştırma: {elle}"
           elif gunun_turu:
               calis, arg, kip, not_ = "true", "", "", f"Bugün analiz günü: {gunun_turu}"
-          elif os.environ.get("OLAY") == "push" and sinama.get("tarih") == bugun.isoformat() and sinama.get("editor") and all(re.fullmatch(r"[0-9a-z-]{8,90}", str(x)) for x in sinama["editor"]):
+          elif ozel:
+              calis, arg, kip, not_ = "true", f"--tur {ozel['tur']}", "", f"Özel gün: {ozel['tur']} ({ozel.get('saat', 'olağan saat')})"
+          elif push and sinama.get("editor") and all(kimlik(x) for x in sinama["editor"]):
               calis, arg, kip, not_ = "true", "--editor-sina " + ",".join(sinama["editor"]), "deneme", "Editör sınaması (yalnız denetim; yayın yok)"
-          elif sinama.get("tarih") == bugun.isoformat() and sinama.get("tur") in ayar["turler"]:
+          elif sinama.get("tur") in ayar["turler"]:
               calis, arg, kip, not_ = "true", f"--tur {sinama['tur']}", "deneme", f"Bulut sınaması: {sinama['tur']} (deneme kipinde)"
           else:
               calis, arg, kip, not_ = "false", "", "", "Bugün analiz günü değil — yapılacak iş yok."
-          print(f"calis={calis}\narg={arg}\nkip={kip}")
-          print(not_, file=sys.stderr)
+          # durdurma: ayar.json → "durdur" listesinde olup henüz işlenmemiş yazı var mı?
+          iptal = any(kimlik(x) and not durum.get("eposta", {}).get(x, {}).get("durduruldu") for x in ayar.get("durdur", []))
+          resend = bool(push and sinama.get("resend"))
+          print(f"calis={calis}\narg={arg}\nkip={kip}\niptal={'true' if iptal else 'false'}\nresend={'true' if resend else 'false'}")
+          print(not_ + (" · durdurma isteği var" if iptal else "") + (" · Resend sınaması" if resend else ""), file=sys.stderr)
           PY
 
       - name: Python kur
-        if: steps.gun.outputs.calis == 'true'
+        if: steps.gun.outputs.calis == 'true' || steps.gun.outputs.iptal == 'true' || steps.gun.outputs.resend == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Kütüphaneleri kur
-        if: steps.gun.outputs.calis == 'true'
+        if: steps.gun.outputs.calis == 'true' || steps.gun.outputs.iptal == 'true' || steps.gun.outputs.resend == 'true'
         run: pip install --quiet requests anthropic pymupdf matplotlib
+
+      # Durdurma: ayar.json → "durdur": ["<yazı kimliği>"] gönderilince, o yazının ZAMANLANMIŞ e-postaları Resend'de iptal edilir ve
+      # yazı siteden gizlenir. Üretimden ÖNCE çalışır; durdurulan yazı aşağıdaki adımlarda yeniden açılmaz ve gönderilmez.
+      - name: Zamanlanmış e-postayı durdur
+        if: steps.gun.outputs.iptal == 'true'
+        id: iptal
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: python analiz/eposta.py --iptal
+
+      # Resend'de zamanlama ve iptalin çalıştığını dener (ayar.json → "sinama": {"tarih": "<bugün>", "resend": true}; yalnız push).
+      - name: Resend zamanlama ve iptal sınaması
+        if: steps.gun.outputs.resend == 'true'
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
+        run: python analiz/eposta.py --iptal-sina
 
       # Yazı yayımlanamazsa (denetimden geçmedi, API hatası vb.) adım düşer ama koşu sürer: neden analiz/durum.json'a
       # yazılmıştır, aşağıda commit'lenir ve sabah kontrolcüsü bildirir. Yayımlanmayan yazının e-postası da gitmez.
@@ -124,7 +160,7 @@ jobs:
         run: python analiz/eposta.py --hazirla
 
       - name: Değişiklikleri commit + push
-        if: steps.gun.outputs.calis == 'true'
+        if: steps.gun.outputs.calis == 'true' || steps.gun.outputs.iptal == 'true' || steps.gun.outputs.resend == 'true'
         id: commit
         run: |
           git config user.name "github-actions[bot]"
@@ -208,10 +244,14 @@ jobs:
           fi
 
       - name: Sonuç
-        if: ${{ !cancelled() && steps.gun.outputs.calis == 'true' }}
+        if: ${{ !cancelled() && (steps.gun.outputs.calis == 'true' || steps.gun.outputs.iptal == 'true') }}
         run: |
           if [ "${{ steps.uret.outcome }}" = "failure" ]; then
             echo "::error::Analiz yazısı bu koşuda yayımlanmadı (neden: analiz/durum.json). Sabah bülteni bundan etkilenmez."
+            exit 1
+          fi
+          if [ "${{ steps.iptal.outcome }}" = "failure" ]; then
+            echo "::error::Durdurma isteğinde iptal edilemeyen e-posta var (ayrıntı: analiz/durum.json → eposta → durduruldu)."
             exit 1
           fi
           if [ "${{ steps.commit.outputs.site }}" = "true" ] && [ "${{ steps.deployment.outcome }}" = "failure" ] && [ "${{ steps.deployment2.outcome }}" != "success" ]; then

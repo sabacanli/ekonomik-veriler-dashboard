@@ -593,10 +593,14 @@ def main():
     kip = os.environ.get("ANALIZ_KIP", "").strip() or ayar["kip"]       # bulut sınamasında iş akışı 'deneme'ye zorlar
     simdi = dt.datetime.now(TR)
     bugun = dt.date.fromisoformat(a.gun) if a.gun else simdi.date()
-    tur = a.tur or next((t for t, v in ayar["turler"].items() if v["gun"] == bugun.isoweekday()), None)
+    # ayar.json → "ozel": tek seferlik yayın günü (ör. "bu haftaya özel Çarşamba"); o gün olağan analiz günü gibi işler.
+    ozeller = [o for o in ayar.get("ozel", []) if o.get("tarih") == bugun.isoformat() and o.get("tur") in ayar["turler"]]
+    tur = (a.tur or next((t for t, v in ayar["turler"].items() if v["gun"] == bugun.isoweekday()), None)
+           or next((o["tur"] for o in ozeller), None))
     if not tur:
         print(f"Bugün ({bugun}) analiz günü değil — çıkılıyor."); return 0
-    saat = ayar["turler"][tur]["saat"]
+    oz = next((o for o in ozeller if o["tur"] == tur), {})
+    saat = oz.get("saat") or ayar["turler"][tur]["saat"]
     yayin = f"{bugun.isoformat()}T{saat}:00+03:00"
     print(f"Analiz yazısı — {D.TURLER[tur]} · {bugun} · yayın {saat} · kip: {kip} · model: {MODEL}")
 
@@ -640,6 +644,8 @@ def main():
             traceback.print_exc()
             raise Durdur(f"beklenmeyen hata: {type(e).__name__}: {str(e)[:160]}")
         out["yayin"] = yayin
+        if oz.get("not"):
+            out["duyuru"] = str(oz["not"])[:600]          # e-postanın başında gösterilen not (ör. "bundan sonra Pazartesi ve Cuma")
         if kip != "yayin":
             out["deneme"] = True
         YAZILAR.mkdir(exist_ok=True)
