@@ -8,6 +8,7 @@ yerel bir sunucuya karşı üç şeyi dener:
   2. baştan sona akış — plan → yazı → rakam denetimi → editör → dosyalar; yanlış rakam, uydurma tarih, ters yön, bozuk biçim,
                        hazır taslak (güncel / eskimiş)
   3. editör sınaması  — --editor-sina hiçbir yayım dosyasına dokunmaz
+  4. geri çekme        — derle.py --geri-cek yazıyı, görsellerini ve kaynağını siler; dizini yeniler
 
 Deponun YALITILMIŞ bir kopyasında çalışır (geçici klasör); gerçek depoya, siteye ve e-postaya dokunmaz.
 Sınama yazısı güncel veriden üretilir; veri değiştikçe eskimez.
@@ -234,6 +235,39 @@ say(once == (ozet(os.path.join(KOPYA, "site")), ozet(os.path.join(KOPYA, "analiz
 g0 = gelen[0]
 say("Göstergeleri doğru oku" in g0["system"][0]["text"] and "YAZIDA KULLANILAN SERİLERİN GEÇMİŞİ" in g0["messages"][0]["content"]
     and g0["output_config"]["effort"] == "high" and "format" in g0["output_config"], "editöre okuma kuralları ve seri geçmişi gidiyor; efor yüksek, şemalı")
+
+# ── 4) geri çekme ───────────────────────────────────────────────────────────────────────────────────────────────────
+print("4) Yazıyı siteden geri çekme (derle.py --geri-cek)")
+kopya_kur()
+S.KARAR[0] = lambda g: (("ok", json.dumps(PLAN, ensure_ascii=False)) if "konu" in json.dumps(g.get("output_config", {})) else
+                        ("ok", json.dumps({"uygun": True, "sorunlar": []})) if "uygun" in json.dumps(g.get("output_config", {})) else
+                        ("ok", json.dumps(YAZI, ensure_ascii=False)))
+U = modulleri_yukle()
+sys.argv = ["uret.py"] + G
+eski = sys.stdout; sys.stdout = open(os.devnull, "w")
+try:
+    U.main()
+finally:
+    sys.stdout = eski
+kid = YAYIN[:-5]
+cikti, kaynak_dosya = os.path.join(KOPYA, "site", "data", "analiz"), os.path.join(KOPYA, "analiz", "yazilar", kid + ".json")
+open(os.path.join(cikti, kid + "-g1.png"), "wb").write(b"png")
+say(os.path.exists(os.path.join(cikti, kid + ".json")) and os.path.exists(kaynak_dosya) and len(U.son_yazilar()) == 1 and "Sınama yazısı" in U.son_yazilar()[0],
+    "önce: yazı sitede, kaynağı duruyor, 'son yazılar'da görünüyor")
+silinen, n = U.D.geri_cek(kid, "sınama")
+d = json.load(open(os.path.join(KOPYA, "analiz", "durum.json"), encoding="utf-8"))
+dizin = json.load(open(os.path.join(KOPYA, "site", "data", "analiz.json"), encoding="utf-8"))
+say(len(silinen) == 3 and n == 0 and not os.listdir(cikti) and not os.path.exists(kaynak_dosya), "çıktı, görsel ve kaynak silindi", str(silinen))
+say(dizin["yazilar"] == [] and d["geri_cekilen"][-1]["id"] == kid and d["kosular"], "dizin boşaldı; durum.json'a not düştü, eski kayıtlar duruyor")
+say(U.son_yazilar() == [], "geri çekilen yazı artık 'son yazılar'da sayılmıyor")
+try:
+    U.D.geri_cek(kid); say(False, "olmayan yazı hata vermeli")
+except U.D.Hata:
+    say(True, "olmayan yazıda hata veriyor")
+try:
+    U.D.geri_cek("../../x"); say(False, "geçersiz kimlik hata vermeli")
+except U.D.Hata:
+    say(True, "geçersiz kimlik reddediliyor")
 
 print(f"\n{gecen} geçti · {kalan} kaldı")
 sunucu.shutdown()

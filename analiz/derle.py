@@ -24,6 +24,9 @@ Yer tutucu dışındaki rakamlar yalnız tarih ve belge adı kalıplarında serb
 Kullanım:  python analiz/derle.py analiz/yazilar/<dosya>.json [--yaz] [--dis-atla]
            --yaz       doğrulama geçerse site/data/analiz/ altına yazar ve dizini günceller
            --dis-atla  dış kaynak denetimini atlar (yalnız yerel deneme; --yaz ile birlikte kullanılamaz)
+           python analiz/derle.py --geri-cek <yazı kimliği> [--neden "…"]
+           yayımlanmış bir yazıyı siteden kaldırır (çıktı, e-posta görselleri, kaynak); dizini yeniler, durum.json'a not düşer.
+           Gönderilmiş e-postayı geri alamaz. Sonrasında değişiklik commit'lenip gönderilmelidir (site yayını kendiliğinden başlar).
 """
 import ast
 import datetime as dt
@@ -449,7 +452,38 @@ def dizini_yaz():
     return len(yazilar)
 
 
+def geri_cek(kimlik, neden=""):
+    """Yazıyı siteden kaldırır → (silinen dosyalar, dizinde kalan yazı sayısı). Hatalı olduğu anlaşılan yazı sitede bırakılmaz."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{3,80}", kimlik or ""):
+        raise Hata("geçersiz yazı kimliği (YYYY-AA-GG-kisa-ad)")
+    silinen = []
+    for p in [CIKTI / f"{kimlik}.json", *sorted(CIKTI.glob(f"{kimlik}-g*.png")), DIZIN / "yazilar" / f"{kimlik}.json"]:
+        if p.is_file():
+            p.unlink()
+            silinen.append(p.relative_to(KOK).as_posix())
+    if not silinen:
+        raise Hata(f"bu kimlikle yazı bulunamadı: {kimlik}")
+    n = dizini_yaz()
+    p = DIZIN / "durum.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    d.setdefault("geri_cekilen", []).append({"zaman": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M"),
+                                             "id": kimlik, "neden": neden[:300], "silinen": silinen})
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    return silinen, n
+
+
 def main():
+    if "--geri-cek" in sys.argv:
+        deger = lambda bayrak: sys.argv[sys.argv.index(bayrak) + 1] if bayrak in sys.argv and len(sys.argv) > sys.argv.index(bayrak) + 1 else ""
+        try:
+            silinen, n = geri_cek(deger("--geri-cek"), deger("--neden"))
+        except Hata as e:
+            print(f"✗ {e}", file=sys.stderr); return 1
+        print("✓ siteden kaldırıldı:\n  " + "\n  ".join(silinen) + f"\n  dizinde kalan yazı: {n}")
+        return 0
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
     yaz, dis_atla = "--yaz" in sys.argv, "--dis-atla" in sys.argv
     if not arg:

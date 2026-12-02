@@ -86,5 +86,18 @@
     }
    ]
   }
+ ],
+ "geri_cekilen": [
+  {
+   "zaman": "02.12.2026 09:07",
+   "id": "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden",
+   "neden": "Yorum hatası: TCMB net fonlamasının eksiden artıya geçmesi 'TL azalmadı' diye ters okunmuştu. Kullanıcının isteğiyle siteden kaldırıldı.",
+   "silinen": [
+    "site/data/analiz/2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden.json",
+    "site/data/analiz/2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden-g1.png",
+    "site/data/analiz/2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden-g2.png",
+    "analiz/yazilar/2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden.json"
+   ]
+  }
  ]
 }

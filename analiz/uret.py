@@ -188,11 +188,13 @@ def gundem(bugun):
 
 
 def son_yazilar():
+    """Sitede duran (yayımlanmış ya da deneme olarak gönderilmiş) son yazılar. Henüz yayımlanmamış taslaklar ve siteden
+    geri çekilen yazılar sayılmaz: okura ulaşmamış bir konu "işlendi" diye dışlanmasın."""
     out = []
-    for p in sorted(YAZILAR.glob("*.json"), reverse=True)[:14]:
+    for p in sorted(D.CIKTI.glob("*.json"), reverse=True)[:14]:
         try:
             y = json.loads(p.read_text(encoding="utf-8"))
-            out.append(f"- {y['tarih']} · {D.TURLER.get(y['tur'], y['tur'])}: {y['baslik']} — {_temiz(y['spot'])[:160]}")
+            out.append(f"- {y['tarih']} · {D.TURLER.get(y['tur'], y['tur'])}: {_temiz(y['baslik'])} — {_temiz(y['spot'])[:160]}")
         except Exception:
             pass
     return out
