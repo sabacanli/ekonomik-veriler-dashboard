@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analiz — Haftanın Analizi ve Hafta Sonu Okuması | Ekordion</title>
+  <meta name="description" content="Ekordion'un haftalık yazıları: Pazartesi günleri verideki tek bir bulguyu anlatan Haftanın Analizi, Cuma günleri bir kavramı ya da tartışmayı sade dille açıklayan Hafta Sonu Okuması. Yazılardaki her rakam yayımlanmadan önce veriyle otomatik karşılaştırılır.">
+  <link rel="canonical" href="https://ekordion.com.tr/analiz.html">
+  <meta property="og:title" content="Analiz | Ekordion">
+  <meta property="og:description" content="Haftanın Analizi ve Hafta Sonu Okuması: Türkiye ekonomisi verileriyle, sade dille.">
+  <meta property="og:url" content="https://ekordion.com.tr/analiz.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=33">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    .yz { max-width: 820px; }
+    .yz-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 2px 0 10px; font-size: 13.5px; color: var(--muted); }
+    .yz-tur { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--amber); color: var(--amber); font-weight: 600; font-size: 12.5px; letter-spacing: .2px; }
+    .yz h1 { font-size: 30px; line-height: 1.25; margin: 0 0 12px; }
+    .yz .spot { font-size: 18px; line-height: 1.65; color: var(--text); margin: 0 0 22px; padding-left: 14px; border-left: 3px solid var(--amber); }
+    .yz h2 { font-size: 20px; line-height: 1.35; margin: 30px 0 8px; }
+    .yz p.govde { font-size: 16.5px; line-height: 1.78; margin: 0 0 14px; }
+    .yz .chart-card { margin: 18px 0 22px; }
+    .yz table.heat { min-width: 0; }
+    .yz table.heat th { white-space: normal; line-height: 1.3; }
+    .yz table.heat td.lbl { min-width: 0; white-space: normal; }
+    .yz table.heat tr:last-child td { font-weight: 700; border-top: 2px solid var(--border); }
+    .yz table.heat td.vurgu { font-weight: 700; color: var(--amber); }
+    .yz-kutu { border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; padding: 14px 18px; margin: 24px 0; background: var(--panel); }
+    .yz-kutu h3 { margin: 0 0 8px; font-size: 16.5px; }
+    .yz-kutu ul { margin: 0; padding-left: 20px; }
+    .yz-kutu li { font-size: 15.5px; line-height: 1.65; margin-bottom: 6px; }
+    .yz-alt { color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .yz-alt a, .yz-liste a { color: var(--blue); }
+    .yz-alt details { margin-top: 8px; }
+    .yz-alt summary { cursor: pointer; }
+    .yz-alt table { border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+    .yz-alt td { padding: 3px 12px 3px 0; vertical-align: top; }
+    .yz-liste { max-width: 820px; margin-top: 34px; }
+    .yz-liste h3 { font-size: 16px; margin: 0 0 8px; }
+    .yz-liste a.oge { display: block; padding: 10px 0; border-top: 1px solid var(--border); text-decoration: none; color: inherit; }
+    .yz-liste a.oge b { color: var(--text); font-size: 15.5px; }
+    .yz-liste a.oge span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    @media (max-width: 640px) { .yz h1 { font-size: 24px; } .yz .spot { font-size: 16.5px; } .yz p.govde { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <article class="yz" id="yazi"><p class="govde" id="durum">Yazı yükleniyor…</p></article>
+    <section class="yz-liste" id="liste"></section>
+  </main>
+
+  <script src="assets/app.js?v=42"></script>
+  <script>
+    (async () => {
+      const el = id => document.getElementById(id);
+      const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const GUNLER = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      const trGun = iso => { const d = new Date(iso + "T00:00:00Z"); return d.getUTCDate() + " " + AYLAR[d.getUTCMonth()] + " " + d.getUTCFullYear() + ", " + GUNLER[d.getUTCDay()]; };
+      const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const DIZIN = await getJSON("data/analiz.json").catch(() => ({ yazilar: [] }));      // ilk yazıdan önce dizin yoktur
+      // Görünürlük: deneme yazıları ve yayın saati gelmemiş yazılar listede ve açılışta gösterilmez; doğrudan bağlantıyla açılır.
+      const gorunur = y => !y.deneme && (!y.yayin || new Date(y.yayin) <= new Date());
+      const liste = () => DIZIN.yazilar.filter(gorunur);
+      const kimlik = () => decodeURIComponent(location.hash.replace(/^#/, "")) || (liste()[0] || {}).id;
+      const RENK = () => [C.amber, C.toplam, C.kesin, PAL.turuncu, C.ost, C.green];
+      const GUN = 86400000;
+      const TARIH_EKSEN = { tickformatstops: [{ dtickrange: [null, 20 * GUN], value: "%d.%m.%Y" }, { dtickrange: [20 * GUN, "M11"], value: "%m.%Y" }, { dtickrange: ["M12", null], value: "%Y" }] };
+
+      function grafik(id, b) {
+        const renk = RENK();
+        const izler = b.seriler.map((s, i) => {
+          const ort = { x: s.x, y: s.y, name: s.ad, hovertemplate: "%{x|%d.%m.%Y}<br>" + s.ad + ": %{y:,." + s.ondalik + "f}<extra></extra>" };
+          if (b.cizim === "sutun") return Object.assign(ort, { type: "bar", marker: { color: renk[i % renk.length] } });
+          return Object.assign(ort, { type: "scatter", mode: "lines", connectgaps: true, line: { color: renk[i % renk.length], width: i === 0 ? 2.6 : 2.2, dash: s.kesikli ? "dash" : "solid" } },
+            b.cizim === "alan" ? { fill: "tozeroy", fillcolor: "rgba(28,48,68,0.10)" } : {});
+        });
+        (b.isaretler || []).forEach((m, i) => {
+          const r = [C.amber, C.green, C.toplam][i % 3];
+          izler.push({ type: "scatter", mode: "markers+text", x: [m.x], y: [m.y], name: m.ad, text: [m.metin], textposition: "middle right", cliponaxis: false,
+            textfont: Object.assign({ color: r, size: 12.5 }, ANN_FONT), marker: { symbol: "diamond", size: 11, color: r, line: { color: "#FFFFFF", width: 1.2 } },
+            hovertemplate: "%{x|%d.%m.%Y}<br>" + m.ad + ": " + m.metin + "<extra></extra>" });
+        });
+        return draw(id, izler, { height: 380, margin: { l: 50, r: (b.isaretler || []).length ? 54 : 22, t: 26, b: 40 }, yaxis: { zeroline: true }, xaxis: TARIH_EKSEN,
+          showlegend: izler.length > 1, bargap: 0.25 });
+      }
+
+      async function goster() {
+        const id = kimlik();
+        if (!id) { el("durum").textContent = "Henüz yayımlanmış yazı yok."; return; }
+        let Y;
+        try { Y = await getJSON("data/analiz/" + encodeURIComponent(id) + ".json"); }
+        catch (e) { el("yazi").innerHTML = '<p class="govde">Yazı bulunamadı.</p>'; return; }
+        document.title = Y.baslik.replace(/<[^>]+>/g, "") + " | Ekordion";
+        const parca = ['<div class="yz-ust"><span class="yz-tur">' + esc(Y.tur_ad) + "</span><span>" + trGun(Y.tarih) + "</span>" +
+          (Y.deneme ? "<span>· deneme (henüz listede değil)</span>" : "") + "</div>",
+          "<h1>" + Y.baslik + "</h1>", '<p class="spot">' + Y.spot + "</p>"];
+        const grafikler = [];
+        Y.bloklar.forEach((b, i) => {
+          if (b.tip === "h") parca.push("<h2>" + b.metin + "</h2>");
+          else if (b.tip === "p") parca.push('<p class="govde">' + b.metin + "</p>");
+          else if (b.tip === "kutu") parca.push('<div class="yz-kutu"><h3>' + b.baslik + "</h3><ul>" + b.maddeler.map(m => "<li>" + m + "</li>").join("") + "</ul></div>");
+          else if (b.tip === "tablo") parca.push('<section class="chart-card"><h3>' + b.baslik + "</h3>" + (b.aciklama ? '<p class="cap">' + b.aciklama + "</p>" : "") +
+            '<div class="table-wrap"><table class="heat"><thead><tr>' + b.sutunlar.map((c, j) => "<th" + (j === 0 ? ' style="text-align:left"' : "") + ">" + c + "</th>").join("") + "</tr></thead><tbody>" +
+            b.satirlar.map(s => "<tr>" + s.map((c, j) => '<td class="' + (j === 0 ? "lbl" : "num" + (j === b.vurgu ? " vurgu" : "")) + '">' + c + "</td>").join("") + "</tr>").join("") + "</tbody></table></div></section>");
+          else if (b.tip === "grafik") { grafikler.push([i, b]); parca.push('<section class="chart-card"><h3>' + b.baslik + "</h3>" + (b.aciklama ? '<p class="cap">' + b.aciklama + "</p>" : "") + '<div id="yg' + i + '"></div></section>'); }
+        });
+        const D = Y.dogrulama;
+        parca.push('<div class="yz-alt">' +
+          "<b>Rakamlar nasıl denetlendi?</b> Bu yazıdaki " + D.olgu + " rakamın tamamı yayımlanmadan önce (" + esc(D.zaman) + ") kaynağındaki veriyle otomatik olarak karşılaştırıldı" +
+          (D.dis ? "; " + D.dis + " tanesi dış kaynağın kendi sayfasında arandı" : "") + ". Tutmayan tek bir rakam olsaydı yazı yayımlanmazdı." +
+          "<details><summary>Rakamların kaynağı</summary><table>" + D.liste.map(o => "<tr><td><b>" + esc(o.deger) + "</b></td><td>" + esc(o.kaynak) + (o.tarih ? " · " + esc(o.tarih) : "") + "</td></tr>").join("") + "</table></details>" +
+          (Y.kaynaklar.length ? '<p style="margin:10px 0 0"><b>Kaynaklar.</b> ' + Y.kaynaklar.map(k => '<a href="' + esc(k.url) + '" target="_blank" rel="noopener">' + k.ad + "</a>").join(" · ") + "</p>" : "") +
+          '<p style="margin:10px 0 0">Grafikler yazının yayımlandığı andaki veriyi gösterir. Bu yazı bilgi amaçlıdır; yatırım tavsiyesi değildir.</p></div>');
+        el("yazi").innerHTML = parca.join("");
+        grafikler.forEach(([i, b]) => grafik("yg" + i, b));
+        const diger = liste().filter(y => y.id !== id);
+        el("liste").innerHTML = diger.length ? "<h3>Diğer yazılar</h3>" + diger.map(y => '<a class="oge" href="#' + encodeURIComponent(y.id) + '"><b>' + y.baslik + "</b><span>" + esc(y.tur_ad) + " · " + trGun(y.tarih) + "</span></a>").join("") : "";
+        window.scrollTo(0, 0);
+      }
+      window.addEventListener("hashchange", goster);
+      goster();
+    })().catch(e => { document.getElementById("yazi").innerHTML = '<p class="govde">Yazı yüklenemedi: ' + e.message + "</p>"; });
+  </script>
+</body>
+</html>

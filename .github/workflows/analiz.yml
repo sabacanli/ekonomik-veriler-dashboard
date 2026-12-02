@@ -1,0 +1,183 @@
+# Analiz yazıları — Pazartesi "Haftanın Analizi" (12:00) ve Cuma "Hafta Sonu Okuması" (16:00). Kullanıcı kararı (02.12.2026):
+# tam otomatik, buluttan; "rakamları kontrol etmeden gönderme".
+#
+# Akış: yazıyı Claude yazar (analiz/uret.py) → analiz/derle.py metindeki HER rakamı veriyle karşılaştırır (metinde elle rakam
+# bulunamaz; tutmayan tek rakam yazıyı durdurur) → ayrı bir editör denetimi yorum cümlelerine bakar → yazı siteye yazılır →
+# e-posta Resend'de yayın saatine ZAMANLANIR (scheduled_at). Böylece saat dakikasında tutar; GitHub zamanlayıcısına bağlı değildir.
+#
+# Tetik: GitHub'ın kendi zamanlayıcısı bu depoda saatlerce geciktiği için bu iş akışı, Cloudflare'in her sabah 07:50'de dakik
+# başlattığı "Finans Gündemi (günlük)" koşusu BİTİNCE çalışır (workflow_run). Pazartesi ve Cuma dışındaki günlerde ilk adımda çıkar.
+# Sabah bülteninden tamamen bağımsızdır: burada ne olursa olsun bülten etkilenmez.
+#
+# Kip (analiz/ayar.json): "deneme" = yazı sitede yalnız doğrudan bağlantıyla görünür, e-posta yalnız listenin ilk alıcısına
+# (site sahibine) hemen gider · "yayin" = yazı saatinde sitede görünür, e-posta aynı saatte tüm listeye gider.
+# ayar.json değişince (kip açılınca) iş akışı kendiliğinden çalışır ve o günün yazısını yeni kipe göre gönderir.
+#
+# Secret'lar: ANTHROPIC_API_KEY, RESEND_API_KEY, BULTEN_ALICILAR (adresler yalnız burada; ASLA yazdırılmaz), BULTEN_YANIT
+# Variable'lar: ANALIZ_MODEL (varsayılan claude-opus-5-5), BULTEN_GONDEREN
+# Maliyet: her koşunun belirteç sayısı ve yaklaşık tutarı analiz/kullanim.json'a yazılır.
+name: Analiz yazısı (Pazartesi / Cuma)
+
+on:
+  workflow_run:
+    workflows: ["Finans Gündemi (günlük)"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["analiz/ayar.json"]
+  workflow_dispatch:
+    inputs:
+      tur:
+        description: "Tür: otomatik = güne göre (Pazartesi / Cuma; başka gün hiçbir şey yapmaz) · diğerleri = bugün bu türde yazı üret"
+        type: choice
+        options: ["otomatik", "haftanin-analizi", "hafta-sonu"]
+        default: "otomatik"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  analiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Bugün analiz günü mü?
+        id: gun
+        run: |
+          TUR="${{ github.event.inputs.tur }}"
+          if [ -n "$TUR" ] && [ "$TUR" != "otomatik" ]; then
+            echo "calis=true" >> "$GITHUB_OUTPUT"; echo "arg=--tur $TUR" >> "$GITHUB_OUTPUT"
+            echo "Elle çalıştırma: $TUR"
+          else
+            G=$(TZ=Europe/Istanbul date +%u)
+            if python3 -c "import json,sys; sys.exit(0 if any(v['gun'] == int('$G') for v in json.load(open('analiz/ayar.json'))['turler'].values()) else 1)"; then
+              echo "calis=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "calis=false" >> "$GITHUB_OUTPUT"
+              echo "Bugün analiz günü değil — yapılacak iş yok."
+            fi
+            echo "arg=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Python kur
+        if: steps.gun.outputs.calis == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Kütüphaneleri kur
+        if: steps.gun.outputs.calis == 'true'
+        run: pip install --quiet requests anthropic pymupdf matplotlib
+
+      # Yazı yayımlanamazsa (denetimden geçmedi, API hatası vb.) adım düşer ama koşu sürer: neden analiz/durum.json'a
+      # yazılmıştır, aşağıda commit'lenir ve sabah kontrolcüsü bildirir. Yayımlanmayan yazının e-postası da gitmez.
+      - name: Yazıyı üret ve denetle
+        if: steps.gun.outputs.calis == 'true'
+        id: uret
+        continue-on-error: true
+        timeout-minutes: 32
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANALIZ_MODEL: ${{ vars.ANALIZ_MODEL || 'claude-opus-5-5' }}
+        run: python analiz/uret.py ${{ steps.gun.outputs.arg }}
+
+      - name: E-posta görsellerini hazırla
+        if: steps.gun.outputs.calis == 'true'
+        run: python analiz/eposta.py --hazirla
+
+      - name: Değişiklikleri commit + push
+        if: steps.gun.outputs.calis == 'true'
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analiz site/data/analiz site/data/analiz.json 2>/dev/null || git add analiz
+          if git diff --cached --quiet; then
+            echo "Yeni yazı yok — commit atlanıyor."
+            echo "site=false" >> "$GITHUB_OUTPUT"
+          else
+            if git diff --cached --quiet -- site; then echo "site=false" >> "$GITHUB_OUTPUT"; else echo "site=true" >> "$GITHUB_OUTPUT"; fi
+            git commit -m "Analiz yazısı ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
+
+      - name: Pages'i yapılandır
+        if: steps.commit.outputs.site == 'true'
+        continue-on-error: true
+        uses: actions/configure-pages@v6
+
+      - name: Site klasörünü paketle
+        if: steps.commit.outputs.site == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Paketin listelenmesini bekle
+        if: steps.commit.outputs.site == 'true'
+        run: sleep 8
+
+      - name: Yayınla
+        if: steps.commit.outputs.site == 'true'
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: İkinci deneme öncesi bekle
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 40
+
+      - name: Yayınla (ikinci deneme)
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        id: deployment2
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      # Site yayınından SONRA: e-postadaki grafik görselleri ve "sitede aç" bağlantısı yayımlanmış olur.
+      # Kip "yayin" ise e-posta Resend'de yayın saatine zamanlanır; "deneme" ise yalnız ilk alıcıya hemen gider.
+      - name: E-postayı gönder / zamanla
+        if: ${{ !cancelled() && steps.gun.outputs.calis == 'true' }}
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          BULTEN_YANIT: ${{ secrets.BULTEN_YANIT }}
+          BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
+        run: python analiz/eposta.py --gonder
+
+      - name: Gönderim kaydını işle
+        if: ${{ !cancelled() && steps.gun.outputs.calis == 'true' }}
+        run: |
+          git add analiz/durum.json
+          if git diff --cached --quiet; then
+            echo "Gönderim kaydında değişiklik yok."
+          else
+            git commit -m "Analiz e-postası kaydı ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
+
+      - name: Sonuç
+        if: ${{ !cancelled() && steps.gun.outputs.calis == 'true' }}
+        run: |
+          if [ "${{ steps.uret.outcome }}" = "failure" ]; then
+            echo "::error::Analiz yazısı bu koşuda yayımlanmadı (neden: analiz/durum.json). Sabah bülteni bundan etkilenmez."
+            exit 1
+          fi
+          if [ "${{ steps.commit.outputs.site }}" = "true" ] && [ "${{ steps.deployment.outcome }}" = "failure" ] && [ "${{ steps.deployment2.outcome }}" != "success" ]; then
+            echo "::error::Site yayını iki denemede de başarısız oldu; yazı bir sonraki yayında görünür."
+            exit 1
+          fi

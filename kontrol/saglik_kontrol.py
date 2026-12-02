@@ -514,6 +514,64 @@ def kontrol_carry(n):
         ekle("bilgi", f"Carry Trade Monitörü güncel (haftalık {son_h:%d.%m.%Y}, günlük {son_g:%d.%m.%Y})")
 
 
+# ───────────────────────────── Analiz yazıları ─────────────────────────────
+def kontrol_analiz(n):
+    """Analiz yazıları (02.12.2026): Pazartesi 12:00 "Haftanın Analizi", Cuma 16:00 "Hafta Sonu Okuması". Bulut koşusu
+    (analiz.yml) sabah bülteni bitince çalışır, yazıyı Claude ile üretir, analiz/derle.py her rakamı veriyle karşılaştırır.
+    Denetimden geçemeyen yazı YAYIMLANMAZ ve neden analiz/durum.json'a yazılır — bu denetim onu bildirir.
+    Kip 'deneme' iken e-posta yalnız site sahibine gider; kullanıcı isteyince analiz/ayar.json'da 'yayin' yapılır."""
+    def depodan(yol):
+        r = git("show", f"origin/main:{yol}")
+        return r.stdout if r.returncode == 0 else None
+    ham = depodan("analiz/ayar.json")
+    if ham is None:
+        return                                    # özellik henüz yayımlanmamış
+    ayar = json.loads(ham)
+    durum = json.loads(depodan("analiz/durum.json") or "{}")
+    dizin = json.loads(depodan("site/data/analiz.json") or '{"yazilar": []}')["yazilar"]
+    adlar = {"haftanin-analizi": "Haftanın Analizi", "hafta-sonu": "Hafta Sonu Okuması"}
+    # denetlenecek gün: bugün analiz günüyse ve saat 09:00'u geçtiyse bugün; değilse son 4 gündeki en yakın analiz günü
+    for geri in range(0, 5):
+        g = n.date() - dt.timedelta(days=geri)
+        tur = next((t for t, v in ayar["turler"].items() if v["gun"] == g.isoweekday()), None)
+        if not tur or (geri == 0 and n.hour < 9):
+            continue
+        yazi = next((y for y in dizin if y["tarih"] == g.isoformat() and y["tur"] == tur), None)
+        kosu = next((k for k in reversed(durum.get("kosular", [])) if k.get("gun") == g.isoformat() and k.get("tur") == tur), None)
+        if not yazi:
+            if kosu and kosu.get("sonuc") == "uretilemedi":
+                ekle("uyari", f"{g:%d.%m.%Y} {adlar[tur]} yayımlanmadı", (kosu.get("neden") or "")[:220],
+                     "Rakam ya da editör denetiminden geçemeyen yazı bilerek yayımlanmaz. Bu oturumda 'analiz yazısına bak' denebilir.")
+            elif geri == 0 and n.hour < 11:
+                ekle("bilgi", f"Bugünün {adlar[tur]} yazısı henüz üretilmemiş (bulut koşusu sabah bülteninden sonra çalışır)")
+            else:
+                ekle("uyari", f"{g:%d.%m.%Y} {adlar[tur]} üretilmedi", "Bulut koşusu (Analiz yazısı) çalışmamış ya da tamamlanmamış görünüyor.",
+                     "GitHub → Actions → 'Analiz yazısı (Pazartesi / Cuma)' koşusuna bakılmalı; sabah bülteni koşusu bitince kendiliğinden başlar.")
+        else:
+            e = durum.get("eposta", {}).get(yazi["id"], {})
+            kip = "yayin" if e.get("yayin") else ("deneme" if e.get("deneme") else None)
+            if kip is None:
+                ekle("uyari", f"{g:%d.%m.%Y} {adlar[tur]} hazır ama e-postası gönderilmemiş", f"“{yazi['baslik'][:90]}”",
+                     "Analiz yazısı koşusundaki 'E-postayı gönder / zamanla' adımına bakılmalı (Resend anahtarı, alıcı listesi).")
+            else:
+                k = e[kip]
+                nasil = (f"{k['zamanlandi'][11:16]} için tüm listeye zamanlandı" if k.get("zamanlandi") else "tüm listeye gönderildi") if kip == "yayin" else "deneme olarak yalnız size gönderildi"
+                ekle("bilgi", f"{g:%d.%m.%Y} {adlar[tur]}: “{yazi['baslik'][:70]}” — {nasil}" + (f" ({k['hata']} alıcıda hata)" if k.get("hata") else ""))
+        break
+    if ayar.get("kip") != "yayin":
+        ekle("bilgi", "Analiz yazıları deneme kipinde: e-posta yalnız size gidiyor, yazılar sitede listelenmiyor",
+             "", "Listeye açmak için bu oturumda 'analiz yazılarını listeye aç' denebilir.")
+    try:                                          # son 30 günün yaklaşık maliyeti (bilgi)
+        kul = json.loads(depodan("analiz/kullanim.json") or "[]")
+        alt = n.date() - dt.timedelta(days=30)
+        son = [k for k in kul if dt.datetime.strptime(k["zaman"][:10], "%d.%m.%Y").date() >= alt]
+        if son:
+            usd = sum(k.get("usd") or 0 for k in son)
+            ekle("bilgi", f"Analiz yazıları: son 30 günde {len(son)} koşu, yaklaşık {usd:.2f} USD (Claude API)")
+    except Exception:
+        pass
+
+
 def bilgi_banka():
     try:
         D = json.loads((REPO / "site" / "data" / "banka_kar.json").read_text(encoding="utf-8"))
@@ -570,7 +628,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("analiz", lambda: kontrol_analiz(n)), ("banka", bilgi_banka)):
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur

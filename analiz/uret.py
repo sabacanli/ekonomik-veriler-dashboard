@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""Analiz yazısı üretici — Pazartesi "Haftanın Analizi", Cuma "Hafta Sonu Okuması"  (bulutta, analiz.yml)
+
+Akış:
+  1. Bağlam kurulur: Grafik Atölyesi kataloğundaki her serinin özeti (son değer, değişimler, iki yıllık aralık), öne çıkan
+     hareketler, EK VERİ (katalogda olmayan ama yol ile okunabilen değerler), sayfa özetleri, haftanın haberleri ve
+     düzenlemeleri, takvim, son yazılar.
+  2. Model konuyu seçer ve ayrıntısını görmek istediği serileri söyler (plan).
+  3. Model yazıyı JSON olarak yazar (kılavuz: analiz/KILAVUZ.md; örnek: analiz/ornek.json).
+  4. analiz/derle.py yazıyı denetler: metinde elle rakam yok, her olgu veriyle tutuyor. Hata varsa hata iletisi modele
+     verilir ve yazı düzeltilir (en çok 2 kez).
+  5. Editör denetimi: ayrı bir çağrı, bitmiş yazıyı veri özetiyle karşılaştırıp dayanaksız yorum, tavsiye ya da taraflı
+     ifade arar. Sorun bulursa bir düzeltme turu daha; yine uygun değilse yazı YAYIMLANMAZ.
+  6. Geçen yazı analiz/yazilar/<id>.json (kaynak) ve site/data/analiz/<id>.json (yayım) olarak yazılır.
+  Yayımlanamayan her durumda analiz/durum.json'a neden yazılır; sabah kontrolcüsü okur.
+
+O günün tarihiyle hazır bir taslak (analiz/yazilar/<bugün>-*.json) varsa konu seçilmez: taslak denetlenir, veri
+değiştiği için tutmuyorsa model taslağı güncel veriye göre düzeltir.
+
+Maliyet: her çağrının belirteç sayısı analiz/kullanim.json'a yazılır (anahtar ya da adres içermez).
+
+Kullanım:  python analiz/uret.py [--tur haftanin-analizi|hafta-sonu] [--gun YYYY-AA-GG] [--kuru] [--sahte DOSYA]
+           --kuru    model çağrılmaz; bağlam kurulur ve boyutu yazdırılır
+           --sahte   model yerine bu dosyadaki JSON yazı kullanılır (yerel deneme; editör denetimi atlanır)
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+DIZIN = Path(__file__).resolve().parent
+sys.path.insert(0, str(DIZIN))
+import derle as D        # noqa: E402
+
+KOK = DIZIN.parent
+DATA = KOK / "site" / "data"
+YAZILAR = DIZIN / "yazilar"
+TR = dt.timezone(dt.timedelta(hours=3))
+MODEL = os.environ.get("ANALIZ_MODEL", "").strip() or "claude-opus-5-5"
+FIYAT = {"claude-opus-5-5": (4, 20), "claude-opus-5": (5, 25), "claude-sonnet-5-5": (2, 10), "claude-fable-5-2": (8, 40)}   # USD / milyon belirteç (girdi, çıktı)
+DIS_ALAN = ("tcmb.gov.tr", "bddk.org.tr", "tuik.gov.tr", "data.tuik.gov.tr", "hmb.gov.tr", "spk.gov.tr", "imf.org", "bis.org")
+EK_VERI = {          # katalogda olmayan ama yol olgusuyla okunabilen değerler: dosya → gösterilecek yollar
+    "carry.json": ["son", "resmi.-1"],
+    "rezerv.json": ["son"],
+}
+PLAN_SEMA = {
+    "type": "object",
+    "properties": {
+        "konu": {"type": "string", "description": "yazının konusu, bir cümle"},
+        "bulgu": {"type": "string", "description": "yazının söyleyeceği tek bulgu, bir cümle"},
+        "gerekce": {"type": "string", "description": "neden bu konu; hangi veri hareketine ya da gündeme dayanıyor"},
+        "seriler": {"type": "array", "items": {"type": "string"}, "description": "ayrıntılı geçmişi istenen seri kimlikleri, en çok 10"},
+    },
+    "required": ["konu", "bulgu", "gerekce", "seriler"],
+    "additionalProperties": False,
+}
+EDITOR_SEMA = {
+    "type": "object",
+    "properties": {
+        "uygun": {"type": "boolean", "description": "yazı bu hâliyle yayımlanabilir mi"},
+        "sorunlar": {"type": "array", "items": {"type": "string"}, "description": "yayımlanmasına engel her sorun: hangi cümle, neden"},
+    },
+    "required": ["uygun", "sorunlar"],
+    "additionalProperties": False,
+}
+
+
+class Durdur(Exception):
+    """Yazı bu koşuda yayımlanamaz; ileti durum.json'a yazılır."""
+
+
+# ── bağlam ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+def _onceki(s, gun_once):
+    """s: [(iso, değer)] → gun_once gün önceki tarihte ya da öncesindeki son gözlem."""
+    hedef = (dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=gun_once)).isoformat()
+    aday = [x for x in s if x[0] <= hedef]
+    return aday[-1] if aday else None
+
+
+def seri_ozeti():
+    """Katalogdaki her seri için tek satır + öne çıkan hareketler listesi."""
+    satirlar, hareket = [], []
+    for sid, k in D.katalog().items():
+        try:
+            s = D.seri_oku(sid)
+        except Exception:
+            continue
+        if len(s) < 3:
+            continue
+        o = k["ondalik"] + 1
+        f = lambda v: f"{v:.{o}f}".rstrip("0").rstrip(".") if v is not None else "—"
+        son, onc = s[-1], s[-2]
+        iki = [x for x in s if x[0] >= (dt.date.fromisoformat(son[0]) - dt.timedelta(days=730)).isoformat()]
+        dus, yuk = min(iki, key=lambda x: x[1]), max(iki, key=lambda x: x[1])
+        parca = [sid, k["ad"], k["birim"], k["frekans"], f"son {son[0]}: {f(son[1])}", f"önceki {onc[0]}: {f(onc[1])}"]
+        for ad, gun in (("1 ay önce", 30), ("3 ay önce", 91), ("1 yıl önce", 365)):
+            x = _onceki(s, gun)
+            if x:
+                parca.append(f"{ad} ({x[0]}): {f(x[1])}")
+        parca.append(f"2 yılda en düşük {f(dus[1])} ({dus[0]}), en yüksek {f(yuk[1])} ({yuk[0]})")
+        if k.get("not"):
+            parca.append("not: " + k["not"])
+        satirlar.append(" | ".join(parca))
+        fark = [b[1] - a[1] for a, b in zip(iki, iki[1:])]
+        if len(fark) >= 12:
+            ort = sum(fark) / len(fark)
+            ss = (sum((x - ort) ** 2 for x in fark) / len(fark)) ** 0.5
+            if ss > 0:
+                hareket.append((abs((fark[-1] - ort) / ss), sid, k["ad"], f"{son[0]}: {f(onc[1])} → {f(son[1])} {k['birim']}"))
+    hareket.sort(reverse=True)
+    return satirlar, [f"{sid} | {ad} | {metin} | olağan haftalık/aylık oynamanın {z:.1f} katı" for z, sid, ad, metin in hareket[:15]]
+
+
+def ek_veri():
+    out = []
+    for dosya, yollar in EK_VERI.items():
+        try:
+            v = D.yukle(dosya)
+        except Exception:
+            continue
+        for y in yollar:
+            try:
+                out.append(f'{dosya} · yol "{y}" →\n' + json.dumps(D.yol_oku(v, y), ensure_ascii=False, indent=1)[:5000])
+            except Exception:
+                pass
+    return out
+
+
+def _temiz(h):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", h or "")).strip()
+
+
+def gundem(bugun):
+    """Haftanın haberleri, düzenlemeleri, takvim ve sayfa özetleri — yalnız BAĞLAM (rakamları metne taşınmaz)."""
+    P = []
+    try:
+        kartlar = json.loads((DATA / "home.json").read_text(encoding="utf-8"))["cards"]
+        P.append("SAYFA ÖZETLERİ (sitedeki sayfaların güncel özet cümleleri):\n" + "\n".join(f"- {c['title']}: {_temiz(c['html'])[:420]}" for c in kartlar))
+    except Exception:
+        pass
+    haber = []
+    for i in range(7):
+        g = (bugun - dt.timedelta(days=i)).isoformat()
+        p = DATA / "haber" / f"{g}.json"
+        if p.exists():
+            try:
+                for m in json.loads(p.read_text(encoding="utf-8")).get("ozet", [])[:5]:
+                    haber.append(f"- {g}: {_temiz(m)[:260]}")
+            except Exception:
+                pass
+    if haber:
+        P.append("SON 7 GÜNÜN GÜNDEMİ (günlük bülten özetleri):\n" + "\n".join(haber))
+    try:
+        dz = json.loads((DATA / "duzenleme.json").read_text(encoding="utf-8"))["olaylar"]
+        alt = (bugun - dt.timedelta(days=21)).isoformat()
+        son = sorted((o for o in dz if o["tarih"] >= alt and o.get("onem", 0) >= 2), key=lambda o: o["tarih"], reverse=True)[:12]
+        if son:
+            P.append("SON ÜÇ HAFTANIN DÜZENLEME KARARLARI:\n" + "\n".join(f"- {o['tarih']} {o['kurum']}: {o['baslik']} — {o['ozet'][:200]}" for o in son))
+    except Exception:
+        pass
+    try:
+        tk = json.loads((DATA / "takvim.json").read_text(encoding="utf-8"))["olaylar"]
+        ust = (bugun + dt.timedelta(days=10)).isoformat()
+        yak = [o for o in tk if bugun.isoformat() <= o["tarih"] <= ust and o.get("onem", 0) >= 2][:14]
+        if yak:
+            P.append("ÖNÜMÜZDEKİ 10 GÜNÜN TAKVİMİ:\n" + "\n".join(f"- {o['tarih']} {o.get('saat', '')} {o['kurum']}: {o['baslik']} {('(' + o['donem'] + ')') if o.get('donem') else ''}" for o in yak))
+    except Exception:
+        pass
+    return P
+
+
+def son_yazilar():
+    out = []
+    for p in sorted(YAZILAR.glob("*.json"), reverse=True)[:14]:
+        try:
+            y = json.loads(p.read_text(encoding="utf-8"))
+            out.append(f"- {y['tarih']} · {D.TURLER.get(y['tur'], y['tur'])}: {y['baslik']} — {_temiz(y['spot'])[:160]}")
+        except Exception:
+            pass
+    return out
+
+
+def seri_gecmisi(kimlikler):
+    """Seçilen serilerin ayrıntılı geçmişi: son 30 gözlem + daha eskiler seyrekleştirilmiş (2 yıl)."""
+    kat, P = D.katalog(), []
+    for sid in kimlikler[:10]:
+        if sid not in kat:
+            continue
+        s = D.seri_oku(sid)
+        alt = (dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=760)).isoformat()
+        s = [x for x in s if x[0] >= alt]
+        eski, yeni = s[:-30], s[-30:]
+        adim = max(1, len(eski) // 30)
+        sec = eski[::adim] + yeni
+        o = kat[sid]["ondalik"] + 1
+        P.append(f"{sid} — {kat[sid]['uzun']} ({kat[sid]['birim']}, {kat[sid]['frekans']}; kaynak {kat[sid]['kaynak']}):\n"
+                 + "  ".join(f"{t}={v:.{o}f}".rstrip("0").rstrip(".") for t, v in sec))
+    return "\n\n".join(P)
+
+
+def sistem_metni():
+    ornek = json.loads((DIZIN / "ornek.json").read_text(encoding="utf-8"))
+    return ((DIZIN / "KILAVUZ.md").read_text(encoding="utf-8")
+            + "\n\n## ÖRNEK YAZI (biçim ve üslup için; konusunu yineleme)\n\n```json\n" + json.dumps(ornek, ensure_ascii=False, indent=1) + "\n```\n")
+
+
+def baglam_metni(bugun, tur):
+    satirlar, hareket = seri_ozeti()
+    gun_ad = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"][bugun.weekday()]
+    P = [f"BUGÜN: {bugun.isoformat()} ({gun_ad}) · YAZILACAK TÜR: {D.TURLER[tur]}",
+         "SERİ KATALOĞU (kimlik | ad | birim | sıklık | son değer | önceki | geçmiş | iki yıllık aralık):\n" + "\n".join(satirlar),
+         "ÖNE ÇIKAN HAREKETLER (son gözlemdeki değişimi kendi geçmişine göre en büyük olanlar):\n" + "\n".join(hareket),
+         "EK VERİ (yol olgusuyla kullanılabilir):\n" + "\n\n".join(ek_veri())]
+    P += gundem(bugun)
+    sy = son_yazilar()
+    P.append("SON YAZILAR (konularını yineleme):\n" + ("\n".join(sy) if sy else "- henüz yok"))
+    return "\n\n".join(P)
+
+
+# ── model ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+class Model:
+    def __init__(self):
+        import anthropic
+        self.anthropic = anthropic
+        self.client = anthropic.Anthropic(timeout=580.0, max_retries=1)
+        self.girdi = self.cikti = self.cagri = 0
+
+    def sor(self, sistem, iletiler, efor="high", sema=None, azami=18000):
+        istek = dict(model=MODEL, max_tokens=azami, system=[{"type": "text", "text": sistem}], messages=iletiler,
+                     output_config={"effort": efor, **({"format": {"type": "json_schema", "schema": sema}} if sema else {})})
+        try:
+            # Güvenlik sınıflandırıcısı isteği geri çevirirse sunucu aynı isteği önerilen yedek modelde yeniden dener
+            r = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **istek)
+        except (self.anthropic.BadRequestError, TypeError):
+            r = self.client.messages.create(**istek)      # yedek özelliği yoksa yedeksiz (duzenleme/guncelle.py ile aynı düzen)
+        self.cagri += 1
+        self.girdi += r.usage.input_tokens
+        self.cikti += r.usage.output_tokens
+        if r.stop_reason == "refusal":
+            raise Durdur("model yanıt vermedi (refusal)")
+        if r.stop_reason == "max_tokens":
+            raise Durdur("model yanıtı uzunluk sınırında kesildi")
+        return next((b.text for b in r.content if b.type == "text"), "")
+
+    def maliyet(self):
+        f = FIYAT.get(MODEL)
+        return round((self.girdi * f[0] + self.cikti * f[1]) / 1e6, 3) if f else None
+
+
+def json_ayikla(metin):
+    """Model yanıtından tek JSON nesnesini çıkarır (kod bloğu içinde de olabilir)."""
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", metin, flags=re.S)
+    ham = m.group(1) if m else metin[metin.find("{"):metin.rfind("}") + 1]
+    return json.loads(ham)
+
+
+def yaziya_cevir(y, bugun, tur, izinli_dis=()):
+    """Modelin verdiği nesne → derle.py'nin beklediği kaynak biçimi (kimlik, tür ve tarih burada konur).
+    izinli_dis: elle hazırlanmış taslakta zaten bulunan (url, alıntı) çiftleri — resmî alan adı şartından muaftır."""
+    if not isinstance(y, dict):
+        raise D.Hata("yanıt bir JSON nesnesi değil")
+    for alan in ("baslik", "spot", "olgular", "bloklar"):
+        if alan not in y:
+            raise D.Hata(f"zorunlu alan eksik: {alan}")
+    if not isinstance(y["olgular"], dict) or not isinstance(y["bloklar"], list) or not isinstance(y["baslik"], str) or not isinstance(y["spot"], str):
+        raise D.Hata("biçim hatası: olgular bir nesne (ad → tanım), bloklar bir liste, baslik ve spot metin olmalı")
+    if any(not isinstance(o, dict) for o in y["olgular"].values()) or any(not isinstance(b, dict) for b in y["bloklar"]):
+        raise D.Hata("biçim hatası: her olgu ve her blok bir nesne olmalı")
+    kisa = re.sub(r"-{2,}", "-", re.sub(r"[^a-z0-9-]", "-", str(y.get("kisa_ad", "")).lower())).strip("-")[:60]
+    if len(kisa) < 3:
+        raise D.Hata("kisa_ad eksik ya da geçersiz (küçük harf, rakam, tire)")
+    if len(y["baslik"]) > 90:
+        raise D.Hata("başlık çok uzun (en çok 70–90 karakter)")
+    for ad, o in y["olgular"].items():
+        if isinstance(o, dict) and "dis" in o:
+            alan = re.sub(r"^https://(www\.)?", "", str(o["dis"].get("url", ""))).split("/")[0].lower()
+            if (o["dis"].get("url"), o["dis"].get("alinti")) not in izinli_dis and not any(alan == a or alan.endswith("." + a) for a in DIS_ALAN):
+                raise D.Hata(f"olgu '{ad}': dış kaynak yalnız resmî kurum sayfası olabilir ({', '.join(DIS_ALAN)})")
+        if isinstance(o, dict) and ("yol" in o or "dizi" in o) and o.get("dosya") not in EK_VERI:
+            raise D.Hata(f"olgu '{ad}': yol olgusu yalnız EK VERİ bölümündeki dosyalardan okunabilir ({', '.join(EK_VERI)})")
+    return {"id": f"{bugun.isoformat()}-{kisa}", "tur": tur, "tarih": bugun.isoformat(), "baslik": y["baslik"], "spot": y["spot"],
+            "olgular": y["olgular"], "bloklar": y["bloklar"], "kaynaklar": y.get("kaynaklar", [])}
+
+
+def duz_metin(out):
+    """Derlenmiş yazı → editör denetimi için düz metin (rakamlar yerinde)."""
+    P = [out["baslik"], _temiz(out["spot"]), ""]
+    for b in out["bloklar"]:
+        if b["tip"] == "h":
+            P.append("\n## " + _temiz(b["metin"]))
+        elif b["tip"] == "p":
+            P.append(_temiz(b["metin"]))
+        elif b["tip"] == "kutu":
+            P.append(f"[{_temiz(b['baslik'])}] " + " / ".join(_temiz(m) for m in b["maddeler"]))
+        elif b["tip"] == "tablo":
+            P.append(f"[TABLO: {_temiz(b['baslik'])}] " + " ; ".join(" | ".join(_temiz(c) for c in s) for s in b["satirlar"]))
+        elif b["tip"] == "grafik":
+            P.append(f"[GRAFİK: {_temiz(b['baslik'])} — " + ", ".join(s["ad"] for s in b["seriler"]) + "]")
+    P.append("\nRAKAMLARIN KAYNAĞI:\n" + "\n".join(f"- {o['deger']} ← {o['kaynak']} {o['tarih']}" for o in out["dogrulama"]["liste"]))
+    return "\n".join(P)
+
+
+EDITOR_SISTEM = """Sen ekordion.com.tr'nin yayın editörüsün. Sana yayımlanmak üzere olan bir analiz yazısı ve yazının dayandığı
+veri özeti verilecek. Yazıdaki rakamlar başka bir sistemce veriyle tek tek karşılaştırıldı; onları yeniden denetleme.
+Senin işin rakam dışındaki her şeyi denetlemek. Şunlardan biri varsa yazı uygun DEĞİLDİR:
+1. Veri özetiyle çelişen ya da veride hiçbir dayanağı olmayan olgu iddiası (bir olayın olduğu, bir kurumun bir şey yaptığı,
+   bir serinin belli bir yönde gittiği gibi) — bağlamda (haberler, düzenlemeler) geçen olaylar dayanak sayılır.
+2. Kesin dille kurulmuş nedensellik ya da kesin dille yapılmış tahmin ve öngörü.
+3. Yatırım tavsiyesi, alım-satım yönlendirmesi, hedef düzey.
+4. Siyasi ya da taraflı yorum; bir kurumu ya da kişiyi öven ya da yeren ifade; banka adı.
+5. Bir rakamın yanlış adlandırılması (rakamın kaynağı ile metinde ona verilen ad uyuşmuyorsa).
+6. Başlık ya da spotun yazının içeriğinden fazlasını iddia etmesi.
+Üslup, uzunluk ve küçük anlatım kusurları engel değildir; onları sorun olarak yazma. Emin olmadığın durumda uygun say.
+Her sorunu ilgili cümleyi anarak ve nedenini söyleyerek bir maddede yaz."""
+
+
+def uret(bugun, tur, model, taslak=None, sahte=None):
+    """→ (kaynak sözlük, derlenmiş çıktı). Yayımlanamıyorsa Durdur fırlatır."""
+    sistem, baglam = sistem_metni(), baglam_metni(bugun, tur)
+    izinli = tuple((o["dis"].get("url"), o["dis"].get("alinti")) for o in (taslak or {}).get("olgular", {}).values() if isinstance(o, dict) and "dis" in o)
+    if sahte is not None:
+        kaynak = yaziya_cevir(sahte, bugun, tur)
+        out, _ = D.derle(kaynak)
+        return kaynak, out
+    iletiler = []
+    if taslak is None:
+        plan = json.loads(model.sor(sistem, [{"role": "user", "content": baglam + "\n\nGÖREV 1/2: Konuyu seç. Yazının söyleyeceği tek bulguyu ve "
+                                                                                  "ayrıntılı geçmişini görmek istediğin serileri (en çok 10 kimlik) ver."}],
+                                    efor="medium", sema=PLAN_SEMA, azami=10000))
+        print(f"  konu: {plan['konu']}\n  bulgu: {plan['bulgu']}\n  seriler: {', '.join(plan['seriler'][:10])}")
+        iletiler = [{"role": "user", "content": baglam + f"\n\nSEÇİLEN KONU: {plan['konu']}\nBULGU: {plan['bulgu']}\n\nSEÇİLEN SERİLERİN GEÇMİŞİ "
+                     f"(tarih=değer; `tarih` olgularında yalnız burada gördüğün tarihleri kullan):\n{seri_gecmisi(plan['seriler'])}\n\n"
+                     "GÖREV 2/2: Yazıyı kılavuzdaki biçimde tek bir JSON nesnesi olarak yaz."}]
+    else:
+        seriler = sorted({o["seri"] for o in taslak["olgular"].values() if isinstance(o, dict) and "seri" in o}
+                         | {s["seri"] for b in taslak["bloklar"] if b.get("tip") == "grafik" for s in b["seriler"]})
+        t = {k: taslak[k] for k in ("baslik", "spot", "olgular", "bloklar", "kaynaklar") if k in taslak}
+        t["kisa_ad"] = taslak["id"][11:]
+        iletiler = [{"role": "user", "content": baglam + f"\n\nKULLANILAN SERİLERİN GEÇMİŞİ:\n{seri_gecmisi(seriler)}\n\n"
+                     "Aşağıda bu yazı için önceden hazırlanmış bir TASLAK var. Taslak yazıldıktan sonra veri güncellendi. Konuyu, yapıyı ve "
+                     "anlatımı koru; olguları ve gerekiyorsa cümleleri güncel veriye göre düzelt (son değerler, tarihler, yön). Dış kaynak "
+                     "olgularına ve kisa_ad'a dokunma. Yazının tamamını tek bir JSON nesnesi olarak ver.\n\nTASLAK:\n```json\n"
+                     + json.dumps(t, ensure_ascii=False, indent=1) + "\n```"}]
+    # Her çağrı TEK iletilik bir istektir: düzeltme turlarında önceki yanıt ve hata aynı iletiye eklenir (önceki tur yeniden
+    # oynatılmaz; düşünme bloklarının konuşmaya bağlı olduğu modellerde geçmişi düzenleme sorunu doğmaz).
+    temel = iletiler[0]["content"]
+    kaynak = out = hata = None
+    onceki_yanit, editor_turu = None, 0
+    for deneme in range(1, 6):
+        yanit = None
+        if taslak is not None and deneme == 1:
+            aday = dict(taslak)                               # önce taslağın kendisi denenir (veri değişmediyse yazım çağrısı yapılmaz)
+        else:
+            icerik = temel
+            if hata:
+                if onceki_yanit:
+                    icerik += "\n\nÖNCEKİ DENEMEN:\n" + onceki_yanit[:40000]
+                icerik += ("\n\nBu deneme reddedildi. Neden:\n" + hata +
+                           "\n\nYalnız bu sorunu gider; yazının TAMAMINI yeniden tek bir JSON nesnesi olarak ver.")
+            yanit = model.sor(sistem, [{"role": "user", "content": icerik}], efor="high", azami=20000)
+            try:
+                aday = yaziya_cevir(json_ayikla(yanit), bugun, tur, izinli)
+                if taslak is not None:
+                    aday["id"] = taslak["id"]
+            except D.Hata as e:
+                aday, hata = None, str(e)
+            except (json.JSONDecodeError, ValueError) as e:
+                aday, hata = None, f"yanıt geçerli bir JSON nesnesi değil ({str(e)[:80]})"
+        if aday is not None:
+            try:
+                out, _ = D.derle(aday, dis_atla=False)
+                kaynak, hata = aday, None
+            except D.Hata as e:
+                hata = str(e)
+            except (KeyError, TypeError, AttributeError, IndexError) as e:      # eksik alan, yanlış tür: kılavuzdaki biçime uymuyor
+                hata = f"biçim hatası (kılavuzdaki blok ve olgu biçimine uy): {type(e).__name__}: {str(e)[:120]}"
+        if yanit is not None:
+            onceki_yanit = yanit
+        elif hata:                                            # taslak tutmadı: güncelleme isteğine taslağın hatası eklenir
+            onceki_yanit = None
+        if hata is None:
+            if taslak is not None and deneme == 1:
+                print("  taslak güncel veriyle tutuyor")
+            editor_turu += 1                                  # editör denetimi (en çok iki tur)
+            e = json.loads(model.sor(EDITOR_SISTEM, [{"role": "user", "content": "VERİ ÖZETİ VE BAĞLAM:\n" + baglam + "\n\n=== YAZI ===\n" + duz_metin(out)}],
+                                     efor="medium", sema=EDITOR_SEMA, azami=10000))
+            if e["uygun"] or not e["sorunlar"]:
+                print(f"  editör denetimi: uygun ({editor_turu}. tur)")
+                return kaynak, out
+            print("  editör denetimi: " + " | ".join(x[:140] for x in e["sorunlar"][:4]))
+            if editor_turu >= 2:
+                raise Durdur("editör denetiminden geçemedi: " + " | ".join(x[:160] for x in e["sorunlar"][:3]))
+            hata = "Editör denetimi şu sorunları buldu:\n- " + "\n- ".join(e["sorunlar"])
+            if onceki_yanit is None:                          # reddedilen metin taslağın kendisiyse onu "önceki deneme" olarak göster
+                t = {k: kaynak[k] for k in ("baslik", "spot", "olgular", "bloklar", "kaynaklar") if k in kaynak}
+                t["kisa_ad"] = kaynak["id"][11:]
+                onceki_yanit = json.dumps(t, ensure_ascii=False)
+            kaynak = out = None
+        else:
+            print(f"  denetleyici ({deneme}. deneme): {hata[:200]}")
+        if deneme >= 4:
+            break
+    raise Durdur("denetleyiciden geçen bir yazı üretilemedi: " + (hata or "")[:300])
+
+
+def durum_yaz(kayit):
+    p = DIZIN / "durum.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    d.setdefault("kosular", []).append(kayit)
+    d["kosular"] = d["kosular"][-40:]
+    d["son"] = kayit
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def kullanim_yaz(kayit):
+    p = DIZIN / "kullanim.json"
+    try:
+        k = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        k = []
+    k.append(kayit)
+    p.write_text(json.dumps(k[-200:], ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tur", choices=list(D.TURLER))
+    ap.add_argument("--gun")
+    ap.add_argument("--kuru", action="store_true")
+    ap.add_argument("--sahte")
+    a = ap.parse_args()
+    ayar = json.loads((DIZIN / "ayar.json").read_text(encoding="utf-8"))
+    simdi = dt.datetime.now(TR)
+    bugun = dt.date.fromisoformat(a.gun) if a.gun else simdi.date()
+    tur = a.tur or next((t for t, v in ayar["turler"].items() if v["gun"] == bugun.isoweekday()), None)
+    if not tur:
+        print(f"Bugün ({bugun}) analiz günü değil — çıkılıyor."); return 0
+    saat = ayar["turler"][tur]["saat"]
+    yayin = f"{bugun.isoformat()}T{saat}:00+03:00"
+    print(f"Analiz yazısı — {D.TURLER[tur]} · {bugun} · yayın {saat} · kip: {ayar['kip']} · model: {MODEL}")
+
+    mevcut = [p for p in sorted((DATA / "analiz").glob(f"{bugun.isoformat()}-*.json")) if json.loads(p.read_text(encoding="utf-8")).get("tur") == tur]
+    if mevcut and not a.kuru:
+        print(f"  bugünün yazısı zaten yayımlanmış: {mevcut[0].stem} — yeniden üretilmiyor"); return 0
+    taslak = None
+    for p in sorted(YAZILAR.glob(f"{bugun.isoformat()}-*.json")):
+        y = json.loads(p.read_text(encoding="utf-8"))
+        if y.get("tur") == tur:
+            taslak = y
+            print(f"  hazır taslak bulundu: {p.name}")
+            break
+    if a.kuru:
+        s, b = sistem_metni(), baglam_metni(bugun, tur)
+        print(f"  kılavuz + örnek: {len(s):,} karakter · bağlam: {len(b):,} karakter · kabaca {(len(s) + len(b)) // 3:,} belirteç (tek çağrının girdisi)")
+        print("  --- bağlamın başı ---\n" + b[:1500] + "\n  …")
+        return 0
+
+    sahte = json.loads(Path(a.sahte).read_text(encoding="utf-8")) if a.sahte else None
+    model = None
+    kayit = {"zaman": simdi.strftime("%d.%m.%Y %H:%M"), "gun": bugun.isoformat(), "tur": tur, "kip": ayar["kip"]}
+    try:
+        if sahte is None:
+            try:
+                import anthropic  # noqa: F401
+            except ImportError:
+                raise Durdur("`anthropic` paketi kurulu değil")
+            if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+                raise Durdur("ANTHROPIC_API_KEY tanımlı değil")
+            model = Model()
+        try:
+            kaynak, out = uret(bugun, tur, model, taslak=taslak, sahte=sahte)
+        except Durdur:
+            raise
+        except D.Hata as e:
+            raise Durdur(f"denetleyici: {e}")
+        except Exception as e:
+            if model and isinstance(e, model.anthropic.APIError):
+                raise Durdur(f"Claude API hatası: {type(e).__name__}: {str(getattr(e, 'message', e))[:160]}")
+            raise
+        out["yayin"] = yayin
+        if ayar["kip"] != "yayin":
+            out["deneme"] = True
+        YAZILAR.mkdir(exist_ok=True)
+        (YAZILAR / f"{kaynak['id']}.json").write_text(json.dumps(kaynak, ensure_ascii=False, indent=1), encoding="utf-8")
+        D.CIKTI.mkdir(parents=True, exist_ok=True)
+        (D.CIKTI / f"{out['id']}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        n = D.dizini_yaz()
+        kayit.update(sonuc="yayimlandi", id=out["id"], baslik=_temiz(out["baslik"]), rakam=out["dogrulama"]["olgu"], yayin=yayin)
+        print(f"✓ {out['id']} — “{_temiz(out['baslik'])}” · {out['dogrulama']['olgu']} rakam denetlendi · dizinde {n} yazı")
+        kod = 0
+    except Durdur as e:
+        kayit.update(sonuc="uretilemedi", neden=str(e)[:400])
+        print(f"✗ yazı yayımlanmadı: {e}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::warning::Analiz yazısı yayımlanmadı — {str(e)[:200]}")
+        kod = 1
+    if model:
+        kayit.update(model=MODEL, cagri=model.cagri, girdi=model.girdi, cikti=model.cikti, usd=model.maliyet())
+        kullanim_yaz({k: kayit.get(k) for k in ("zaman", "tur", "model", "cagri", "girdi", "cikti", "usd", "sonuc")})
+        print(f"  kullanım: {model.cagri} çağrı · {model.girdi:,} girdi + {model.cikti:,} çıktı belirteci" + (f" · yaklaşık {model.maliyet()} USD" if model.maliyet() is not None else ""))
+    if not a.sahte:
+        durum_yaz(kayit)
+    return kod
+
+
+if __name__ == "__main__":
+    sys.exit(main())
