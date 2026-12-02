@@ -1,16 +1,15 @@
 {
- "donem": "2026-09",
- "donem_ad": "Eylül 2026",
+ "donem": "2026-10",
+ "donem_ad": "Ekim 2026",
  "mod": "ai",
- "baslik": "Kredide fren bireyselde: TP kredi 3 aylık %31,2, aylık kâr 104,5 milyar",
+ "baslik": "Kredide fren: TP kredi 3 aylık %26,2'ye indi, NPL %3,24'e çıktı",
  "maddeler": [
-  "TP canlı kredi yıllık %39,6'ya gerilerken 3 aylık yıllıklandırılmış %31,2'ye inerek ivme kaybını teyit etti; reel büyüme %7,6, frenin kaynağı ihtiyaç (%12,6) ve konut (%21,0), ticari/kurumsal ise %41,5 ile hızlandı.",
-  "Toplanan fonlar 32,8 trilyon TL'ye ulaştı; TP mevduat yıllık %32,5 (3 aylık %35,4) ile ivmelenirken reel artış yalnız %2,1 kaldı, TP ağırlığı %61,5'te sabit, YP mevduat dolar bazında %11,0 arttı.",
-  "Aylık net kâr 80,0 milyardan 104,5 milyar TL'ye çıktı; net faiz gelirindeki yıllık %73,8 artışın %37,8'i hacim, %35,9'u marj kaynaklı, NIM %5,2'den %5,3'e, çekirdek kârlılık/aktif %4,03'ten %4,08'e yükseldi.",
-  "NPL %2,92'den %3,05'e çıktı; yıllıklandırılmış NPL oluşum hızı son ayda %2,50, 3 aylık ortalama %1,91'den %2,03'e yükseldi, buna karşın 12 aylık risk maliyeti %2,76'dan %2,74'e hafif geriledi.",
-  "Teminatsız bireysel kredilerin canlı kredi içindeki payı %21,2 iken ihtiyaç NPL %6,29 ve kredi kartı %5,33 ile sektör ortalamasının üzerinde; karşılık gideri karşılık öncesi kârın %36,5'ini kullanıyor, özel karşılık oranı %74,3.",
-  "SYR %16,6'dan %16,7'ye, çekirdek SYR %12,5 düzeyinde; %12 hedefe göre 1.753 milyar TL fazla sermaye ve %39'luk RAK büyüme kapasitesi tampon sağlıyor, kaldıraç 11,8x.",
-  "Gruplarda ayrışma belirgin: kamu mevduat bankaları 12 ayda 0,47 puan canlı kredi payı kazanırken yerli özel bankalar 0,67 puan kaybetti; ROE'de Kalkınma-Yatırım %31,3 ve Katılım %29,7 öne çıktı, yerli özel %19,1'de kaldı.",
-  "23 Ekim'e kadarki dört haftada krediler %1,32, mevduat %0,54 artarken tüketici kredileri %0,15 geriledi; bireysel taraftaki yavaşlama ay sonrası haftalık veride de sürüyor."
+  "TP canlı kredide 3 aylık yıllıklandırılmış büyüme %26,2 ile 12 aylık %38,1'in belirgin altında; frenin merkezi bireysel tarafta (tüketici+KK %14,8 vs %34,2, kredi kartı %13,3 vs %36,2), tüzel taraf ise %30,3 KOBİ ve %28,9 ticari ile dirençli.",
+  "Reel bazda TP kredi %6,4 büyürken TP mevduat yalnızca %1,5 arttı; TP mevduatın 3 aylık ivmesi %25,2 ile 12 aylık %31,8'in altında kalsa da TP ağırlığı %61,5'ten %61,9'a yükselerek dolarizasyonun gevşediğini gösterdi.",
+  "Aylık net kâr 104,5 milyar TL'den 77,5 milyar TL'ye gerilerken NIM %5,3'te sabit kaldı; net faiz geliri yıllık %70,4 artışının %36,9'u hacim, %33,5'i marj kaynaklı ve çekirdek kârlılık/aktif %4,08'den %4,11'e çıktı.",
+  "Aktif kalitesinde bozulma hızlandı: NPL %3,06'dan %3,24'e, NPL oluşum hızı 3 aylık ortalamada %2,05'ten %2,32'ye yükseldi; risk maliyeti %2,74'ten %2,81'e çıktı ve karşılık gideri karşılık öncesi kârın %37,8'ini aldı.",
+  "Riskin yoğunlaştığı yer teminatsız bireysel: ihtiyaç NPL %6,61, kredi kartı %5,71, KOBİ %4,26 iken ticari/kurumsal %1,61'de kaldı; teminatsız bireysel kredilerin canlı krediye oranı %21,1.",
+  "Sermaye tarafı rahat: SYR %16,7'den %16,8'e, çekirdek SYR %12,5; %12 hedefe göre 1.808 milyar TL fazla sermaye ve %40'lık risk ağırlıklı aktif büyüme kapasitesi mevcut.",
+  "Gruplar ayrıştı: Kamu mevduat bankaları 12 ayda 0,52 puan kredi payı kazanırken yerli özel 0,76 puan kaybetti; kârlılıkta katılım (%28,9 ROE) ve kalkınma-yatırım (%29,0) öne çıktı, 20 Kasım'a kadarki üç haftada krediler %0,98 artarken tüketici %0,16 ve mevduat %0,14'te kaldı."
  ]
 }
