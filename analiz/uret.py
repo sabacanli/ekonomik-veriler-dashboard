@@ -19,7 +19,7 @@ değiştiği için tutmuyorsa model taslağı güncel veriye göre düzeltir.
 
 Maliyet: her çağrının belirteç sayısı analiz/kullanim.json'a yazılır (anahtar ya da adres içermez).
 
-Kullanım:  python analiz/uret.py [--tur haftanin-analizi|hafta-sonu] [--gun YYYY-AA-GG] [--kuru] [--sahte DOSYA]
+Kullanım:  python analiz/uret.py [--tur haftanin-analizi|hafta-sonu] [--gun YYYY-AA-GG] [--kuru] [--sahte DOSYA] [--editor-sina KİMLİKLER]
            --kuru    model çağrılmaz; bağlam kurulur ve boyutu yazdırılır
            --sahte   model yerine bu dosyadaki JSON yazı kullanılır (yerel deneme; editör denetimi atlanır)
 """
@@ -209,14 +209,20 @@ def seri_gecmisi(kimlikler):
         adim = max(1, len(eski) // 30)
         sec = eski[::adim] + yeni
         o = kat[sid]["ondalik"] + 1
-        P.append(f"{sid} — {kat[sid]['uzun']} ({kat[sid]['birim']}, {kat[sid]['frekans']}; kaynak {kat[sid]['kaynak']}):\n"
+        P.append(f"{sid} — {kat[sid]['uzun']} ({kat[sid]['birim']}, {kat[sid]['frekans']}; kaynak {kat[sid]['kaynak']}"
+                 + (f"; not: {kat[sid]['not']}" if kat[sid].get("not") else "") + "):\n"
                  + "  ".join(f"{t}={v:.{o}f}".rstrip("0").rstrip(".") for t, v in sec))
     return "\n\n".join(P)
 
 
+def okuma_metni():
+    """Göstergelerin nasıl okunacağı (işaret, yön, zamanlama) — yazara da editöre de aynı metin verilir."""
+    return (DIZIN / "OKUMA.md").read_text(encoding="utf-8")
+
+
 def sistem_metni():
     ornek = json.loads((DIZIN / "ornek.json").read_text(encoding="utf-8"))
-    return ((DIZIN / "KILAVUZ.md").read_text(encoding="utf-8")
+    return ((DIZIN / "KILAVUZ.md").read_text(encoding="utf-8") + "\n\n" + okuma_metni()
             + "\n\n## ÖRNEK YAZI (biçim ve üslup için; konusunu yineleme)\n\n```json\n" + json.dumps(ornek, ensure_ascii=False, indent=1) + "\n```\n")
 
 
@@ -344,9 +350,10 @@ def duz_metin(out):
     return "\n".join(P)
 
 
-EDITOR_SISTEM = """Sen ekordion.com.tr'nin yayın editörüsün. Sana yayımlanmak üzere olan bir analiz yazısı ve yazının dayandığı
-veri özeti verilecek. Yazıdaki rakamlar başka bir sistemce veriyle tek tek karşılaştırıldı; onları yeniden denetleme.
-Senin işin rakam dışındaki her şeyi denetlemek. Şunlardan biri varsa yazı uygun DEĞİLDİR:
+EDITOR_SISTEM = """Sen ekordion.com.tr'nin yayın editörüsün; hazine ve para piyasalarını iyi bilen, kuşkucu bir okursun. Sana
+yayımlanmak üzere olan bir analiz yazısı ve yazının dayandığı veri verilecek. Yazıdaki rakamlar başka bir sistemce veriyle tek
+tek karşılaştırıldı; rakamların doğruluğunu yeniden denetleme. Senin işin rakamlardan ÇIKARILAN SONUÇLARI ve rakam dışındaki
+her şeyi denetlemek. Şunlardan biri varsa yazı uygun DEĞİLDİR:
 1. Veri özetiyle çelişen ya da veride hiçbir dayanağı olmayan olgu iddiası (bir olayın olduğu, bir kurumun bir şey yaptığı,
    bir serinin belli bir yönde gittiği gibi) — bağlamda (haberler, düzenlemeler) geçen olaylar dayanak sayılır.
 2. Kesin dille kurulmuş nedensellik ya da kesin dille yapılmış tahmin ve öngörü.
@@ -354,8 +361,101 @@ Senin işin rakam dışındaki her şeyi denetlemek. Şunlardan biri varsa yazı
 4. Siyasi ya da taraflı yorum; bir kurumu ya da kişiyi öven ya da yeren ifade; banka adı.
 5. Bir rakamın yanlış adlandırılması (rakamın kaynağı ile metinde ona verilen ad uyuşmuyorsa).
 6. Başlık ya da spotun yazının içeriğinden fazlasını iddia etmesi.
-Üslup, uzunluk ve küçük anlatım kusurları engel değildir; onları sorun olarak yazma. Emin olmadığın durumda uygun say.
+7. Yanlış okuma: rakam doğru ama ondan çıkarılan sonuç göstergenin tanımıyla çelişiyor ya da rakam o sonucu desteklemiyor
+   (aşağıdaki "Göstergeleri doğru oku" kuralları). Yazıdaki her ara başlığı ve "yani", "bu yüzden", "demek ki", "gösteriyor",
+   "işaret ediyor" diyen her cümleyi tek tek ele al: dayandığı rakam bu sonucu gerçekten destekliyor mu, tersini de söylüyor
+   olabilir mi?
+8. Zamanlama hatası: bir rakamdaki değişim bir olaya bağlanmış ama seri geçmişine göre rakam o olaydan ÖNCE değişmiş.
+9. Elle yazılmış bir olay tarihi bağlamdaki olayın tarihiyle tutmuyor.
+Üslup, uzunluk ve küçük anlatım kusurları engel değildir; onları sorun olarak yazma. Ama bir SONUCUN veriyle desteklendiğinden
+emin değilsen bunu sorun olarak yaz: yazar o cümleyi yumuşatır ya da çıkarır. Yanlış bir yorumun yayımlanması, yazının bir
+cümle eksik çıkmasından çok daha kötüdür.
 Her sorunu ilgili cümleyi anarak ve nedenini söyleyerek bir maddede yaz."""
+
+
+# ── elle yazılmış tarihler ──────────────────────────────────────────────────────────────────────────────────────────
+# Veri tarihleri olgudan gelir ({ad:tarih}); ama olay tarihleri ("26 Kasım'da alınan karar", "10 Aralık'taki toplantı") elle
+# yazılır ve rakam denetiminden geçmez. Kural: elle yazılan her gün-ay tarihi modele verilen bağlamda (düzenlemeler, takvim,
+# haberler, seri geçmişi) geçmelidir; geçmiyorsa uydurma olabilir, yazı reddedilir.
+_AY_NO = {a: i + 1 for i, a in enumerate(D.AYLAR)}
+ELLE_TARIH = re.compile(rf"\b(\d{{1,2}})\s+({D.AY_DESENI})(?:\s+((?:19|20)\d{{2}}))?|\b(\d{{1,2}})\.(\d{{1,2}})\.((?:19|20)\d{{2}})\b")
+
+
+def _tarihler(metin):
+    """Metinde geçen tarihler → {(gün, ay, yıl ya da None)}: 2026-11-26 · 26.11.2026 · 26 Kasım 2026 · 26 Kasım"""
+    s = {(int(g), int(a), int(y)) for y, a, g in re.findall(r"\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b", metin)}
+    for m in ELLE_TARIH.finditer(metin):
+        s.add((int(m.group(1)), _AY_NO[m.group(2)], int(m.group(3)) if m.group(3) else None) if m.group(1)
+              else (int(m.group(4)), int(m.group(5)), int(m.group(6))))
+    return s
+
+
+def _metinler(o, atla=("tip", "seri", "olgu", "cizim", "bas", "bit", "url")):
+    if isinstance(o, str):
+        yield o
+    elif isinstance(o, list):
+        for x in o:
+            yield from _metinler(x, atla)
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            if k not in atla:
+                yield from _metinler(v, atla)
+
+
+def tarih_denetimi(aday, baglam, bugun):
+    var = _tarihler(baglam)
+    yakin = set()                                   # yılı yazılmamış tarihler için: bugünün bir yıl öncesi–sonrası arasındaki gün-aylar
+    for g, a, y in var:
+        try:
+            if y is None or abs((dt.date(y, a, g) - bugun).days) <= 370:
+                yakin.add((g, a))
+        except ValueError:
+            pass
+    for metin in _metinler([aday.get("baslik"), aday.get("spot"), aday.get("bloklar")]):
+        for g, a, y in _tarihler(D.YER.sub(" ", metin)):
+            if not ((g, a, y) in var if y else (g, a) in yakin):
+                raise D.Hata(f"metindeki “{g} {D.AYLAR[a - 1] if 1 <= a <= 12 else a}{' ' + str(y) if y else ''}” tarihi sana verilen veride ve bağlamda "
+                             "geçmiyor. Veri tarihini {ad:tarih} ile yaz; olay tarihini ancak bağlamda (düzenlemeler, takvim, haberler, seri "
+                             "geçmişi) görüyorsan yaz, görmüyorsan tarihi çıkar")
+
+
+
+def editor_denetle(model, baglam, kaynak, out):
+    """Bitmiş yazıyı ayrı bir çağrıyla okutur → {"uygun": bool, "sorunlar": [...]}. Yazıda kullanılan serilerin geçmişi de verilir
+    (zamanlama ve yanlış okuma denetimi için)."""
+    kullanilan = sorted({o["seri"] for o in kaynak["olgular"].values() if isinstance(o, dict) and "seri" in o}
+                        | {s["seri"] for b in kaynak["bloklar"] if b.get("tip") == "grafik" for s in b.get("seriler", [])})
+    return json.loads(model.sor(EDITOR_SISTEM + "\n\n" + okuma_metni(),
+                                [{"role": "user", "content": "VERİ ÖZETİ VE BAĞLAM:\n" + baglam + "\n\nYAZIDA KULLANILAN SERİLERİN GEÇMİŞİ "
+                                  "(tarih=değer):\n" + seri_gecmisi(kullanilan) + "\n\n=== YAZI ===\n" + duz_metin(out)}],
+                                efor="high", sema=EDITOR_SEMA))
+
+
+def editor_sina(kimlikler):
+    """Var olan yazı(lar)da YALNIZ editör denetimini çalıştırır; hiçbir şey yayımlanmaz ve değişmez. Kılavuz ya da editör
+    yönergesi değişince etkisini ucuza görmek içindir. Sonuç analiz/durum.json → editor_sinama altına yazılır."""
+    simdi, model, sonuclar, kod = dt.datetime.now(TR), Model(), [], 0
+    for kid in kimlikler:
+        try:
+            kaynak = json.loads((YAZILAR / f"{kid}.json").read_text(encoding="utf-8"))
+            out, _ = D.derle(kaynak)
+            e = editor_denetle(model, baglam_metni(simdi.date(), kaynak["tur"]), kaynak, out)
+            s = {"id": kid, "uygun": bool(e["uygun"] or not e["sorunlar"]), "sorunlar": [x[:500] for x in e["sorunlar"][:8]]}
+        except Exception as e:
+            s, kod = {"id": kid, "hata": f"{type(e).__name__}: {str(e)[:200]}"}, 1
+        sonuclar.append(s)
+        print(f"  {kid}: " + (s.get("hata") or ("uygun" if s["uygun"] else "UYGUN DEĞİL — " + " | ".join(x[:160] for x in s["sorunlar"]))))
+    p = DIZIN / "durum.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    d["editor_sinama"] = (d.get("editor_sinama", []) + [{"zaman": simdi.strftime("%d.%m.%Y %H:%M"), "model": MODEL, "sonuclar": sonuclar}])[-10:]
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    kullanim_yaz({"zaman": simdi.strftime("%d.%m.%Y %H:%M"), "tur": "editor-sinama", "model": MODEL, "cagri": model.cagri, "girdi": model.girdi,
+                  "cikti": model.cikti, "usd": model.maliyet(), "sonuc": "sinama"})
+    print(f"  kullanım: {model.cagri} çağrı · {model.girdi:,} girdi + {model.cikti:,} çıktı belirteci · yaklaşık {model.maliyet()} USD")
+    return kod
 
 
 def uret(bugun, tur, model, taslak=None, sahte=None):
@@ -416,10 +516,11 @@ def uret(bugun, tur, model, taslak=None, sahte=None):
         if aday is not None:
             try:
                 out, _ = D.derle(aday, dis_atla=False)
+                tarih_denetimi(aday, temel, bugun)
                 kaynak, hata = aday, None
             except D.Hata as e:
                 hata = str(e)
-            except (KeyError, TypeError, AttributeError, IndexError) as e:      # eksik alan, yanlış tür: kılavuzdaki biçime uymuyor
+            except Exception as e:      # eksik alan, yanlış tür, sayı yerine metin, bozuk hesap ifadesi: biçime uymuyor → modele düzelttirilir
                 hata = f"biçim hatası (kılavuzdaki blok ve olgu biçimine uy): {type(e).__name__}: {str(e)[:120]}"
         if yanit is not None:
             onceki_yanit = yanit
@@ -429,8 +530,7 @@ def uret(bugun, tur, model, taslak=None, sahte=None):
             if taslak is not None and deneme == 1:
                 print("  taslak güncel veriyle tutuyor")
             editor_turu += 1                                  # editör denetimi (en çok iki tur)
-            e = json.loads(model.sor(EDITOR_SISTEM, [{"role": "user", "content": "VERİ ÖZETİ VE BAĞLAM:\n" + baglam + "\n\n=== YAZI ===\n" + duz_metin(out)}],
-                                     efor="medium", sema=EDITOR_SEMA))
+            e = editor_denetle(model, baglam, kaynak, out)
             if e["uygun"] or not e["sorunlar"]:
                 print(f"  editör denetimi: uygun ({editor_turu}. tur)")
                 return kaynak, out
@@ -478,7 +578,11 @@ def main():
     ap.add_argument("--gun")
     ap.add_argument("--kuru", action="store_true")
     ap.add_argument("--sahte")
+    ap.add_argument("--editor-sina", metavar="KİMLİKLER", help="virgülle ayrılmış yazı kimlikleri: yalnız editör denetimi; hiçbir şey yayımlanmaz")
     a = ap.parse_args()
+    if a.editor_sina:
+        print(f"Editör sınaması — model: {MODEL}")
+        return editor_sina([x for x in a.editor_sina.split(",") if x])
     ayar = json.loads((DIZIN / "ayar.json").read_text(encoding="utf-8"))
     kip = os.environ.get("ANALIZ_KIP", "").strip() or ayar["kip"]       # bulut sınamasında iş akışı 'deneme'ye zorlar
     simdi = dt.datetime.now(TR)

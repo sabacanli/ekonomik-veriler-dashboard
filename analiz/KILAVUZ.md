@@ -37,7 +37,10 @@ Metindeki yer tutucular:
 Kurallar:
 
 - Veri noktalarının tarihini elle yazma; `{ad:tarih}` kullan. Elle yalnız olay tarihleri yazılabilir ("27 Kasım'da yayımlanan rapor").
+  Elle yazdığın her gün-ay tarihi sana verilen bağlamda (düzenlemeler, takvim, haberler, seri geçmişi) geçmelidir; denetleyici
+  bağlamda bulamadığı tarihi reddeder. Hatırladığın ama bağlamda görmediğin bir günü yazma.
 - "Arttı", "azaldı", "yükseldi", "geriledi" sözcüklerini bir rakama bağlı kullanıyorsan `{ad:yon}` ile yaz.
+  "{a} milyar dolardan {b} milyar dolara geriledi" kalıbında yönü denetleyici iki rakamdan sınar; ters ise yazıyı reddeder.
 - Yer tutucudan sonra ek getirme (`{x}'e`, `{x}'lik` yazma). Cümleyi "{x} milyar dolar oldu", "yüzde {x}" gibi kur.
 - Yüzde, oran, fark, toplam gibi türetilmiş her rakam bir `hesap` olgusu olmalı.
 - Haberlerde ya da sayfa özetlerinde gördüğün bir rakamı metne taşıma; yalnız seri ve EK VERİ yollarını kullan.
@@ -49,6 +52,8 @@ Kurallar:
 Denetleyici rakamları denetler, yorumları denetleyemez. Bu yüzden:
 
 - Yalnız verinin gösterdiğini söyle. Veride olmayan bir olayı, nedeni ya da niyeti anlatma.
+- Bir rakamdan sonuç çıkarmadan önce aşağıdaki "Göstergeleri doğru oku" bölümüne bak: işaretin ve artışın ne anlama geldiğinden
+  emin değilsen sonucu yazma. Yazıyı senden sonra kuşkucu bir editör okuyacak; desteklenmeyen sonuç yazıyı durdurur.
 - Nedensellik kurma; kuracaksan ihtiyatlı dil kullan ("işaret ediyor", "ile birlikte", "olabilir").
 - Tahmin, öngörü, hedef fiyat, "alınır / satılır" türü ifade yok. Yatırım tavsiyesi verme.
 - Siyasi yorum yok. Kurum ve kişileri eleştirme ya da övme; ne yaptıklarını yaz.

@@ -18,6 +18,9 @@
 # Maliyet: her koşunun belirteç sayısı ve yaklaşık tutarı analiz/kullanim.json'a yazılır; tek koşunun harcama tavanı 3 USD (uret.py).
 # Bulut sınaması: ayar.json → "sinama": {"tarih": "<bugün>", "tur": "haftanin-analizi"} yazıp göndermek, analiz günü olmayan
 # bir günde gerçek modelle bir DENEME yazısı ürettirir (liste almaz). Tarih geçince kendiliğinden etkisizdir.
+# "sinama": {"tarih": "<bugün>", "editor": ["<yazı kimliği>", …]} ise yalnız editör denetimi o yazılar üzerinde çalışır
+# (yayın ve e-posta yok); sonuç analiz/durum.json → editor_sinama. Kılavuz / editör yönergesi değişince ucuz sınama.
+# Editör sınaması yalnız ayar.json GÖNDERİLDİĞİNDE (push) çalışır; bülten koşusunun tetiklediği koşularda yinelenmez (ücretli).
 name: Analiz yazısı (Pazartesi / Cuma)
 
 on:
@@ -68,9 +71,10 @@ jobs:
         id: gun
         env:
           ELLE_TUR: ${{ github.event.inputs.tur }}
+          OLAY: ${{ github.event_name }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
-          import datetime as dt, json, os, sys
+          import datetime as dt, json, os, re, sys
           ayar = json.load(open("analiz/ayar.json", encoding="utf-8"))
           bugun = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).date()
           elle = os.environ.get("ELLE_TUR", "").strip()
@@ -80,6 +84,8 @@ jobs:
               calis, arg, kip, not_ = "true", f"--tur {elle}", "", f"Elle çalıştırma: {elle}"
           elif gunun_turu:
               calis, arg, kip, not_ = "true", "", "", f"Bugün analiz günü: {gunun_turu}"
+          elif os.environ.get("OLAY") == "push" and sinama.get("tarih") == bugun.isoformat() and sinama.get("editor") and all(re.fullmatch(r"[0-9a-z-]{8,90}", str(x)) for x in sinama["editor"]):
+              calis, arg, kip, not_ = "true", "--editor-sina " + ",".join(sinama["editor"]), "deneme", "Editör sınaması (yalnız denetim; yayın yok)"
           elif sinama.get("tarih") == bugun.isoformat() and sinama.get("tur") in ayar["turler"]:
               calis, arg, kip, not_ = "true", f"--tur {sinama['tur']}", "deneme", f"Bulut sınaması: {sinama['tur']} (deneme kipinde)"
           else:

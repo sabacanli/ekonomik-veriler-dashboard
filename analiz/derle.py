@@ -297,6 +297,31 @@ YER = re.compile(r"\{([a-z][a-z0-9_]*)(?::(\+|mutlak|tarih|ay|yon2|yon))?\}")
 YON = {"yon": ("arttı", "azaldı"), "yon2": ("yükseldi", "geriledi")}
 
 
+# Yön denetimi: "{a} milyar dolardan {b} milyar dolara geriledi" kalıbında yön sözcüğü ELLE yazılmıştır; rakamlar doğru olsa da
+# yön ters olabilir. Okurun gördüğü iki rakam karşılaştırılır; yön tutmuyorsa yazı reddedilir. (Anlamı işarete göre değişen
+# "genişledi / daraldı" gibi sözcükler bilerek dışarıda; onlara editör denetimi bakar.)
+_YT = r"\{([a-z][a-z0-9_]*)(?::(\+|mutlak))?\}"
+_CIKIS_EKI = r"(?:'[dt][ae]n\b|(?:\s+[^\s{}]+){0,3}?\s+(?!neden\b|yeniden\b|önceden\b|sonradan\b|birden\b|aniden\b)[^\s{}]{2,}[dt][ae]n\b)"
+_YUKARI = r"yüksel\w*|art(?:tı|mış|arak|ınca|arken|ıp)\w*|çık(?:tı|mış|arak|arken|ıp)\w*|tırman\w*|büyü(?:dü|müş|yerek)\w*"
+_ASAGI = r"geril\w*|azal\w*|düş(?:tü|müş|erek|erken|üp)\w*|in(?:di|miş|erek|erken|ip)\b|küçül\w*"
+YON_KALIBI = re.compile(_YT + _CIKIS_EKI + r"(?:\s+[^\s{}]+){0,3}?\s+" + _YT + r"(?P<ara>[^{}.;!?]{0,60}?)\b(?:(?P<yukari>" + _YUKARI + r")|(?P<asagi>" + _ASAGI + r"))",
+                        flags=re.I)
+
+
+def yon_denetimi(metin, olgu, yer):
+    for m in YON_KALIBI.finditer(metin):
+        a, b = olgu.get(m.group(1)), olgu.get(m.group(3))
+        if not a or not b:
+            continue                                                   # tanımsız olgu hatasını asıl işlem verir
+        gor = lambda x, bicim: abs(x["deger"]) if bicim == "mutlak" else x["deger"]
+        va, vb = gor(a, m.group(2)), gor(b, m.group(4))
+        yukari = bool(m.group("yukari"))
+        if (yukari and vb < va) or (not yukari and vb > va):
+            soz = m.group("yukari") or m.group("asagi")
+            raise Hata(f"{yer}: yön tutmuyor — metin {tr_sayi(va, a['ondalik'])} değerinden {tr_sayi(vb, b['ondalik'])} değerine “{soz}” diyor; "
+                       f"sözcüğü rakamlara göre düzelt ya da bir fark olgusuyla {{ad:yon2}} kullan")
+
+
 def metni_isle(metin, olgu, kullanilan, yer):
     """Yer tutucuları doldurur; kalan metinde serbest kalıplar dışında rakam varsa hata verir. HTML'e güvenli döner."""
     if not isinstance(metin, str):
@@ -312,6 +337,7 @@ def metni_isle(metin, olgu, kullanilan, yer):
     for y in YASAK:
         if y.lower() in metin.lower():
             raise Hata(f"{yer}: yayımlanamayan ibare — {y}")
+    yon_denetimi(metin, olgu, yer)
 
     def koy(m):
         ad, bicim = m.group(1), m.group(2)
