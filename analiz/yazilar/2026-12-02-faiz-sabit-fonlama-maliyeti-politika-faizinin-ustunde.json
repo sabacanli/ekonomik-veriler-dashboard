@@ -1,0 +1,219 @@
+{
+ "id": "2026-12-02-faiz-sabit-fonlama-maliyeti-politika-faizinin-ustunde",
+ "tur": "haftanin-analizi",
+ "tarih": "2026-12-02",
+ "baslik": "Faiz sabit, fonlama maliyeti politika faizinin üstüne çıktı",
+ "spot": "Politika faizi yüzde {pol_son} düzeyinde dururken TCMB'nin ortalama fonlama maliyeti yüzde {aofm_son} oldu. Bir hafta vadeli repo ihalelerine verilen aranın ardından açılan bu fark, faiz kararı alınmadan bir sıkılaşma anlamına geliyor.",
+ "olgular": {
+  "pol_son": {
+   "seri": "politika",
+   "son": true,
+   "beklenen": 36,
+   "ondalik": 0
+  },
+  "aofm_once": {
+   "seri": "aofm",
+   "tarih": "2026-11-26",
+   "beklenen": 36,
+   "ondalik": 0
+  },
+  "aofm_ilk": {
+   "seri": "aofm",
+   "tarih": "2026-11-27",
+   "beklenen": 38.23,
+   "ondalik": 2
+  },
+  "aofm_son": {
+   "seri": "aofm",
+   "son": true,
+   "beklenen": 38.86,
+   "ondalik": 2
+  },
+  "fark": {
+   "hesap": "aofm_son - pol_son",
+   "beklenen": 2.86,
+   "ondalik": 2
+  },
+  "repo_once": {
+   "seri": "on_repo",
+   "tarih": "2026-11-20",
+   "beklenen": 35.7,
+   "ondalik": 2
+  },
+  "repo_25": {
+   "seri": "on_repo",
+   "tarih": "2026-11-25",
+   "beklenen": 37.28,
+   "ondalik": 2
+  },
+  "repo_son": {
+   "seri": "on_repo",
+   "son": true,
+   "beklenen": 38.99,
+   "ondalik": 2
+  },
+  "repo_d": {
+   "hesap": "repo_son - repo_once",
+   "beklenen": 3.29,
+   "ondalik": 2
+  },
+  "repo_fark": {
+   "hesap": "repo_son - pol_son",
+   "beklenen": 2.99,
+   "ondalik": 2
+  },
+  "nf_19": {
+   "seri": "net_fonlama",
+   "tarih": "2026-11-19",
+   "beklenen": -574.7
+  },
+  "nf_20": {
+   "seri": "net_fonlama",
+   "tarih": "2026-11-20",
+   "beklenen": 184
+  },
+  "nf_son": {
+   "seri": "net_fonlama",
+   "son": true,
+   "beklenen": 287.4
+  },
+  "rsh_13": {
+   "seri": "rezerv_swap_haric",
+   "tarih": "2026-11-13",
+   "beklenen": 23.78
+  },
+  "rsh_son": {
+   "seri": "rezerv_swap_haric",
+   "son": true,
+   "beklenen": -7.28
+  },
+  "tr2y_20": {
+   "seri": "tr2y",
+   "tarih": "2026-11-20",
+   "beklenen": 36.37,
+   "ondalik": 2
+  },
+  "tr2y_30": {
+   "seri": "tr2y",
+   "tarih": "2026-11-30",
+   "beklenen": 38.56,
+   "ondalik": 2
+  },
+  "mev_son": {
+   "seri": "mevduat_faizi",
+   "son": true,
+   "beklenen": 41.62,
+   "ondalik": 2
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Ne oldu?"
+  },
+  {
+   "tip": "p",
+   "metin": "TCMB bankalara normalde bir hafta vadeli repo ihalesiyle, politika faizinden borç verir. Son faiz kararı 22 Ekim'de alındı; politika faizi o günden beri yüzde {pol_son}. TCMB 26 Kasım'da bu ihalelere geçici olarak ara verdi."
+  },
+  {
+   "tip": "p",
+   "metin": "**Ağırlıklı ortalama fonlama maliyeti (AOFM)**, TCMB'nin bankalara verdiği paranın ortalama faizidir. {aofm_once:tarih} günü yüzde {aofm_once} olan AOFM, {aofm_ilk:tarih} günü yüzde {aofm_ilk} oldu. {aofm_son:tarih} itibarıyla yüzde {aofm_son}: politika faizinin {fark} puan üstünde."
+  },
+  {
+   "tip": "p",
+   "metin": "Bankaların kendi aralarında borçlaştığı gecelik piyasada da tablo benzer. BIST gecelik repo faizi {repo_once:tarih} günü yüzde {repo_once} idi; {repo_son:tarih} itibarıyla yüzde {repo_son}. Faiz bu sürede {repo_d:mutlak} puan {repo_d:yon2} ve politika faizinin {repo_fark} puan üstüne çıktı. Bu hareket ihalelere ara verilmeden önce başlamıştı: {repo_25:tarih} günü faiz yüzde {repo_25} olmuştu."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Politika faizi sabit, fonlama maliyeti ve gecelik faiz üstünde",
+   "aciklama": "% · günlük",
+   "cizim": "cizgi",
+   "bas": "2026-09-01",
+   "seriler": [
+    {
+     "seri": "politika",
+     "ad": "Politika faizi"
+    },
+    {
+     "seri": "aofm",
+     "ad": "AOFM"
+    },
+    {
+     "seri": "on_repo",
+     "ad": "BIST gecelik repo"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "aofm_ilk",
+     "ad": "AOFM politika faizini aştı"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Neden önemli?"
+  },
+  {
+   "tip": "p",
+   "metin": "AOFM politika faizine eşitken TCMB fonlamanın tamamını bir hafta vadeli repodan yapıyordu. Bu kanal kapanınca bankalar ihtiyaç duydukları TL'yi daha pahalı kanaldan, gecelik borç verme olanağından, yani faiz koridorunun üst bandından alıyor. Faiz kararı alınmadan TCMB'den borçlanmak pahalılaştı. Buna **fiili sıkılaşma** denir."
+  },
+  {
+   "tip": "p",
+   "metin": "Bankaların TCMB'ye ihtiyacı da kısa sürede değişti. **TCMB net fonlaması** eksi olduğunda sistemde fazla TL vardır ve TCMB bu fazlayı çeker; artı olduğunda bankalar TCMB'den borçlanır. Gösterge {nf_19:tarih} günü {nf_19} milyar TL idi; {nf_20:tarih} günü {nf_20:+} milyar TL ile artıya geçti. {nf_son:tarih} itibarıyla {nf_son:+} milyar TL. Bu dönüş, piyasadaki TL'nin azaldığını gösteriyor ve 26 Kasım kararından önce gerçekleşti."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Net fonlama eksiden artıya geçti",
+   "aciklama": "Milyar TL · günlük · eksi: TCMB fazla TL'yi çekiyor, artı: bankalar TCMB'den borçlanıyor",
+   "cizim": "sutun",
+   "bas": "2026-10-01",
+   "seriler": [
+    {
+     "seri": "net_fonlama",
+     "ad": "TCMB net fonlaması"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "nf_20",
+     "ad": "Artıya geçiş"
+    }
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "Aynı günlerde swap hariç net rezerv (kamu döviz mevduatı düşülmüş tanım) {rsh_13:tarih} tarihinde {rsh_13} milyar dolar iken {rsh_son:tarih} itibarıyla {rsh_son} milyar dolar oldu. TCMB döviz sattığında piyasadan TL çekilir; ancak rezervi kur, altın fiyatı ve swaplar da değiştirdiği için iki hareketi kesin olarak birbirine bağlamak mümkün değil. Daha uzun vadeli faizler de yukarıda: iki yıllık tahvil faizi {tr2y_20:tarih} kapanışında yüzde {tr2y_20} idi, {tr2y_30:tarih} kapanışında yüzde {tr2y_30} oldu."
+  },
+  {
+   "tip": "h",
+   "metin": "Bundan sonra neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "**Mevduat ve kredi faizleri.** Haftalık faiz verisi yeni açılan hesapları kapsar ve yaklaşık bir hafta gecikmeli yayımlanır. Son gözlem {mev_son:tarih} haftasına ait: yüzde {mev_son}. Yani fonlama maliyetindeki değişimi henüz kapsamıyor; önümüzdeki haftalarda bu faizlerin AOFM'ye uyum sağlayıp sağlamadığı izlenebilir."
+  },
+  {
+   "tip": "p",
+   "metin": "**AOFM ile politika faizi arasındaki fark.** 10 Aralık'taki PPK toplantısında hem faiz kararı hem de bir hafta vadeli repo ihalelerine ilişkin bir açıklama yapılıp yapılmadığı, bu farkın nasıl okunacağını etkileyecek. **Net fonlamanın işareti** de izlenmeli: artıda kaldıkça bankaların TCMB kaynağına ihtiyacı sürüyor demektir."
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "TCMB Açık Piyasa İşlemleri duyuruları",
+   "url": "https://www.tcmb.gov.tr/"
+  },
+  {
+   "ad": "Borsa İstanbul",
+   "url": "https://www.borsaistanbul.com/"
+  },
+  {
+   "ad": "Ekordion Para Politikası (güncel grafikler)",
+   "url": "https://ekordion.com.tr/para-politikasi.html"
+  }
+ ]
+}
