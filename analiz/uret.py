@@ -8,9 +8,10 @@ Akış:
   2. Model konuyu seçer ve ayrıntısını görmek istediği serileri söyler (plan).
   3. Model yazıyı JSON olarak yazar (kılavuz: analiz/KILAVUZ.md; örnek: analiz/ornek.json).
   4. analiz/derle.py yazıyı denetler: metinde elle rakam yok, her olgu veriyle tutuyor. Hata varsa hata iletisi modele
-     verilir ve yazı düzeltilir (en çok 2 kez).
-  5. Editör denetimi: ayrı bir çağrı, bitmiş yazıyı veri özetiyle karşılaştırıp dayanaksız yorum, tavsiye ya da taraflı
-     ifade arar. Sorun bulursa bir düzeltme turu daha; yine uygun değilse yazı YAYIMLANMAZ.
+     verilir ve yazı düzeltilir (toplam en çok 4 yazım denemesi).
+  5. Editör denetimi: ayrı bir çağrı, bitmiş yazıyı veriyle karşılaştırıp yanlış okunan gösterge, zamanlama hatası, dayanaksız
+     yorum, tavsiye ya da taraflı ifade arar (analiz/OKUMA.md). Sorun bulursa yazı düzelttirilir; üçüncü okumada da uygun
+     değilse yazı YAYIMLANMAZ.
   6. Geçen yazı analiz/yazilar/<id>.json (kaynak) ve site/data/analiz/<id>.json (yayım) olarak yazılır.
   Yayımlanamayan her durumda analiz/durum.json'a neden yazılır; sabah kontrolcüsü okur.
 
@@ -46,6 +47,7 @@ FIYAT = {"claude-opus-5-5": (4, 20), "claude-opus-5": (5, 25), "claude-sonnet-5-
 DIS_ALAN = ("tcmb.gov.tr", "bddk.org.tr", "tuik.gov.tr", "data.tuik.gov.tr", "hmb.gov.tr", "spk.gov.tr", "imf.org", "bis.org")
 # Çıktı sınırları: Opus 5.5'te düşünme kapatılamaz ve düşünme belirteçleri de bu sınıra sayılır; dar sınır yazıyı yarıda keser.
 YAZI_AZAMI, KISA_AZAMI = 40000, 16000
+EDITOR_TUR = 3           # editör en çok üç kez okur; üçüncüde de uygun bulmazsa yazı o gün çıkmaz
 USD_SINIR = float(os.environ.get("ANALIZ_USD_SINIR", "").strip() or 3.0)      # tek koşunun harcama tavanı (aşılırsa o gün yazı çıkmaz)
 EK_VERI = {          # katalogda olmayan ama yol olgusuyla okunabilen değerler: dosya → gösterilecek yollar
     "carry.json": ["son", "resmi.-1"],
@@ -529,15 +531,17 @@ def uret(bugun, tur, model, taslak=None, sahte=None):
         if hata is None:
             if taslak is not None and deneme == 1:
                 print("  taslak güncel veriyle tutuyor")
-            editor_turu += 1                                  # editör denetimi (en çok iki tur)
+            editor_turu += 1                                  # editör denetimi (en çok EDITOR_TUR tur)
             e = editor_denetle(model, baglam, kaynak, out)
             if e["uygun"] or not e["sorunlar"]:
                 print(f"  editör denetimi: uygun ({editor_turu}. tur)")
                 return kaynak, out
             print("  editör denetimi: " + " | ".join(x[:140] for x in e["sorunlar"][:4]))
-            if editor_turu >= 2:
+            if editor_turu >= EDITOR_TUR:
                 raise Durdur("editör denetiminden geçemedi: " + " | ".join(x[:160] for x in e["sorunlar"][:3]))
-            hata = "Editör denetimi şu sorunları buldu:\n- " + "\n- ".join(e["sorunlar"])
+            hata = ("Editör denetimi şu sorunları buldu:\n- " + "\n- ".join(e["sorunlar"]) +
+                    "\n\nHer itirazı gider. Düzeltemeyeceğin cümleyi ya da bölümü ÇIKAR. Düzeltirken yeni yorum, yeni olay ya da gereksiz yeni "
+                    "rakam ekleme: eklediğin her şey yeniden denetlenecek. İtiraz edilmeyen yerlere dokunma.")
             if onceki_yanit is None:                          # reddedilen metin taslağın kendisiyse onu "önceki deneme" olarak göster
                 t = {k: kaynak[k] for k in ("baslik", "spot", "olgular", "bloklar", "kaynaklar") if k in kaynak}
                 t["kisa_ad"] = kaynak["id"][11:]

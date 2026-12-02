@@ -3,7 +3,7 @@
  "tur": "hafta-sonu",
  "tarih": "2026-12-04",
  "baslik": "Carry göstergesinin yarısı yabancı değil",
- "spot": "Piyasada “yabancının carry pozisyonu” diye izlenen rakam yazın {zirve0} milyar dolara yaklaşmıştı. TCMB'nin Kasım sonunda açıkladığı tablo ise bu göstergenin yalnızca yarısının yabancılarla yapılan işlemlerden geldiğini gösteriyor. Geri kalanı kim, gösterge neden yanıltıyor?",
+ "spot": "Piyasada carry trade göstergesi olarak izlenen rakam, TCMB'nin ters swapları da eklendiğinde yazın {zirve0} milyar dolara yaklaşmıştı. TCMB'nin Kasım sonunda açıkladığı tablo ise {r_toplam:tarih} itibarıyla bankaların türev pozisyonunun yalnızca yarısının yabancılarla yapılan işlemlerden geldiğini gösteriyor. Geri kalanı kim, gösterge neden yanıltıyor?",
  "olgular": {
   "gost_zirve": {
    "seri": "carry_gosterge",
@@ -41,12 +41,6 @@
    "yol": "resmi.-1.yurt_disi",
    "tarih_yolu": "resmi.-1.tarih",
    "beklenen": 26.1
-  },
-  "r_yd_tl": {
-   "dosya": "carry.json",
-   "yol": "resmi.-1.yurt_disi_tl",
-   "tarih_yolu": "resmi.-1.tarih",
-   "beklenen": 28.5
   },
   "r_pay": {
    "hesap": "r_yd / r_toplam * 100",
@@ -192,12 +186,6 @@
    "son": true,
    "beklenen": 46.0
   },
-  "manset_onceki": {
-   "seri": "carry_gosterge",
-   "son": true,
-   "onceki": 1,
-   "beklenen": 52.94
-  },
   "manset_d": {
    "hesap": "manset - manset_onceki",
    "beklenen": -6.94
@@ -206,6 +194,42 @@
    "seri": "carry_tcmb_haric",
    "son": true,
    "beklenen": 50.07
+  },
+  "t_swap_yd_tl": {
+   "dosya": "carry.json",
+   "yol": "resmi.-1.swap_yurt_disi_tl",
+   "tarih_yolu": "resmi.-1.tarih",
+   "beklenen": 29.7
+  },
+  "yd_diger": {
+   "hesap": "r_yd - t_swap_yd",
+   "beklenen": -1.4
+  },
+  "g13": {
+   "seri": "carry_gosterge",
+   "tarih": "2026-11-13",
+   "beklenen": 52.94
+  },
+  "h13": {
+   "seri": "carry_tcmb_haric",
+   "tarih": "2026-11-13",
+   "beklenen": 56.82
+  },
+  "tcmb13": {
+   "hesap": "g13 - h13",
+   "beklenen": -3.88
+  },
+  "tcmb_tlf": {
+   "dosya": "carry.json",
+   "yol": "son.tcmb_tlf",
+   "tarih_yolu": "son.tcmb_tarih",
+   "beklenen": 5.46
+  },
+  "manset_onceki": {
+   "seri": "carry_gosterge",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 52.94
   }
  },
  "bloklar": [
@@ -227,7 +251,7 @@
   },
   {
    "tip": "p",
-   "metin": "Rakama çoğu zaman TCMB'nin bankalarla yaptığı ters swaplar da eklenir. Bu yöntemle bulunan gösterge {zirve:tarih} haftasında {zirve} milyar dolara kadar çıkmış ve piyasada yabancının carry pozisyonunda rekor diye okunmuştu."
+   "metin": "Rakama çoğu zaman TCMB'nin bankalarla yaptığı ters swaplar da eklenir. {gost_zirve:tarih} haftasında gösterge {gost_zirve} milyar dolar, TCMB'nin ters swapları {ters_zirve} milyar dolardı; ikisinin toplamı {zirve} milyar dolar ediyordu."
   },
   {
    "tip": "h",
@@ -295,7 +319,7 @@
   },
   {
    "tip": "p",
-   "metin": "Dağılımın içi de önemli. Yabancılarla yapılan işlemlerin neredeyse tamamı para takası, yani swap: {t_swap_yd} milyar dolar. Yerli tarafta ise ağırlık vadeli döviz işlemlerinde: {t_fwd_yi} milyar dolar. Yurt içi yerleşikler sütununda TCMB'nin bankalarla yaptığı işlemler de yer alıyor."
+   "metin": "Dağılımın içi de önemli. Yabancı tarafta belirleyici kalem para takası, yani swap: {t_swap_yd} milyar dolar; yabancılarla yapılan diğer işlemlerin neti {yd_diger} milyar dolar. Yerli tarafta ise ağırlık vadeli döviz işlemlerinde: {t_fwd_yi} milyar dolar."
   },
   {
    "tip": "h",
@@ -303,19 +327,19 @@
   },
   {
    "tip": "p",
-   "metin": "Çünkü gösterge bankanın karşısındaki herkesi sayıyor. Üç grup öne çıkıyor."
+   "metin": "Çünkü gösterge bankanın karşısındaki herkesi sayıyor. Tabloda yurt içi yerleşiklerin {r_yi} milyar dolarlık payı başlıca üç kalemden geliyor."
   },
   {
    "tip": "p",
-   "metin": "**Yerli şirketler.** İleride döviz geliri bekleyen bir şirket kurunu bugünden sabitlemek için bankaya vadeli döviz satar; bu da bankanın pozisyonuna girer. TCMB verisine göre finans dışı şirketlerin kısa vadeli türev pozisyonu {firma:ay} sonunda {firma} milyar dolar TL lehineydi."
+   "metin": "**Vadeli döviz işlemleri ({t_fwd_yi} milyar dolar).** İleride döviz geliri bekleyen bir şirket, kurunu bugünden sabitlemek için bankaya vadeli döviz satar; bu da bankanın pozisyonuna girer. Tablo bu işlemleri kimin yaptığını ayırmıyor. Bir fikir vermesi için: TCMB verisine göre finans dışı şirketlerin kısa vadeli türev pozisyonu {firma:ay} sonunda {firma} milyar dolar TL lehineydi. Tablodaki rakam bundan büyük; kalanının kimlerden geldiğini açık veriden ayırmak mümkün değil."
   },
   {
    "tip": "p",
-   "metin": "**TCMB'nin kendi işlemleri.** TCMB bankalarla swap ya da TL uzlaşmalı vadeli döviz işlemi yaptığında bunlar da rakamın içine girer. {tcmb_net:tarih} itibarıyla göstergenin içinde TCMB işlemlerinden gelen kısım {tcmb_net:+} milyar dolar."
+   "metin": "**Vadeli işlem sözleşmeleri ve valörlü işlemler.** Vadeli işlem sözleşmeleri ({t_fut_yi} milyar dolar) ile bugün yapılıp takası birkaç gün sonra gerçekleşecek döviz alımları ({t_val_yi} milyar dolar) da yerli tarafın pozisyonunda sayılıyor."
   },
   {
    "tip": "p",
-   "metin": "**Takası bekleyen işlemler.** Bankaların bugün yapıp takası birkaç gün sonra gerçekleşecek (valörlü) döviz alımları da pozisyonda sayılır: TCMB tablosunda {t_val_t} milyar dolar."
+   "metin": "**TCMB'nin kendi işlemleri.** Tablonun notuna göre yurt içi yerleşikler sütununda TCMB ile yapılan işlemler de var. TCMB'nin bankalarla yaptığı swaplar ve TL uzlaşmalı vadeli döviz işlemleri göstergeyi iki yöne de oynatır. {g13:tarih} haftasında gösterge {g13} milyar dolar, TCMB işlemleri ayıklanmış hâli {h13} milyar dolardı: TCMB'nin işlemleri o hafta rakamı {tcmb13:mutlak} milyar dolar küçültüyordu."
   },
   {
    "tip": "grafik",
@@ -350,12 +374,12 @@
   },
   {
    "tip": "p",
-   "metin": "TCMB bu dağılımı yılda iki kez, raporuyla birlikte yayımlıyor. Aradaki dönemde yabancının payını kesin olarak bilmek mümkün değil, ama yaklaşmak mümkün. Yabancı işlemlerinin neredeyse tamamı swap olduğuna göre, bankaların swaplarından TCMB ile yapılanları çıkarmak iyi bir yaklaşım veriyor. Bu ölçü {swap_kanali:ay} sonunda {swap_kanali} milyar dolar. TCMB'nin açıkladığı yabancı pozisyonunun (yalnız TL karşılığı işlemler: {r_yd_tl} milyar dolar) biraz üstünde kalıyor, çünkü swap yapan yerli taraflar da var."
+   "metin": "TCMB bu dağılımı raporuyla birlikte yayımlıyor; aradaki dönemde yabancının payını kesin olarak bilmek mümkün değil, ama yaklaşmak mümkün. Yabancı tarafta belirleyici kalem swap olduğuna göre, bankaların swaplarından TCMB ile yapılanları çıkarmak bir yaklaşım veriyor. Bu ölçü {swap_kanali:ay} sonunda {swap_kanali} milyar dolar. TCMB tablosunda yabancılarla yapılan TL karşılığı swaplar ise {t_swap_yd_tl:tarih} itibarıyla {t_swap_yd_tl} milyar dolar. İki rakam aynı tarihe ait değil; ayrıca ölçünün içinde TCMB dışındaki yerli taraflarla yapılan swaplar da var. Birebir örtüşmeleri beklenmez, ama aynı büyüklüğü gösteriyorlar."
   },
   {
    "tip": "grafik",
    "baslik": "Swap kanalı: yabancıya en yakın açık ölçü",
-   "aciklama": "Milyar ABD doları · ay sonu · işaret: TCMB'nin açıkladığı yabancı pozisyonu, TL karşılığı işlemler ({r_yd_tl:tarih})",
+   "aciklama": "Milyar ABD doları · ay sonu · işaret: TCMB tablosunda yabancılarla yapılan TL karşılığı swaplar ({t_swap_yd_tl:tarih})",
    "cizim": "cizgi",
    "bas": "2024-12-01",
    "seriler": [
@@ -366,14 +390,10 @@
    ],
    "isaretler": [
     {
-     "olgu": "r_yd_tl",
-     "ad": "TCMB: yabancı, TL karşılığı"
+     "olgu": "t_swap_yd_tl",
+     "ad": "TCMB: yabancıyla TL swapı"
     }
    ]
-  },
-  {
-   "tip": "p",
-   "metin": "Bu ayrıştırmayı kamuya açık verilerle yapan Ahmet Baran Çekim'in Ekim başında yayımladığı tahmin de, TCMB'nin {r_yd:tarih} için açıkladığı rakamla ({r_yd} milyar dolar) uyumluydu."
   },
   {
    "tip": "h",
@@ -381,11 +401,11 @@
   },
   {
    "tip": "p",
-   "metin": "Carry yalnızca türev işlemle yapılmaz; yabancı TL faizini tahvil alarak da taşır. {dibs:tarih} itibarıyla yurt dışı yerleşiklerin elinde {dibs} milyar dolarlık devlet tahvili, {ost} milyar dolarlık özel sektör tahvili ve ters repo yoluyla tutulan {ters} milyar dolarlık tahvil var. Swap kanalıyla birlikte kabaca {toplam} milyar dolar ediyor."
+   "metin": "Carry yalnızca türev işlemle yapılmaz; yabancı TL faizini tahvil alarak da taşır. {dibs:tarih} itibarıyla yurt dışı yerleşiklerin elinde {dibs} milyar dolarlık devlet tahvili, {ost} milyar dolarlık özel sektör tahvili ve ters repo yoluyla tutulan {ters} milyar dolarlık tahvil var. {swap_kanali:ay} sonundaki swap kanalıyla birlikte kabaca {toplam} milyar dolar ediyor."
   },
   {
    "tip": "p",
-   "metin": "Bu toplam kesin bir rakam değil, büyüklük hakkında bir fikir. Aynı yabancı hem swap yapıp hem tahvil almış olabilir; yatırım fonları gibi burada görünmeyen kanallar da var."
+   "metin": "Bu toplam kesin bir rakam değil, büyüklük hakkında bir fikir. Kalemler aynı tarihe ait değil; aynı yabancı hem swap yapıp hem tahvil almış olabilir; yatırım fonları gibi burada görünmeyen kanallar da var."
   },
   {
    "tip": "grafik",
@@ -406,19 +426,19 @@
   },
   {
    "tip": "p",
-   "metin": "Gösterge {manset:tarih} haftasında {manset} milyar dolar oldu; bir haftada {manset_d:mutlak} milyar dolar {manset_d:yon}. Kasım'ın son haftasında TCMB yeniden bankalarla alım yönlü swap yapmaya ve TL uzlaşmalı vadeli döviz satmaya başladı; alım yönlü swap stoku {tcmb_al:tarih} itibarıyla {tcmb_al} milyar dolar."
+   "metin": "Gösterge {manset:tarih} haftasında {manset} milyar dolar oldu; bir haftada {manset_d:mutlak} milyar dolar {manset_d:yon}. Bu tarihten sonra TCMB bankalarla alım yönlü swap yapmaya ve TL uzlaşmalı vadeli döviz satmaya başladı: {tcmb_al:tarih} itibarıyla alım yönlü swap stoku {tcmb_al} milyar dolar, vadeli döviz satım pozisyonu {tcmb_tlf} milyar dolar. Aynı tarihte TCMB işlemlerinin neti {tcmb_net:+} milyar dolar."
   },
   {
    "tip": "p",
-   "metin": "Bu swaplar göstergenin içine girdiği için, önümüzdeki haftalarda rakam yükselse bile bunu tek başına yabancı girişi diye okumak yanıltıcı olabilir. Bakılması gereken, TCMB işlemleri ayıklanmış rakam: {haric:tarih} haftasında {haric} milyar dolar."
+   "metin": "Bu işlemler tanımı gereği bankaların bilanço dışı pozisyonunda yer alır. Bu yüzden önümüzdeki haftalarda gösterge yükselirse bunu tek başına yabancı girişi diye okumak yanıltıcı olabilir. TCMB'nin etkisini ayırmak için ayıklanmış rakama bakılabilir: {haric:tarih} haftasında {haric} milyar dolar. Bu rakam da yabancının kendisi değildir; yerli karşı tarafları içerir."
   },
   {
    "tip": "kutu",
    "baslik": "Akılda kalsın",
    "maddeler": [
-    "Carry göstergesi bankanın karşısındaki herkesi sayar. TCMB'nin tablosuna göre yabancının payı yüzde {r_pay}.",
-    "Yabancı işlemlerinin neredeyse tamamı swap; yerli tarafta ağırlık vadeli döviz işlemlerinde.",
-    "TCMB'nin kendi işlemleri göstergeyi oynatır. Yabancıyı izlemek için ayıklanmış rakama ve swap kanalına bakmak gerekir."
+    "Carry göstergesi bankanın karşısındaki herkesi sayar. TCMB'nin tablosuna göre {r_toplam:tarih} itibarıyla yabancının payı yüzde {r_pay}.",
+    "Yabancı tarafta belirleyici kalem swap; yerli tarafta ağırlık vadeli döviz işlemlerinde.",
+    "TCMB'nin kendi işlemleri göstergeyi iki yöne de oynatır. Ayıklanmış rakam bu etkiyi temizler, swap kanalı yabancıya en yakın açık ölçüdür; ikisi de yabancının kendisi değildir."
    ]
   }
  ],
@@ -434,10 +454,6 @@
   {
    "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
    "url": "https://evds3.tcmb.gov.tr/"
-  },
-  {
-   "ad": "Ahmet Baran Çekim, “Carry Trade Tartışmasına Son!” (6 Ekim 2026)",
-   "url": "https://monetaryreflections.substack.com/p/carry-trade-tartsmasna-son"
   },
   {
    "ad": "Ekordion Carry Trade Monitörü (güncel grafikler)",
