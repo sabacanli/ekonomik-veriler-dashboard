@@ -11,7 +11,9 @@
 #
 # Kip (analiz/ayar.json): "deneme" = yazı sitede yalnız doğrudan bağlantıyla görünür, e-posta yalnız listenin ilk alıcısına
 # (site sahibine) hemen gider · "yayin" = yazı saatinde sitede görünür, e-posta aynı saatte tüm listeye gider; sahibine hemen
-# bir "[Önizleme]" kopyası gider. Saatinden önce durdurmak için: ayar.json → "durdur": ["<yazı kimliği>"].
+# bir "[Önizleme]" kopyası gider. Saatinden önce durdurmak için: ayar.json → "durdur": ["<yazı kimliği>"] — ANCAK bugünkü
+# RESEND_API_KEY yalnız gönderime yetkili olduğundan iptal isteği 401 döner: zamanlanan e-posta geri alınamaz.
+# Kullanıcı kararı (02.12.2026): "böyle kalsın" (durdurma düğmesi istenmiyor).
 # Özel gün (ayar.json → "ozel"): tek seferlik yayın günü/saati ve e-postanın başına konacak not (ör. "bu haftaya özel Çarşamba").
 # ayar.json değişince (kip açılınca) iş akışı kendiliğinden çalışır ve o günün yazısını yeni kipe göre gönderir.
 #

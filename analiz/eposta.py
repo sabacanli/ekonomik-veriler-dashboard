@@ -11,6 +11,9 @@
               Aynı yazı aynı kipte bir alıcıya ikinci kez gitmez (Idempotency-Key + analiz/durum.json kaydı).
   --iptal     ayar.json → "durdur" listesindeki yazıların ZAMANLANMIŞ e-postalarını Resend'de iptal eder, yazıyı siteden gizler
               (deneme + durduruldu). Saati geçmiş (gönderilmiş) e-posta geri alınamaz.
+              DİKKAT: GitHub'daki RESEND_API_KEY yalnız gönderime yetkili olduğu için iptal isteği 401 döner (02.12.2026 sınaması);
+              yani bu komut bugünkü anahtarla ÇALIŞMAZ ve zamanlanan e-posta geri alınamaz. Kullanıcı kararı (02.12.2026):
+              "böyle kalsın" — durdurma düğmesi istenmiyor. Tam yetkili anahtar konursa komut olduğu gibi çalışır.
   --iptal-sina  Resend'de zamanlama ve iptalin çalıştığını dener: ilk alıcıya 25 dakika sonrasına bir sınama e-postası
               zamanlar ve hemen iptal eder (iptal başarısızsa o e-posta sahibine ulaşır).
   --kuru DOSYA  göndermeden HTML önizlemeyi dosyaya yazar
