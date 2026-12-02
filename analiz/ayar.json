@@ -1,6 +1,6 @@
 {
   "aciklama": "Analiz yazılarının ayarları. kip: 'deneme' = yazı üretilir ve denetlenir, sitede yalnız doğrudan bağlantıyla görünür, e-posta yalnız listenin ilk alıcısına (site sahibine) hemen gider. 'yayin' = yazı belirtilen saatte sitede görünür ve e-posta aynı saate zamanlanıp tüm listeye gider; sahibine hemen bir önizleme kopyası gider. Saatler Türkiye saatidir; gun: 1 = Pazartesi … 5 = Cuma. Bu dosya değişince iş akışı kendiliğinden çalışır. baslangic: ilk yazı günü (sabah kontrolcüsü daha eski günleri aramaz). ozel: tek seferlik yayın günü — o tarihte belirtilen tür, belirtilen saatte yayımlanır; 'not' e-postanın başında gösterilir. durdur: buraya yazılan yazı kimliklerinin zamanlanmış e-postaları iptal edilir ve yazı siteden gizlenir (saati geçmiş e-posta geri alınamaz). sinama: yalnız yazılan tarihte geçerli ücretli/deneme düğmeleri (tur: deneme yazısı · editor: yalnız editör denetimi · resend: zamanlama ve iptal sınaması).",
-  "kip": "deneme",
+  "kip": "yayin",
   "baslangic": "2026-12-04",
   "turler": {
     "haftanin-analizi": {"gun": 1, "saat": "12:00"},
@@ -9,6 +9,5 @@
   "ozel": [
     {"tarih": "2026-12-02", "tur": "haftanin-analizi", "saat": "12:00", "not": "Ekordion'da yeni: analiz yazıları. Bundan sonra her Pazartesi 12:00'de “Haftanın Analizi”, her Cuma 16:00'da “Hafta Sonu Okuması” e-posta kutunuzda olacak. Bu haftaya özel olarak ilk yazıyı bugün gönderiyoruz."}
   ],
-  "durdur": [],
-  "sinama": {"tarih": "2026-12-02", "resend": true}
+  "durdur": []
 }
