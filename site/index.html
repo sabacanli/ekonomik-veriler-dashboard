@@ -22,6 +22,18 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
   <link rel="stylesheet" href="assets/style.css?v=34">
+  <style>
+    /* Ana sayfa: kartlar menüyle aynı bölümlerde ve aynı sırada (Gündem · Veriler · Araçlar) */
+    .ana-bolum { margin-top: 34px; }
+    .grup-baslik {            /* konu grubu başlığı: menüdeki grup adı + ince çizgi */
+      display: flex; align-items: center; gap: 12px; margin: 24px 0 10px;
+      font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    }
+    .grup-baslik::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    [data-bolum] > .grup-baslik:first-child { margin-top: 2px; }
+    .cards + .cards, #gundemBlok + [data-bolum] > .cards:first-child { margin-top: 14px; }
+    main .cards > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* tek kalan kart satırı doldurur */
+  </style>
 </head>
 <body>
   <button id="menuBtn">☰</button>
@@ -36,9 +48,11 @@
       <p style="margin-top:10px"><a href="abone.html" style="color:var(--amber);font-weight:600;text-decoration:none">📬 Bültenleri ve analiz yazılarını e-postayla alın →</a></p>
     </div>
 
+    <!-- Kartlar menüyle aynı düzende: bölüm = menüdeki başlık, grup = menüdeki konu grubu, sıra = menü sırası.
+         Sıra assets/app.js içindeki NAV'dan okunur (aşağıdaki betik); menü değişince ana sayfa kendiliğinden uyar. -->
+    <h2 class="section-title">Gündem</h2>
     <div id="gundemBlok" style="display:none">
-      <h2 class="section-title">Finans Gündemi</h2>
-      <div class="cards" style="grid-template-columns:1fr;margin-bottom:30px">
+      <div class="cards">
         <a class="card" href="gundem.html">
           <div class="t" id="gundemBaslik">📰 Günün Öne Çıkanları</div>
           <div class="d"><ol id="gundemListe"></ol></div>
@@ -46,11 +60,14 @@
         </a>
       </div>
     </div>
+    <div data-bolum="GÜNDEM"></div>
 
-    <h2 class="section-title">Güncel Görünüm</h2>
-    <div class="cards" id="cards"></div>
+    <h2 class="section-title ana-bolum">Veriler</h2>
+    <div data-bolum="VERİLER"></div>
 
-    <h2 class="section-title" style="margin-top:30px">Finansal Hesaplar</h2>
+    <h2 class="section-title ana-bolum">Araçlar</h2>
+    <div data-bolum="ARAÇLAR"></div>
+    <h3 class="grup-baslik">Finansal Hesaplar</h3>
     <div class="cards">
       <a class="card" href="hesap-kredi.html">
         <div class="t">🧮 Kredi Hesaplama</div>
@@ -102,22 +119,53 @@
       document.getElementById("gundemBlok").style.display = "";
     }).catch(() => {});
 
+    // Veri kartları (data/home.json): menü sırasına ve menüdeki gruplara göre yerleştirilir.
+    // Tek kaynak NAV'dır (assets/app.js): üst düzey sayfalar bölümün ızgarasına, grup içindekiler grup başlığının altına.
     (async () => {
+      const yer = ad => document.querySelector('[data-bolum="' + ad + '"]');
+      let D;
       try {
-        const D = await getJSON("data/home.json");
-        const el = document.getElementById("cards");
-        el.innerHTML = D.cards.map(c => {
-          const inner =
-            '<div class="t">' + c.icon + " " + c.title + "</div>" +
-            '<div class="d">' + c.html + "</div>";
-          if (c.link) {
-            return '<a class="card" href="' + c.link + '">' + inner + '<span class="go">→</span></a>';
-          }
-          return '<div class="card">' + inner + '<span class="pill">yakında</span></div>';
-        }).join("");
+        D = await getJSON("data/home.json");
       } catch (e) {
-        document.getElementById("cards").innerHTML =
-          '<div class="card"><div class="d">Veri yüklenemedi: ' + e.message + "</div></div>";
+        yer("VERİLER").innerHTML = '<div class="cards"><div class="card"><div class="d">Veri yüklenemedi: ' + e.message + "</div></div></div>";
+        return;
+      }
+      const kartHtml = c => {
+        const inner =
+          '<div class="t">' + c.icon + " " + c.title + "</div>" +
+          '<div class="d">' + c.html + "</div>";
+        if (c.link) {
+          return '<a class="card" href="' + c.link + '">' + inner + '<span class="go">→</span></a>';
+        }
+        return '<div class="card">' + inner + '<span class="pill">yakında</span></div>';
+      };
+      const izgara = k => k.length ? '<div class="cards">' + k.map(kartHtml).join("") + "</div>" : "";
+      const kalan = D.cards.slice();                       // henüz yerleştirilmemiş kartlar
+      const al = href => {                                   // o sayfanın kart(lar)ını listeden çeker
+        const out = [];
+        for (let i = 0; i < kalan.length;) { if (kalan[i].link === href) out.push(kalan.splice(i, 1)[0]); else i++; }
+        return out;
+      };
+      const bolumler = {};                                   // menü başlığı → HTML
+      let b = null, ust = [];
+      const ustBosalt = () => { if (b !== null && ust.length) bolumler[b] += izgara(ust); ust = []; };
+      NAV.forEach(n => {
+        if (n.head) { ustBosalt(); b = n.head; if (!(b in bolumler)) bolumler[b] = ""; return; }
+        if (b === null) return;                              // başlıktan önceki girdi (Ana Sayfa) kart değildir
+        if (n.group) {
+          ustBosalt();
+          const k = [];
+          n.items.forEach(i => k.push(...al(i.href)));
+          if (k.length) bolumler[b] += '<h3 class="grup-baslik">' + n.group + "</h3>" + izgara(k);
+        } else if (n.href) {
+          ust.push(...al(n.href));
+        }
+      });
+      ustBosalt();
+      let acikta = "";                                       // sayfada yeri olmayan bölüm ya da menüde bulunmayan kart kaybolmasın
+      Object.keys(bolumler).forEach(ad => { const el = yer(ad); if (el) el.innerHTML = bolumler[ad]; else acikta += bolumler[ad]; });
+      if (acikta || kalan.length) {
+        yer("VERİLER").insertAdjacentHTML("beforeend", acikta + (kalan.length ? '<h3 class="grup-baslik">Diğer</h3>' + izgara(kalan) : ""));
       }
     })();
   </script>
