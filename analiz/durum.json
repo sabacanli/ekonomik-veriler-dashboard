@@ -93,6 +93,23 @@
      "01a2357b-5e15-7cf2-ac63-1a11bb3684da"
     ]
    }
+  },
+  "2026-12-04-carry-gostergesinin-yarisi-yabanci-degil": {
+   "yayin": {
+    "zaman": "04.12.2026 07:55",
+    "adet": 4,
+    "hata": 0,
+    "zamanlandi": "2026-12-04T16:00:00+03:00",
+    "kimlikler": [
+     "01a23f68-a90f-7abd-b1b4-35816591bfe6",
+     "01a23f68-ac0f-73b9-923d-f21192b3af0e",
+     "01a23f68-aeff-7438-8e88-2281c99ebebf",
+     "01a23f68-b1ed-764e-9a10-a6a4d1f985a8"
+    ]
+   },
+   "onizleme": {
+    "zaman": "04.12.2026 07:55"
+   }
   }
  },
  "editor_sinama": [
