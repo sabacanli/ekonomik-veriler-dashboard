@@ -135,5 +135,5 @@ def ozet(bilgi):
     if bilgi["erisim"] is False:
         return f"alıcı {bilgi['toplam']} (yalnız sabit liste — ABONE LİSTESİNE ULAŞILAMADI)"
     s = bilgi["sayilar"]
-    return (f"alıcı {bilgi['toplam']} (sabit {bilgi['sabit']} + abone {bilgi['abone']}; onay bekleyen {s.get('bekliyor', 0)}, "
-            f"sırada {s.get('sirada', 0)}, sınır {s.get('sinir', '?')})")
+    return (f"alıcı {bilgi['toplam']} (sabit {bilgi['sabit']} + abone {bilgi['abone']}; defterde onaylı {s.get('onayli', 0)}, "
+            f"onay bekleyen {s.get('bekliyor', 0)}, sırada {s.get('sirada', 0)}, sınır {s.get('sinir', '?')})")

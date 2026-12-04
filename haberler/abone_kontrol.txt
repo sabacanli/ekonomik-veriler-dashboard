@@ -1,2 +1,3 @@
 Bu dosya değişip gönderilince 'Bülten listesi kontrolü' iş akışı çalışır (adres yazdırmaz; yalnız sayılar).
 04.12.2026 kurulum
+04.12.2026 21:51 ilk abone denemesi
