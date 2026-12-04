@@ -177,6 +177,21 @@ def durum_yaz(sorun, kuru):
         f.unlink()
 
 
+def tarama_kaydet(r):
+    """Tarama sonucunu koşu durum kaydına (site/data/kosu.json → cekim) işler: 'Düzenleme taraması — KURUM'.
+    Bir kurumun listesi okunamaz ya da eksik gelirse o kurumdan yeni duyuru görülemez; bu eskiden yalnız Actions
+    günlüğünde bir '~' satırıydı. Kayıt sayaçlıdır: sabah kontrolcüsü tek seferlik aksamayı uyarı, süreni sorun sayar."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("kosu_durumu", O.KOK.parent / "kontrol" / "kosu_durumu.py")
+        kd = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kd)
+        ad = lambda kurum: f"Düzenleme taraması — {kurum}"
+        kd.guncelle("cekim", [ad(k) for k in r.get("taranan", [])], {ad(k): n for k, n in r.get("kurum_hata", {}).items()})
+    except Exception as e:      # kayıt tutulamadı diye güncelleme durmaz
+        print(f"  ~ tarama durumu kaydedilemedi ({type(e).__name__}: {e})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--kuru", action="store_true", help="dosya yazma; ne yapılacağını göster")
@@ -193,6 +208,8 @@ def main():
         print(f"tarama: {len(r['yeni'])} yeni belge" + (f" · {len(r['hata'])} sorun" if r["hata"] else ""))
         for h in r["hata"]:
             print("  ~", h)
+        if not a.kuru:
+            tarama_kaydet(r)
     dizin = {k["id"]: k for k in O.dizin_oku()}
 
     # 2) karara bağlanmamışlar

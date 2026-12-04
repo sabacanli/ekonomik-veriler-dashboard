@@ -341,22 +341,39 @@ def isle(k, zorla=False):
 
 # ───────────────────────────── ana akış ─────────────────────────────
 def calistir(kurumlar=None, yillar=None, yalniz_dizin=False, zorla=False, sessiz=False):
-    """Dizini yenile, eksik belgeleri indir. Döner: {"yeni": [kimlik…], "hata": [metin…], "dizin": [kayıt…]}.
-    Günlük güncelleme (guncelle.py) de bunu çağırır."""
+    """Dizini yenile, eksik belgeleri indir. Döner: {"yeni": [kimlik…], "hata": [metin…], "dizin": [kayıt…],
+    "kurum_hata": {KURUM: neden}, "taranan": [KURUM…]}. Günlük güncelleme (guncelle.py) de bunu çağırır.
+
+    kurum_hata (05.12.2026): bir kurumun liste sayfası okunamadıysa YA DA sayfa yanıt verdiği hâlde beklenen kayıtlar
+    gelmediyse (sayfa düzeni değişmiş, desen tutmuyor) o kurumdan yeni duyuru görülemez ve çizelge sessizce yerinde
+    sayar. Listeler birikimlidir: taranan yıl(lar) için dizinde zaten bulunan kayıtların yarısından azı geldiyse sorun vardır."""
     kurumlar = kurumlar or ["tcmb", "bddk", "spk"]
     yillar = yillar or list(range(BAS_YIL, dt.date.today().year + 1))
     for d in (HAM, METIN):
         d.mkdir(parents=True, exist_ok=True)
     eski = {k["id"]: k for k in json.loads(DIZIN.read_text(encoding="utf-8"))} if DIZIN.exists() else {}
 
-    yeni_liste, hata = [], []
+    yeni_liste, hata, kurum_hata, taranan = [], [], {}, []
+    yil_kume = {str(y) for y in yillar}
     for ad, f in [("tcmb", tcmb_dizin), ("bddk", bddk_dizin), ("spk", spk_dizin)]:
         if ad not in kurumlar:
             continue
+        taranan.append(ad.upper())
         try:
-            yeni_liste += f(yillar)
+            bulunan = f(yillar)
         except Exception as e:      # noqa: BLE001 — bir kurumun sitesi yanıt vermezse diğerleri sürsün
+            kurum_hata[ad.upper()] = f"liste sayfası okunamadı: {type(e).__name__}: {str(e)[:80]}"
             hata.append(f"{ad.upper()} dizini okunamadı: {type(e).__name__}: {str(e)[:80]}")
+            continue
+        yeni_liste += bulunan
+        for tur in sorted({k["tur"] for k in eski.values() if k["kurum"] == ad.upper()}):
+            bilinen = sum(1 for k in eski.values() if k["kurum"] == ad.upper() and k["tur"] == tur and (k.get("tarih") or "")[:4] in yil_kume)
+            gelen = sum(1 for k in bulunan if k["tur"] == tur)
+            if bilinen >= 4 and gelen < bilinen / 2:
+                kurum_hata[ad.upper()] = (f"'{tur}' listesinden {gelen} kayıt geldi, dizinde {'/'.join(sorted(yil_kume))} için {bilinen} kayıt var"
+                                          " — sayfa düzeni değişmiş olabilir")
+                hata.append(f"{ad.upper()} listesi eksik geldi: {kurum_hata[ad.upper()]}")
+                break
     gor = dict(eski)
     ilk_kez = []
     for k in yeni_liste:
@@ -380,7 +397,7 @@ def calistir(kurumlar=None, yillar=None, yalniz_dizin=False, zorla=False, sessiz
         hata += [f"{k['id']}: {k.get('not')}" for k, s in zip(hedef, son) if s == "hata"]
     sirali = sorted(gor.values(), key=lambda k: (k.get("tarih") or "0000", k["id"]))
     DIZIN.write_text(json.dumps(sirali, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return {"yeni": ilk_kez, "hata": hata, "dizin": sirali}
+    return {"yeni": ilk_kez, "hata": hata, "dizin": sirali, "kurum_hata": kurum_hata, "taranan": taranan}
 
 
 def main():

@@ -9,6 +9,8 @@ Kaynaklar:
      yayın tarih ve saatleri. Uç nokta: /Kurumsal/GetYillikHaberBulteniListesi?yil=YYYY&kurum=TUIK
      (kurum parametresi olmadan 500 döner). Başarılı çekim takvim/ulusal_<yıl>.json önbelleğine yazılır;
      ağ/uç nokta hatasında önbellek kullanılır. SECIM listesindeki bültenler alınır, gerisi elenir.
+     Uç nokta yarım liste dönerse (önbellektekinin %80'inden az kayıt) önbellek EZİLMEZ, eldeki kullanılır
+     (05.12.2026: eskiden kısa liste önbelleğin üstüne yazılır, takvimdeki yayınlar sessizce eksilirdi).
   3) Hazine iç borç ihraç takvimi — "hazine ihale /borclanma programi/program.json" içindeki "ihale_takvimi"
      (program_parse.py, aylık strateji PDF'lerinden; Ekim/Kasım takvimleri geçici olup sonraki baskıda kesinleşir).
 
@@ -85,6 +87,7 @@ GRUP_BASLIK = {
     "hmb-icborc": "İç borç istatistikleri (ödemeler, ihaleler, stok)",
 }
 SECIM_DESEN = [(k, re.compile(d), b, o, g) for k, d, b, o, g in SECIM]
+ORAN_ALT = 0.8      # uç noktadan gelen liste önbellektekinin bu oranından kısaysa yarım yanıt sayılır
 KURUM_LINK = {"TÜİK": "https://data.tuik.gov.tr", "TCMB": "https://evds3.tcmb.gov.tr", "HMB": "https://www.hmb.gov.tr",
               "BDDK": "https://www.bddk.org.tr"}
 
@@ -103,11 +106,17 @@ def ulusal_takvim(yil):
             kucuk = [{k2: x.get(k2) for k2 in ("sorumluKisaAd", "adi", "gTarih", "donemi", "link")}
                      for x in kayit if x.get("sorumluKisaAd") in ("TÜİK", "TCMB", "HMB", "BDDK")]
             kucuk.sort(key=lambda x: (x.get("gTarih") or "", x.get("sorumluKisaAd") or "", x.get("adi") or ""))  # kararlı sıra: gereksiz diff olmasın
+            try:
+                eldeki = len(json.loads(cache.read_text(encoding="utf-8"))) if cache.exists() else 0
+            except Exception:
+                eldeki = 0
+            if len(kucuk) < ORAN_ALT * eldeki:      # yarım yanıt: önbelleği ezme, eldekiyle devam et
+                raise ValueError(f"uç nokta {len(kucuk)} kayıt döndü, önbellekte {eldeki} var — yarım liste sayıldı, önbellek korundu")
             cache.write_text(json.dumps(kucuk, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             print(f"  ulusal takvim {yil}: {len(kayit)} kayıt (uç nokta) → önbellek {len(kucuk)}")
             return kucuk
     except Exception as e:
-        print(f"  ~ ulusal takvim {yil} çekilemedi ({type(e).__name__}: {str(e)[:60]})")
+        print(f"  ~ ulusal takvim {yil} çekilemedi ({type(e).__name__}: {str(e)[:130]})")
     if cache.exists():
         kayit = json.loads(cache.read_text(encoding="utf-8"))
         print(f"  ulusal takvim {yil}: {len(kayit)} kayıt (önbellek)")
