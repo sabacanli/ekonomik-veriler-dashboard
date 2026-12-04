@@ -1,7 +1,14 @@
 #!/bin/zsh
 # Toplu yerel veri güncelleme — bulut workflow'unun (veri-guncelle.yml) yerel eşi.
-# 13 veri script'ini çalıştırır, site paketlerini üretir, commit + push eder
-# (push, sitenin yeniden yayınını da tetikler). BDDK hariç (bddk_otomatik.sh).
+# Buluttaki "Verileri çek" adımındaki 18 betiğin AYNISINI çalıştırır (04.12.2026'da eşitlendi; o listeye betik
+# eklenince burası da güncellenmeli), site paketlerini üretir, commit + push eder (push, sitenin yeniden yayınını
+# da tetikler). BDDK hariç (bddk_otomatik.sh).
+#
+# Burada ÇALIŞMAYANLAR ve nedeni:
+#   - Düzenleme çizelgesi ve PPK metni: yalnız bulutta (Claude API anahtarı ister).
+#   - Ekonomik takvim ve gündem (haberler): bülten iş akışının (gundem.yml) işidir. Bu betikte dururlarken yerelde,
+#     Claude anahtarı olmadan çalışan haber_topla.py o günün yapay zekâ seçkili gündem sayfasını kural tabanlı
+#     sürümle ezebiliyor ve ertesi sabahın "yeni açıklanan veriler" karşılaştırmasını bozabiliyordu; 04.12.2026'da çıkarıldı.
 #
 # Kullanım:  zsh veri_guncelle_yerel.sh
 # Detay log: ~/Library/Logs/ekordion-veri-detay.log
@@ -43,14 +50,13 @@ calistir "Hazine İhale — ödeme"    "hazine ihale /hazine_odeme.py"
 calistir "TCMB Doğrudan Alım"      "tcmb dogrudan alım/guncelle.py"
 calistir "Analitik Bilanço Aktif"  "tcmb dogrudan alım/analitik_fetch.py"
 calistir "Para Politikası"         "tcmb faiz/tcmb_faiz_fetch.py"
-calistir "Ekonomik Takvim"         "takvim/takvim_uret.py"
-calistir "Gündem (haberler)"       "haberler/haber_topla.py"
+calistir "Carry Trade"             "carry/carry_fetch.py"
 
 "$PY" site_export.py >> "$LOG" 2>&1 && echo "OK: site_export" || echo "FAIL: site_export"
 
 git add "tcmb haftalık stok/output" "net rezerv" "enflasyon" "kredi mevduat" \
         "yabanci para hareketi" "cari acik" "butce" "hazine nakit" \
-        "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" haberler takvim site 2>> "$LOG"
+        "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" carry site 2>> "$LOG"
 if git diff --cached --quiet; then
   echo "Yeni veri yok — commit atlandı."
 else
