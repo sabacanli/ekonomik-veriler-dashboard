@@ -5,6 +5,9 @@ name: Bülten listesi kontrolü
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["haberler/abone_kontrol.txt"]     # bu dosyaya dokunup göndermek denetimi tetikler (GitHub'da düğmeye basmadan)
 
 permissions:
   contents: read

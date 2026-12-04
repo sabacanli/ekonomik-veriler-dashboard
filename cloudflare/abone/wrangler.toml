@@ -2,12 +2,12 @@
 name = "ekordion-abone"
 main = "src/worker.js"
 compatibility_date = "2026-11-15"
-workers_dev = true
+workers_dev = false          # yalnız abone.ekordion.com.tr (hesap adını taşıyan workers.dev adresi kapalı)
 routes = [{ pattern = "abone.ekordion.com.tr", custom_domain = true }]
 
 [[kv_namespaces]]
 binding = "ABONE"
-id = "KURULUMDA_DOLDURULUR"
+id = "e0d04204d7cb4ed9b21a51904e759b9e"
 
 [triggers]
 crons = ["17 * * * *"]      # saatte bir: bekleyen onay e-postaları, sıradakiler, süresi dolan kayıtlar

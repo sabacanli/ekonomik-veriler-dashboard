@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-posta Aboneliği — Bültenler ve Analiz Yazıları | Ekordion</title>
+  <meta name="description" content="Ekordion'un Finans Gündemi bültenini, haftalık analiz yazılarını ve aylık Bankacılık Monitörü raporunu e-posta kutunuza alın. Ücretsiz; dilediğiniz zaman tek tıkla çıkabilirsiniz.">
+  <link rel="canonical" href="https://ekordion.com.tr/abone.html">
+  <meta property="og:title" content="E-posta Aboneliği | Ekordion">
+  <meta property="og:description" content="Finans Gündemi, analiz yazıları ve Bankacılık Monitörü e-posta kutunuzda.">
+  <meta property="og:url" content="https://ekordion.com.tr/abone.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=33">
+  <style>
+    .ab { max-width: 760px; }
+    .ab h1 { font-size: 30px; line-height: 1.25; margin: 0 0 10px; }
+    .ab .spot { font-size: 18px; line-height: 1.6; color: var(--text); margin: 0 0 22px; padding-left: 14px; border-left: 3px solid var(--amber); }
+    .ab-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+    .ab-form input[type=email] { flex: 1 1 280px; min-width: 0; padding: 12px 14px; font-size: 16px; font-family: inherit; color: var(--text);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+    .ab-form input[type=email]:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+    .ab-form button { padding: 12px 22px; font-size: 16px; font-weight: 700; font-family: inherit; color: #fff; background: var(--amber); border: 0; border-radius: 10px; cursor: pointer; }
+    .ab-form button:disabled { opacity: .55; cursor: default; }
+    .ab-gizli { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    #sonuc { min-height: 24px; margin: 0 0 14px; font-size: 15.5px; line-height: 1.55; }
+    #sonuc.iyi { color: var(--green); font-weight: 600; }
+    #sonuc.kotu { color: var(--red); font-weight: 600; }
+    .ab ul.gelen { margin: 6px 0 4px; padding-left: 20px; line-height: 1.75; font-size: 15.5px; }
+    .ab ul.gelen b { color: var(--text); }
+    .ab .not { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 8px; }
+    @media (max-width: 640px) { .ab h1 { font-size: 24px; } .ab .spot { font-size: 16.5px; } }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <article class="ab">
+      <h1>E-posta aboneliği</h1>
+      <p class="spot">Ekordion'un bültenlerini ve analiz yazılarını e-posta kutunuza alın. Ücretsizdir; dilediğiniz zaman tek tıkla çıkabilirsiniz.</p>
+
+      <section class="chart-card">
+        <h3>📬 Abone olun</h3>
+        <p class="cap">E-posta adresinizi yazın; size bir onay e-postası göndereceğiz.</p>
+        <form class="ab-form" id="aboneForm" novalidate>
+          <input type="email" id="eposta" name="eposta" placeholder="ad@kurum.com" autocomplete="email" inputmode="email" maxlength="254" required aria-label="E-posta adresiniz">
+          <span class="ab-gizli" aria-hidden="true"><label>Bu alanı boş bırakın <input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></label></span>
+          <button type="submit" id="gonder">Abone ol</button>
+        </form>
+        <p id="sonuc" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="chart-card">
+        <h3>Neler gelir?</h3>
+        <ul class="gelen">
+          <li><b>Finans Gündemi</b> — hafta içi her sabah 08:00 civarı: günün öne çıkan haberleri, günün rakamları, takvim ve yeni açıklanan veriler.</li>
+          <li><b>Haftaya Bakış</b> — Pazar akşamı: geçen haftanın özeti ve gelecek haftanın takvimi.</li>
+          <li><b>Haftanın Analizi</b> (Pazartesi 12:00) ve <b>Hafta Sonu Okuması</b> (Cuma 16:00) — verideki bir bulguyu ya da bir kavramı grafiklerle anlatan yazılar.</li>
+          <li><b>Bankacılık Monitörü</b> — ayda bir: BDDK aylık verileriyle sektör raporu (PDF ekli).</li>
+        </ul>
+      </section>
+
+      <section class="chart-card">
+        <h3>Nasıl çalışır?</h3>
+        <p class="not">1. Adresinizi yazıp “Abone ol”a basın. 2. Kutunuza gelen onay e-postasındaki düğmeye basın; aboneliğiniz o anda başlar. Onaylamadığınız kayıt kendiliğinden silinir.</p>
+        <p class="not"><b>Çıkmak için:</b> her e-postanın en altında “abonelikten çıkabilirsiniz” bağlantısı vardır; bir kez basmanız yeter.</p>
+        <p class="not"><b>Gizlilik:</b> adresiniz yalnız bu e-postaları göndermek için saklanır; kimseyle paylaşılmaz, başka bir amaçla kullanılmaz. Abonelikten çıktığınızda size e-posta gönderilmez.</p>
+      </section>
+    </article>
+  </main>
+
+  <script src="assets/app.js?v=44"></script>
+  <script>
+    (() => {
+      const UC = "https://abone.ekordion.com.tr/abone";
+      const el = id => document.getElementById(id);
+      const ILETI = {
+        onay: ["iyi", "Onay e-postası gönderdik. Kutunuzu kontrol edin (gelmediyse gereksiz/spam klasörüne de bakın) ve e-postadaki “Aboneliği onayla” düğmesine basın. Zaten aboneyseniz yeni bir e-posta gelmez."],
+        sira: ["iyi", "Liste şu an dolu; kaydınızı sıraya aldık. Yer açıldığında size onay e-postası göndereceğiz."],
+        gecersiz: ["kotu", "Bu adres geçerli görünmüyor. Lütfen kontrol edip yeniden deneyin."],
+        cok: ["kotu", "Kısa sürede çok fazla deneme yapıldı. Lütfen bir saat sonra yeniden deneyin."],
+        hata: ["kotu", "Şu an kayıt alınamadı. Lütfen biraz sonra yeniden deneyin."],
+      };
+      const goster = k => { const [sinif, metin] = ILETI[k] || ILETI.hata; el("sonuc").className = sinif; el("sonuc").textContent = metin; };
+      el("aboneForm").addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const eposta = el("eposta").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta)) { goster("gecersiz"); el("eposta").focus(); return; }
+        el("gonder").disabled = true; el("sonuc").className = ""; el("sonuc").textContent = "Gönderiliyor…";
+        try {
+          const r = await fetch(UC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ eposta, site: el("site").value }) });
+          const v = await r.json().catch(() => ({}));
+          goster(v.durum || "hata");
+          if (v.durum === "onay" || v.durum === "sira") el("eposta").value = "";
+        } catch (e) {
+          goster("hata");
+        }
+        el("gonder").disabled = false;
+      });
+    })();
+  </script>
+</body>
+</html>

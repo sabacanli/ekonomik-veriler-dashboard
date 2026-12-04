@@ -18,6 +18,7 @@ const NAV = [
   { href: "index.html", label: "Ana Sayfa" },
   { href: "gundem.html", label: "Finans Gündemi" },
   { href: "analiz.html", label: "Analiz" },
+  { href: "abone.html", label: "E-posta Aboneliği" },
   { href: "piyasa-defteri.html", label: "Piyasa Defteri" },
   { href: "duzenlemeler.html", label: "Düzenleme Çizelgesi" },
   { href: "atolye.html", label: "Grafik Atölyesi" },
