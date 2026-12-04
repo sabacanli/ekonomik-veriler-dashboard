@@ -121,11 +121,47 @@
 
     // Veri kartları (data/home.json): menü sırasına ve menüdeki gruplara göre yerleştirilir.
     // Tek kaynak NAV'dır (assets/app.js): üst düzey sayfalar bölümün ızgarasına, grup içindekiler grup başlığının altına.
+    //
+    // Analiz Yazıları kartı data/home.json'da DEĞİLDİR; burada, yazı dizinindeki (data/analiz.json) son yazıdan kurulur.
+    // Neden: sabah bülteni home.json'da metni değişen her kartı "yeni açıklanan veri" diye listeler
+    // (haberler/haber_topla.py → veri_bolumu); yazı bir veri açıklaması değildir, oraya girerse her yeni yazı bültende veri gibi çıkar.
+    // Görünürlük kuralı analiz.html ile aynıdır: deneme yazısı ve yayın saati gelmemiş yazı gösterilmez. Görünür yazı yoksa kart da yoktur.
+    // Başlık ve spot analiz/derle.py'den HTML'e güvenli gelir (kaçışlı metin + yalnız <b>); yine de <b> dışındaki etiket ayıklanır.
+    const analizKarti = A => {
+      try {
+        const simdi = new Date();
+        const y = (A && Array.isArray(A.yazilar) ? A.yazilar : []).find(y =>
+          y && typeof y.baslik === "string" && y.baslik.trim() && !y.deneme && (!y.yayin || new Date(y.yayin) <= simdi));
+        if (!y) return null;
+        const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const temiz = t => (typeof t === "string" ? t : "").replace(/<(?!\/?b>)[^>]*>?/g, "").trim();
+        const kisalt = (t, n) => {                           // çok uzun spot kartı bozmasın: cümle sonunda, olmazsa sözcük sonunda kesilir
+          const duz = t.replace(/<[^>]*>/g, "");             // görünen metin; kesilen metinde yarım <b> kalmasın diye etiketsiz kesilir
+          if (duz.length <= n) return t;
+          const k = duz.slice(0, n);
+          let son = -1, m;
+          const cumle = /[^\d\s][.!?](?=\s+[A-ZÇĞİÖŞÜ“])/g;   // rakamdan sonraki nokta (sıra sayısı) cümle sonu sayılmaz
+          while ((m = cumle.exec(k))) son = m.index + 2;
+          if (son > n * 0.4) return k.slice(0, son);
+          const bosluk = k.lastIndexOf(" ");                 // boşluk yoksa olduğu yerde kesilir; yarım kalan &…; varlığı atılır
+          return (bosluk > 0 ? k.slice(0, bosluk) : k.replace(/&[^;\s]*$/, "")).replace(/[\s,;:—–-]+$/, "") + "…";
+        };
+        const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof y.tarih === "string" ? y.tarih : "");
+        const ust = [t ? "<b>" + t[3] + "." + t[2] + "." + t[1] + "</b>" : "", typeof y.tur_ad === "string" ? esc(y.tur_ad) : ""].filter(Boolean).join(", ");
+        const spot = kisalt(temiz(y.spot), 420);
+        return {
+          icon: "📝", title: "Analiz Yazıları", link: "analiz.html",
+          html: "Son yazı" + (ust ? " (" + ust + ")" : "") + ": <b>“" + temiz(y.baslik) + "”</b>" + (spot ? " — " + spot : ".") +
+            " Her Pazartesi 12:00'de ve her Cuma 16:00'da yeni yazı.",
+        };
+      } catch (e) { return null; }
+    };
+
     (async () => {
       const yer = ad => document.querySelector('[data-bolum="' + ad + '"]');
-      let D;
+      let D, A;
       try {
-        D = await getJSON("data/home.json");
+        [D, A] = await Promise.all([getJSON("data/home.json"), getJSON("data/analiz.json").catch(() => null)]);
       } catch (e) {
         yer("VERİLER").innerHTML = '<div class="cards"><div class="card"><div class="d">Veri yüklenemedi: ' + e.message + "</div></div></div>";
         return;
@@ -141,6 +177,8 @@
       };
       const izgara = k => k.length ? '<div class="cards">' + k.map(kartHtml).join("") + "</div>" : "";
       const kalan = D.cards.slice();                       // henüz yerleştirilmemiş kartlar
+      const ak = analizKarti(A);
+      if (ak && !kalan.some(c => c.link === ak.link)) kalan.push(ak);   // yeri menü sırasından gelir (aşağıda), listenin sonunda durması önemsiz
       const al = href => {                                   // o sayfanın kart(lar)ını listeden çeker
         const out = [];
         for (let i = 0; i < kalan.length;) { if (kalan[i].link === href) out.push(kalan.splice(i, 1)[0]); else i++; }
