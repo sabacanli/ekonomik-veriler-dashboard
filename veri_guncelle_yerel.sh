@@ -1,8 +1,9 @@
 #!/bin/zsh
 # Toplu yerel veri güncelleme — bulut workflow'unun (veri-guncelle.yml) yerel eşi.
-# Buluttaki "Verileri çek" adımındaki 18 betiğin AYNISINI çalıştırır (04.12.2026'da eşitlendi; o listeye betik
-# eklenince burası da güncellenmeli), site paketlerini üretir, commit + push eder (push, sitenin yeniden yayınını
-# da tetikler). BDDK hariç (bddk_otomatik.sh).
+# Buluttaki "Verileri çek" adımıyla AYNI betikleri çalıştırır: liste tek yerde, veri_cek.py içindedir (05.12.2026;
+# eskiden burada ve workflow'da iki ayrı kopya elle eş tutuluyordu). Sonra site paketlerini üretir, commit + push eder
+# (push, sitenin yeniden yayınını da tetikler). BDDK hariç (bddk_otomatik.sh).
+# Çekilemeyen modül ve üretilemeyen paket site/data/kosu.json'a yazılır (sabah kontrolcüsü okur).
 #
 # Burada ÇALIŞMAYANLAR ve nedeni:
 #   - Düzenleme çizelgesi ve PPK metni: yalnız bulutta (Claude API anahtarı ister).
@@ -23,36 +24,25 @@ export EVDS_API_KEY=$("$PY" -c "import tomllib;print(tomllib.load(open('.streaml
 export TCMB_API_KEY="$EVDS_API_KEY"
 
 echo "[$(date '+%d.%m.%Y %H:%M:%S')] Toplu güncelleme başladı"
-FAILS=""
-calistir() {
-  if "$PY" "$2" >> "$LOG" 2>&1; then
-    echo "OK: $1"
-  else
-    echo "FAIL: $1"
-    FAILS="$FAILS | $1"
-  fi
-}
 
-calistir "TCMB Haftalık Stok"      "tcmb haftalık stok/tcmb_data.py"
-calistir "Net Rezerv"              "net rezerv/net_rezerv_fetch.py"
-calistir "Rezerv Likidite (URDL)"  "net rezerv/likidite_fetch.py"
-calistir "Enflasyon"               "enflasyon/enflasyon_fetch.py"
-calistir "Kredi/Mevduat"           "kredi mevduat/kredi_mevduat_fetch.py"
-calistir "Yabancı Para (DTH)"      "yabanci para hareketi/dth_fetch.py"
-calistir "Cari Denge"              "cari acik/evds_fetch.py"
-calistir "Ödemeler Dengesi"        "cari acik/odemeler_dengesi_fetch.py"
-calistir "Cari Bileşenleri"        "cari acik/cari_bilesen_fetch.py"
-calistir "Bütçe"                   "butce/butce_fetch.py"
-calistir "Hazine Nakit"            "hazine nakit/nakit_fetch.py"
-calistir "Hazine İhale — çek"      "hazine ihale /hazine_ihale_cek.py"
-calistir "Hazine İhale — analiz"   "hazine ihale /hazine_analiz.py"
-calistir "Hazine İhale — ödeme"    "hazine ihale /hazine_odeme.py"
-calistir "TCMB Doğrudan Alım"      "tcmb dogrudan alım/guncelle.py"
-calistir "Analitik Bilanço Aktif"  "tcmb dogrudan alım/analitik_fetch.py"
-calistir "Para Politikası"         "tcmb faiz/tcmb_faiz_fetch.py"
-calistir "Carry Trade"             "carry/carry_fetch.py"
+# Yayındaki son sürümün üstüne çalış: eskiden önce üretilip sonra çekildiği için, arada bulut koşusu commit atmışsa
+# site/data/home.json çakışıyor ve gönderim başarısız oluyordu.
+if [ -z "$(git status --porcelain --untracked-files=no)" ]; then
+  git pull --rebase -q origin main >> "$LOG" 2>&1 || { git rebase --abort >> "$LOG" 2>&1; echo "UYARI: depo güncellenemedi (git pull) — eldeki sürümle devam"; }
+else
+  echo "UYARI: depoda kaydedilmemiş değişiklik var — git pull atlandı"
+fi
 
-"$PY" site_export.py >> "$LOG" 2>&1 && echo "OK: site_export" || echo "FAIL: site_export"
+# Modül çıktıları günlük dosyasına gider; ekrana OK / FAIL satırları ve özet yazılır
+"$PY" veri_cek.py --gunluk "$LOG"
+
+# Bir paket üretilemezse önceki dosyası yerinde kalır, öbürleri yayımlanır (hangi paket: günlükte "✗" satırı ve kosu.json)
+if "$PY" site_export.py >> "$LOG" 2>&1; then
+  echo "OK: site_export"
+else
+  echo "FAIL: site_export — bazı paketler üretilemedi, o sayfalar önceki hâliyle kalıyor:"
+  grep "✗" "$LOG" | tail -5
+fi
 
 git add "tcmb haftalık stok/output" "net rezerv" "enflasyon" "kredi mevduat" \
         "yabanci para hareketi" "cari acik" "butce" "hazine nakit" \
@@ -74,4 +64,4 @@ else
   done
   [ -n "$PUSH_OK" ] && echo "PUSH: tamam" || echo "PUSH: BAŞARISIZ"
 fi
-echo "[$(date '+%d.%m.%Y %H:%M:%S')] SONUC — başarısız:${FAILS:- (yok)}"
+echo "[$(date '+%d.%m.%Y %H:%M:%S')] SONUC — ayrıntı: $LOG · durum kaydı: $("$PY" kontrol/kosu_durumu.py | tr '\n' ' ')"

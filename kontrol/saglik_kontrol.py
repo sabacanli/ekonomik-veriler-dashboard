@@ -18,6 +18,11 @@ Baktıkları (pencere = son kontrolden bugüne; ilk çalıştırmada 26 saat, Pa
   5. Yayındaki verinin içeriği: Carry Trade Monitörü'nün kaynakları okunmuş mu (kontrol_carry); Hazine ihale verisi altı
      senet türünü de içeriyor mu, yerinde sayıyor mu (kontrol_hazine). Düzenleme çizelgesi, analiz yazıları ve abonelik
      denetimleri kendi bölümlerinde anlatılır.
+  6. Veri koşusu durum kaydı (site/data/kosu.json; kontrol_kosu): hangi kaynak kaç koşudur çekilemiyor, hangi sayfanın
+     paketi üretilemedi (önceki hâliyle yayında), ana sayfada hangi kart yenilenemedi. Düzenleme çizelgesinin kurum
+     taramaları da buraya yazılır ("Düzenleme taraması — KURUM").
+  7. Bültenin rakam tablosu ve takvimi: Günün Rakamları tablosu yok / eksik gösterge / değişimi boş faiz satırı
+     (kontrol_site içinde); elle derlenen takvim tükeniyor mu, ulusal takvim boş mu (kontrol_takvim).
 
 Kullanım:
   python3 kontrol/saglik_kontrol.py              # denetle, raporu yaz, durum kaydını ilerlet
@@ -300,6 +305,22 @@ def kontrol_site(n):
             if g.get("mod") != "ai":
                 ekle("uyari", "Bugünkü gündem Claude seçkisi olmadan üretilmiş", f"mod = {g.get('mod')!r} (anahtar kelime süzgeci)",
                      "ANTHROPIC_API_KEY secret'ı ya da model adı (HABER_MODEL) kontrol edilmeli.")
+            # Günün Rakamları (05.12.2026): rakamlar çekilemezse tablo bültene hiç konmaz, bir gösterge alınamazsa tablonun
+            # altına not düşülür, atlanan koşudan sonra tahvil değişimi boş bırakılır — okur görür, burada da söylenir.
+            pz = g.get("piyasa") or {}
+            if not pz.get("satirlar"):
+                ekle("uyari", "Bugünkü bültende Günün Rakamları tablosu yok",
+                     "Rakamlar bu sabah çekilememiş; dünün rakamları bugünkü gibi gönderilmedi.",
+                     "Kaynak (TradingView) geçici olarak yanıt vermemiş olabilir. Yarın da sürerse bu oturumda 'günün rakamları neden gelmiyor' denebilir.")
+            else:
+                if pz.get("eksik"):
+                    ekle("uyari", f"Bugünkü Günün Rakamları tablosunda {len(pz['eksik'])} gösterge eksik",
+                         ", ".join(str(x) for x in pz["eksik"])[:220] + " — tablonun altına not düşüldü.",
+                         "Tek seferlikse kendiliğinden düzelir; aynı gösterge birkaç gün gelmezse kaynak sembolü değişmiş olabilir.")
+                bos = [s.get("ad", "?") for s in pz["satirlar"] if s.get("tur") == "faiz" and s.get("degisim") is None]
+                if bos:
+                    ekle("uyari", f"Günün Rakamları: {len(bos)} faiz satırında değişim yazılamadı (tabloda “—”)", ", ".join(bos)[:200],
+                         "Önceki günün kapanışı deftere yazılmamış (o sabah koşu yapılmamış ya da gösterge alınamamış). Bir gün sonra kendiliğinden düzelir.")
         except urllib.error.HTTPError as e:
             ekle("sorun", "Bugünkü gündem sayfası canlı sitede yok", f"{SITE}/data/haber/{n:%Y-%m-%d}.json → HTTP {e.code}",
                  "Sabah koşusu gündemi üretememiş ya da site yayını düşmüş; yukarıdaki bülten satırına bakın.")
@@ -569,6 +590,135 @@ def kontrol_hazine(n):
         ekle("bilgi", f"Hazine ihale verisi tam (6 senet türü, son ihale {son})")
 
 
+# ───────────────────────────── Veri koşusu durum kaydı ─────────────────────────────
+# Bir kaynağın çekilememesi kaç gün sürerse "sorun" sayılır (listede olmayanlar: KOSU_SORUN_KOSU koşu ya da 2 gün).
+# HMB sunucusu bulut koşularına sık sık yanıt vermez, ihale dosyaları da ayda bir yenilenir: birkaç günlük kesinti
+# okuru etkilemez (verinin yerinde sayması ayrıca kontrol_hazine'de izlenir).
+KOSU_SABIR_GUN = {"Hazine İhale — çek": 7, "Hazine İhale — analiz": 7, "Hazine İhale — ödeme": 7}
+KOSU_SORUN_KOSU = 3
+PAKET_SAYFA = {"tcmb_stok": "Yabancı Menkul Kıymet Yatırımı", "dth": "Yabancı Para Hareketi", "enflasyon": "Enflasyon",
+               "butce": "Bütçe", "nakit": "Hazine Nakit", "rezerv": "TCMB Rezervleri", "kredi": "Kredi Faizleri",
+               "mevduat": "Mevduat Faizleri", "cari": "Cari Denge", "bddk": "BDDK Bankacılık", "hazine": "Hazine İhaleleri",
+               "tcmb_alim": "TCMB Doğrudan Alım", "tcmb_faiz": "Para Politikası", "tahvil": "Tahvil Hesaplama",
+               "piyasa_defter": "Piyasa Defteri", "carry": "Carry Trade Monitörü", "atolye": "Grafik Atölyesi",
+               "banka_kar": "Banka Kârlılık Analizi", "duzenleme": "Düzenleme Zaman Çizelgesi", "home": "Ana sayfa"}
+
+
+def kontrol_kosu(n):
+    """Veri koşusu durum kaydı (05.12.2026). Çekim betikleri 'ya hep ya hiç' çalışır: kaynak okunamaz ya da gelen veri
+    denetimden geçemezse dosya yazılmaz, önceki veri yerinde kalır ve koşu yeşil biter. Bu doğru ama sessizdir; üstelik
+    'Veriler güncel' denetimi (kontrol_site) paketlerin commit zamanına baktığı için başka bir serinin yenilenmesiyle
+    tatmin olur. site/data/kosu.json üç şeyi söyler (yazanlar: veri_cek.py ve site_export.main; kontrol/kosu_durumu.py):
+      cekim  arka arkaya çekilemeyen kaynaklar     → 3 koşu ya da 2 gün sürerse sorun, daha kısaysa uyarı
+      paket  üretilemeyen sayfa paketleri          → sorun (sayfa önceki hâliyle yayında)
+      kart   yenilenemeyen ana sayfa kartları      → uyarı (kart önceki hâliyle duruyor)
+    Ayrıca yayındaki home.json'daki 'sorun' listesine bakılır: KAP otomasyonu ana sayfayı tek başına kurar, kosu.json'a
+    yazmaz."""
+    r = git("show", "origin/main:site/data/kosu.json")
+    d, okundu = {}, r.returncode == 0
+    if okundu:
+        try:
+            d = json.loads(r.stdout)
+            if not isinstance(d, dict):
+                raise ValueError("beklenen biçimde değil")
+        except Exception as e:
+            d, okundu = {}, False
+            ekle("uyari", "Veri koşusu durum kaydı okunamadı", f"site/data/kosu.json: {type(e).__name__}: {str(e)[:100]}",
+                 "Kayıt bir sonraki veri koşusunda yeniden yazılır; sürerse kontrol/kosu_durumu.py'ye bakılmalı.")
+    cekim, paket, kart = (d.get(k) if isinstance(d.get(k), dict) else {} for k in ("cekim", "paket", "kart"))
+
+    def gun(e):          # başarısızlık kaç gündür sürüyor
+        try:
+            return (n - dt.datetime.strptime(e.get("ilk", ""), "%d.%m.%Y %H:%M").replace(tzinfo=TR)).total_seconds() / 86400
+        except Exception:
+            return 0.0
+
+    def satir(ad, e):
+        kac = int(e.get("kosu") or 1)
+        ne_zaman = e.get("son") or e.get("ilk")
+        return (f"{ad}: {kac} koşudur" + (f" ({e.get('ilk')} tarihinden beri)" if kac > 1 and e.get("ilk") else (f" ({ne_zaman})" if ne_zaman else ""))
+                + (" [yerel koşu]" if e.get("ortam") == "yerel" else "") + f" — {(e.get('neden') or 'neden yazılmamış')[:170]}")
+
+    agir, hafif = [], []
+    for ad, e in cekim.items():
+        if not isinstance(e, dict):
+            continue
+        sabir = KOSU_SABIR_GUN.get(ad)
+        ciddi = gun(e) >= sabir if sabir else (int(e.get("kosu") or 1) >= KOSU_SORUN_KOSU or gun(e) >= 2)
+        (agir if ciddi else hafif).append(satir(ad, e))
+    if agir:
+        ekle("sorun", f"{len(agir)} veri kaynağı günlerdir çekilemiyor — sitedeki veri yerinde sayıyor", " · ".join(agir),
+             "Koşu yeşil biter, sayfa eski veriyle durur. Bu oturumda 'veri çekimi neden düşüyor, bak' denebilir; "
+             "kaynak bulut koşusuna yanıt vermiyorsa veri yerelden çekilebilir: zsh veri_guncelle_yerel.sh")
+    if hafif:
+        ekle("uyari", f"Son veri koşusunda {len(hafif)} kaynak çekilemedi (önceki veri duruyor)", " · ".join(hafif),
+             "Tek seferlikse bir sonraki koşuda kendiliğinden düzelir; sürerse bu satır 'sorun' olarak görünür.")
+    if paket:
+        ekle("sorun", f"{len(paket)} sayfanın verisi üretilemedi — sayfa önceki hâliyle yayında",
+             " · ".join(satir(PAKET_SAYFA.get(ad, ad), e) for ad, e in paket.items() if isinstance(e, dict)),
+             "Site yayın betiği (site_export.py) bu paketi kuramadı; eksik ya da bozuk veriyle sayfa yazmak yerine eskisini bıraktı. "
+             "Bu oturumda 'üretilemeyen paketi düzelt' denebilir.")
+    korunan = {ad: e for ad, e in kart.items() if isinstance(e, dict)}
+    try:          # KAP otomasyonunun tek başına kurduğu ana sayfa: kosu.json'a yazmaz, 'sorun' listesi pakettedir
+        for ad in json.loads(git("show", "origin/main:site/data/home.json").stdout).get("sorun") or []:
+            korunan.setdefault(ad, {"kosu": 1, "neden": "ana sayfa paketindeki işaret"})
+    except Exception:
+        pass
+    if korunan:
+        ekle("uyari", f"Ana sayfada {len(korunan)} kart yenilenemedi (önceki hâliyle duruyor)",
+             " · ".join(satir(ad.replace(".html", ""), e) for ad, e in korunan.items()),
+             "Kart ana sayfadan düşmez ama eski rakamı gösterir. Aynı sayfanın paketi de üretilemiyorsa yukarıdaki sorunla birlikte düzelir.")
+    if okundu and not (agir or hafif or paket or korunan):
+        ekle("bilgi", "Veri koşusu: son koşuda bütün kaynaklar çekildi, bütün sayfa paketleri üretildi")
+
+
+# ───────────────────────────── Ekonomik takvim ─────────────────────────────
+TAKVIM_UFUK_GUN = 30      # elle derlenen takvimde bir grubun son kaydına bundan az kaldıysa uyarı
+TAKVIM_GRUP = [("TCMB PPK kararı", lambda o: o.get("kurum") == "TCMB" and "PPK faiz kararı" in o.get("baslik", "")),
+               ("Fed (FOMC)", lambda o: o.get("kurum") == "Fed"),
+               ("ECB", lambda o: o.get("kurum") == "ECB"),
+               ("ABD verileri (TÜFE, istihdam, PCE, GSYH)", lambda o: o.get("kurum") == "ABD")]
+
+
+def kontrol_takvim(n):
+    """Ekonomik takvim (05.12.2026). Bültenin "Bugün Takvimde" bölümünü besleyen iki kaynak sessizce tükenebilir:
+      • takvim/sabit_takvim.json ELLE derlenir (PPK, Fed, ECB, ABD verileri) ve yıl sonunda resmî takvimlerden
+        yenilenmesi gerekir. Bir grubun son kaydına TAKVIM_UFUK_GUN günden az kaldıysa uyarı: o tarihten sonra
+        o olaylar bültende hiç görünmez, hata da çıkmaz.
+      • TÜİK Ulusal Veri Yayımlama Takvimi her koşuda çekilir. Uç nokta düşer ya da yeni yılın listesi gecikirse
+        önümüzdeki günlerde hiçbir resmî veri yayını görünmez → yayındaki takvimde 10 gün içinde 'veri' yoksa uyarı."""
+    bugun = n.date()
+    r = git("show", "origin/main:takvim/sabit_takvim.json")
+    if r.returncode == 0:
+        try:
+            olaylar = json.loads(r.stdout)["olaylar"]
+            biten = []
+            for ad, sec in TAKVIM_GRUP:
+                tarihler = [o["tarih"] for o in olaylar if sec(o) and o.get("tarih")]
+                if not tarihler:
+                    continue
+                son = dt.date.fromisoformat(max(tarihler))
+                if (son - bugun).days < TAKVIM_UFUK_GUN:
+                    biten.append(f"{ad}: son kayıt {son.strftime('%d.%m.%Y')}")
+            if biten:
+                ekle("uyari", "Elle derlenen ekonomik takvim tükenmek üzere", " · ".join(biten),
+                     "Bu tarihlerden sonra bu olaylar bültenin 'Bugün Takvimde' bölümünde görünmez. Bu oturumda 'sabit takvimi "
+                     "yeni dönem için yenile' denebilir (resmî kaynakların adresleri takvim/sabit_takvim.json başında).")
+        except Exception as e:
+            ekle("uyari", "Elle derlenen ekonomik takvim okunamadı", f"takvim/sabit_takvim.json: {type(e).__name__}: {str(e)[:100]}")
+    r = git("show", "origin/main:site/data/takvim.json")
+    if r.returncode == 0:
+        try:
+            olaylar = json.loads(r.stdout)["olaylar"]
+            bas, son = bugun.isoformat(), (bugun + dt.timedelta(days=10)).isoformat()
+            if not any(o.get("kategori") == "veri" and bas <= o.get("tarih", "") <= son for o in olaylar):
+                ekle("uyari", "Takvimde önümüzdeki 10 gün için hiç resmî veri yayını yok",
+                     "TÜİK Ulusal Veri Yayımlama Takvimi okunamıyor ya da yeni yılın listesi henüz yayımlanmamış olabilir.",
+                     "Sabah koşusunun 'Ekonomik takvim' adımındaki '~ ulusal takvim' satırına bakılmalı.")
+        except Exception as e:
+            ekle("uyari", "Yayındaki ekonomik takvim okunamadı", f"site/data/takvim.json: {type(e).__name__}: {str(e)[:100]}")
+
+
 # ───────────────────────────── Analiz yazıları ─────────────────────────────
 def kontrol_abone(n):
     """E-posta aboneliği (04.12.2026): alıcılar = sabit liste (BULTEN_ALICILAR) + siteden abone olanlar (cloudflare/abone,
@@ -719,7 +869,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("takvim", lambda: kontrol_takvim(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur

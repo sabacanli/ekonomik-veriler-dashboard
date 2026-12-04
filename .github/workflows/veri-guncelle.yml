@@ -58,38 +58,11 @@ jobs:
       - name: Kütüphaneleri kur
         run: pip install --quiet pandas requests openpyxl xlrd beautifulsoup4 matplotlib numpy pymupdf anthropic
 
+      # Çekim betikleri "ya hep ya hiç" çalışır: kaynak okunamaz ya da gelen veri denetimden geçemezse dosya yazılmaz,
+      # önceki veri yerinde kalır, koşu sürer. Modül listesi veri_cek.py içindedir (yerel eşi veri_guncelle_yerel.sh de
+      # aynı listeyi kullanır). Hangi modülün kaç koşudur çekilemediği site/data/kosu.json'a yazılır; sabah kontrolcüsü okur.
       - name: Verileri çek (başarısız modül atlanır, kalanlar devam eder)
-        run: |
-          FAILS=""
-          calistir() {
-            echo "──────── $1 ────────"
-            if timeout 600 python "$2"; then
-              echo "✓ $1 güncellendi"
-            else
-              echo "::warning::$1 güncellenemedi (atlandı)"
-              FAILS="$FAILS | $1"
-            fi
-          }
-          calistir "TCMB Haftalık Stok"      "tcmb haftalık stok/tcmb_data.py"
-          calistir "Net Rezerv"              "net rezerv/net_rezerv_fetch.py"
-          calistir "Rezerv Likidite (URDL)"  "net rezerv/likidite_fetch.py"
-          calistir "Enflasyon"               "enflasyon/enflasyon_fetch.py"
-          calistir "Kredi/Mevduat"           "kredi mevduat/kredi_mevduat_fetch.py"
-          calistir "Yabancı Para (DTH)"      "yabanci para hareketi/dth_fetch.py"
-          calistir "Cari Denge"              "cari acik/evds_fetch.py"
-          calistir "Ödemeler Dengesi"        "cari acik/odemeler_dengesi_fetch.py"
-          calistir "Cari Bileşenleri"        "cari acik/cari_bilesen_fetch.py"
-          calistir "Bütçe"                   "butce/butce_fetch.py"
-          calistir "Hazine Nakit"            "hazine nakit/nakit_fetch.py"
-          calistir "Hazine İhale — çek"      "hazine ihale /hazine_ihale_cek.py"
-          calistir "Hazine İhale — analiz"   "hazine ihale /hazine_analiz.py"
-          calistir "Hazine İhale — ödeme"    "hazine ihale /hazine_odeme.py"
-          calistir "TCMB Doğrudan Alım"      "tcmb dogrudan alım/guncelle.py"
-          calistir "Analitik Bilanço Aktif"  "tcmb dogrudan alım/analitik_fetch.py"
-          calistir "Para Politikası"         "tcmb faiz/tcmb_faiz_fetch.py"
-          calistir "Carry Trade"             "carry/carry_fetch.py"
-          echo ""
-          echo "Başarısız modüller:${FAILS:- (yok — hepsi güncellendi)}"
+        run: python veri_cek.py
 
       # Bu adım düşse de diğer veriler yayımlanır (continue-on-error). Sisteme ait sorun duzenleme/durum.json'a,
       # elle bakılması gereken belge duzenleme/bekleyen.json'a yazılır; ikisini de sabah kontrolcüsü okur.
@@ -107,8 +80,17 @@ jobs:
         continue-on-error: true
         run: timeout 300 python duzenleme/ppk_metin.py
 
+      # Bir paket üretilemezse ÖNCEKİ dosyası yerinde kalır, öbür paketler yayımlanır (site_export.main; kayıt kosu.json'da).
+      # Bu adım koşuyu durdurmaz: eskiden tek paketin hatası bütün günün verisinin yayımını engelliyordu. Yayın yapıldıktan
+      # sonra en sondaki adım koşuyu kırmızıya çevirir ki sorun fark edilsin.
       - name: Site veri paketlerini üret
-        run: python site_export.py
+        run: |
+          if python site_export.py; then
+            echo "EXPORT=tamam" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Bazı site paketleri üretilemedi — o sayfalar önceki hâliyle yayında kalıyor (ayrıntı bu adımın çıktısında ve site/data/kosu.json'da)"
+            echo "EXPORT=hata" >> "$GITHUB_ENV"
+          fi
 
       - name: Değişiklikleri commit + push
         run: |
@@ -152,3 +134,9 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         id: deployment2
         uses: actions/deploy-pages@v5
+
+      - name: Üretilemeyen paket varsa koşuyu kırmızı bitir (yayın yapıldı)
+        if: env.EXPORT == 'hata'
+        run: |
+          echo "::error::Bazı site paketleri üretilemedi; o sayfalar önceki hâliyle yayımlandı. Ayrıntı: 'Site veri paketlerini üret' adımı ve site/data/kosu.json"
+          exit 1

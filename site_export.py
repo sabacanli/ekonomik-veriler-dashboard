@@ -12,7 +12,7 @@ Kaynaklar (hepsi mevcut modül çıktıları — yeniden veri ÇEKMEZ):
 """
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -50,7 +50,10 @@ def mtime(path):
 
 
 def dump(name, obj):
-    (DATA / name).write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+    # allow_nan=False: içinde NaN/sonsuz olan paket YAZILMAZ (ValueError). Böyle bir dosyayı tarayıcı hiç açamaz, sayfa boş
+    # kalırdı; hata verince önceki paket yayında kalır ve main() bunu kosu.json'a işler. Metin önce üretilir, sonra yazılır.
+    metin = json.dumps(obj, ensure_ascii=False, allow_nan=False)
+    (DATA / name).write_text(metin, encoding="utf-8")
     print(f"  ✓ {name}")
 
 
@@ -77,9 +80,14 @@ def build_tcmb_stok():
         return (float(d.iloc[-1]["value"]), d.iloc[-1]["date"]) if len(d) else (None, None)
 
     hs, dt1 = _last_csv("Hisse_Stok")
-    ds, _ = _last_csv("DIBS_Stok")
-    hd, _ = _last_csv("Hisse_Degisim")
-    dd, _ = _last_csv("DIBS_Degisim")
+    ds, dt2 = _last_csv("DIBS_Stok")
+    hd, dt3 = _last_csv("Hisse_Degisim")
+    dd, dt4 = _last_csv("DIBS_Degisim")
+    # Dört seri de dolu ve aynı haftaya ait olmalı. Eskiden eksik olan sıfır sayılıyordu: toplam yarım çıkar, sayfa
+    # "DİBS 0 milyon USD" yazardı; DİBS'in tarihi hiç okunmadığı için iki seri farklı haftalardan da toplanabilirdi.
+    if any(v is None or pd.isna(v) for v in (hs, ds, hd, dd)) or len({dt1, dt2, dt3, dt4}) != 1:
+        raise RuntimeError(f"yabancı stok serileri eksik ya da farklı haftalara ait (Hisse {dt1}, DİBS {dt2}, "
+                           f"Hisse değişim {dt3}, DİBS değişim {dt4}) — sayfa eski hâliyle kalır")
 
     hx = pd.read_excel(out_dir / "hareket.xlsx", sheet_name="Haftalik")
     hx["tarih"] = pd.to_datetime(hx["tarih"])
@@ -89,7 +97,7 @@ def build_tcmb_stok():
     hx["menkul_4h"] = hx["menkul_toplam"].rolling(4).sum()
     L = hx.iloc[-1]
 
-    stok = (hs or 0) + (ds or 0)
+    stok = hs + ds
     yon = "giriş" if L["toplam"] >= 0 else "çıkış"
     ozet = (f"Yurt dışı yerleşiklerin Türkiye menkul kıymet stoku {dt1} itibarıyla toplam "
             f"<b>{ht(stok, 0)} milyon USD</b> (Hisse {ht(hs, 0)}, DİBS {ht(ds, 0)} milyon USD). "
@@ -118,7 +126,7 @@ def build_tcmb_stok():
         "updated": mtime(out_dir / "hareket.xlsx"),
         "ozet_html": ozet,
         "stok": {"tarih": dt1, "hisse": hs, "dibs": ds, "toplam": stok,
-                 "hisse_deg": hd, "dibs_deg": dd, "akim": (hd or 0) + (dd or 0)},
+                 "hisse_deg": hd, "dibs_deg": dd, "akim": hd + dd},
         "hafta": {"toplam": float(L["toplam"]), "toplam_4h": float(L["toplam_4h"])},
         "hareket": hareket,
         "yillik": yillik,
@@ -387,7 +395,9 @@ def _rezerv_hesapla():
     try:
         lk0 = pd.read_excel(BASE / "net rezerv" / "likidite.xlsx")
         lk0["tarih"] = pd.to_datetime(lk0["tarih"]); lk0 = lk0.dropna(subset=["swap_forward"]).sort_values("tarih")
-        dv = "net_swap_doviz" if "net_swap_doviz" in r.columns else "net_swap"      # eski dosyada kolon yoksa önceki davranış
+        if "net_swap_doviz" not in r.columns:      # eskiden sessizce eski formüle dönülürdü (altın swapını iki kez sayar: 2–6 milyar USD düşük)
+            raise RuntimeError("net_rezerv.xlsx'te net_swap_doviz kolonu yok")
+        dv = "net_swap_doviz"
         nur_var = "nur" in r.columns and r["nur"].notna().any()      # resmî tanımlı NUR (net_rezerv_fetch.py; kamu döviz mevduatı düşülmez)
         rr = r[["tarih", "net_ur", "net_swap"] + ([dv] if dv != "net_swap" else []) + (["nur"] if nur_var else [])].copy()
         ik = pd.merge_asof(lk0[["tarih", "swap_forward"]], rr[["tarih", dv]], on="tarih")
@@ -402,8 +412,8 @@ def _rezerv_hesapla():
         r = r.merge(rr[["tarih", "ikili", "swap_haric_g"] + (["swap_haric_nur"] if nur_var else [])], on="tarih", how="left")
         L = r.iloc[-1]
         swap_g = {"son": f(L["swap_haric_g"]), "ikili": f(L["ikili"]), "yurtici": f(L["net_swap"])}
-    except Exception as e:
-        print(f"  ~ günlük swap hariç seri üretilemedi: {e}")
+    except Exception as e:      # eskiden yalnız bir satır yazılır, sayfa ve ana sayfa kartı swap hariç rakamlar OLMADAN yayımlanırdı
+        raise RuntimeError(f"günlük swap hariç seri üretilemedi ({type(e).__name__}: {e}) — rezerv paketi eski hâliyle kalır") from e
 
     # Swap hariç (likidite tablosu tarihli noktalar): II.2 + II.3 + aynı tarihli günlük net rezerv — tarihsel seri
     lk_seri = None
@@ -421,8 +431,10 @@ def _rezerv_hesapla():
             seri_haric.append(round(float(es_.iloc[-1]["net_ur"]) + float(Lk_["swap_toplam"]), 0))
         if seri_t:
             lk_seri = {"tarih": seri_t, "swap_toplam": seri_swap, "swap_haric": seri_haric}
-    except Exception:
-        pass
+    except Exception as e:      # eskiden sessizce geçilir, sayfanın likidite tablosu bölümü boş yayımlanırdı
+        raise RuntimeError(f"likidite tablosu serisi üretilemedi ({type(e).__name__}: {e}) — rezerv paketi eski hâliyle kalır") from e
+    if lk_seri is None:
+        raise RuntimeError("likidite.xlsx'te kullanılabilir kayıt yok — rezerv paketi eski hâliyle kalır")
 
     wg = None
     if swap_g is not None:
@@ -661,8 +673,8 @@ def build_cari():
                       "v": [None if pd.isna(r[c]) else float(r[c]) for c in deger_kolonlari]}
                      for _, r in od.iterrows()],
         }
-    except Exception:
-        pass
+    except Exception as e:      # eskiden sessizce geçilir, sayfa ödemeler dengesi tablosu OLMADAN yayımlanırdı
+        raise RuntimeError(f"ödemeler dengesi tablosu okunamadı ({type(e).__name__}: {e}) — cari paketi eski hâliyle kalır") from e
 
     # Bileşenler: altın / enerji / diğer — 12 aylık toplam, GSYH'ye oran (Moody's görünümü)
     bilesen = None
@@ -683,8 +695,8 @@ def build_cari():
                  f"<b>%{ht(bL['cari_gsyh'])}</b> ({bilesen['son_ay']}); bileşenler: altın "
                  f"%{ht(bL['altin_gsyh'])}, enerji %{ht(bL['enerji_gsyh'])}, altın ve enerji hariç "
                  f"%{ht(bL['diger_gsyh'])}.")
-    except Exception as e:
-        print(f"  ~ cari bileşenleri atlandı: {e}")
+    except Exception as e:      # eskiden yalnız bir satır yazılır, sayfa GSYH'ye oran bölümü ve özet cümlesi OLMADAN yayımlanırdı
+        raise RuntimeError(f"cari bileşenleri üretilemedi ({type(e).__name__}: {e}) — cari paketi eski hâliyle kalır") from e
     dump("cari.json", {
         "updated": mtime(fp),
         "ozet_html": ozet,
@@ -941,7 +953,7 @@ def build_tcmb_alim():
     ayg = d.groupby(d["İşlem Tarihi"].dt.to_period("M"))
     aylik = pd.DataFrame({
         "alim": ayg["Kazanan Tutar (Nominal)"].sum() / 1e6,
-        "islem": ayg["İhale No"].count(),
+        "islem": ayg.size(),      # işlem sayısı (eskiden "İhale No" dolu olanlar sayılıyordu: 2009-12…2010-12 arası 13 ayda alım varken 0, 2011-05'te 8 yerine 5 çıkıyordu)
     })
     aylik["faiz"] = ayg.apply(lambda g: _wavg(g["Ortalama Bileşik Faiz"], g["Kazanan Tutar (Nominal)"]))
     aylik.index = aylik.index.to_timestamp()
@@ -971,7 +983,7 @@ def build_tcmb_alim():
         # Birimler: tutarlar Bin TL, faiz %, vade gün (valörden itfaya).
         "islemler": _alim_islemler(d),
         # APİ portföyü (ihale verisinden yeniden kurulur), bilanço aktifine oranı, ortalama vade — TCMB Enflasyon Raporu
-        # 2026-IV Kutu 1.1'deki üç grafiğin karşılığı; analitik_aktif.csv yoksa None (sayfa bu kartları gizler)
+        # 2026-IV Kutu 1.1'deki üç grafiğin karşılığı; analitik_aktif.csv okunamazsa paket yazılmaz (önceki paket kalır)
         "api": _alim_api(d),
     })
 
@@ -987,21 +999,24 @@ def _alim_tur(d):
     TCMB de "sabit kuponlu" ve "TLREF/TLREFK endeksli" diye ikiye ayırıyor."""
     harita, tlrefk = {}, set()
     fp = BASE / "hazine ihale " / "hazine_ihale_verileri.xlsx"
-    # Sayfa sayfa okunur: bir türün sayfası eksikse öbür türlerin eşlemesi bozulmasın. Eskiden tek try içindeydi; Hazine
-    # dosyasında TÜFE sayfası eksik kaldığı günlerde (27.11–04.12.2026) ondan sonraki sayfalar ve TLREFK listesi de okunamadı,
-    # 2.059 işlemin 1.670'i grafikte "Diğer" göründü. (Hazine çekimi artık eksik dosya yazmıyor; bu ikinci güvence.)
+    # Bir türün sayfası ya da borçlanma programı okunamazsa paket YAZILMAZ (önceki paket yayında kalır, main() kosu.json'a
+    # işler). Hazine dosyasında TÜFE sayfası eksik kaldığı günlerde (27.11–04.12.2026) 2.059 işlemin 1.670'i grafikte "Diğer"
+    # görünmüştü; yalnız eksik türü "Diğer" gösteren ara çözüm de yanlış kırılım yayımlardı. Hazine çekimi artık eksik dosya
+    # yazmıyor; bu ikinci güvence. (İhale dosyasında henüz yer almayan yeni bir kıymet yine "Diğer" görünür; bu olağandır.)
     for sayfa, tur in ALIM_TUR.items():
         try:
             t = pd.read_excel(fp, sheet_name=sayfa, header=1)
             for i in t["ISIN Kodu"].dropna().astype(str):
                 harita.setdefault(i.strip(), tur)
         except Exception as e:
-            print(f"  ~ tcmb_alim: '{sayfa}' sayfası okunamadı — bu türün kıymetleri 'Diğer' görünecek ({type(e).__name__}: {str(e)[:60]})")
+            raise RuntimeError(f"Hazine ihale dosyasında '{sayfa}' sayfası okunamadı ({type(e).__name__}: {str(e)[:60]}) — "
+                               "kıymet türü kırılımı bozulurdu; doğrudan alım paketi eski hâliyle kalır") from e
     try:
         prog = json.loads((BASE / "hazine ihale " / "borclanma programi" / "program.json").read_text(encoding="utf-8"))
         tlrefk = {k.get("itfa") for k in prog.get("ihale_takvimi", []) if "TLREFK" in str(k.get("senet", ""))}
     except Exception as e:
-        print(f"  ~ tcmb_alim: borçlanma programı okunamadı — TLREFK'ye endeksli kira sertifikaları ayrılamadı ({type(e).__name__}: {str(e)[:60]})")
+        raise RuntimeError(f"borçlanma programı okunamadı ({type(e).__name__}: {str(e)[:60]}) — TLREFK'ye endeksli kira "
+                           "sertifikaları ayrılamazdı; doğrudan alım paketi eski hâliyle kalır") from e
     out = []
     for isin, vade in zip(d["Tanım (ISIN)"], d["Vade"]):
         t = harita.get(str(isin).strip())
@@ -1018,9 +1033,8 @@ def _alim_api(d):
     kl = BASE / "tcmb dogrudan alım"
     try:
         ak = pd.read_csv(kl / "analitik_aktif.csv", parse_dates=["tarih"]).dropna().sort_values("tarih")
-    except Exception as e:
-        print(f"  ~ tcmb_alim: analitik_aktif.csv okunamadı ({type(e).__name__}) — APİ grafikleri atlandı")
-        return None
+    except Exception as e:      # eskiden None dönülür, sayfa üç APİ grafiğini sessizce gizlerdi
+        raise RuntimeError(f"analitik_aktif.csv okunamadı ({type(e).__name__}: {str(e)[:60]}) — doğrudan alım paketi eski hâliyle kalır") from e
     h = d.dropna(subset=["Valör", "Vade"])
     v = h["Valör"].values.astype("datetime64[D]").astype("int64")
     e = h["Vade"].values.astype("datetime64[D]").astype("int64")
@@ -1034,11 +1048,10 @@ def _alim_api(d):
     hf = h.assign(_vy=(h["Vade"] - h["Valör"]).dt.days / 365.25, _nom=h["Kazanan Tutar (Nominal)"] / 1e6)
     hg = hf.groupby(hf["İşlem Tarihi"].dt.to_period("W-FRI"))
     hafta = pd.DataFrame({"nom": hg["_nom"].sum(), "vade": hg.apply(lambda g: _wavg(g["_vy"], g["_nom"]))})
-    resmi = None
     try:
         resmi = json.loads((kl / "resmi_referans.json").read_text(encoding="utf-8"))
-    except Exception:
-        pass
+    except Exception as e:      # eskiden sessizce geçilir, grafiklerdeki resmî referans noktaları düşerdi
+        raise RuntimeError(f"resmi_referans.json okunamadı ({type(e).__name__}: {str(e)[:60]}) — doğrudan alım paketi eski hâliyle kalır") from e
     r = lambda a, n: [None if (x != x) else round(float(x), n) for x in a]
     return {
         "t": [x.strftime("%Y-%m-%d") for x in ak["tarih"]],
@@ -1078,8 +1091,8 @@ def _tcmb_faiz_hesapla():
       önceki haftada bugünkü kurla değerlenir; TCMB'nin "kur etkisinden arındırılmış" yaklaşımı).
     - TL mevduat payı: TL mevduat / (TL mevduat + YP mevduat × USD/TL) — TCMB sunumundaki TL payı.
     - GSYH: zincirlenmiş hacimde yıllık % değişim (aynı çeyreğe göre).
-    - Politika faizi günlük: TCMB 1 haftalık borç verme kotasyonu (PPK karar günü değişir). Çekim betiği
-      günlük seriyi kullanamadıysa (politika_g sütunu boş) BIS aylık serisine düşer — o ~1 ay gecikmelidir.
+    - Politika faizi günlük: TCMB 1 haftalık borç verme kotasyonu (PPK karar günü değişir). Çekim betiği günlük
+      seriyi alamazsa dosyayı hiç yazmaz (05.12.2026'dan beri ~1 ay gecikmeli BIS aylık serisine düşülmüyor).
     """
     fp = BASE / "tcmb faiz" / "tcmb_faiz.xlsx"
     g = pd.read_excel(fp, sheet_name="Gunluk"); g["tarih"] = pd.to_datetime(g["tarih"])
@@ -1135,8 +1148,8 @@ def build_tcmb_faiz():
         deg = p[p["politika"].diff().fillna(0) != 0]
         if not deg.empty:
             pol_deg = deg["tarih"].iloc[-1].strftime("%d.%m.%Y")
-    else:
-        print("  ~ tcmb_faiz: politika faizi günlük seriden alınamadı — BIS aylık (gecikmeli) seri kullanıldı")
+    else:      # çekim betiği artık BIS aylık yedeğine düşmüyor; bu dal yalnız eski ya da bozuk bir dosyada çalışır
+        raise RuntimeError("politika faizi günlük seriden okunamadı (politika_g boş) — para politikası paketi eski hâliyle kalır")
     ozet = (f"<b>{nf_t.strftime('%d.%m.%Y')}</b> itibarıyla politika faizi <b>%{ht(pol, 2)}</b>, TCMB ağırlıklı "
             f"ortalama fonlama maliyeti %{ht(aofm, 2)}, TLREF %{ht(tlref, 2)} ({tlref_t.strftime('%d.%m')}); TCMB net "
             f"fonlaması <b>{ht(nf, 0)} milyar TL</b> ({'sterilizasyon' if nf < 0 else 'fonlama'}). "
@@ -1175,6 +1188,7 @@ def build_bddk():
     tl_b, usd_b, kaynak = ba.load_latest(BASE / "bddk_data")
     if tl_b is None:
         raise RuntimeError("bddk_data içinde TL/USD Excel yok")
+    ba.dogrula(tl_b, usd_b)      # eksik grup, kaymış hafta, yanlış para birimi → paket yazılmaz, sayfa önceki hâliyle kalır
     t1, t2, son, onceki = ba.hesapla(tl_b, usd_b)
 
     def g(rows, lbl):
@@ -1228,9 +1242,8 @@ def build_duzenleme():
         son_degisim = max(son_degisim, f.stat().st_mtime)
         try:
             kayitlar = json.loads(f.read_text(encoding="utf-8")).get("olaylar", [])
-        except Exception as e:      # tek bozuk dosya tüm sitenin yayımını durdurmasın; kalan yıllar yayımlanır
-            print(f"  ~ duzenleme: {f.name} okunamadı ({e}) — atlandı")
-            continue
+        except Exception as e:      # eskiden dosya atlanır, o yılın bütün kararları çizelgeden sessizce düşerdi
+            raise RuntimeError(f"duzenleme/olaylar/{f.name} okunamadı ({e}) — çizelge eski hâliyle kalır") from e
         for o in kayitlar:
             try:
                 kay = [{"ad": DZ.kaynak_etiketi(dizin[k]), "url": dizin[k]["url"]} for k in o["kaynak"] if k in dizin]
@@ -1239,8 +1252,9 @@ def build_duzenleme():
                                 "onem": min(3, max(1, int(o["onem"]))), "baslik": o["baslik"],
                                 "ozet": o["ozet"], "detay": list(o["detay"]), "kaynak": kay,
                                 **({"otomatik": True} if o.get("otomatik") else {})})
-            except Exception as e:
-                print(f"  ~ duzenleme: {f.name} içinde bozuk kayıt ({o.get('id') if isinstance(o, dict) else '?'}: {e}) — atlandı")
+            except Exception as e:      # eskiden kayıt atlanır, o karar çizelgeden sessizce düşerdi
+                raise RuntimeError(f"duzenleme/olaylar/{f.name} içinde bozuk kayıt ({o.get('id') if isinstance(o, dict) else '?'}: "
+                                   f"{type(e).__name__}: {e}) — çizelge eski hâliyle kalır") from e
     if not olaylar:
         raise RuntimeError("duzenleme/olaylar içinde olay yok")
     olaylar.sort(key=lambda o: (o["tarih"], o["onem"], o["id"]), reverse=True)
@@ -1278,14 +1292,24 @@ def build_carry():
     G, gunler = V["gunluk"], sorted(V["gunluk"])
     import bisect
 
-    def son(alan, tarih, vars_=0.0, geri=12):
-        """tarih gününde ya da öncesinde (en çok `geri` gözlem geriye) alanın son dolu değeri"""
+    def son(alan, tarih, vars_=None, geri=12, gun=15):
+        """tarih gününde ya da öncesinde (en çok `geri` gözlem ve `gun` takvim günü geriye) alanın son dolu değeri.
+        Bulunamazsa vars_ (None): eksik bacak SIFIR sayılmaz (05.12.2026 — eskiden 12 gözlemde bulunamayan TCMB bacağı 0 kabul
+        ediliyor, gün sınırı da olmadığından günlük veri haftalarca gelmese son değer süresiz kullanılıyordu)."""
         i = bisect.bisect_right(gunler, tarih)
+        sinir = (datetime.strptime(tarih, "%Y-%m-%d") - timedelta(days=gun)).strftime("%Y-%m-%d")
         for g in reversed(gunler[max(0, i - geri):i]):
+            if g < sinir:
+                break
             v = G[g].get(alan)
             if v is not None:
                 return v
         return vars_
+
+    def bacaklar(tarih):
+        """TCMB'nin üç bacağı (satım yönlü swap, alım yönlü swap, TL uzlaşmalı vadeli satım) — milyar USD; biri yoksa None."""
+        b = [son(k, tarih) for k in ("satim", "alim", "tlf")]
+        return None if any(v is None for v in b) else [v / 1000 for v in b]
 
     r1 = lambda v: None if v is None else round(v, 2)
     # Haftalık
@@ -1297,11 +1321,12 @@ def build_carry():
         if h.get("bd_usd") is None or g < gunler[0]:      # TCMB swap stok serisi başlamadan önceki haftalar ayıklanamaz
             continue
         kur = son("usd", g, None)
-        sat, al, tlf = son("satim", g) / 1000, son("alim", g) / 1000, son("tlf", g) / 1000
+        b = bacaklar(g)
+        sat, al, tlf = b if b else (None, None, None)      # TCMB verisi o hafta için yoksa "TCMB hariç" boş kalır (0 sayılmaz)
         manset = h["bd_usd"] / 1000
         i = bisect.bisect_right(stok_gun, g)
         st = stok[stok_gun[i - 1]] if i and (datetime.strptime(g, "%Y-%m-%d") - datetime.strptime(stok_gun[i - 1], "%Y-%m-%d")).days <= 10 else {}
-        for k, v in (("tarih", g), ("manset", r1(manset)), ("haric", r1(manset + sat - al - tlf)), ("sat", r1(sat)), ("al", r1(al)), ("tlf", r1(tlf)),
+        for k, v in (("tarih", g), ("manset", r1(manset)), ("haric", r1(manset + sat - al - tlf) if b else None), ("sat", r1(sat)), ("al", r1(al)), ("tlf", r1(tlf)),
                      ("tavan30", r1(h["ozk_tl"] * 0.30 / kur / 1000) if kur and h.get("ozk_tl") else None), ("ic", r1(h["bi_usd"] / 1000) if h.get("bi_usd") is not None else None),
                      ("dibs", r1(st["dibs"] / 1000) if st.get("dibs") is not None else None), ("ost", r1(st["ost"] / 1000) if st.get("ost") is not None else None),
                      ("ters_repo", r1(st["ters_repo"] / 1000) if st.get("ters_repo") is not None else None)):
@@ -1315,7 +1340,7 @@ def build_carry():
         y, m = int(ym[:4]), int(ym[5:])
         son_gun = f"{y}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}"
         a = A.get(ym)
-        kur = son("usd", son_gun, None, 25)
+        kur = son("usd", son_gun, None, 25, 45)      # içinde bulunulan ayda ay sonu ileridedir: son bilinen kur
         d = [G[g] for g in gunler if g.startswith(ym)]
         ort = lambda k: r1(sum(x[k] for x in d if x.get(k) is not None) / max(1, sum(1 for x in d if x.get(k) is not None)) / 1000) if any(x.get(k) is not None for x in d) else None
         f = F.get(ym)
@@ -1326,10 +1351,10 @@ def build_carry():
             net = lambda k: u(a[k + "_sat_tp"] - a[k + "_al_tp"])
             swap, vadeli, diger = net("swap"), net("fwd"), net("dig")
             bdypp = u(a["bd_varlik"] - a["bd_yuk"])
-            sat, al, tlf = son("satim", son_gun) / 1000, son("alim", son_gun) / 1000, son("tlf", son_gun) / 1000
+            b = bacaklar(son_gun)
             tl = swap + vadeli + diger
             satir.update({"bdypp": r1(bdypp), "swap": r1(swap), "vadeli": r1(vadeli), "diger": r1(diger), "fark": r1(bdypp - tl), "tl": r1(tl),
-                          "haric": r1(tl + sat - al - tlf), "swap_haric": r1(swap + sat - al)})
+                          "haric": r1(tl + b[0] - b[1] - b[2]) if b else None, "swap_haric": r1(swap + b[0] - b[1]) if b else None})
         if ym > max(A) and not any(satir.get(k) is not None for k in ("swp_yd", "swp_yi")):
             continue
         for k in ay:
@@ -1357,6 +1382,8 @@ def build_carry():
         raise RuntimeError("carry: TCMB günlük verisi yok")
     # Özet
     son_h = len(hf["tarih"]) - 1
+    if hf["haric"][son_h] is None or hf["haric"][son_h - 1] is None:
+        raise RuntimeError(f"carry: {hf['tarih'][son_h]} haftası için TCMB günlük verisi yok (son gün {gunler[-1]}) — sayfa eski hâliyle kalır")
     i_ay = max(i for i, v in enumerate(ay["swap_haric"]) if v is not None)
     i_fr = max(i for i, v in enumerate(ay["firma"]) if v is not None)
     i_st = max(i for i, v in enumerate(hf["dibs"]) if v is not None)
@@ -1693,11 +1720,37 @@ def build_atolye():
     })
 
 
+HOME_SORUN = {}       # son build_home koşusunda üretilemeyen kartlar: bağlantı → neden (main() kosu.json'a işler)
+HOME_DENENEN = []     # son build_home koşusunda denenen bütün kartların bağlantıları
+
+
 def build_home():
-    cards = []
+    """Ana sayfa kartları. Kartı üretilemeyen modül ana sayfadan SESSİZCE DÜŞMEZ (05.12.2026): önceki home.json'daki kartı
+    aynı sırada korunur, bağlantısı paketteki "sorun" listesine ve HOME_SORUN'a yazılır. Eskiden her blok `except: pass`
+    ile geçiliyordu: "Hazine İhaleleri" kartı altı kez, "BDDK Bankacılık" bir kez ana sayfadan kayboldu; geri geldiğinde
+    sabah bülteni onu "yeni açıklanan veri" diye duyurdu (bülten kartın imzasını bağlantısına göre izler). Bu işlev
+    kosu.json'a YAZMAZ: KAP otomasyonu onu tek başına çağırır ve yalnız belirli dosyaları commit'ler."""
+    global HOME_SORUN, HOME_DENENEN
+    cards, sorun = [], {}
+    try:
+        onceki = {c["link"]: c for c in json.loads((DATA / "home.json").read_text(encoding="utf-8"))["cards"] if c.get("link")}
+    except Exception:      # ilk kurulum ya da bozuk dosya: korunacak kart yok
+        onceki = {}
 
     def add(icon, title, html, link=None):
         cards.append({"icon": icon, "title": title, "html": html, "link": link})
+
+    def koru(link, neden):
+        """Kartı üretilemeyen modül: önceki kart aynı sıraya konur (yoksa kart çıkmaz); iki durumda da kayda geçer."""
+        neden = f"{type(neden).__name__}: {neden}" if isinstance(neden, BaseException) else str(neden)
+        sorun[link] = neden
+        if any(c.get("link") == link for c in cards):      # blok kartı ekledikten sonra hata verdiyse ikinci kez eklenmez
+            return
+        if link in onceki:
+            cards.append(dict(onceki[link]))
+            print(f"  ~ home: {link} kartı üretilemedi ({neden[:140]}) — önceki kart korundu")
+        else:
+            print(f"  ~ home: {link} kartı üretilemedi ({neden[:140]}) — önceki kart da yok, kart ÇIKMADI")
 
     try:
         g = pd.read_excel(BASE / "enflasyon" / "enflasyon.xlsx", sheet_name="Genel")
@@ -1711,8 +1764,8 @@ def build_home():
             f"aylık <b>%{ht(L['aylik'], 2)}</b>; yılbaşından beri %{ht(L['ytd'], 2)}. "
             f"Yıllık oran önceki aya göre <b>{ht(abs(d_yil), 2)} puan {yon}</b> — {trend}; "
             f"son 3 ayın ortalama aylık artışı %{ht(avg3, 2)}.", "enflasyon.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("enflasyon.html", e)
     try:
         b = pd.read_excel(BASE / "butce" / "butce.xlsx", sheet_name="Aylik")
         b["tarih"] = pd.to_datetime(b["tarih"]); b = b.sort_values("tarih"); L = b.iloc[-1]
@@ -1730,8 +1783,8 @@ def build_home():
         add("🏛️", "Bütçe Dengesi",
             f"{AY[cm]} {cy} ayında merkezi yönetim bütçesi <b>{ht(abs(L['denge']) / 1000)} milyar TL {yon}</b> verdi; "
             f"yılbaşından beri kümülatif {yon_ytd} <b>{ht(abs(ytd) / 1000)} milyar TL</b>.{ek}", "butce.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("butce.html", e)
     try:
         nk = pd.read_excel(BASE / "hazine nakit" / "nakit.xlsx", sheet_name="Aylik")
         nk["tarih"] = pd.to_datetime(nk["tarih"]); nk = nk.sort_values("tarih"); L = nk.iloc[-1]
@@ -1751,8 +1804,8 @@ def build_home():
         add("🪙", "Hazine Nakit Gerçekleşmeleri",
             f"{AY[cm]} {cy} ayında Hazine nakit dengesi <b>{ht(abs(L['nakit_denge']) / 1000)} milyar TL {yon}</b> verdi; "
             f"yılbaşından beri kümülatif {yon_ytd} <b>{ht(abs(ytd) / 1000)} milyar TL</b>.{ek}", "nakit.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("nakit.html", e)
     try:
         dh = pd.read_excel(BASE / "yabanci para hareketi" / "dth.xlsx", sheet_name="Haftalik")
         dh["tarih"] = pd.to_datetime(dh["tarih"]); dh = dh.sort_values("tarih"); L = dh.iloc[-1]
@@ -1767,8 +1820,8 @@ def build_home():
             f"(tüzel {ht(L['tuzel_kisiler'] / 1000, 1, True)}, gerçek {ht(L['gercek_kisiler'] / 1000, 1, True)} milyar). "
             f"Son 4 haftada kümülatif <b>{ht(abs(s4) / 1000)} milyar USD {w4}</b>; "
             f"yılbaşından beri {ht(abs(yflow) / 1000)} milyar USD {wy}.", "dth.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("dth.html", e)
     try:
         cr = json.loads((DATA / "carry.json").read_text(encoding="utf-8"))
         cs, rs_ = cr["son"], (cr.get("resmi") or [None])[-1]
@@ -1778,8 +1831,8 @@ def build_home():
             + (f"TCMB'nin {rs_['tarih'][8:10]}.{rs_['tarih'][5:7]}.{rs_['tarih'][:4]} tarihli kırılımında {ht(rs_['toplam'])} milyar dolarlık pozisyonun yalnızca "
                f"<b>{ht(rs_['yurt_disi'])} milyar doları</b> yurt dışı yerleşiklerleydi. " if rs_ else "")
             + "Göstergenin içinde ne var: swap ve vadeli döviz kırılımı, TCMB işlemleri, şirketler ve yabancıların DİBS stoku.", "carry-trade.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("carry-trade.html", e)
     try:
         R = _rezerv_hesapla(); rs = R["resmi"]
         m = lambda v: None if v is None else v / 1000
@@ -1796,8 +1849,8 @@ def build_home():
         if R.get("swap_n"):
             metin += f" Piyasa tanımıyla (kamu mevduatı düşülmeden) swap hariç net rezerv <b>{ht(R['swap_n']['son'] / 1000)} milyar USD</b>."
         add("💵", "TCMB Rezervleri", metin, "net-rezerv.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("net-rezerv.html", e)
     try:   # Bankacılık Monitörü (aylık, bddk aylik/update.py üretir; export burada yalnız okur)
         bm = json.loads((DATA / "bankacilik.json").read_text(encoding="utf-8"))
         k = bm["kpi"]["S"]
@@ -1806,18 +1859,18 @@ def build_home():
             f"TP canlı krediler yıllık {ht(k['g_canliTP'], 1, True)}% (3 aylık yıllıklandırılmış {ht(k['g3_canliTP'], 1)}%); "
             f"NPL {ht(k['npl'], 2)}%, SYR {ht(k['syr'], 1)}%, ROE {ht(k['roe'], 1)}%. Aylık net kâr <b>{ht(k['netKar_m'], 1)} milyar TL</b>."
             + (f" {bm['gorunum']['baslik']}." if bm.get("gorunum") else ""), "bankacilik.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("bankacilik.html", e)
     try:   # Banka Kârlılık Analizi (banka kar/banka_kar_export.py üretir)
         bk = json.loads((DATA / "banka_kar.json").read_text(encoding="utf-8"))
         add("📈", "Banka Kârlılık Analizi", bk["ozet_html"], "banka-kar.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("banka-kar.html", e)
     try:   # Peer Grup Türev Analizi (banka kar/turev_export.py üretir)
         bt = json.loads((DATA / "banka_turev.json").read_text(encoding="utf-8"))
         add("🔁", "Peer Grup Türev Analizi", bt["ozet_html"], "banka-turev.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("banka-turev.html", e)
     try:
         c = pd.read_excel(BASE / "cari acik" / "cari_acik_son.xlsx")
         ccol = [x for x in c.columns if "Cari" in str(x)][0]
@@ -1832,8 +1885,8 @@ def build_home():
                   f"bir yıl öncesine göre {yon2}.")
         add("🌍", "Cari Denge",
             f"Son dönem ({L['Tarih']}) cari işlemler dengesi <b>{ht(L[ccol], 0)} milyon USD</b>.{ek}", "cari.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("cari.html", e)
     try:
         ka = pd.read_excel(BASE / "kredi mevduat" / "kredi_mevduat.xlsx", sheet_name="Kredi_Akim")
         ka["tarih"] = pd.to_datetime(ka["tarih"]); ka = ka.sort_values("tarih"); L = ka.iloc[-1]
@@ -1849,8 +1902,8 @@ def build_home():
         add("🏦", "Kredi Faizleri",
             f"Yeni kredi faizleri ({L['tarih'].strftime('%d.%m.%Y')}): İhtiyaç <b>%{ht(L.get('İhtiyaç Kredisi'), 2)}</b>, "
             f"Konut %{ht(L.get('Konut Kredisi'), 2)}, Ticari %{ht(L.get('Ticari Krediler'), 2)}.{ek}", "kredi.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("kredi.html", e)
     try:
         ma = pd.read_excel(BASE / "kredi mevduat" / "kredi_mevduat.xlsx", sheet_name="Mevduat_Akim")
         ma["tarih"] = pd.to_datetime(ma["tarih"]); ma = ma.sort_values("tarih"); L = ma.iloc[-1]
@@ -1865,12 +1918,13 @@ def build_home():
         add("💰", "Mevduat Faizleri",
             f"TL mevduat faizi toplam <b>%{ht(L.get('Toplam'), 2)}</b>; 3 ay %{ht(L.get('3 Aya Kadar Vadeli'), 2)}, "
             f"1 yıl %{ht(L.get('1 Yıla Kadar Vadeli'), 2)} ({L['tarih'].strftime('%d.%m.%Y')}).{ek}", "mevduat.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("mevduat.html", e)
     try:
         import bddk_analiz as ba
         tl_b, usd_b, _ = ba.load_latest(BASE / "bddk_data")
         if tl_b is not None:
+            ba.dogrula(tl_b, usd_b)      # sayfa paketiyle aynı denetim: dosya çifti tutmuyorsa kart da önceki hâliyle kalır
             t1, t2, son, _ = ba.hesapla(tl_b, usd_b)
 
             def g(rows, lbl):
@@ -1886,8 +1940,10 @@ def build_home():
                 f"(yıllık {pp(kr.get('yillik'))}), toplam mevduat <b>{pp(mv.get('hafta'))}</b> "
                 f"(yıllık {pp(mv.get('yillik'))}). TL mevduat {pp(tlm.get('hafta'))}, "
                 f"YP mevduat (USD) {pp(ypm.get('hafta'))}.", "bddk.html")
-    except Exception:
-        pass
+        else:
+            koru("bddk.html", "bddk_data klasöründe okunabilir haftalık dosya yok")
+    except Exception as e:
+        koru("bddk.html", e)
     try:
         _, hz = _hazine_yukle()
         cv = "Genel Bilgiler / Valör Tarihi"
@@ -1900,8 +1956,8 @@ def build_home():
             f"{cy} yılında TL cinsi iç borçlanmada toplam <b>{ht(satis)} milyar TL</b> (net) satış "
             f"({len(ytd)} ihraç, kira sertifikaları dahil; son: {L_t.strftime('%d.%m.%Y')}). Son 3 ayın "
             f"satış ağırlıklı ortalama bileşik faizi <b>%{ht(f3, 2)}</b>.", "hazine.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("hazine.html", e)
     try:
         fp = BASE / "tcmb dogrudan alım" / "tcmb_dogrudan_alim.xlsx"
         ta = pd.read_excel(fp, sheet_name="Doğrudan Alım İşlemleri")
@@ -1916,47 +1972,44 @@ def build_home():
             f"{cy} yılında doğrudan alım ihalelerinde toplam <b>{ht(alim)} milyar TL</b> (nominal) "
             f"işlem ({len(ytd)} işlem, son: {L_t.strftime('%d.%m.%Y')}). Son 3 ayın ortalama "
             f"bileşik faizi <b>%{ht(f3, 2)}</b>.", "tcmb-alim.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("tcmb-alim.html", e)
     try:
         td = BASE / "tcmb haftalık stok" / "output"
 
         def lv(n):
-            fp = td / f"raw_{n}.csv"
-            if not fp.exists():
-                return None, None
-            d = pd.read_csv(fp)
-            return (float(d.iloc[-1]["value"]), d.iloc[-1]["date"]) if len(d) else (None, None)
+            d = pd.read_csv(td / f"raw_{n}.csv")
+            return float(d.iloc[-1]["value"]), d.iloc[-1]["date"]
 
-        hs, ld = lv("Hisse_Stok"); ds, _ = lv("DIBS_Stok")
-        if hs is not None or ds is not None:
-            stok = (hs or 0) + (ds or 0)
-            base = (f"{ld} itibarıyla yurt dışı yerleşiklerin Türkiye menkul kıymet stoku "
-                    f"<b>{ht(stok / 1000)} milyar USD</b> (Hisse {ht((hs or 0) / 1000)}, DİBS {ht((ds or 0) / 1000)} milyar).")
-            ek = ""
-            try:
-                hx = pd.read_excel(td / "hareket.xlsx", sheet_name="Haftalik")
-                hx["tarih"] = pd.to_datetime(hx["tarih"]); hx = hx.sort_values("tarih")
-                hL = hx.iloc[-1]
-                s4h = float(hx["toplam"].tail(4).sum())
-                hy = hx[hx["tarih"].dt.year == int(hL["tarih"].year)]
-                yflow = float(hy["toplam"].sum())
-                isim = {"hisse": "Hisse", "dibs_kesin": "DİBS kesin", "dibs_dolayli": "DİBS dolaylı",
-                        "ost": "ÖST", "eurobond": "Eurobond"}
-                ycomp = {k: float(hy[k].sum()) for k in isim}
-                lider = max(ycomp, key=lambda k: ycomp[k])
-                dibs_hafta = float(hL[["dibs_kesin", "dibs_dolayli"]].sum())
-                ek = (f" Bu hafta toplam net yabancı hareketi <b>{ht(hL['toplam'] / 1000, 1, True)} milyar USD</b> "
-                      f"(Hisse {ht(hL['hisse'], 0, True)}, DİBS {ht(dibs_hafta, 0, True)}, "
-                      f"ÖST {ht(hL['ost'], 0, True)}, Eurobond {ht(hL['eurobond'], 0, True)} milyon); "
-                      f"son 4 haftada <b>{ht(s4h / 1000, 1, True)} milyar USD</b>. "
-                      f"Yılbaşından beri {ht(yflow / 1000, 1, True)} milyar USD giriş — en büyük katkı "
-                      f"<b>{isim[lider]} ({ht(ycomp[lider] / 1000, 1, True)} milyar)</b>.")
-            except Exception:
-                pass
-            add("📊", "Yabancı Menkul Kıymet Yatırımı", base + ek, "tcmb-stok.html")
-    except Exception:
-        pass
+        hs, ld = lv("Hisse_Stok"); ds, ld2 = lv("DIBS_Stok")
+        # İki stok da dolu ve aynı haftaya ait olmalı (eskiden eksik olan sıfır sayılır, kart "DİBS 0,0 milyar" yazardı)
+        if pd.isna(hs) or pd.isna(ds) or ld != ld2:
+            raise RuntimeError(f"stok serileri eksik ya da farklı haftalara ait (Hisse {ld}, DİBS {ld2})")
+        stok = hs + ds
+        base = (f"{ld} itibarıyla yurt dışı yerleşiklerin Türkiye menkul kıymet stoku "
+                f"<b>{ht(stok / 1000)} milyar USD</b> (Hisse {ht(hs / 1000)}, DİBS {ht(ds / 1000)} milyar).")
+        # Haftalık hareket dosyası okunamazsa kart YARIM yazılmaz (eskiden ikinci cümle sessizce düşer, metni değişen kart
+        # bültende "yeni veri" diye duyurulurdu): hata dışarı çıkar, önceki kart korunur
+        hx = pd.read_excel(td / "hareket.xlsx", sheet_name="Haftalik")
+        hx["tarih"] = pd.to_datetime(hx["tarih"]); hx = hx.sort_values("tarih")
+        hL = hx.iloc[-1]
+        s4h = float(hx["toplam"].tail(4).sum())
+        hy = hx[hx["tarih"].dt.year == int(hL["tarih"].year)]
+        yflow = float(hy["toplam"].sum())
+        isim = {"hisse": "Hisse", "dibs_kesin": "DİBS kesin", "dibs_dolayli": "DİBS dolaylı",
+                "ost": "ÖST", "eurobond": "Eurobond"}
+        ycomp = {k: float(hy[k].sum()) for k in isim}
+        lider = max(ycomp, key=lambda k: ycomp[k])
+        dibs_hafta = float(hL[["dibs_kesin", "dibs_dolayli"]].sum())
+        ek = (f" Bu hafta toplam net yabancı hareketi <b>{ht(hL['toplam'] / 1000, 1, True)} milyar USD</b> "
+              f"(Hisse {ht(hL['hisse'], 0, True)}, DİBS {ht(dibs_hafta, 0, True)}, "
+              f"ÖST {ht(hL['ost'], 0, True)}, Eurobond {ht(hL['eurobond'], 0, True)} milyon); "
+              f"son 4 haftada <b>{ht(s4h / 1000, 1, True)} milyar USD</b>. "
+              f"Yılbaşından beri {ht(yflow / 1000, 1, True)} milyar USD giriş — en büyük katkı "
+              f"<b>{isim[lider]} ({ht(ycomp[lider] / 1000, 1, True)} milyar)</b>.")
+        add("📊", "Yabancı Menkul Kıymet Yatırımı", base + ek, "tcmb-stok.html")
+    except Exception as e:
+        koru("tcmb-stok.html", e)
 
     try:
         T = _tcmb_faiz_hesapla(); son = T["son"]
@@ -1967,8 +2020,8 @@ def build_home():
             f"<b>{ht(nf, 0)} milyar TL</b> ({nf_t.strftime('%d.%m.%Y')}). Piyasa katılımcılarının 12 ay sonrası "
             f"enflasyon beklentisi <b>%{ht(bp, 2)}</b> ({AY[bp_t.month]}). Kur etkisinden arındırılmış kredi "
             f"büyümesi (13 hafta, yıllık.) <b>%{ht(k13, 1)}</b>, TL mevduat payı %{ht(pay, 1)}.", "tcmb-faiz.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("tcmb-faiz.html", e)
     try:
         dz = json.loads((DATA / "duzenleme.json").read_text(encoding="utf-8"))
         son = [o for o in dz["olaylar"] if o["onem"] >= 2][:3]
@@ -1977,13 +2030,13 @@ def build_home():
             "çizelgede, özet ve resmî kaynak bağlantısıyla. Son: " +
             "; ".join(f"<b>{o['tarih'][8:10]}.{o['tarih'][5:7]}</b> {o['kurum']} — {o['baslik']}" for o in son) + ".",
             "duzenlemeler.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("duzenlemeler.html", e)
     try:
         pd_ = json.loads((DATA / "piyasa_defter.json").read_text(encoding="utf-8"))
         add("📒", "Piyasa Defteri", pd_["ozet_html"] + " Günlük, haftalık ve aylık değişimlerle; Excel'e indirilebilir.", "piyasa-defteri.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("piyasa-defteri.html", e)
     try:
         pm = json.loads((DATA / "ppk_metin.json").read_text(encoding="utf-8"))["toplantilar"]
         son = pm[-1]
@@ -1991,20 +2044,22 @@ def build_home():
             f"Para Politikası Kurulu'nun <b>{len(pm)} faiz kararı</b> metni; her biri bir önceki toplantıyla karşılaştırılır, eklenen "
             f"ve çıkarılan ifadeler renkle gösterilir. Son toplantı <b>{son['tarih'][8:10]}.{son['tarih'][5:7]}.{son['tarih'][:4]}</b>"
             + (f": {son['karar']}." if son.get("karar") else "."), "ppk-metin.html")
-    except Exception:
-        pass
+    except Exception as e:
+        koru("ppk-metin.html", e)
     try:
         n_seri = len(json.loads((DATA / "atolye.json").read_text(encoding="utf-8"))["seriler"])
         add("🧪", "Grafik Atölyesi",
             f"Sitedeki <b>{n_seri} seriyi</b> tek grafikte karşılaştırın: politika faizi, kredi ve mevduat faizleri, enflasyon, "
             "rezervler, bütçe, bankacılık göstergeleri. Dönemi seçin, yıllık değişime çevirin, düzenleme kararlarını grafikte "
             "görün; resim ya da Excel olarak indirin.", "atolye.html")
-    except Exception:
-        pass
-    dump("home.json", {
-        "updated": datetime.now().strftime("%d.%m.%Y %H:%M"),
-        "cards": cards,
-    })
+    except Exception as e:
+        koru("atolye.html", e)
+    HOME_SORUN = dict(sorun)
+    HOME_DENENEN = [c["link"] for c in cards if c.get("link")] + [l for l in sorun if all(c.get("link") != l for c in cards)]
+    paket = {"updated": datetime.now().strftime("%d.%m.%Y %H:%M"), "cards": cards}
+    if sorun:      # yalnız sorun varken yazılır (olağan koşuda paket biçimi değişmez); sabah kontrolcüsü de okur
+        paket["sorun"] = list(sorun)
+    dump("home.json", paket)
 
 
 def build_sitemap():
@@ -2054,19 +2109,40 @@ def ozet_gom():
             print(f"  ~ özet gömülemedi ({sayfa}): {e}")
 
 
+def _kosu_kaydet(adlar, hatalar):
+    """Bu koşuda üretilemeyen paketleri ve önceki hâliyle korunan ana sayfa kartlarını site/data/kosu.json'a işler; sabah
+    kontrolcüsü (kontrol/saglik_kontrol.py) okuyup haber verir. Kayıt tutulamazsa yayın durmaz."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("kosu_durumu", BASE / "kontrol" / "kosu_durumu.py")
+        kd = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kd)
+        kd.guncelle("paket", adlar, hatalar, dosya=DATA / "kosu.json")
+        if "home" not in hatalar:      # kart listesi yalnız ana sayfa paketi kurulabildiyse günceldir
+            kd.guncelle("kart", HOME_DENENEN, HOME_SORUN, dosya=DATA / "kosu.json")
+    except Exception as e:
+        print(f"  ~ koşu durumu kaydedilemedi ({type(e).__name__}: {e})")
+
+
 def main():
     print("Site verileri dışa aktarılıyor -> site/data/")
-    ok, fail = 0, 0
-    for name, fn in [("banka_kar", build_banka_kar), ("duzenleme", build_duzenleme), ("home", build_home), ("tcmb_stok", build_tcmb_stok),
-                     ("dth", build_dth), ("enflasyon", build_enflasyon),
-                     ("butce", build_butce), ("nakit", build_nakit),
-                     ("rezerv", build_rezerv), ("kredi", build_kredi),
-                     ("mevduat", build_mevduat), ("cari", build_cari),
-                     ("bddk", build_bddk), ("hazine", build_hazine),
-                     ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz),
-                     ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
-                     ("piyasa_defter", build_piyasa_defter), ("carry", build_carry),
-                     ("atolye", build_atolye)]:        # en sonda: öbür paketlerin yazdığı dosyaları okur
+    ok, fail, hatalar = 0, 0, {}
+    # Bir paket üretilemezse ÖNCEKİ dosyası yerinde kalır (her build_* dosyasını en sonda, tek seferde yazar), öbür paketler
+    # üretilir. Koşu yine 1 ile biter; hangi paketin neden kaldığı kosu.json'a yazılır (bkz. _kosu_kaydet).
+    paketler = [("banka_kar", build_banka_kar), ("duzenleme", build_duzenleme), ("tcmb_stok", build_tcmb_stok),
+                ("dth", build_dth), ("enflasyon", build_enflasyon),
+                ("butce", build_butce), ("nakit", build_nakit),
+                ("rezerv", build_rezerv), ("kredi", build_kredi),
+                ("mevduat", build_mevduat), ("cari", build_cari),
+                ("bddk", build_bddk), ("hazine", build_hazine),
+                ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz),
+                ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
+                ("piyasa_defter", build_piyasa_defter), ("carry", build_carry),
+                ("atolye", build_atolye),         # öbür paketlerin yazdığı dosyaları okur
+                # Ana sayfa EN SONDA: kartlar öbür paketlerin bu koşuda yazdığı dosyalardan kurulur. Eskiden üçüncü sıradaydı;
+                # carry, piyasa defteri ve atölye kartları bir koşu geriden geliyordu.
+                ("home", build_home)]
+    for name, fn in paketler:
         try:
             fn()
             ok += 1
@@ -2078,12 +2154,14 @@ def main():
                 print(f"  ~ {name}: ilk deneme hatası ({e1}) — tekrar başarılı")
             except Exception as e2:
                 fail += 1
+                hatalar[name] = f"{type(e2).__name__}: {e2}"
                 import traceback
                 iz = traceback.format_exc().strip().splitlines()
                 konum = next((s.strip() for s in reversed(iz) if "site_export" in s), "")
-                print(f"  ✗ {name}: {e2}  [{konum}]")
+                print(f"  ✗ {name}: {e2}  [{konum}] — önceki paket yayında kalır")
     build_sitemap()
     ozet_gom()
+    _kosu_kaydet([n for n, _ in paketler], hatalar)
     print(f"Bitti: {ok} paket yazıldı" + (f", {fail} hata" if fail else "") +
           " · sitemap + gömülü özetler tazelendi")
     return 0 if fail == 0 else 1
