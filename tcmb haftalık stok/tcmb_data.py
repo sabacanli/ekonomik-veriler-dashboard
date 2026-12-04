@@ -58,23 +58,39 @@ plt.rcParams["axes.unicode_minus"] = False
 
 # ── Veri Cekme ──────────────────────────────────────────────
 
-def fetch_all_series(start: str = "01-01-2010") -> dict[str, pd.DataFrame]:
+def fetch_all_series(start: str = "01-01-2010", deneme: int = 3) -> dict[str, pd.DataFrame]:
     """EVDS3 API'sinden requests ile çeker. (Eskiden 'tcmb' paketi kullanılıyordu
-    ama asılı kalabiliyordu; artık tüm seriler tek istekte, timeout'lu çekiliyor.)"""
+    ama asılı kalabiliyordu; artık tüm seriler tek istekte, timeout'lu çekiliyor.)
+
+    Ya hep ya hiç (05.12.2026): istek üç denemede de alınamazsa ya da serilerden biri boş gelirse RuntimeError
+    fırlatır; çağıran hiçbir dosya yazmaz ve betik 1 ile çıkar. Eskiden hata yalnız yazdırılıp 0 ile çıkılıyordu:
+    bulut koşusu "güncellendi" diyor, veri sessizce eski kalıyordu; tek bir seri boş gelirse de onun dosyası eski,
+    öbürleri yeni yazılıyor, "toplam stok" iki ayrı haftayı topluyordu."""
     import requests
+    import time
     key = os.environ.get("TCMB_API_KEY") or os.environ.get("EVDS_API_KEY", "")
     end = datetime.now().strftime("%d-%m-%Y")
     url = (f"https://evds3.tcmb.gov.tr/igmevdsms-dis/series={'-'.join(ALL_CODES)}"
            f"&startDate={start}&endDate={end}&type=json")
     headers = {"key": key, "User-Agent": "Mozilla/5.0", "Accept": "application/json"}
     all_data = {}
-    try:
-        r = requests.get(url, headers=headers, timeout=45)
-        r.raise_for_status()
-        items = r.json().get("items", [])
-    except Exception as e:
-        print(f"  EVDS HATA: {e}")
-        return all_data
+    items, son_hata = None, None
+    for i in range(1, deneme + 1):
+        try:
+            r = requests.get(url, headers=headers, timeout=45)
+            r.raise_for_status()
+            items = r.json().get("items")
+            if not items:
+                raise ValueError("yanıtta kayıt yok")
+            break
+        except Exception as e:
+            son_hata, items = e, None
+            print(f"  EVDS HATA (deneme {i}/{deneme}): {type(e).__name__}: {e}")
+            if i < deneme:
+                time.sleep(5 * i)
+    if not items:
+        raise RuntimeError(f"EVDS verisi alınamadı ({type(son_hata).__name__}: {son_hata})")
+    bos = []
     for code in ALL_CODES:
         name = SERIES.get(code) or FLOW_SERIES.get(code)
         k = code.replace(".", "_")
@@ -91,12 +107,18 @@ def fetch_all_series(start: str = "01-01-2010") -> dict[str, pd.DataFrame]:
                     pass
         if not rows:
             print(f"  {name}: bos")
+            bos.append(name)
             continue
         df = (pd.DataFrame(rows, columns=["date", "value"])
               .drop_duplicates("date").sort_values("date").reset_index(drop=True))
         df["change"] = df["value"].diff()
         all_data[code] = df
         print(f"  {name}: {len(df)} satir")
+    if bos:
+        raise RuntimeError("boş gelen seri: " + ", ".join(bos))
+    son = {(SERIES.get(c) or FLOW_SERIES.get(c)): d["date"].max() for c, d in all_data.items()}
+    if len(set(son.values())) > 1:        # bir seri geride kalmışsa toplamlar iki ayrı haftayı karıştırır
+        raise RuntimeError("serilerin son haftası aynı değil: " + ", ".join(f"{a} {t.date()}" for a, t in sorted(son.items(), key=lambda x: x[1])))
     return all_data
 
 
@@ -282,22 +304,33 @@ def make_cumulative_ts(all_data: dict[str, pd.DataFrame]):
 
 # ── 4) Net Yabanci Hareketi (hareket.xlsx) ──────────────────
 
-def make_hareket(all_data: dict[str, pd.DataFrame]):
-    """Akim serilerini tek tabloda birlestirir ve turetilmis kolonlari ekler:
+SON_HAFTA_DENETIM = 12      # son bu kadar haftada her akım bileşeni dolu olmalı
+
+
+def hareket_tablosu(all_data: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Akim serilerini tek tabloda birlestirir ve turetilmis kolonlari ekler (dosya YAZMAZ, tabloyu dondurur):
     dibs_dolayli = ters repo + teminat + odunc
     eurobond     = genel yonetim + finansal olmayan + banka + diger finansal
     menkul_toplam= hisse + dibs_kesin + dibs_dolayli + ost   (Eurobond haric)
     toplam       = menkul_toplam + eurobond
+
+    Son haftalarda bir bileşen boşsa RuntimeError: toplamlar boş bileşeni 0 sayar (min_count=1), yani eksik gelen
+    hafta eksik bir "net yabancı hareketi" olarak yayımlanırdı. Eski yıllardaki boşluklar (seri sonradan başlamışsa)
+    serbesttir.
     """
-    cols = {}
-    for code, name in FLOW_SERIES.items():
-        if code in all_data:
-            cols[name] = all_data[code].set_index("date")["value"]
-    if not cols:
-        print("  hareket: akim verisi yok")
-        return
+    eksik_seri = [name for code, name in FLOW_SERIES.items() if code not in all_data]
+    if eksik_seri:
+        raise RuntimeError("akım serisi yok: " + ", ".join(eksik_seri))
+    cols = {name: all_data[code].set_index("date")["value"] for code, name in FLOW_SERIES.items()}
     h = pd.DataFrame(cols).sort_index()
     h = h.dropna(subset=["hisse", "dibs_kesin"], how="all")
+    if h.empty:
+        raise RuntimeError("akım tablosu boş")
+    bilesen = list(FLOW_SERIES.values())
+    son = h[bilesen].tail(SON_HAFTA_DENETIM)
+    eksik = [f"{t.date()} ({', '.join(c for c in bilesen if pd.isna(son.loc[t, c]))})" for t in son.index if son.loc[t].isna().any()]
+    if eksik:
+        raise RuntimeError("son haftalarda eksik bileşen: " + "; ".join(eksik))
     h["dibs_dolayli"] = h[["dibs_tersrepo", "dibs_teminat", "dibs_odunc"]].sum(axis=1, min_count=1)
     h["eurobond"] = h[["euro_genel_yonetim", "euro_finansal_olmayan",
                        "euro_banka", "euro_diger_finansal"]].sum(axis=1, min_count=1)
@@ -308,7 +341,10 @@ def make_hareket(all_data: dict[str, pd.DataFrame]):
              "menkul_toplam", "toplam", "dibs_tersrepo", "dibs_teminat", "dibs_odunc",
              "euro_genel_yonetim", "euro_finansal_olmayan", "euro_banka", "euro_diger_finansal"]
     out = out[[c for c in order if c in out.columns]]
-    out.to_excel(OUTPUT_DIR / "hareket.xlsx", sheet_name="Haftalik", index=False)
+    return out
+
+
+def hareket_ozeti(out: pd.DataFrame):
     L = out.iloc[-1]
     print(f"  hareket.xlsx: {len(out)} hafta | son {L['tarih'].date()}")
     print(f"    hisse={L['hisse']:,.0f}  dibs_kesin={L['dibs_kesin']:,.0f}  "
@@ -326,31 +362,30 @@ def run():
 
     # Veri cek
     print("\n[1/5] Veriler cekiliyor...")
-    all_data = fetch_all_series()
-    if not all_data:
-        print("Hic veri cekilemedi!")
-        return
+    all_data = fetch_all_series()            # alinamazsa / bir seri bossa RuntimeError (dosya yazilmaz)
 
-    # Ham veri kaydet (yalnizca cekirdek stok/akim serileri)
+    print("\n[2/5] Net yabanci hareketi tablosu...")
+    hareket = hareket_tablosu(all_data)      # bellekte; son haftalar eksikse RuntimeError (dosya yazilmaz)
+
+    # Sitenin okudugu dosyalar (raw_*.csv + hareket.xlsx) ancak butun hesap tamamlaninca, art arda yazilir:
+    # yarida kalan bir kosu stok dosyalarini yeni, hareket dosyasini eski birakmasin (site ikisini ayni haftaymis gibi okur).
     for code in SERIES:
-        if code in all_data:
-            name = SERIES[code].replace(" ", "_")
-            all_data[code].to_csv(OUTPUT_DIR / f"raw_{name}.csv", index=False)
+        name = SERIES[code].replace(" ", "_")
+        all_data[code].to_csv(OUTPUT_DIR / f"raw_{name}.csv", index=False)
+    hareket.to_excel(OUTPUT_DIR / "hareket.xlsx", sheet_name="Haftalik", index=False)
+    hareket_ozeti(hareket)
 
     core = {c: d for c, d in all_data.items() if c in SERIES}
 
-    # Grafikler
-    print("\n[2/5] Son hafta tablosu...")
-    make_recent_table(core, n_weeks=5)
-
-    print("\n[3/5] Histogram...")
-    make_histogram(core, n_weeks=20)
-
-    print("\n[4/5] Kumulatif time series...")
-    make_cumulative_ts(core)
-
-    print("\n[5/5] Net yabanci hareketi (hareket.xlsx)...")
-    make_hareket(all_data)
+    # Grafikler yalniz yerel pano icindir (siteye girmez): biri hata verirse veri dosyalari etkilenmez, kosu basarili sayilir
+    for ad, ciz in [("[3/5] Son hafta tablosu", lambda: make_recent_table(core, n_weeks=5)),
+                    ("[4/5] Histogram", lambda: make_histogram(core, n_weeks=20)),
+                    ("[5/5] Kumulatif time series", lambda: make_cumulative_ts(core))]:
+        print(f"\n{ad}...")
+        try:
+            ciz()
+        except Exception as e:
+            print(f"  UYARI: grafik uretilemedi ({type(e).__name__}: {e}) — veri dosyalari yazildi")
 
     print(f"\n{'=' * 60}")
     print(f"Tamamlandi! -> {OUTPUT_DIR}")
@@ -358,4 +393,8 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    try:
+        run()
+    except Exception as e:
+        print(f"HATA: {type(e).__name__}: {e} — dosyalar YAZILMADI, onceki veri duruyor", file=sys.stderr)
+        sys.exit(1)
