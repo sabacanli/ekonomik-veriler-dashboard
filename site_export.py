@@ -1469,7 +1469,7 @@ _AT_GRUP = [("faiz", "Para politikası ve piyasa faizleri"), ("enflasyon", "Enfl
 _AT_SAYFA = {"tcmb-faiz.html": "Para Politikası & Beklentiler", "enflasyon.html": "TÜFE Enflasyon", "net-rezerv.html": "TCMB Rezervleri",
              "cari.html": "Cari Denge", "butce.html": "Bütçe Dengesi", "nakit.html": "Hazine Nakit Gerçekleşmeleri",
              "kredi.html": "Kredi Faizleri", "mevduat.html": "Mevduat Faizleri", "dth.html": "Yabancı Para Hareketi",
-             "tcmb-stok.html": "TCMB Haftalık Stok", "tcmb-alim.html": "TCMB Doğrudan Alım", "hazine.html": "Hazine İhale Verileri",
+             "tcmb-stok.html": "Yabancı Menkul Kıymet Stoku", "tcmb-alim.html": "TCMB Doğrudan Alım", "hazine.html": "Hazine İhale Verileri",
              "bankacilik.html": "Bankacılık Monitörü", "piyasa-defteri.html": "Piyasa Defteri", "carry-trade.html": "Carry Trade Monitörü"}
 
 

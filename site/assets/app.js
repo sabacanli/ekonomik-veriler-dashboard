@@ -14,29 +14,44 @@ function temaDegistir() {
   location.reload();
 }
 
+/* ── Menü ──
+   Düzen: Ana Sayfa · GÜNDEM (günlük / haftalık içerik) · VERİLER (konu grupları, katlanır) · ARAÇLAR.
+   E-posta aboneliği menü listesinde DEĞİLDİR; kenar çubuğunun altında ayrı düğmedir (ABONE).
+   Yeni sayfa eklerken konusuna uyan gruba ekle; hiçbirine uymuyorsa yeni grup aç — başlıksız düz listeye sayfa ekleme
+   (kullanıcı 04.12.2026: "alakasız analizler alt alta … biraz profesyonel olsun"). */
 const NAV = [
   { href: "index.html", label: "Ana Sayfa" },
+
+  { head: "GÜNDEM" },
   { href: "gundem.html", label: "Finans Gündemi" },
-  { href: "analiz.html", label: "Analiz" },
-  { href: "abone.html", label: "E-posta Aboneliği" },
   { href: "piyasa-defteri.html", label: "Piyasa Defteri" },
+  { href: "analiz.html", label: "Analiz Yazıları" },
   { href: "duzenlemeler.html", label: "Düzenleme Çizelgesi" },
-  { href: "atolye.html", label: "Grafik Atölyesi" },
-  { href: "tcmb-stok.html", label: "TCMB Haftalık Stok" },
-  { href: "dth.html", label: "Yabancı Para Hareketi" },
-  { href: "carry-trade.html", label: "Carry Trade Monitörü" },
-  { href: "enflasyon.html", label: "TÜFE Enflasyon" },
-  { href: "tcmb-faiz.html", label: "Para Politikası & Beklentiler" },
-  { href: "ppk-metin.html", label: "PPK Metin Karşılaştırma" },
-  { href: "net-rezerv.html", label: "TCMB Rezervleri" },
-  { href: "cari.html", label: "Cari Denge" },
-  { href: "kredi.html", label: "Kredi Faizleri" },
-  { href: "mevduat.html", label: "Mevduat Faizleri" },
-  { href: "butce.html", label: "Bütçe Dengesi" },
-  { href: "nakit.html", label: "Hazine Nakit Gerçekleşmeleri" },
-  { href: "hazine.html", label: "Hazine İhale Verileri" },
-  { href: "tcmb-alim.html", label: "TCMB Doğrudan Alım" },
-  { group: "Banka Bilanço Analizi", items: [      // katlanır grup: içindeki sayfadaysa açık, yoksa kullanıcının son tercihi
+
+  { head: "VERİLER" },
+  { group: "TCMB ve Para Politikası", items: [
+    { href: "tcmb-faiz.html", label: "Para Politikası & Beklentiler" },
+    { href: "ppk-metin.html", label: "PPK Metin Karşılaştırma" },
+    { href: "net-rezerv.html", label: "TCMB Rezervleri" },
+    { href: "tcmb-alim.html", label: "TCMB Doğrudan Alım" },
+  ] },
+  { group: "Enflasyon ve Faizler", items: [
+    { href: "enflasyon.html", label: "TÜFE Enflasyon" },
+    { href: "kredi.html", label: "Kredi Faizleri" },
+    { href: "mevduat.html", label: "Mevduat Faizleri" },
+  ] },
+  { group: "Dış Denge ve Döviz", items: [
+    { href: "cari.html", label: "Cari Denge" },
+    { href: "tcmb-stok.html", label: "Yabancı Menkul Kıymet Stoku" },
+    { href: "carry-trade.html", label: "Carry Trade Monitörü" },
+    { href: "dth.html", label: "Yabancı Para Hareketi" },
+  ] },
+  { group: "Kamu Maliyesi", items: [
+    { href: "butce.html", label: "Bütçe Dengesi" },
+    { href: "nakit.html", label: "Hazine Nakit Gerçekleşmeleri" },
+    { href: "hazine.html", label: "Hazine İhale Verileri" },
+  ] },
+  { group: "Banka Bilanço Analizi", items: [      // grup adını kullanıcı koydu
     { href: "bddk.html", label: "BDDK Haftalık Veriler" },
     { href: "bankacilik.html", label: "Bankacılık Monitörü" },
     { href: "banka-kar.html", label: "Banka Kârlılık Analizi", items: [   // sayfa içi sekmeler (hash)
@@ -46,6 +61,9 @@ const NAV = [
     ] },
     { href: "banka-turev.html", label: "Peer Grup Türev Analizi" },
   ] },
+
+  { head: "ARAÇLAR" },
+  { href: "atolye.html", label: "Grafik Atölyesi" },
   { group: "Finansal Hesaplar", items: [
     { href: "hesap-kredi.html", label: "Kredi Hesaplama" },
     { href: "hesap-mevduat.html", label: "Mevduat / Stopaj" },
@@ -53,6 +71,7 @@ const NAV = [
     { href: "hesap-tahvil.html", label: "Tahvil Hesaplama" },
   ] },
 ];
+const ABONE = { href: "abone.html", label: "E-posta Aboneliği" };   // kenar çubuğunun altındaki düğme
 
 /* Seri renkleri — temaya göre. Açık tema TCMB paleti: kırmızı ana seri, lacivert ikinci seri,
    açık mavi / bej / gri yardımcı; yeşil yalnız "fazla/artış" anlamı için. */
@@ -79,44 +98,53 @@ const PAL = ACIK_TEMA ? {
 const ANN_FONT = ACIK_TEMA ? { family: "'Open Sans', sans-serif", weight: 700 } : { family: "'IBM Plex Mono', monospace" };
 
 /* ── Kenar çubuğu ── */
+const SIMGE = {   // satır içi SVG: her işletim sisteminde aynı görünür (emoji değil)
+  zarf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>',
+  ay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
+  gunes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+};
 function renderShell() {
   const here = (location.pathname.split("/").pop() || "index.html");
   const side = document.getElementById("sidebar");
   if (!side) return;
+  function bag(href, label, etkin) {
+    return "<a" + (etkin ? ' class="active" aria-current="page"' : "") + ' href="' + href + '">' + label + "</a>";
+  }
+  function oku(anahtar) { try { return sessionStorage.getItem(anahtar); } catch (e) { return null; } }
   side.innerHTML =
     '<a class="brand" href="index.html">Ekonomik Veriler</a>' +
     '<div class="brand-sub">Piyasa analiz platformu</div>' +
-    '<nav class="nav">' +
+    '<nav class="nav" aria-label="Site menüsü">' +
     NAV.map(function (n) {
       if (n.head) return '<span class="nav-head">' + n.head + "</span>";
       if (n.group) {
         const icinde = n.items.some(function (i) { return i.href === here; });
-        // Site açıldığında gruplar kapalı gelir (kullanıcı isteği); aynı sekme oturumunda açılan grup açık kalır
-        let acik = false;
-        try { acik = sessionStorage.getItem("ekordion-nav-" + n.group) === "1"; } catch (e) {}
+        // Site açıldığında gruplar kapalı gelir (kullanıcı isteği). Tek istisna: açık olan sayfanın grubu — ziyaretçi nerede
+        // olduğunu ve komşu sayfaları görsün. Aynı sekme oturumunda elle açılan grup açık, elle kapatılan kapalı kalır.
+        const kayit = oku("ekordion-nav-" + n.group);
+        const acik = kayit === "1" || (kayit === null && icinde);
         return '<div class="nav-grp' + (acik ? " open" : "") + (icinde ? " has-active" : "") + '" data-grp="' + n.group + '">' +
           '<button type="button" class="nav-grp-btn" aria-expanded="' + (acik ? "true" : "false") + '"><span>' + n.group + '</span><span class="chev"></span></button>' +
           '<div class="nav-sub">' + n.items.map(function (i) {
             const act = i.href === here;
-            if (i.items) {   // üçüncü düzey: aynı sayfanın hash sekmeleri; ok düğmesiyle açılır/kapanır (o sayfadayken varsayılan açık)
-              let acik2 = false;
-              try { acik2 = sessionStorage.getItem("ekordion-nav-item-" + i.href) === "1"; } catch (e) {}
-              return '<div class="nav-item' + (acik2 ? " open" : "") + '" data-item="' + i.href + '"><div class="nav-item-row"><a class="' + (act ? "active" : "") + '" href="' + i.href + '">' + i.label + "</a>" +
+            if (i.items) {   // üçüncü düzey: aynı sayfanın hash sekmeleri; ok düğmesiyle açılır/kapanır (her yüklemede kapalı gelir)
+              const acik2 = oku("ekordion-nav-item-" + i.href) === "1";
+              return '<div class="nav-item' + (acik2 ? " open" : "") + '" data-item="' + i.href + '"><div class="nav-item-row">' + bag(i.href, i.label, act) +
                 '<button type="button" class="nav-item-btn" aria-expanded="' + (acik2 ? "true" : "false") + '" aria-label="Alt sekmeleri aç/kapat"><span class="chev"></span></button></div>' +
                 '<div class="nav-sub nav-sub2">' + i.items.map(function (t) { return '<a data-hash="' + t.hash + '" href="' + i.href + t.hash + '">' + t.label + "</a>"; }).join("") + "</div></div>";
             }
-            return '<a class="' + (act ? "active" : "") + '" href="' + i.href + '">' + i.label + "</a>";
+            return bag(i.href, i.label, act);
           }).join("") + "</div></div>";
       }
-      if (n.href) {
-        const act = n.href === here ? " active" : "";
-        return '<a class="' + act.trim() + '" href="' + n.href + '">' + n.label + "</a>";
-      }
+      if (n.href) return bag(n.href, n.label, n.href === here);
       return '<span class="soon">' + n.label + "</span>";
     }).join("") +
     "</nav>" +
-    '<button class="tema-btn" type="button" id="temaBtn">' + (ACIK_TEMA ? "● Koyu tema" : "○ Açık tema") + "</button>" +
-    '<div class="side-foot">v3.0 · statik site</div>';
+    '<div class="side-alt">' +
+    '<a class="abone-btn' + (here === ABONE.href ? ' active" aria-current="page' : "") + '" href="' + ABONE.href + '">' + SIMGE.zarf + "<span>" + ABONE.label + "</span></a>" +
+    '<div class="side-satir"><button class="tema-btn" type="button" id="temaBtn">' + (ACIK_TEMA ? SIMGE.ay + "<span>Koyu tema</span>" : SIMGE.gunes + "<span>Açık tema</span>") + "</button>" +
+    '<span class="side-foot">v3.0</span></div>' +
+    "</div>";
   const tb = document.getElementById("temaBtn");
   if (tb) tb.onclick = temaDegistir;
   // Sayfa içi sekme bağlantıları: etkin olanı hash'e göre işaretle; mobilde menüyü kapat
