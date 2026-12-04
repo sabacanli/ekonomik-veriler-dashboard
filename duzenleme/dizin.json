@@ -13376,5 +13376,16 @@
   "baslik": "Basın Duyurusu Yatırımcılarımızın, Kurulumuzun veya Kurulumuz yönetici ve personelinin adını kullanarak kendileriyle iletişime geçen ve haksız menfaat sağlamaya çalışan şahıslara itibar etmemeleri önem arz etmektedir.",
   "url": "https://spk.gov.tr/duyurular/basin-duyurulari/2026/basin-duyurusu",
   "kr": 1075
+ },
+ {
+  "id": "spk-bulten-2026-88",
+  "kurum": "SPK",
+  "tur": "bulten",
+  "no": "2026/88",
+  "tarih": "2026-12-03",
+  "baslik": "SPK Bülteni 2026/88",
+  "url": "https://spk.gov.tr/data/6b11d6298f95db283010139d/2026-88.pdf",
+  "kr": 0,
+  "not": "duyuru/ilke bölümü yok"
  }
 ]
