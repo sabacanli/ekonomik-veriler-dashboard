@@ -21,6 +21,13 @@ sonları oradan tamamlanır (EVDS_API_KEY varsa). Böylece yabancı merkez banka
 swap stoku) geçmişi aylık çözünürlükte kesintisiz olur; anahtar yoksa ya da çağrı düşerse haftalık akış aynen çalışır.
 
 Çıktı: likidite.xlsx
+
+YA HEP YA HİÇ (05.12.2026): eski sürüm tabloda bulamadığı kalemi sessizce atlıyor, swap toplamını eldeki tek kalemle
+hesaplıyor (II.3 satırının etiketi değişse toplam = yalnız II.2 olurdu) ve bu yarım kaydı dosyadaki doğru haftanın ÜSTÜNE
+yazıyordu; tarihe çevrilemeyen sütun da sessizce atlanıyordu. Artık şunlardan biri tutmazsa dosya YAZILMAZ (çıkış 1,
+önceki dosya durur): başlıktaki her sütun tarihe çevrilir, tarihler artan sırada ve ileri tarihli değil; beş kalemin her
+biri tabloda tam bir kez bulunur ve her tarih için sayıdır; I.A = I.A.1 + … + I.A.5 (alt kalemler bulunabiliyorsa);
+kaynak dosya elimizdeki son haftadan eski değil ve en çok 24 gün eski; dosyada boş hücre kalmaz, kayıt sayısı azalmaz.
 """
 import io
 import os
@@ -51,6 +58,15 @@ SATIRLAR = [
     ("II.2. Yurt içi para karşılığında", "swap_forward"),
     ("II.3. Diğer", "diger"),
 ]
+# Yalnız doğrulama için okunan alt kalemler (dosyaya yazılmaz): I.A = I.A.1 + I.A.2 + I.A.3 + I.A.4 + I.A.5.
+# Etiketleri değişirse çekim durmaz, yalnız özdeşlik denetimi atlanır (uyarı yazılır).
+DOGRULAMA = [("I.A.2 IMF", "imf"), ("I.A.3 SDR", "sdr"), ("I.A.5 Diğer rezerv", "diger_rezerv")]
+OZDESLIK_TOL = 3.0     # Milyon USD (yuvarlama)
+BAYAT_GUN = 24         # tablo Perşembe günleri bir hafta gecikmeyle yayımlanır: olağan en çok 13 gün
+
+
+def bugun():
+    return pd.Timestamp.today().normalize()
 
 
 EVDS = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
@@ -74,11 +90,11 @@ def evds_aylik():
         for kod, ad in AYLIK.items():
             v = it.get(kod.replace(".", "_"))
             d[ad] = None if v in (None, "", "ND") else float(v)
-        if d.get("swap_forward") is not None:
+        if all(d.get(ad) is not None for ad in AYLIK.values()):      # yarım ay eklenmez (eskiden II.2 doluysa yeterdi)
             satirlar.append(d)
     df = pd.DataFrame(satirlar)
     if len(df):
-        df["swap_toplam"] = df[["swap_forward", "diger"]].sum(axis=1, min_count=1)
+        df["swap_toplam"] = df["swap_forward"] + df["diger"]
     return df
 
 
@@ -110,22 +126,38 @@ def main():
     print("URDL (rezerv/likidite şablonu) çekiliyor...")
     url = zip_url_bul()
     print(f"  URL: ...{url.split('/')[-1][:40]}")
-    z = zipfile.ZipFile(io.BytesIO(requests.get(url, headers=UA, timeout=60).content))
+    yanit = requests.get(url, headers=UA, timeout=60)
+    yanit.raise_for_status()
+    z = zipfile.ZipFile(io.BytesIO(yanit.content))
     xlsx_adi = next(n for n in z.namelist() if n.lower().endswith(".xlsx"))
     df = pd.read_excel(io.BytesIO(z.read(xlsx_adi)), header=None)
 
     # Başlık satırı: '(Milyon ABD Doları)' içeren satır; sonraki kolonlar tarihler
     hrow = next(i for i in range(len(df))
                 if any("Milyon ABD" in str(v) for v in df.iloc[i].tolist()))
+    # Başlıkta birim hücresinden sonraki her dolu hücre bir tarihtir (önceki ay sonu + o ayın Cumaları).
+    birim_kol = next(c for c in range(df.shape[1]) if "Milyon ABD" in str(df.iloc[hrow, c]))
     tarihler = {}  # kolon indeksi -> tarih
-    for c in range(1, df.shape[1]):
-        t = kolon_tarihi(df.iloc[hrow, c])
-        if t is not None:
-            tarihler[c] = t
+    for c in range(birim_kol + 1, df.shape[1]):
+        v = df.iloc[hrow, c]
+        if pd.isna(v):
+            continue
+        t = kolon_tarihi(v)
+        if t is None:      # eskiden sessizce atlanırdı
+            raise RuntimeError(f"başlık hücresi tarihe çevrilemedi: {v!r}")
+        tarihler[c] = t
     if not tarihler:
         raise RuntimeError("Tarih kolonları çözülemedi.")
+    sirali = list(tarihler.values())
+    if any(b <= a for a, b in zip(sirali, sirali[1:])):
+        raise RuntimeError(f"başlıktaki tarihler artan sırada değil: {', '.join(f'{t:%d.%m.%Y}' for t in sirali)}")
+    if sirali[-1] > bugun():
+        raise RuntimeError(f"ileri tarihli sütun var ({sirali[-1]:%d.%m.%Y})")
+    if (bugun() - sirali[-1]).days > BAYAT_GUN:
+        raise RuntimeError(f"kaynak dosya bayat: son hafta {sirali[-1]:%d.%m.%Y}")
 
-    kayitlar = {t: {} for t in tarihler.values()}
+    # Her kalem tabloda TAM BİR KEZ bulunmalı ve her tarih için sayı olmalı (yarım kayıt yazılmaz).
+    bulunan = {}      # ad -> [satır indeksleri]
     for i in range(len(df)):
         # Etiket ilk dolu metin hücresinde (genelde 1. kolon; 0. kolon boş)
         etiket = ""
@@ -134,21 +166,47 @@ def main():
             if isinstance(v, str) and v.strip():
                 etiket = v.strip()
                 break
-        for onek, ad in SATIRLAR:
+        for onek, ad in SATIRLAR + DOGRULAMA:
             if etiket.startswith(onek):
-                for c, t in tarihler.items():
-                    v = df.iloc[i, c]
-                    if pd.notna(v) and isinstance(v, (int, float)):
-                        kayitlar[t][ad] = float(v)
+                bulunan.setdefault(ad, []).append(i)
                 break
 
-    yeni = pd.DataFrame([{"tarih": t, **d} for t, d in kayitlar.items() if d])
-    yeni["swap_toplam"] = yeni[["swap_forward", "diger"]].sum(axis=1, min_count=1)
+    def satir(onek, ad):
+        ix = bulunan.get(ad, [])
+        if len(ix) != 1:
+            raise RuntimeError(f"'{onek}…' kalemi tabloda {len(ix)} kez bulundu (1 olmalı)")
+        d = {}
+        for c, t in tarihler.items():
+            v = df.iloc[ix[0], c]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or pd.isna(v):
+                raise RuntimeError(f"'{onek}…' kalemi {t:%d.%m.%Y} için sayı değil: {v!r}")
+            d[t] = float(v)
+        return d
+
+    deger = {ad: satir(onek, ad) for onek, ad in SATIRLAR}
+    try:
+        ek = {ad: satir(onek, ad) for onek, ad in DOGRULAMA}
+    except RuntimeError as e:
+        ek = None
+        print(f"  UYARI: I.A alt kalemleri okunamadı ({e}) — I.A özdeşliği denetlenemedi")
+    for t in sirali:
+        if ek is not None:
+            fark = deger["resmi_rezerv"][t] - (deger["doviz"][t] + ek["imf"][t] + ek["sdr"][t] + deger["altin"][t] + ek["diger_rezerv"][t])
+            if abs(fark) > OZDESLIK_TOL:
+                raise RuntimeError(f"I.A ≠ I.A.1 + I.A.2 + I.A.3 + I.A.4 + I.A.5 ({t:%d.%m.%Y}: fark {fark:,.0f} mn USD)")
+        elif deger["resmi_rezerv"][t] < deger["doviz"][t] + deger["altin"][t] - OZDESLIK_TOL:
+            raise RuntimeError(f"I.A < I.A.1 + I.A.4 ({t:%d.%m.%Y})")
+
+    yeni = pd.DataFrame([{"tarih": t, **{ad: deger[ad][t] for _, ad in SATIRLAR}} for t in sirali])
+    yeni["swap_toplam"] = yeni["swap_forward"] + yeni["diger"]
 
     # Mevcutla birleştir (tarih upsert — yeni değerler eskiyi günceller)
+    eski = None
     if OUT.exists():
         eski = pd.read_excel(OUT)
         eski["tarih"] = pd.to_datetime(eski["tarih"])
+        if sirali[-1] < eski["tarih"].max():
+            raise RuntimeError(f"kaynak dosyanın son haftası ({sirali[-1]:%d.%m.%Y}) elimizdeki son kayıttan ({eski['tarih'].max():%d.%m.%Y}) eski")
         birlesik = pd.concat([eski[~eski["tarih"].isin(yeni["tarih"])], yeni])
     else:
         birlesik = yeni
@@ -161,6 +219,12 @@ def main():
             print(f"  EVDS aylık tablodan {len(ek)} ay sonu eklendi ({ek['tarih'].min().date()} → {ek['tarih'].max().date()})")
     except Exception as e:
         print(f"  ~ EVDS aylık geçmiş alınamadı ({type(e).__name__}: {str(e)[:80]}) — haftalık veriyle devam")
+    kolonlar = ["tarih"] + [ad for _, ad in SATIRLAR] + ["swap_toplam"]
+    bos = birlesik[birlesik[kolonlar].isna().any(axis=1)]
+    if len(bos):
+        raise RuntimeError(f"dosyada boş hücre kalıyor: {', '.join(f'{t:%d.%m.%Y}' for t in bos['tarih'].tail(4))}")
+    if eski is not None and len(birlesik) < len(eski):
+        raise RuntimeError(f"yeni dosyada {len(birlesik)} kayıt var, önceki dosyada {len(eski)} kayıt vardı")
     birlesik.to_excel(OUT, index=False)
 
     print(f"  {len(yeni)} dönem işlendi; dosyada toplam {len(birlesik)} kayıt.")
@@ -178,5 +242,5 @@ if __name__ == "__main__":
     except Exception as e:
         import traceback
         traceback.print_exc()
-        print(f"HATA: {e}", file=sys.stderr)
+        print(f"HATA: {e} — dosya YAZILMADI, önceki veri duruyor", file=sys.stderr)
         sys.exit(1)

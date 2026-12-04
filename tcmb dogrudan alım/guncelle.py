@@ -7,8 +7,12 @@ Bu scripti çalıştırınca:
   2. Veri sayfasını sıfırdan yazar
   3. Analiz sayfalarını güncel satır aralığıyla yeniden oluşturur
 
+"Ya hep ya hiç" (05.12.2026): çekilen liste ADIM 1b'deki denetimden geçmezse dosyaya DOKUNULMAZ, betik 1 ile çıkar.
+Dosya en sonda geçici bir kopyaya yazılıp tek hamlede yerine konur (yarım yazılmış dosya kalmaz).
+
 Kullanım:
   python3 guncelle.py
+  python3 guncelle.py --zorla    # TCMB listeden gerçekten satır sildiyse: yalnız "geriye gidiş" kuralını atlar
 """
 
 import requests
@@ -91,6 +95,10 @@ if response.status_code != 200:
 
 soup = BeautifulSoup(response.text, 'html.parser')
 tables = soup.find_all('table')
+if not tables:
+    print(f"❌ HATA: TCMB sayfasında tablo bulunamadı (bakım sayfası gelmiş ya da sayfa düzeni değişmiş olabilir) — "
+          f"dosya YAZILMADI, önceki veri duruyor ({os.path.basename(OUTPUT)})")
+    sys.exit(1)
 main_table = max(tables, key=lambda t: len(t.find_all('tr')))
 rows = main_table.find_all('tr')
 
@@ -116,6 +124,123 @@ for row in all_data:
     clean_data.append(row)
 
 print(f"✅ {len(clean_data)} satır veri çekildi")
+
+# ══════════════════════════════════════════════════════════════
+# ADIM 1b: DENETİM — "ya hep ya hiç" (05.12.2026)
+# ══════════════════════════════════════════════════════════════
+# Dosya her koşuda SIFIRDAN yazılır; site (tcmb-alim.html) APİ portföyünü, yıllık alım/itfa toplamlarını ve işlem
+# listesini bu sayfadan kurar. Eskiden hiçbir denetim yoktu: TCMB sayfası yarım gelirse ya da tablonun sütun düzeni
+# değişirse eksik/kaymış liste sessizce yazılır, portföy olduğundan küçük (ya da yanlış sütundan) yayımlanırdı.
+# Kurallar gerçek sayfaya göre ayarlandı (05.12.2026'da 2.062 işlemin tamamı geçiyor):
+#   1. Başlık satırları beklenen sütun düzeninde (sütun kayması ya da iki sütunun yer değiştirmesi).
+#   2. Her satırda işlem tarihi, valör, vade (GG.AA.YYYY), ISIN ve kazanan nominal tutar (sayı; iptal için çizgi) var;
+#      son işlem tarihi gelecekte değil; İhale No yinelenmiyor (tablo iki kez gelmiş olmasın).
+#   3. Liste birikimlidir: işlem sayısı ve son işlem tarihi eldeki dosyadakinden geri olamaz; eldeki dosya yoksa ya da
+#      okunamıyorsa en az TABAN_SATIR işlem beklenir. TCMB gerçekten satır sildiyse: --zorla (yalnız bu kuralı atlar).
+# Tutmuyorsa dosyaya DOKUNULMAZ ve betik 1 ile çıkar; veri_cek.py nedeni koşu kaydına işler, sayfa eski hâliyle kalır.
+TABAN_SATIR = 2000
+SUTUN = 15
+BASLIK_UST = {1: "İŞLEM", 6: "TEKLİF", 7: "KAZANAN", 8: "KAZANAN", 9: "MİNİMUM", 10: "ORTALAMA", 11: "MAKSİMUM",
+              12: "MİNİMUM", 13: "ORTALAMA", 14: "MAKSİMUM"}
+BASLIK_ORTA = {0: "İHALE", 1: "TARİH", 2: "YÖNTEM", 3: "VALÖR", 4: "VADE", 5: "TANIM", 6: "NOMİNAL", 7: "NOMİNAL",
+               8: "TUTAR", 9: "BASİT", 10: "BASİT", 11: "BASİT", 12: "BİLEŞİK", 13: "BİLEŞİK", 14: "BİLEŞİK"}
+BASLIK_ALT = {8: "NET", 9: "FAİZ", 10: "FAİZ", 11: "FAİZ", 12: "FAİZ", 13: "FAİZ", 14: "FAİZ"}
+_TARIH = re.compile(r'^\d{2}\.\d{2}\.\d{4}$')
+_ISIN = re.compile(r'^[A-Z]{2}[A-Z0-9]{10}$')
+_SAYI = re.compile(r'^[\d,]+(\.\d+)?$')
+_CIZGI = ('-', '–', '—')
+
+
+def _dur(neden):
+    print(f"❌ HATA: {neden} — dosya YAZILMADI, önceki veri duruyor ({os.path.basename(OUTPUT)})")
+    sys.exit(1)
+
+
+def _bk(metin):
+    """Büyük harfe çevir (Türkçe i/ı ile)."""
+    return metin.replace('i', 'İ').replace('ı', 'I').upper()
+
+
+def _gun(metin):
+    metin = metin.strip()
+    if not _TARIH.match(metin):
+        return None
+    try:
+        return datetime.strptime(metin, '%d.%m.%Y')
+    except ValueError:
+        return None
+
+
+def _eldeki():
+    """Eldeki dosyadaki işlem sayısı ve son işlem tarihi; dosya yoksa ya da okunamıyorsa (None, None)."""
+    try:
+        _wb = openpyxl.load_workbook(OUTPUT, read_only=True, data_only=True)
+        _t = [r[1] for r in _wb["Doğrudan Alım İşlemleri"].iter_rows(min_row=2, max_col=2, values_only=True)
+              if len(r) > 1 and isinstance(r[1], datetime)]
+        _wb.close()
+        return (len(_t), max(_t)) if _t else (None, None)
+    except Exception:
+        return None, None
+
+
+# 1. başlık satırları
+_bi = next((i for i, row in enumerate(all_data) if 'İHALE' in _bk(row[0]) and 'NO' in _bk(row[0])), None)
+if _bi is None or _bi < 1 or _bi + 1 >= len(all_data):
+    _dur("tablonun başlık satırı (İHALE NO …) bulunamadı; sayfa düzeni değişmiş olabilir")
+for _satir, _beklenen in ((all_data[_bi - 1], BASLIK_UST), (all_data[_bi], BASLIK_ORTA), (all_data[_bi + 1], BASLIK_ALT)):
+    _uymayan = [f"{k + 1}. sütunda '{_satir[k] if k < len(_satir) else ''}' (beklenen: {v})"
+                for k, v in _beklenen.items() if k >= len(_satir) or v not in _bk(_satir[k])]
+    if _uymayan:
+        _dur("tablonun sütun düzeni değişmiş: " + "; ".join(_uymayan[:3]))
+
+# 2. satırlar
+if not clean_data:
+    _dur("tabloda hiç işlem satırı yok")
+_bozuk, _tarihler = [], []
+for row in clean_data:
+    _sorun = None
+    if len(row) < SUTUN:
+        _sorun = f"{len(row)} hücre ({SUTUN} beklenir)"
+    elif _gun(row[1]) is None:
+        _sorun = f"işlem tarihi okunamadı ('{row[1]}')"
+    elif _gun(row[3]) is None:
+        _sorun = f"valör okunamadı ('{row[3]}')"
+    elif _gun(row[4]) is None:
+        _sorun = f"vade okunamadı ('{row[4]}')"
+    elif not _ISIN.match(row[5].strip()):
+        _sorun = f"ISIN beklenen biçimde değil ('{row[5]}')"
+    elif not (_SAYI.match(row[7].strip()) or row[7].strip() in _CIZGI):
+        _sorun = f"kazanan nominal tutar sayı değil ('{row[7]}')"
+    if _sorun:
+        _bozuk.append(f"{row[1] if len(row) > 1 else '?'}: {_sorun}")
+    else:
+        _tarihler.append(_gun(row[1]))
+if _bozuk:
+    _dur(f"{len(_bozuk)} işlem satırı beklenen biçimde değil (ör. {'; '.join(_bozuk[:2])})")
+_son_islem = max(_tarihler)
+if _son_islem > datetime.now() + timedelta(days=1):
+    _dur(f"son işlem tarihi gelecekte görünüyor ({_son_islem.strftime('%d.%m.%Y')})")
+_ikiz = [k for k, v in Counter(row[0].strip() for row in clean_data if row[0].strip()).items() if v > 1]
+if _ikiz:
+    _dur(f"{len(_ikiz)} İhale No birden çok satırda (ör. {_ikiz[0]}); tablo iki kez gelmiş olabilir")
+
+# 3. geriye gidiş
+_n0, _t0 = _eldeki()
+if _n0 is None:
+    if len(clean_data) < TABAN_SATIR:
+        _dur(f"tabloda {len(clean_data)} işlem var; liste 2009'dan beri birikimlidir, en az {TABAN_SATIR} beklenir "
+             "(yarım sayfa gelmiş olabilir)")
+elif '--zorla' in sys.argv[1:]:
+    print(f"   --zorla: geriye gidiş kuralı atlandı (eldeki dosyada {_n0} işlem, son {_t0.strftime('%d.%m.%Y')})")
+else:
+    if len(clean_data) < _n0:
+        _dur(f"tabloda {len(clean_data)} işlem var, eldeki dosyada {_n0} — GERİYE GİDEN liste yazılmaz (yarım sayfa gelmiş "
+             "olabilir; TCMB gerçekten satır sildiyse: python3 guncelle.py --zorla)")
+    if _son_islem < _t0:
+        _dur(f"son işlem {_son_islem.strftime('%d.%m.%Y')}, eldeki dosyada {_t0.strftime('%d.%m.%Y')} — GERİYE GİDEN liste "
+             "yazılmaz (TCMB gerçekten satır sildiyse: python3 guncelle.py --zorla)")
+print(f"✅ Denetim tamam: {len(clean_data)} işlem (eldeki dosyada {_n0 if _n0 is not None else 'yok'}), "
+      f"son işlem {_son_islem.strftime('%d.%m.%Y')}")
 
 # ══════════════════════════════════════════════════════════════
 # ADIM 2: VERİ SAYFASI OLUŞTUR
@@ -520,7 +645,8 @@ for c, h in enumerate(h7, 1):
     ws7.cell(r_h, c, h)
 hdr(ws7, r_h, len(h7))
 
-for i, yr in enumerate([2024, 2025, 2026]):
+SON3 = [max_year - 2, max_year - 1, max_year]      # eskiden elle [2024, 2025, 2026] yazılıydı; yıl dönünce eski kalırdı
+for i, yr in enumerate(SON3):
     r = r_start + 2 + i
     a = f"$A${r}"
     dcell(ws7, r, 1, yr, bold=True)
@@ -535,10 +661,7 @@ dcell(ws7, r_oz, 1, "ÖZET", bold=True)
 ws7.cell(r_oz, 1).font = Font(bold=True, size=12, color="1F4E79", name="Calibri")
 ws7.merge_cells(f'A{r_oz}:D{r_oz}')
 
-# Yıl-satır eşlemesi: 2024=16, 2025=17, 2026=18
-r24 = r_start + 2
-r25 = r_start + 3
-r26 = r_start + 4
+# Yıl-satır eşlemesi: SON3[0]=16, SON3[1]=17, SON3[2]=18
 
 # Değerleri Python'da hesapla (en güvenilir yol)
 bugun = datetime.now()
@@ -548,8 +671,8 @@ stok_nom = 0
 stok_net = 0
 faiz_agirlik = 0
 agirlik = 0
-borc = {2024: 0, 2025: 0, 2026: 0}
-itfa = {2024: 0, 2025: 0, 2026: 0}
+borc = {y: 0 for y in SON3}
+itfa = {y: 0 for y in SON3}
 
 for row in clean_data:
     try:
@@ -621,13 +744,13 @@ ozet_text = (
     f"TCMB'nin toplam menkul kıymet stoğu {son_tarih.strftime('%d.%m.%Y')} tarihi itibarıyla "
     f"{fmt_milyar(stok_nom)} milyar TL (nominal)'dir, portföy getirisi ise "
     f"%{fmt_pct(ort_getiri)}'dir. "
-    f"2026 yılında {son_tarih.strftime('%d.%m.%Y')} tarihine kadar "
-    f"{fmt_milyar(borc[2026])} milyar TL borçlanmıştır, "
-    f"{fmt_milyar(itfa[2026])} milyar TL itfası olmuştur. "
-    f"2025 yılında {fmt_milyar(itfa[2025])} milyar TL itfa, "
-    f"{fmt_milyar(borc[2025])} milyar TL borçlanma iken "
-    f"2024 yılında {fmt_milyar(itfa[2024])} milyar TL itfa, "
-    f"{fmt_milyar(borc[2024])} milyar TL borçlanma şeklindedir."
+    f"{SON3[2]} yılında {son_tarih.strftime('%d.%m.%Y')} tarihine kadar "
+    f"{fmt_milyar(borc[SON3[2]])} milyar TL borçlanmıştır, "
+    f"{fmt_milyar(itfa[SON3[2]])} milyar TL itfası olmuştur. "
+    f"{SON3[1]} yılında {fmt_milyar(itfa[SON3[1]])} milyar TL itfa, "
+    f"{fmt_milyar(borc[SON3[1]])} milyar TL borçlanma iken "
+    f"{SON3[0]} yılında {fmt_milyar(itfa[SON3[0]])} milyar TL itfa, "
+    f"{fmt_milyar(borc[SON3[0]])} milyar TL borçlanma şeklindedir."
 )
 
 r_c = r_oz + 1
@@ -907,7 +1030,13 @@ ws7.column_dimensions['D'].width = 22
 # ══════════════════════════════════════════════════════════════
 # KAYDET
 # ══════════════════════════════════════════════════════════════
-wb.save(OUTPUT)
+_gecici = os.path.join(os.path.dirname(OUTPUT), ".yeni_" + os.path.basename(OUTPUT))
+try:
+    wb.save(_gecici)
+    os.replace(_gecici, OUTPUT)      # tek hamle: yarım yazılmış dosya kalmaz
+finally:
+    if os.path.exists(_gecici):
+        os.remove(_gecici)
 print(f"\n✅ Dosya kaydedildi: {OUTPUT}")
 print(f"   Sayfalar: {wb.sheetnames}")
 print(f"   Veri: {MR - 1} satır ({min_year}-{max_year})")

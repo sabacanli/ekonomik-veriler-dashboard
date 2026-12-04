@@ -147,7 +147,12 @@ def evds(kodlar, bas, son):
     def cagri():
         r = requests.get(url, headers={"key": anahtar, "User-Agent": "Mozilla/5.0"}, timeout=90)
         r.raise_for_status()
-        return r.json().get("items", [])
+        items = r.json().get("items") or []
+        # Kayıtsız 200 yanıtı da hatadır (05.12.2026): eskiden "yeni veri yok" sayılıp sessizce geçiliyordu; seri yerinde sayar,
+        # sabah kontrolcüsü ancak 9 gün sonra fark ederdi. Yalnız yeni başlamış pencere (Ocak'ın ilk haftası) boş olabilir.
+        if not items and (son - bas).days > 7:
+            raise RuntimeError(f"EVDS boş yanıt verdi ({kodlar[0]}…, {bas:%d.%m.%Y} → {son:%d.%m.%Y})")
+        return items
     return tekrarla(cagri)
 
 

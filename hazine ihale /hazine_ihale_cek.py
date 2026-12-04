@@ -21,6 +21,10 @@ sitedeki 2026 toplamı koşudan koşuya değişti (doğrusu 3.046,7 iken 2.952,0
 TCMB Doğrudan Alım sayfasının kıymet türü kırılımı da aynı dosyadan beslendiği için etkilendi. İndirme artık
 üç kez denenir. Yayındaki paketin altı türü de içerdiğini sabah kontrolcüsü ayrıca denetler
 (kontrol/saglik_kontrol.py → kontrol_hazine).
+
+GERİYE GİTMEZ (05.12.2026): "her türden en az bir kayıt" kuralı, bir türün dosyası eski bir sürümle ya da kırpık gelirse
+bunu yakalamıyordu. Artık her senet türünün kayıt sayısı ve son ihale yılı önceki dosyadakiyle karşılaştırılır; azalma ya
+da geriye gitme varsa dosya yazılmaz (çıkış 1). HMB gerçekten kayıt silmişse bir kez `--zorla` ile çalıştırılır.
 """
 
 import requests
@@ -826,6 +830,28 @@ def create_ozet_sheet(wb, df):
 
 
 # ── Ana akış ─────────────────────────────────────────────────────
+def geri_gitmez(df, output_file):
+    """Tür bazında geriye gitmeme. Sorun yoksa None, varsa açıklama döner (çağıran dosyayı yazmaz)."""
+    if not os.path.exists(output_file):
+        return None
+    try:
+        eski = pd.read_excel(output_file, sheet_name="Tüm İhaleler", header=[0, 1])
+        eski.columns = [" / ".join(str(x) for x in c) for c in eski.columns]
+        tur = eski["Genel Bilgiler / Senet Türü"].astype(str)
+        yil = pd.to_numeric(eski["Genel Bilgiler / Yıl"], errors="coerce")
+    except Exception as e:
+        print(f"  UYARI: önceki dosya okunamadı ({type(e).__name__}) — geriye gitme denetimi atlandı")
+        return None
+    for t in IHALE_TURLERI:
+        e_n, y_n = int((tur == t).sum()), int((df["senet_turu"] == t).sum())
+        if y_n < e_n:
+            return f"{t}: {y_n} kayıt geldi, önceki dosyada {e_n} kayıt vardı"
+        e_y, y_y = yil[tur == t].max(), df.loc[df["senet_turu"] == t, "yil"].max()
+        if pd.notna(e_y) and (pd.isna(y_y) or y_y < e_y):
+            return f"{t}: son ihale yılı {y_y}, önceki dosyada {int(e_y)}"
+    return None
+
+
 def main():
     print("=" * 60)
     print("Hazine İhale Verileri Çekme Aracı")
@@ -879,6 +905,11 @@ def main():
     # Çıktı her zaman script'in klasörüne yazılır (çalışma dizininden bağımsız —
     # otomasyon repo kökünden çalıştırdığında dosya yanlış yere düşmesin).
     output_file = os.path.join(SCRIPT_DIR, "hazine_ihale_verileri.xlsx")
+    geri = None if "--zorla" in sys.argv else geri_gitmez(df, output_file)
+    if geri:
+        print(f"\nGERİYE GİDEN VERİ — dosya YAZILMADI: {geri}.")
+        print("Önceki hazine_ihale_verileri.xlsx yerinde bırakıldı. HMB gerçekten kayıt sildiyse: python3 hazine_ihale_cek.py --zorla")
+        return 1
     print(f"\n>>> Excel dosyasına yazılıyor: {output_file}")
 
     wb_out = openpyxl.Workbook()

@@ -5,7 +5,7 @@ Hazine İç Borç Ödemeleri & Projeksiyon Analizi
 parse edip Excel'e veri + analiz sayfaları ekler.
 """
 
-import json, os, urllib.request
+import json, os, sys, time, urllib.request
 import xlrd
 import pandas as pd
 from datetime import datetime
@@ -50,11 +50,27 @@ def load_urls():
             return json.load(f)
 
 
-def download(url):
+def download(url, deneme=3):
+    """Dosyayı indirir. HMB sunucusu ara sıra yanıt vermediği için birkaç kez denenir (05.12.2026: tek denemede zaman
+    aşımına uğrayınca modül o koşuda 'çekilemedi' görünüyordu); dosya ancak TAM indiyse yazılır (yarım dosya kalmaz).
+    Hepsi boşa çıkarsa son hata yükseltilir: ödeme sayfalarına dokunulmaz, betik 1 ile çıkar."""
     fname = url.split('/')[-1]
     path = os.path.join(os.path.dirname(__file__) or '.', fname)
-    urllib.request.urlretrieve(url, path)
-    return path
+    for i in range(1, deneme + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                veri = r.read()
+            if not veri:
+                raise ValueError("boş dosya geldi")
+            with open(path, 'wb') as f:
+                f.write(veri)
+            return path
+        except Exception as e:
+            if i == deneme:
+                raise
+            bekle = 5 * i
+            print(f"  ~ indirilemedi ({type(e).__name__}); {bekle} sn sonra yeniden denenecek ({i}/{deneme})")
+            time.sleep(bekle)
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -221,7 +237,8 @@ def combine_odeme_projeksiyon(df_odeme, df_proj):
 # 4) EXCEL'E YAZMA
 # ═══════════════════════════════════════════════════════════════
 def write_odeme_sheets(output_file):
-    """Ana Excel dosyasına Ödeme veri ve analiz sayfalarını ekler."""
+    """Ana Excel dosyasına Ödeme veri ve analiz sayfalarını ekler. Adresler bulunamazsa False döner (sayfalara
+    dokunulmaz); başarıyla yazınca True."""
 
     urls = load_urls()
 
@@ -231,7 +248,7 @@ def write_odeme_sheets(output_file):
 
     if not odeme_url or not proj_url:
         print("  UYARI: Ödeme/Projeksiyon URL'leri urls.json'da bulunamadı!")
-        return
+        return False
 
     print("  İç Borç Ödemeleri indiriliyor...")
     odeme_path = download(odeme_url)
@@ -807,9 +824,13 @@ def write_odeme_sheets(output_file):
     print(f"  İç Borç Ödeme sayfaları eklendi: {output_file}")
     print(f"  - İç Borç Ödemeleri (veri)")
     print(f"  - Ödeme Analizi (6 analiz tablosu)")
+    return True
 
 
 if __name__ == '__main__':
     # Dosya her zaman script'in klasöründe (çalışma dizininden bağımsız).
-    write_odeme_sheets(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                    'hazine_ihale_verileri.xlsx'))
+    # Adresler bulunamadıysa sayfalar güncellenmemiştir: eskiden 0 ile bitip "güncellendi" görünüyordu.
+    if write_odeme_sheets(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                       'hazine_ihale_verileri.xlsx')) is False:
+        print("HATA: ödeme/projeksiyon adresleri bulunamadı — ödeme sayfaları YAZILMADI, önceki hâliyle duruyor")
+        sys.exit(1)
