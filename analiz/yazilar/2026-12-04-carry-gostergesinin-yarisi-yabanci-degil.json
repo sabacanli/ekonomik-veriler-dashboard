@@ -146,13 +146,19 @@
    "dosya": "carry.json",
    "yol": "son.tcmb_net",
    "tarih_yolu": "son.tcmb_tarih",
-   "beklenen": 18.24
+   "beklenen": 22.65
   },
   "tcmb_al": {
    "dosya": "carry.json",
    "yol": "son.tcmb_al",
    "tarih_yolu": "son.tcmb_tarih",
-   "beklenen": 14.05
+   "beklenen": 16.99
+  },
+  "tcmb_tlf": {
+   "dosya": "carry.json",
+   "yol": "son.tcmb_tlf",
+   "tarih_yolu": "son.tcmb_tarih",
+   "beklenen": 6.78
   },
   "swap_kanali": {
    "seri": "carry_swap",
@@ -162,38 +168,58 @@
   "dibs": {
    "seri": "yabanci_dibs_stok",
    "son": true,
-   "beklenen": 15.28
+   "beklenen": 13.99
   },
   "ost": {
    "dosya": "carry.json",
    "yol": "son.ost",
    "tarih_yolu": "son.stok_tarih",
-   "beklenen": 2.04
+   "beklenen": 1.94
   },
   "ters": {
    "dosya": "carry.json",
    "yol": "son.ters_repo",
    "tarih_yolu": "son.stok_tarih",
-   "beklenen": 2.02
+   "beklenen": 1.94
   },
   "toplam": {
    "hesap": "swap_kanali + dibs + ost + ters",
-   "beklenen": 51,
+   "beklenen": 50,
    "ondalik": 0
   },
   "manset": {
    "seri": "carry_gosterge",
    "son": true,
+   "beklenen": 56.83
+  },
+  "manset_onceki": {
+   "seri": "carry_gosterge",
+   "son": true,
+   "onceki": 1,
    "beklenen": 46.0
   },
   "manset_d": {
    "hesap": "manset - manset_onceki",
-   "beklenen": -6.94
+   "beklenen": 10.83
   },
   "haric": {
    "seri": "carry_tcmb_haric",
    "son": true,
+   "beklenen": 41.12
+  },
+  "haric_onceki": {
+   "seri": "carry_tcmb_haric",
+   "son": true,
+   "onceki": 1,
    "beklenen": 50.07
+  },
+  "haric_d": {
+   "hesap": "haric - haric_onceki",
+   "beklenen": -8.95
+  },
+  "tcmb27": {
+   "hesap": "manset - haric",
+   "beklenen": 15.71
   },
   "t_swap_yd_tl": {
    "dosya": "carry.json",
@@ -218,18 +244,6 @@
   "tcmb13": {
    "hesap": "g13 - h13",
    "beklenen": -3.88
-  },
-  "tcmb_tlf": {
-   "dosya": "carry.json",
-   "yol": "son.tcmb_tlf",
-   "tarih_yolu": "son.tcmb_tarih",
-   "beklenen": 5.46
-  },
-  "manset_onceki": {
-   "seri": "carry_gosterge",
-   "son": true,
-   "onceki": 1,
-   "beklenen": 52.94
   }
  },
  "bloklar": [
@@ -430,11 +444,15 @@
   },
   {
    "tip": "p",
-   "metin": "Gösterge {manset:tarih} haftasında {manset} milyar dolar oldu; bir haftada {manset_d:mutlak} milyar dolar {manset_d:yon}. Bu tarihten sonra TCMB bankalarla alım yönlü swap yapmaya ve TL uzlaşmalı vadeli döviz satmaya başladı: {tcmb_al:tarih} itibarıyla alım yönlü swap stoku {tcmb_al} milyar dolar, vadeli döviz satım pozisyonu {tcmb_tlf} milyar dolar. Aynı tarihte TCMB işlemlerinin neti {tcmb_net:+} milyar dolar."
+   "metin": "Gösterge {manset:tarih} haftasında {manset} milyar dolar oldu; bir haftada {manset_d:mutlak} milyar dolar {manset_d:yon}. Aynı hafta TCMB işlemleri ayıklanmış rakam {haric} milyar dolar oldu; o da {haric_d:mutlak} milyar dolar {haric_d:yon}. İki rakam arasındaki fark, yani TCMB işlemlerinin göstergeye katkısı, o hafta {tcmb27:+} milyar dolar. Göstergedeki son hareket bu yüzden TCMB'nin bankalarla yaptığı işlemlerden geliyor."
   },
   {
    "tip": "p",
-   "metin": "Bu işlemler tanımı gereği bankaların bilanço dışı pozisyonunda yer alır. Bu yüzden önümüzdeki haftalarda gösterge yükselirse bunu tek başına yabancı girişi diye okumak yanıltıcı olabilir. TCMB'nin etkisini ayırmak için ayıklanmış rakama bakılabilir: {haric:tarih} haftasında {haric} milyar dolar. Bu rakam da yabancının kendisi değildir; yerli karşı tarafları içerir."
+   "metin": "Bu işlemler sonraki günlerde de göstergenin içinde: {tcmb_al:tarih} itibarıyla alım yönlü swap stoku {tcmb_al} milyar dolar, TL uzlaşmalı vadeli döviz satım pozisyonu {tcmb_tlf} milyar dolar. Aynı tarihte TCMB işlemlerinin neti {tcmb_net:+} milyar dolar."
+  },
+  {
+   "tip": "p",
+   "metin": "Bu işlemler tanımı gereği bankaların bilanço dışı pozisyonunda yer alır. Son hafta bunun örneği: gösterge ile ayıklanmış rakam ters yönde hareket etti. Önümüzdeki haftalarda da göstergedeki hareketi tek başına yabancı girişi ya da çıkışı diye okumak yanıltıcı olabilir; TCMB'nin etkisini ayırmak için ayıklanmış rakama bakılabilir. Bu rakam da yabancının kendisi değildir; yerli karşı tarafları içerir."
   },
   {
    "tip": "kutu",

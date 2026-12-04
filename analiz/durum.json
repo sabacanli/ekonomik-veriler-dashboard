@@ -31,23 +31,39 @@
    "girdi": 191983,
    "cikti": 16513,
    "usd": 1.098
+  },
+  {
+   "zaman": "04.12.2026 07:53",
+   "gun": "2026-12-04",
+   "tur": "hafta-sonu",
+   "kip": "yayin",
+   "sonuc": "yayimlandi",
+   "id": "2026-12-04-carry-gostergesinin-yarisi-yabanci-degil",
+   "baslik": "Carry göstergesinin yarısı yabancı değil",
+   "rakam": 45,
+   "yayin": "2026-12-04T16:00:00+03:00",
+   "model": "claude-opus-5-5",
+   "cagri": 2,
+   "girdi": 99763,
+   "cikti": 16768,
+   "usd": 0.734
   }
  ],
  "son": {
-  "zaman": "02.12.2026 09:24",
-  "gun": "2026-12-02",
-  "tur": "haftanin-analizi",
-  "kip": "deneme",
+  "zaman": "04.12.2026 07:53",
+  "gun": "2026-12-04",
+  "tur": "hafta-sonu",
+  "kip": "yayin",
   "sonuc": "yayimlandi",
-  "id": "2026-12-02-faiz-sabit-fonlama-maliyeti-politika-faizinin-ustunde",
-  "baslik": "Faiz sabit, fonlama maliyeti politika faizinin üstüne çıktı",
-  "rakam": 18,
-  "yayin": "2026-12-02T12:00:00+03:00",
+  "id": "2026-12-04-carry-gostergesinin-yarisi-yabanci-degil",
+  "baslik": "Carry göstergesinin yarısı yabancı değil",
+  "rakam": 45,
+  "yayin": "2026-12-04T16:00:00+03:00",
   "model": "claude-opus-5-5",
-  "cagri": 4,
-  "girdi": 191983,
-  "cikti": 16513,
-  "usd": 1.098
+  "cagri": 2,
+  "girdi": 99763,
+  "cikti": 16768,
+  "usd": 0.734
  },
  "eposta": {
   "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden": {
