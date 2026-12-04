@@ -275,11 +275,17 @@ const TR_TARIH = (iso) => (iso ? new Date(new Date(iso).getTime() + 3 * 3600000)
 async function yonetim(request, env, yol) {
   const A = ayar(env), M = request.method;
   if (!env.YONETIM_SIFRESI) return sayfa("Yönetim kapalı", "<p>Yönetim şifresi henüz tanımlanmamış.</p>", 503, env);
-  if (M === "POST" && (request.headers.get("origin") || "") !== A.kendi) return sayfa("İstek reddedildi", "<p>Bu istek yönetim sayfasından gelmiyor.</p>", 403, env);
+  // Form bu sayfadan mı gönderildi (başka bir site sizin adınıza işlem yaptıramasın)? Tarayıcı Origin başlığını her zaman
+  // adresle göndermez: Referrer-Policy "no-referrer" iken form gönderiminde "null" yazar (04.12.2026'da giriş bu yüzden
+  // reddedildi). O durumda Sec-Fetch-Site: same-origin yeterlidir. İkisi de başka siteyi gösteriyorsa ya da hiçbiri yoksa reddedilir.
+  const kaynak = request.headers.get("origin") || "", ayniSite = request.headers.get("sec-fetch-site") === "same-origin";
+  if (M === "POST" && !(kaynak === A.kendi || ((kaynak === "" || kaynak === "null") && ayniSite)))
+    return sayfa("İstek reddedildi", "<p>Bu istek yönetim sayfasından gelmiyor. Sayfayı yenileyip yeniden deneyin.</p>", 403, env, YONETIM_BASLIK);
   if (yol === "/yonetim/giris" && M === "POST") {
     const ipk = `giris:${await ipOzeti(request)}`;
     if (sayi(await env.ABONE.get(ipk), 0) >= 5) return girisSayfasi(env, "Çok fazla deneme yapıldı. 15 dakika sonra yeniden deneyin.", 429);
     const f = await request.formData();
+    if (!String(f.get("sifre") || "")) return girisSayfasi(env, "Şifrenizi yazın.", 400);       // boş gönderim deneme sayılmaz
     if (!(await esitMi(String(f.get("sifre") || ""), env.YONETIM_SIFRESI))) {
       await sayac(env, ipk, 900);
       return girisSayfasi(env, "Şifre yanlış.", 401);
@@ -318,9 +324,11 @@ async function yonetim(request, env, yol) {
   } else return metin("Bilinmeyen işlem", 404);
   return new Response(null, { status: 303, headers: { location: "/yonetim?m=" + encodeURIComponent(ileti), "cache-control": "no-store" } });
 }
+// Yönetim sayfalarında adres çubuğunda gizli anahtar yoktur; "same-origin" ile tarayıcı form gönderiminde Origin'i doğru yazar.
+const YONETIM_BASLIK = { "referrer-policy": "same-origin" };
 function girisSayfasi(env, hata, kod) {
   return sayfa("Yönetim girişi", `${hata ? `<div class="uyari">${esc(hata)}</div>` : ""}<form method="post" action="/yonetim/giris">
-<input type="password" name="sifre" placeholder="Yönetim şifresi" autocomplete="current-password" required autofocus><button type="submit">Giriş</button></form>`, kod || 200, env);
+<input type="password" name="sifre" placeholder="Yönetim şifresi" autocomplete="current-password" required autofocus><button type="submit">Giriş</button></form>`, kod || 200, env, YONETIM_BASLIK);
 }
 async function yonetimSayfasi(env, ileti) {
   const A = ayar(env);
@@ -336,7 +344,7 @@ ${S.onayli >= A.sinir ? '<div class="uyari">Liste dolu: yeni kayıtlar sıraya a
 <p class="not" style="margin-top:14px">Eklediğiniz kişiler de her e-postanın altındaki bağlantıyla kendileri çıkabilir. “Çıktı” durumundaki adrese siz yeniden eklemedikçe e-posta gitmez.</p>
 <div style="overflow-x:auto;margin-top:8px"><table><tr><th>Adres</th><th>Durum</th><th>Kaynak</th><th>Tarih</th><th></th></tr>${satirlar || '<tr><td colspan="5" class="not">Henüz kayıt yok.</td></tr>'}</table></div>
 <form method="post" action="/yonetim/cikis" style="margin-top:16px"><button class="ikincil" type="submit">Oturumu kapat</button></form>`;
-  return sayfa("Abone listesi", govde, 200, env);
+  return sayfa("Abone listesi", govde, 200, env, YONETIM_BASLIK);
 }
 
 // ── saatlik iş ──────────────────────────────────────────────────────────────────────────────────────────────────────

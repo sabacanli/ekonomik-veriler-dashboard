@@ -192,6 +192,27 @@ test("yönetim: 5 yanlış şifreden sonra kilitlenir; liste doluyken elle eklem
   assert.equal((await istek({ ...env, YONETIM_SIFRESI: "" }, "/yonetim")).status, 503);
 });
 
+test("yönetim: gerçek tarayıcı başlıkları — Origin 'null' gelse de aynı siteden gelen form kabul edilir, başka siteden gelen reddedilir", async () => {
+  const env = ortam();
+  const F = { "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "8.1.1.1" };
+  const giris = (basliklar, govde = "sifre=dogru-sifre") => istek(env, "/yonetim/giris", { method: "POST", headers: { ...F, ...basliklar }, body: govde });
+  assert.equal((await giris({ origin: "null", "sec-fetch-site": "same-origin" })).status, 303, "Referrer-Policy: no-referrer iken tarayıcının gönderdiği biçim");
+  assert.equal((await giris({ "sec-fetch-site": "same-origin" })).status, 303, "Origin hiç yok, aynı site");
+  assert.equal((await giris({ origin: KENDI })).status, 303, "Origin adresle geldi");
+  assert.equal((await giris({ origin: "null", "sec-fetch-site": "cross-site" })).status, 403, "başka siteden gelen form");
+  assert.equal((await giris({ origin: "null" })).status, 403, "kaynağı hiç belli olmayan istek");
+  assert.equal((await giris({ origin: "https://kotu.example", "sec-fetch-site": "same-origin" })).status, 403, "Origin başka siteyi gösteriyor");
+  assert.equal((await giris({})).status, 403);
+  const bos = await giris({ origin: "null", "sec-fetch-site": "same-origin" }, "sifre=");
+  assert.equal(bos.status, 400); assert.ok((await bos.text()).includes("Şifrenizi yazın"));
+  assert.equal([...env.ABONE.m.keys()].filter((k) => k.startsWith("giris:")).length, 0, "boş gönderim yanlış deneme sayılmaz");
+  const g = await istek(env, "/yonetim"); assert.equal(g.headers.get("referrer-policy"), "same-origin", "giriş sayfası tarayıcıya Origin'i doğru yazdırır");
+  assert.equal((await istek(env, "/onay?k=" + "0".repeat(32))).headers.get("referrer-policy"), "no-referrer", "anahtarlı sayfalarda adres dışarı sızmaz");
+  const C = { cookie: (await giris({ origin: "null", "sec-fetch-site": "same-origin" })).headers.get("set-cookie").split(";")[0] };
+  const e = await istek(env, "/yonetim/ekle", { method: "POST", headers: { ...F, ...C, origin: "null", "sec-fetch-site": "same-origin" }, body: "adresler=yeni%40kurum.com" });
+  assert.equal(e.status, 303); assert.equal(bul(env, "yeni@kurum.com").d, "onayli");
+});
+
 test("tarayıcı izinleri (CORS), ana sayfa yönlendirmesi, bilinmeyen yol", async () => {
   const env = ortam();
   const o = await istek(env, "/abone", { method: "OPTIONS", headers: { origin: SITE } });
