@@ -57,6 +57,18 @@ def basabas_cek(son):
     return rows
 
 
+def kabul(yeni, eski, ad):
+    """Gelen seri boşsa ya da önbellektekinden gerideyse kullanılmaz (05.12.2026). Eskiden EVDS'nin boş yanıtı (HTTP 200,
+    kayıt yok) önbellekteki seriyi boş listeyle değiştiriyor, dosya da öyle yazılıyordu: raporun reel sektör döviz
+    pozisyonu bölümü veri olmadan kalırdı."""
+    if not yeni:
+        raise ValueError(f"{ad}: EVDS boş yanıt verdi")
+    if eski and (len(yeni) < len(eski) or yeni[-1]["tarih"] < eski[-1]["tarih"]):
+        raise ValueError(f"{ad}: gelen seri önbellektekinden geride ({len(yeni)} ay, son {yeni[-1]['tarih']}; "
+                         f"önbellekte {len(eski)} ay, son {eski[-1]['tarih']})")
+    return yeni
+
+
 def main():
     if not KEY:
         print("  ~ EVDS_API_KEY yok — makro.json önbelleği kullanılacak"); return
@@ -70,19 +82,19 @@ def main():
         rows = [r for r in rows if r.get("net") is not None]
         for r in rows:   # EVDS aylık tarih 'YYYY-M' → 'YYYY-MM'
             y, m = r["tarih"].split("-"); r["tarih"] = f"{y}-{int(m):02d}"
-        kayit["reel_sektor_fx"] = rows; ok = True
+        kayit["reel_sektor_fx"] = kabul(rows, kayit.get("reel_sektor_fx"), "reel sektör döviz pozisyonu"); ok = True
         L = rows[-1]
         print(f"  reel sektör döviz pozisyonu: {len(rows)} ay, son {L['tarih']}: net {L['net']/1e3:.1f} milyar USD (varlık {L['varlik']/1e3:.1f}, yükümlülük {L['yukumluluk']/1e3:.1f})")
     except Exception as e:
-        print(f"  ~ reel sektör çekimi başarısız ({type(e).__name__}: {str(e)[:60]}) — önbellek kullanılacak")
+        print(f"  ~ reel sektör çekimi başarısız ({type(e).__name__}: {str(e)[:120]}) — önbellek kullanılacak")
     try:
         rows = basabas_cek(son)
         if rows:
-            kayit["basabas"] = rows; ok = True
+            kayit["basabas"] = kabul(rows, kayit.get("basabas"), "TL mevduat başabaş"); ok = True
             L = rows[-1]
             print(f"  TL mevduat başabaş: {len(rows)} ay, son {L['tarih']}: TL 3 ay %{L['tl3']:.1f}, USD %{L['usd3']:.2f}, PKA 12 ay {L['pka12']:.2f} / kur {L['spot']:.2f} → beklenen artış %{L['bek_dep']:.1f}, başabaş artış %{L['basabas_dep']:.1f}, beklenen USD getiri %{L['usd_getiri']:.1f}")
     except Exception as e:
-        print(f"  ~ başabaş çekimi başarısız ({type(e).__name__}: {str(e)[:60]}) — önbellek kullanılacak")
+        print(f"  ~ başabaş çekimi başarısız ({type(e).__name__}: {str(e)[:120]}) — önbellek kullanılacak")
     if ok:
         kayit["updated"] = dt.datetime.now().strftime("%d.%m.%Y %H:%M")
         OUT.write_text(json.dumps(kayit, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

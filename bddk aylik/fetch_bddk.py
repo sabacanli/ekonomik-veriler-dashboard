@@ -14,16 +14,26 @@ G={'Sektör':'S','Mevduat':'M','Mevduat-Yerli Özel':'YO','Mevduat-Kamu':'KA','M
 TARAF=['10001','10003','10002','10009','10008','10010','10004']
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'raw')
 
+class DonemYok(Exception):
+    """BDDK'nın kendi yanıtı: bu dönem için veri yayımlanmamış (ör. '2026 yılının en son 10 ayına ait veri bulunmaktadır!')."""
+
+
 def fetch(tab,y,m,pb='TL'):
     data=[('tabloNo',tab),('yil',y),('ay',m),('paraBirimi',pb)]+[('taraf',t) for t in TARAF]
     for deneme in range(3):
         try:
             r=requests.post(URL,data=data,timeout=60,headers=HEADERS,verify=BUNDLE); r.raise_for_status()
-            j=r.json(); break
+            j=r.json()
+            if not j.get('success'):
+                hata=str(j.get('error') or '')
+                if 'veri bulunma' in hata: raise DonemYok(hata)   # "…ait veri bulunmaktadır!" / "…ait veri bulunmamaktadır!"
+                raise RuntimeError(f"BDDK servisi hata döndürdü: {hata[:160] or 'açıklama yok'}")
+            break
+        except DonemYok:
+            raise                                                 # kesin yanıt: yeniden denemenin anlamı yok
         except Exception:
             if deneme==2: raise
             time.sleep(3*(deneme+1))
-    assert j['success'], j.get('error')
     by={}
     for x in j['Json']['data']['rows']:
         g=G.get(x['cell'][0]);
@@ -31,15 +41,20 @@ def fetch(tab,y,m,pb='TL'):
     return by
 
 def ay_var_mi(y,m):
-    """BDDK'da (y,m) dönemi için sektör bilançosu yayımlanmış mı? (toplam aktif > 0)"""
+    """BDDK'da (y,m) dönemi için sektör bilançosu yayımlanmış mı? (toplam aktif > 0)
+    Yanıt 'bu dönem yok' ise False. Sorgu BAŞARISIZ olursa (ağ, sunucu hatası) istisna fırlatır — False DÖNMEZ.
+    05.12.2026: eskiden her hata False sayılıyordu; yayımlanmış ayın sorgusu bir kez düşerse latest_available bir önceki
+    aya geri gidiyor, update.py o ayı 'yeni' sanıp raporunu yeniden üretiyor, site bir ay geriye dönüyor ve rapor bütün
+    e-posta listesine yeniden gidiyordu."""
     try:
         b=fetch(1,y,m)
-        return bool(b.get('S') and b['S'].get(26) and float(b['S'][26][2])>0)
-    except Exception:
+    except DonemYok:
         return False
+    return bool(b.get('S') and b['S'].get(26) and float(b['S'][26][2])>0)
 
 def latest_available(max_back=6):
-    """Bugünden geriye giderek BDDK'da verisi olan ilk ayı 'YYYY-MM' olarak döndürür."""
+    """Bugünden geriye giderek BDDK'da verisi olan ilk ayı 'YYYY-MM' olarak döndürür. Bir ayın sorgusu başarısız olursa
+    istisna yükselir (bir önceki aya düşülmez)."""
     import datetime as dt
     d=dt.date.today().replace(day=1)
     for _ in range(max_back):
@@ -68,10 +83,14 @@ SPEC={  # name: (tabloNo, para birimi, from, selector(rows)->list)
  'TU':(1,'USD',None,lambda r:[r[26][2]]),
 }
 
-if __name__=='__main__':
-    ap=argparse.ArgumentParser(); ap.add_argument('--start',default='2022-01'); ap.add_argument('--end',required=True); a=ap.parse_args()
-    os.makedirs(OUT,exist_ok=True)
-    M=months(a.start,a.end)
+def calis(start,end,out=None):
+    """Bütün tabloları çeker, DOĞRULAR, en sonda yazar (ya hep ya hiç). Her tabloda her ay için yedi grubun da (TU: yalnız
+    sektör) satırı olmalıdır; biri eksikse hiçbir dosya yazılmaz, önceki dosyalar durur. Eskiden okunamayan grup/ay sessizce
+    atlanıyordu: dosya kısa yazılır, calc.py yıllık değişimi 12 SATIR geriye bakarak hesapladığı için o grubun yıllık
+    büyümeleri yanlış ayla karşılaştırılırdı."""
+    out=out or OUT
+    os.makedirs(out,exist_ok=True)
+    M=months(start,end)
     cache={}
     def get(tab,y,m,pb='TL'):
         k=(tab,y,m,pb)
@@ -80,28 +99,42 @@ if __name__=='__main__':
     with cf.ThreadPoolExecutor(6) as ex:
         jobs=[(t,y,m,pb) for (y,m) in M for t,pb in [(1,'TL'),(2,'TL'),(4,'TL'),(6,'TL'),(10,'TL'),(12,'TL'),(16,'TL'),(1,'USD')]]
         for k,v in zip(jobs,ex.map(lambda j:fetch(*j),jobs)): cache[k]=v
+    dosyalar,eksik={},[]
     for name,(tab,pb,frm,sel) in SPEC.items():
         lines=[]
         for (y,m) in M:
             if frm and (y,m)<tuple(map(int,frm.split('-'))): continue
             b=get(tab,y,m,pb)
-            for g in sorted(b):
-                if name=='TU' and g!='S': continue
+            for g in (['S'] if name=='TU' else sorted(G.values())):
                 key=f"{g}{str(y)[2:]}{m:02d}"
                 try:
                     if name=='TX':
                         r=b[g]; q=get(2,y,m)[g]
                         vals=[r[18][0],r[18][1],r[22][0],r[22][1],r[56][0],r[56][1],q[13][2],q[21][2],q[28][2]]
                     else: vals=sel(b[g])
-                except Exception:
-                    continue   # grup için tablo yoksa (örn. KY mevduat) atla
-                lines.append(key+'|'+';'.join(str(int(round(v))) for v in vals))
-        open(os.path.join(OUT,name+'.txt'),'w',encoding='utf-8').write('\n'.join(sorted(lines))+'\n')
-        print(name,len(lines))
+                    lines.append(key+'|'+';'.join(str(int(round(v))) for v in vals))
+                except Exception as e:
+                    eksik.append(f"{name} {key} ({type(e).__name__}: {str(e)[:40]})")
+        dosyalar[name]=lines
     # snapshot: full balance sheet TP;YP rows 1..62 for last month and same month previous year
     y1,m1=M[-1]; lines=[]
     for (y,m) in [(y1-1,m1),(y1,m1)]:
         b=get(1,y,m)
-        for g in sorted(b):
-            lines.append(f"{g}{str(y)[2:]}{m:02d}|"+';'.join(f"{int(round(b[g][i][0]))};{int(round(b[g][i][1]))}" for i in range(1,63)))
-    open(os.path.join(OUT,'TS.txt'),'w',encoding='utf-8').write('\n'.join(sorted(lines))+'\n'); print('TS',len(lines))
+        for g in sorted(G.values()):
+            try:
+                lines.append(f"{g}{str(y)[2:]}{m:02d}|"+';'.join(f"{int(round(b[g][i][0]))};{int(round(b[g][i][1]))}" for i in range(1,63)))
+            except Exception as e:
+                eksik.append(f"TS {g}{str(y)[2:]}{m:02d} ({type(e).__name__}: {str(e)[:40]})")
+    dosyalar['TS']=lines
+    if eksik:
+        raise SystemExit(f"EKSİK VERİ — dosyalar YAZILMADI, önceki veri duruyor: {len(eksik)} grup/ay okunamadı: "+'; '.join(eksik[:6])+(' …' if len(eksik)>6 else ''))
+    for name,lines in dosyalar.items():
+        open(os.path.join(out,name+'.txt'),'w',encoding='utf-8').write('\n'.join(sorted(lines))+'\n')
+        print(name,len(lines))
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser(); ap.add_argument('--start',default='2022-01'); ap.add_argument('--end',required=True); a=ap.parse_args()
+    try:
+        calis(a.start,a.end)
+    except DonemYok as e:
+        raise SystemExit(f"BDDK bu dönemi yayımlamamış ({a.start} → {a.end}): {e} — dosyalar YAZILMADI")
