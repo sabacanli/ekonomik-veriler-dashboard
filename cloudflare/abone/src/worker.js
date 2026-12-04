@@ -294,11 +294,15 @@ async function yonetim(request, env, yol) {
     return new Response(null, { status: 303, headers: { location: "/yonetim", "set-cookie": `oturum=${son}.${await hmac(await oturumAnahtari(env), son)}; Path=/yonetim; HttpOnly; Secure; SameSite=Strict; Max-Age=43200`, "cache-control": "no-store" } });
   }
   if (!(await oturumVar(request, env))) return M === "GET" ? girisSayfasi(env) : new Response(null, { status: 303, headers: { location: "/yonetim" } });
-  if (M === "GET" && yol === "/yonetim") return yonetimSayfasi(env, new URL(request.url).searchParams.get("m"));
+  if (M === "GET" && yol === "/yonetim") {
+    const q = new URL(request.url).searchParams, ozetler = (ad) => (q.get(ad) || "").split(",").filter((x) => /^[0-9a-f]{32}$/.test(x)).slice(0, 200);
+    return yonetimSayfasi(env, q.get("m"), ozetler("y"), ozetler("s"));
+  }
   if (M !== "POST") return metin("Desteklenmeyen yöntem", 405);
   const f = await request.formData();
-  let ileti = "";
+  let ileti = "", ek = "";                                         // ek: az önce eklenen / silinen kayıtların özetleri (aşağıya bakın)
   if (yol === "/yonetim/ekle") {
+    const yeniler = [];
     const adaylar = String(f.get("adresler") || "").split(/[\s,;]+/).filter(Boolean);
     let eklendi = 0, vardi = 0, gecersizdi = 0, dolu = 0;
     let onayli = say(await hepsi(env)).onayli;
@@ -313,16 +317,17 @@ async function yonetim(request, env, yol) {
       const simdi = new Date().toISOString();
       r = { e, d: "onayli", k: anahtarUret(), s: "elle", t: (r && r.t) || simdi, to: simdi, og: false, os: 0 };
       await kayitYaz(env, ozet, r);
-      eklendi++; onayli++;
+      eklendi++; onayli++; yeniler.push(ozet);
     }
+    if (yeniler.length) ek = "&y=" + yeniler.join(",");
     ileti = `${eklendi} adres eklendi` + (vardi ? `, ${vardi} adres zaten listedeydi` : "") + (gecersizdi ? `, ${gecersizdi} adres geçersizdi` : "") + (dolu ? `, ${dolu} adres liste dolu olduğu için eklenemedi` : "") + ".";
   } else if (yol === "/yonetim/sil") {
     const ozet = String(f.get("ozet") || "");
-    if (/^[0-9a-f]{32}$/.test(ozet)) { await kayitSil(env, ozet, await kayitOku(env, ozet)); ileti = "Adres silindi."; }
+    if (/^[0-9a-f]{32}$/.test(ozet)) { await kayitSil(env, ozet, await kayitOku(env, ozet)); ileti = "Adres silindi."; ek = "&s=" + ozet; }
   } else if (yol === "/yonetim/cikis") {
     return new Response(null, { status: 303, headers: { location: "/yonetim", "set-cookie": "oturum=; Path=/yonetim; HttpOnly; Secure; SameSite=Strict; Max-Age=0" } });
   } else return metin("Bilinmeyen işlem", 404);
-  return new Response(null, { status: 303, headers: { location: "/yonetim?m=" + encodeURIComponent(ileti), "cache-control": "no-store" } });
+  return new Response(null, { status: 303, headers: { location: "/yonetim?m=" + encodeURIComponent(ileti) + ek, "cache-control": "no-store" } });
 }
 // Yönetim sayfalarında adres çubuğunda gizli anahtar yoktur; "same-origin" ile tarayıcı form gönderiminde Origin'i doğru yazar.
 const YONETIM_BASLIK = { "referrer-policy": "same-origin" };
@@ -330,9 +335,19 @@ function girisSayfasi(env, hata, kod) {
   return sayfa("Yönetim girişi", `${hata ? `<div class="uyari">${esc(hata)}</div>` : ""}<form method="post" action="/yonetim/giris">
 <input type="password" name="sifre" placeholder="Yönetim şifresi" autocomplete="current-password" required autofocus><button type="submit">Giriş</button></form>`, kod || 200, env, YONETIM_BASLIK);
 }
-async function yonetimSayfasi(env, ileti) {
+// Depo (KV) yeni yazılan kaydı LİSTELEMEYE birkaç saniye gecikmeyle yansıtır; tek kaydı doğrudan okumak ise hemen sonuç verir.
+// Bu yüzden az önce eklenen kayıtlar (yeniler) doğrudan okunup listeye katılır, az önce silinenler (silinenler) listeden düşülür —
+// yoksa "ekledim ama listede yok" görünür (04.12.2026'da öyle oldu; kayıt yazılmıştı, liste geç gösterdi).
+async function yonetimSayfasi(env, ileti, yeniler = [], silinenler = []) {
   const A = ayar(env);
-  const L = (await hepsi(env)).sort((a, b) => (a.t < b.t ? 1 : -1)), S = say(L);
+  let L = (await hepsi(env)).filter((x) => !silinenler.includes(x.ozet));
+  for (const ozet of yeniler) {
+    if (L.some((x) => x.ozet === ozet)) continue;
+    const r = await kayitOku(env, ozet);
+    if (r) L.push({ ozet, ...ust(r) });
+  }
+  L = L.sort((a, b) => ((a.to || a.t) < (b.to || b.t) ? 1 : -1));
+  const S = say(L);
   const AD = { onayli: "onaylı", bekliyor: "onay bekliyor", sirada: "sırada", cikti: "çıktı" };
   const satirlar = L.map((x) => `<tr><td>${esc(x.e)}</td><td><span class="rozet ${esc(x.d)}">${esc(AD[x.d] || x.d)}</span></td><td>${x.s === "elle" ? "siz eklediniz" : "siteden"}</td><td>${esc(TR_TARIH(x.to || x.t))}</td>
 <td><form method="post" action="/yonetim/sil" style="margin:0"><input type="hidden" name="ozet" value="${esc(x.ozet)}"><button class="ikincil" type="submit">Sil</button></form></td></tr>`).join("");
@@ -341,7 +356,7 @@ async function yonetimSayfasi(env, ileti) {
 ${S.onayli >= A.sinir ? '<div class="uyari">Liste dolu: yeni kayıtlar sıraya alınıyor. Sınırı yükseltmek için e-posta servisinin ücretli planı gerekir.</div>' : ""}
 <form method="post" action="/yonetim/ekle"><p style="margin-bottom:6px"><b>Adres ekle</b> <span class="not">— bir ya da birden çok adres; boşluk, virgül ya da satırla ayırın. Onay e-postası gitmez, doğrudan listeye girer.</span></p>
 <textarea name="adresler" rows="3" placeholder="ornek@kurum.com" required></textarea><button type="submit">Listeye ekle</button></form>
-<p class="not" style="margin-top:14px">Eklediğiniz kişiler de her e-postanın altındaki bağlantıyla kendileri çıkabilir. “Çıktı” durumundaki adrese siz yeniden eklemedikçe e-posta gitmez.</p>
+<p class="not" style="margin-top:14px">Listeyi yenilediğinizde yeni kayıtların görünmesi birkaç saniye sürebilir. Eklediğiniz kişiler de her e-postanın altındaki bağlantıyla kendileri çıkabilir. “Çıktı” durumundaki adrese siz yeniden eklemedikçe e-posta gitmez.</p>
 <div style="overflow-x:auto;margin-top:8px"><table><tr><th>Adres</th><th>Durum</th><th>Kaynak</th><th>Tarih</th><th></th></tr>${satirlar || '<tr><td colspan="5" class="not">Henüz kayıt yok.</td></tr>'}</table></div>
 <form method="post" action="/yonetim/cikis" style="margin-top:16px"><button class="ikincil" type="submit">Oturumu kapat</button></form>`;
   return sayfa("Abone listesi", govde, 200, env, YONETIM_BASLIK);

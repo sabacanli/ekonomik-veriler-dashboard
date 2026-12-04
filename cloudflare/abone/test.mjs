@@ -9,9 +9,12 @@ class SahteKV {
   async get(k) { const x = this.m.get(k); return x ? x.v : null; }
   async put(k, v, o = {}) { this.m.set(k, { v: String(v), metadata: o.metadata || null }); }
   async delete(k) { this.m.delete(k); }
-  async list({ prefix = "" } = {}) {
-    return { keys: [...this.m.entries()].filter(([k]) => k.startsWith(prefix)).map(([k, x]) => ({ name: k, metadata: x.metadata })), list_complete: true, cursor: null };
+  async list({ prefix = "" } = {}) {      // gecikmeli: gerçek KV gibi, listeleme "dondurulduğu" andaki hâli gösterir (yeni yazılanı / silineni henüz görmez)
+    const kaynak = this.donuk || this.m;
+    return { keys: [...kaynak.entries()].filter(([k]) => k.startsWith(prefix)).map(([k, x]) => ({ name: k, metadata: x.metadata })), list_complete: true, cursor: null };
   }
+  dondur() { this.donuk = new Map(this.m); }
+  coz() { this.donuk = null; }
 }
 const KENDI = "https://abone.ekordion.com.tr", SITE = "https://ekordion.com.tr";
 let POSTA = [], POSTA_TAMAM = true;
@@ -211,6 +214,26 @@ test("yönetim: gerçek tarayıcı başlıkları — Origin 'null' gelse de ayn�
   const C = { cookie: (await giris({ origin: "null", "sec-fetch-site": "same-origin" })).headers.get("set-cookie").split(";")[0] };
   const e = await istek(env, "/yonetim/ekle", { method: "POST", headers: { ...F, ...C, origin: "null", "sec-fetch-site": "same-origin" }, body: "adresler=yeni%40kurum.com" });
   assert.equal(e.status, 303); assert.equal(bul(env, "yeni@kurum.com").d, "onayli");
+});
+
+test("yönetim: depo listelemeyi geç güncellese de eklenen adres hemen görünür, silinen hemen kaybolur", async () => {
+  const env = ortam();
+  const F = { "content-type": "application/x-www-form-urlencoded", origin: KENDI, "cf-connecting-ip": "8.2.2.2" };
+  const C = { ...F, cookie: (await istek(env, "/yonetim/giris", { method: "POST", headers: F, body: "sifre=dogru-sifre" })).headers.get("set-cookie").split(";")[0] };
+  await abone(env, "eski@x.com");
+  env.ABONE.dondur();                                       // bundan sonra yazılanlar listelemede GÖRÜNMEZ (gerçek depodaki gecikme)
+  const e = await istek(env, "/yonetim/ekle", { method: "POST", headers: C, body: "adresler=yeni1%40kurum.com+yeni2%40kurum.com" });
+  const yer = e.headers.get("location");
+  assert.match(yer, /&y=[0-9a-f]{32},[0-9a-f]{32}$/);
+  assert.ok(!(await (await istek(env, "/yonetim", { headers: C })).text()).includes("yeni1@kurum.com"), "önkoşul: düz listeleme henüz göstermiyor");
+  const s1 = await (await istek(env, yer, { headers: C })).text();
+  assert.ok(s1.includes("yeni1@kurum.com") && s1.includes("yeni2@kurum.com") && s1.includes("eski@x.com") && s1.includes("<b>3</b> onaylı abone"), "eklenenler hemen listede ve sayıda");
+  env.ABONE.coz(); env.ABONE.dondur();                      // şimdi üçü de listelemede; silme listelemeye geç yansıyacak
+  const d = await istek(env, "/yonetim/sil", { method: "POST", headers: C, body: "ozet=" + bul(env, "yeni1@kurum.com").ozet });
+  const s2 = await (await istek(env, d.headers.get("location"), { headers: C })).text();
+  assert.ok(!s2.includes("yeni1@kurum.com") && s2.includes("yeni2@kurum.com") && s2.includes("<b>2</b> onaylı abone"), "silinen hemen kayboldu");
+  const s3 = await (await istek(env, "/yonetim?y=" + "f".repeat(32) + ",bozuk,<script>&s=xyz", { headers: C })).text();
+  assert.ok(s3.includes("Abone listesi") && !s3.includes("<script>"), "bozuk parametreler yok sayılır");
 });
 
 test("tarayıcı izinleri (CORS), ana sayfa yönlendirmesi, bilinmeyen yol", async () => {
