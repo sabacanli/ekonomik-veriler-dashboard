@@ -13,6 +13,14 @@ Sütun Grupları:
   6) İhale Sonrası Satış  : İhale sonrası ek satışlar
   7) Toplam Satış         : Tüm kanalların toplamı
   8) Faiz & Fiyat         : Kabul edilen ortalama faiz ve birim fiyat
+
+YA HEP YA HİÇ (04.12.2026): altı senet türünün HEPSİ indirilip çözülmeden çıktı dosyası yazılmaz; betik 1 koduyla
+çıkar ve önceki (tam) hazine_ihale_verileri.xlsx yerinde kalır. Neden: HMB sunucusu ara sıra yanıt vermiyor
+(bulut koşularında sık). Eskiden inemeyen tür sessizce atlanıp EKSİK dosya yazılıyordu; 27.11–04.12.2026 arasında
+sitedeki 2026 toplamı koşudan koşuya değişti (doğrusu 3.046,7 iken 2.952,0 / 2.763,9 / 2.058,0 / 1.852,2 milyar TL),
+TCMB Doğrudan Alım sayfasının kıymet türü kırılımı da aynı dosyadan beslendiği için etkilendi. İndirme artık
+üç kez denenir. Yayındaki paketin altı türü de içerdiğini sabah kontrolcüsü ayrıca denetler
+(kontrol/saglik_kontrol.py → kontrol_hazine).
 """
 
 import requests
@@ -23,6 +31,8 @@ import json
 import io
 import os
 import re
+import sys
+import time
 from datetime import datetime
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
@@ -51,6 +61,12 @@ URL_STEM_MAP = {
     "Merkezi Yonetim Ic Borc Odemeleri": "Merkezi_Yonetim_Ic_Borc_Odemeleri",
     "Merkezi Yonetim Ic Borc Odeme Projeksiyonlari": "Merkezi-Yonetim-Ic-Borc-Odeme-Projeksiyonlari-Aylik",
 }
+
+# İhale dosyası olmayan anahtarlar (ödeme ve projeksiyon): bunları hazine_odeme.py işler.
+ODEME_ANAHTARLARI = {"Merkezi Yonetim Ic Borc Odemeleri",
+                     "Merkezi Yonetim Ic Borc Odeme Projeksiyonlari"}
+# Çıktının TAM sayılması için hepsinin gelmesi gereken senet türleri (bkz. dosya başındaki "ya hep ya hiç" notu).
+IHALE_TURLERI = [k for k in URL_STEM_MAP if k not in ODEME_ANAHTARLARI]
 
 
 def discover_urls():
@@ -188,11 +204,21 @@ FLAT_COLS = [
 ]
 
 
-def download_file(url):
+def download_file(url, deneme=3):
+    """Dosyayı indirir. HMB sunucusu ara sıra yanıt vermediği için birkaç kez denenir; hepsi boşa çıkarsa son hata
+    yükseltilir ve çağıran (main) eksik veriyle dosya YAZMAZ."""
     print(f"  İndiriliyor: {url.split('/')[-1]}")
-    r = requests.get(url, timeout=30)
-    r.raise_for_status()
-    return r.content
+    for i in range(1, deneme + 1):
+        try:
+            r = requests.get(url, timeout=30)
+            r.raise_for_status()
+            return r.content
+        except Exception as e:
+            if i == deneme:
+                raise
+            bekle = 5 * i
+            print(f"  ~ indirilemedi ({type(e).__name__}); {bekle} sn sonra yeniden denenecek ({i}/{deneme})")
+            time.sleep(bekle)
 
 
 # ── XLS parser (yıl bazlı sheet'ler) ────────────────────────────
@@ -808,12 +834,15 @@ def main():
     all_data = []
     URLS = load_urls()
 
-    # Ödeme/Projeksiyon URL'lerini ihale parse'dan ayır
-    SKIP_KEYS = {"Merkezi Yonetim Ic Borc Odemeleri",
-                 "Merkezi Yonetim Ic Borc Odeme Projeksiyonlari"}
+    # Ya hep ya hiç: beklenen senet türlerinin hepsi gelmeden dosya yazılmaz (bkz. dosya başındaki not).
+    # İlk kesin hatada durulur — kalan dosyaları indirmenin anlamı yok, önceki tam dosya yerinde kalacak.
+    adresi_yok = [t for t in IHALE_TURLERI if not URLS.get(t)]
+    hata = ("adresi bilinmeyen senet türü: " + ", ".join(adresi_yok)) if adresi_yok else None
 
     for senet_turu, url in URLS.items():
-        if senet_turu in SKIP_KEYS:
+        if hata:
+            break
+        if senet_turu in ODEME_ANAHTARLARI:      # ödeme/projeksiyon dosyaları ihale değildir
             continue
         print(f"\n>>> {senet_turu}")
         try:
@@ -822,12 +851,20 @@ def main():
                 rows = parse_kira_sertifikasi(content)
             else:
                 rows = parse_xls_multi_sheet(content, senet_turu)
+            if not rows:
+                raise ValueError("dosyada ihale kaydı bulunamadı")
             print(f"  {len(rows)} ihale kaydı bulundu.")
             all_data.extend(rows)
         except Exception as e:
             print(f"  HATA: {e}")
             import traceback
             traceback.print_exc()
+            hata = f"{senet_turu} alınamadı ({type(e).__name__})"
+
+    if hata:
+        print(f"\nEKSİK VERİ — dosya YAZILMADI: {hata}.")
+        print("Önceki hazine_ihale_verileri.xlsx yerinde bırakıldı; bir sonraki koşuda yeniden denenir.")
+        return 1
 
     df = pd.DataFrame(all_data, columns=FLAT_COLS)
 
@@ -890,7 +927,8 @@ def main():
     print("\n>>> İç Borç Ödeme verileri ekleniyor...")
     from hazine_odeme import write_odeme_sheets
     write_odeme_sheets(output_file)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -15,6 +15,9 @@ Baktıkları (pencere = son kontrolden bugüne; ilk çalıştırmada 26 saat, Pa
   3. Yerel depo: gönderilmemiş eski commit, yarım kalmış rebase/birleştirme, günlerdir bekleyen değişiklik.
   4. Yerel zamanlanmış işler (launchd): yüklü mü; KAP kontrolü (rapor aylarında) bugün çalıştı mı, günlüğünde uyarı var mı,
      yayın bekleyen ya da doğrulamadan geçemeyen rapor var mı; BDDK haftalık verisi beklenen haftada mı.
+  5. Yayındaki verinin içeriği: Carry Trade Monitörü'nün kaynakları okunmuş mu (kontrol_carry); Hazine ihale verisi altı
+     senet türünü de içeriyor mu, yerinde sayıyor mu (kontrol_hazine). Düzenleme çizelgesi, analiz yazıları ve abonelik
+     denetimleri kendi bölümlerinde anlatılır.
 
 Kullanım:
   python3 kontrol/saglik_kontrol.py              # denetle, raporu yaz, durum kaydını ilerlet
@@ -209,6 +212,23 @@ def kontrol_github(t0, n):
         else:
             ekle("sorun", f"{x['_t']:%d.%m %H:%M} {x['name']} koşusu başarısız ({x['conclusion']})", ayr,
                  "Sonraki koşu da düşerse nedenine bakılmalı; ayrıntı: GitHub → Actions.")
+
+    # 1b'. iptal edilen koşular. Yayın yapan iş akışları aynı sırayı ("pages") paylaşır; 04.12.2026'da bir site gönderimi,
+    # o sırada çalışan (saatlerce gecikmiş) veri güncellemesini iptal etti ve hiçbir denetim bunu görmedi. Site Yayınla
+    # artık çalışan koşuyu iptal etmiyor, ama sırada BEKLEYEN koşunun yerini yeni gelen alabilir (GitHub kuralı).
+    # Site Yayınla'nın kendi iptalleri olağandır (ardından gelen gönderim aynı işi yapar); bülten koşuları 1a'da raporlanır.
+    for x in sorted(kosular, key=lambda k: k["_t"]):
+        if x["_t"] < t0 or x["conclusion"] != "cancelled" or x["name"].startswith("Site Yayınla"):
+            continue
+        if x["name"].startswith("Finans Gündemi") and x["event"] == "workflow_dispatch":
+            continue
+        telafi = [y["_t"] for y in kosular if y["name"] == x["name"] and y["conclusion"] == "success" and y["_t"] > x["_t"]]
+        if telafi:
+            ekle("bilgi", f"{x['_t']:%d.%m %H:%M} {x['name']} koşusu iptal olmuştu, {min(telafi):%d.%m %H:%M} koşusu başarılı")
+        else:
+            ekle("uyari", f"{x['_t']:%d.%m %H:%M} {x['name']} koşusu iptal oldu",
+                 "Aynı anda başlayan başka bir yayın koşusu sırayı almış olabilir; bu koşunun işi yapılmadı.",
+                 "Sonraki zamanlanmış koşu telafi eder. Beklenmeyecekse: GitHub → Actions → ilgili iş akışı → Run workflow.")
 
     # 1c. veri güncellemesi koşuları: yalnız bilgi (tazelik kontrol_site içinde, depodaki veri dosyalarından ölçülür)
     hv = [x for x in kosular if x["name"].startswith(VERI_AKISI) and x["conclusion"] == "success"]
@@ -514,6 +534,41 @@ def kontrol_carry(n):
         ekle("bilgi", f"Carry Trade Monitörü güncel (haftalık {son_h:%d.%m.%Y}, günlük {son_g:%d.%m.%Y})")
 
 
+# ───────────────────────────── Hazine ihale verisi ─────────────────────────────
+# site_export.build_hazine içindeki KISA sözlüğünün değerleriyle aynı olmalı (yıllık senet türü dağılımındaki adlar).
+HAZINE_TURLERI = ("TLREF", "Kira Sertifikası", "Kuponsuz", "TÜFE Endeksli", "Sabit Kuponlu", "Değişken Kuponlu")
+
+
+def kontrol_hazine(n):
+    """Hazine İhale Verileri (04.12.2026): HMB altı senet türünü ayrı dosyalarda yayımlar. 27.11–04.12.2026 arasında bulut
+    koşularında bir dosya inemeyince o tür sessizce veriden düştü: sayfadaki 2026 toplamı koşudan koşuya değişti (doğrusu
+    3.046,7 iken 2.952,0 / 2.763,9 / 2.058,0 / 1.852,2 milyar TL), TCMB Doğrudan Alım'ın kıymet türü kırılımı da etkilendi
+    ve bir hafta kimse fark etmedi. Çekim betiği artık eksik veriyle dosya yazmıyor ('ya hep ya hiç'); bu denetim yayındaki
+    paketin altı türü de içerdiğini ve verinin yerinde saymadığını doğrular. Tür adları son altı yılın dağılımından okunur;
+    Hazine bir türü altı yıl hiç ihraç etmezse bu denetim yanlış alarm verir (o gün listeden çıkarılmalı)."""
+    r = git("show", "origin/main:site/data/hazine.json")
+    if r.returncode != 0:
+        return
+    d = json.loads(r.stdout)
+    var = {t.get("ad") for t in (d.get("yillik_tur") or {}).get("turler", [])}
+    eksik = [t for t in HAZINE_TURLERI if t not in var]
+    son = d["son"]["tarih"]
+    son_t = dt.date(int(son[6:10]), int(son[3:5]), int(son[:2]))
+    yas = (n.date() - son_t).days
+    if eksik:
+        toplam = f"{d['son']['ytd_satis']:,.1f}".replace(",", "x").replace(".", ",").replace("x", ".")
+        ekle("sorun", "Hazine ihale verisi eksik: " + ", ".join(eksik) + " yok",
+             f"Hazine İhale sayfasındaki {d['son']['yil']} toplamı ({toplam} milyar TL) bu tür olmadan hesaplanmış, yani olduğundan düşük; "
+             "TCMB Doğrudan Alım sayfasının kıymet türü kırılımı da aynı veriden beslenir.",
+             "Bu oturumda 'Hazine ihale verisini yeniden çek ve yayımla' denebilir (hazine ihale /hazine_ihale_cek.py → site_export.py).")
+    elif yas > 50:       # HMB dosyaları ayda bir, ayın ortasına doğru yeniler: en eski hâliyle ~35 gün; 50 gün bir yenilemenin kaçtığını gösterir
+        ekle("uyari", "Hazine ihale verisi güncellenmiyor olabilir", f"Son ihale {son} tarihli ({yas} gün önce); HMB dosyaları ayda bir yeniler.",
+             "Veri Güncelleme koşusundaki 'Hazine İhale — çek' satırına bakılmalı: 'EKSİK VERİ — dosya YAZILMADI' yazıyorsa HMB sunucusu "
+             "bulut koşusuna yanıt vermiyordur; veri yerelden çekilip yayımlanabilir.")
+    else:
+        ekle("bilgi", f"Hazine ihale verisi tam (6 senet türü, son ihale {son})")
+
+
 # ───────────────────────────── Analiz yazıları ─────────────────────────────
 def kontrol_abone(n):
     """E-posta aboneliği (04.12.2026): alıcılar = sabit liste (BULTEN_ALICILAR) + siteden abone olanlar (cloudflare/abone,
@@ -664,7 +719,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur

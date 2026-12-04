@@ -790,6 +790,8 @@ def build_hazine():
     aylik.index = aylik.index.to_timestamp()
 
     # Yıllık senet türü dağılımı (son 6 yıl, Milyar TL)
+    # Bu adlar değişirse kontrol/saglik_kontrol.py → HAZINE_TURLERI de güncellenmeli (sabah kontrolcüsü altı türün
+    # hepsinin yayında olduğunu bu adlarla denetler).
     KISA = {"TLREF Endeksli Senetler": "TLREF",
             "TL Cinsi Kira Sertifikalari": "Kira Sertifikası",
             "TL Cinsi Kuponsuz Senetler": "Kuponsuz",
@@ -984,16 +986,22 @@ def _alim_tur(d):
     borçlanma programında "TLREFK'ye Endeksli" diye geçen itfa tarihindeyse TLREF endeksli, değilse sabit (kira) sayılır —
     TCMB de "sabit kuponlu" ve "TLREF/TLREFK endeksli" diye ikiye ayırıyor."""
     harita, tlrefk = {}, set()
-    try:
-        fp = BASE / "hazine ihale " / "hazine_ihale_verileri.xlsx"
-        for sayfa, tur in ALIM_TUR.items():
+    fp = BASE / "hazine ihale " / "hazine_ihale_verileri.xlsx"
+    # Sayfa sayfa okunur: bir türün sayfası eksikse öbür türlerin eşlemesi bozulmasın. Eskiden tek try içindeydi; Hazine
+    # dosyasında TÜFE sayfası eksik kaldığı günlerde (27.11–04.12.2026) ondan sonraki sayfalar ve TLREFK listesi de okunamadı,
+    # 2.059 işlemin 1.670'i grafikte "Diğer" göründü. (Hazine çekimi artık eksik dosya yazmıyor; bu ikinci güvence.)
+    for sayfa, tur in ALIM_TUR.items():
+        try:
             t = pd.read_excel(fp, sheet_name=sayfa, header=1)
             for i in t["ISIN Kodu"].dropna().astype(str):
                 harita.setdefault(i.strip(), tur)
+        except Exception as e:
+            print(f"  ~ tcmb_alim: '{sayfa}' sayfası okunamadı — bu türün kıymetleri 'Diğer' görünecek ({type(e).__name__}: {str(e)[:60]})")
+    try:
         prog = json.loads((BASE / "hazine ihale " / "borclanma programi" / "program.json").read_text(encoding="utf-8"))
         tlrefk = {k.get("itfa") for k in prog.get("ihale_takvimi", []) if "TLREFK" in str(k.get("senet", ""))}
     except Exception as e:
-        print(f"  ~ tcmb_alim: kıymet türü eşlemesi kurulamadı ({type(e).__name__}: {str(e)[:80]})")
+        print(f"  ~ tcmb_alim: borçlanma programı okunamadı — TLREFK'ye endeksli kira sertifikaları ayrılamadı ({type(e).__name__}: {str(e)[:60]})")
     out = []
     for isin, vade in zip(d["Tanım (ISIN)"], d["Vade"]):
         t = harita.get(str(isin).strip())
