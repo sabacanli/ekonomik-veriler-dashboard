@@ -43,3 +43,8 @@ kontrol/durum.json
 
 # Düzenleme Zaman Çizelgesi: indirilen kurum belgeleri ve metinleri (yeniden üretilebilir; dizin.json ve olaylar/ izlenir)
 duzenleme/onbellek/
+
+# Cloudflare Worker araçlarının yerel dosyaları
+cloudflare/abone/.wrangler/
+cloudflare/abone/node_modules/
+.dev.vars

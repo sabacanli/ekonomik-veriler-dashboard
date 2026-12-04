@@ -120,6 +120,7 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          ABONE_ANAHTARI: ${{ secrets.ABONE_ANAHTARI }}
           BULTEN_YANIT: ${{ secrets.BULTEN_YANIT }}
           BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
           BULTEN_NOT: ${{ github.event.inputs.aciklama }}

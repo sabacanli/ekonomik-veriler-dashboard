@@ -1,0 +1,23 @@
+# Ekordion e-posta aboneliği — Cloudflare Worker ayarları. Kurulum ve güncelleme: cloudflare/abone/OKU.md
+name = "ekordion-abone"
+main = "src/worker.js"
+compatibility_date = "2026-11-15"
+workers_dev = true
+routes = [{ pattern = "abone.ekordion.com.tr", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "ABONE"
+id = "KURULUMDA_DOLDURULUR"
+
+[triggers]
+crons = ["17 * * * *"]      # saatte bir: bekleyen onay e-postaları, sıradakiler, süresi dolan kayıtlar
+
+[vars]
+ABONE_SINIRI = "38"         # onaylı abone üst sınırı (sabit listeyle birlikte ~42 alıcı: e-posta servisinin günde 100 e-posta sınırı)
+GUNLUK_ONAY_SINIRI = "10"   # bir günde en çok bu kadar onay e-postası (bültenin payını yemesin)
+GONDEREN = "Ekordion <bulten@ekordion.com.tr>"
+SITE = "https://ekordion.com.tr"
+KENDI = "https://abone.ekordion.com.tr"
+
+[observability]
+enabled = true

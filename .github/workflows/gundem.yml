@@ -6,7 +6,9 @@
 # Secret'lar (Settings → Secrets and variables → Actions):
 #   ANTHROPIC_API_KEY  — isteğe bağlı; varsa seçki ve özetler Claude ile, yoksa anahtar kelime filtresi
 #   RESEND_API_KEY     — e-posta gönderimi (Resend); yoksa bülten adımı sessizce atlanır
-#   BULTEN_ALICILAR    — alıcı adresleri, virgülle ayrılmış (DEPO HERKESE AÇIK: adresler yalnız burada durur)
+#   BULTEN_ALICILAR    — sabit alıcı adresleri, virgülle ayrılmış (DEPO HERKESE AÇIK: adresler yalnız burada durur)
+#   ABONE_ANAHTARI     — siteden abone olanların listesini okuma anahtarı (cloudflare/abone; haberler/aboneler.py). Tanımlı
+#                        değilse yalnız sabit listeye gönderilir.
 #   BULTEN_YANIT       — isteğe bağlı yanıt adresi
 # Variable'lar: HABER_MODEL (varsayılan claude-opus-5), BULTEN_GONDEREN (varsayılan bulten@ekordion.com.tr)
 #
@@ -214,6 +216,7 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          ABONE_ANAHTARI: ${{ secrets.ABONE_ANAHTARI }}
           BULTEN_YANIT: ${{ secrets.BULTEN_YANIT }}
           BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
         run: |
@@ -222,6 +225,22 @@ jobs:
             python haberler/bulten_gonder.py --mod "$MOD" --tur "${{ steps.kontrol.outputs.tur }}"
           else
             echo "Bülten gönderilmiyor (mod: ${MOD:-hayir})."
+          fi
+
+      # Abone sayıları (adres içermez) değiştiyse depoya işlenir; sabah kontrolcüsü ücretsiz e-posta sınırına yaklaşılınca uyarır.
+      - name: Abone sayılarını işle
+        if: ${{ !cancelled() && steps.kontrol.outputs.atla != 'true' }}
+        continue-on-error: true
+        run: |
+          git add haberler/abone_durum.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Abone sayılarında değişiklik yok."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Abone sayıları ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
           fi
 
       - name: Yayın sonucu

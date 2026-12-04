@@ -44,6 +44,7 @@ def kopya_kur():
     shutil.rmtree(KOPYA, ignore_errors=True)
     shutil.copytree(os.path.join(REPO, "analiz"), os.path.join(KOPYA, "analiz"), ignore=shutil.ignore_patterns("__pycache__", "yazilar", "durum.json", "kullanim.json"))
     shutil.copytree(os.path.join(REPO, "site", "data"), os.path.join(KOPYA, "site", "data"), ignore=shutil.ignore_patterns("analiz", "analiz.json"))
+    shutil.copytree(os.path.join(REPO, "haberler"), os.path.join(KOPYA, "haberler"), ignore=shutil.ignore_patterns("__pycache__", "abone_durum.json"))
     os.makedirs(os.path.join(KOPYA, "analiz", "yazilar"))
 
 
@@ -306,37 +307,37 @@ try:
     gorsel = True
 except ImportError:
     gorsel = False
-if simdi.hour >= 21:
-    print("  (saat 21'den sonra zamanlama sınamaları atlanır)")
-else:
-    ILERI = f"{simdi.hour + 2:02d}:00"
-    BEKLENEN_UTC = simdi.replace(hour=simdi.hour + 2, minute=0, second=0, microsecond=0).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+if True:
+    YARIN = bugun + dt.timedelta(days=1)
+    ILERI = "12:00"
+    BEKLENEN_UTC = f"{YARIN.isoformat()}T09:00:00.000Z"
 
-    def ortam(kip, saat):
-        """Temiz kopya + ayar (özel gün bugün) + sahte modelle üretilmiş yazı → (eposta modülü, yazı kimliği, ayar)"""
+    def ortam(kip, saat, gunu=None):
+        """Temiz kopya + ayar (özel gün: yarın ya da verilen gün) + sahte modelle üretilmiş yazı → (eposta modülü, yazı kimliği, ayar)"""
+        gunu = gunu or YARIN
         global U
         kopya_kur(); POSTA.clear(); IPTAL.clear(); ANAHTARLAR.clear(); IPTAL_KODU[0] = 200
         ayp = os.path.join(KOPYA, "analiz", "ayar.json")
         ay = json.load(open(ayp, encoding="utf-8")); ay["kip"] = kip
-        ay["ozel"] = [{"tarih": bugun.isoformat(), "tur": "haftanin-analizi", "saat": saat, "not": "DUYURU: bundan sonra Pazartesi & Cuma <yazı>"}]
+        ay["ozel"] = [{"tarih": gunu.isoformat(), "tur": "haftanin-analizi", "saat": saat, "not": "DUYURU: bundan sonra Pazartesi & Cuma <yazı>"}]
         json.dump(ay, open(ayp, "w", encoding="utf-8"), ensure_ascii=False)
         S.KARAR[0] = lambda g: (("ok", json.dumps(PLAN, ensure_ascii=False)) if "konu" in json.dumps(g.get("output_config", {})) else
                                 ("ok", json.dumps({"uygun": True, "sorunlar": []})) if "uygun" in json.dumps(g.get("output_config", {})) else
                                 ("ok", json.dumps(YAZI, ensure_ascii=False)))
         U = modulleri_yukle()
-        sys.argv = ["uret.py", "--gun", bugun.isoformat()]          # tür verilmez: özel günden bulunmalı
+        sys.argv = ["uret.py", "--gun", gunu.isoformat()]           # tür verilmez: özel günden bulunmalı
         eski_ = sys.stdout; sys.stdout = open(os.devnull, "w")
         try:
             U.main()
         finally:
             sys.stdout = eski_
-        for m in [m for m in sys.modules if m == "eposta"]:
+        for m in [m for m in sys.modules if m in ("eposta", "aboneler", "bulten_gonder")]:
             del sys.modules[m]
         sys.path.insert(0, os.path.join(KOPYA, "analiz"))
         import eposta as E
         sys.path.pop(0)
         assert str(E.DIZIN).startswith(GECICI) and E.RESEND.startswith("http://127.0.0.1:"), (E.DIZIN, E.RESEND)
-        return E, YAYIN[:-5], ay
+        return E, f"{gunu.isoformat()}-akis-sinamasi", ay
 
     def sessiz(f, *a):
         eski_ = sys.stdout; sys.stdout = open(os.devnull, "w")
@@ -347,9 +348,9 @@ else:
     yazi = lambda kid: json.load(open(os.path.join(KOPYA, "site", "data", "analiz", kid + ".json"), encoding="utf-8"))
     durum_ = lambda: json.load(open(os.path.join(KOPYA, "analiz", "durum.json"), encoding="utf-8"))
     dizin_ = lambda: json.load(open(os.path.join(KOPYA, "site", "data", "analiz.json"), encoding="utf-8"))["yazilar"]
-    gun = bugun.isoformat()
+    gun = YARIN.isoformat()
 
-    # a) bugünkü gerçek akış: önce deneme, sonra yayına çevir
+    # a) gerçek akış: önce deneme, sonra yayına çevir
     E, kid, ay = ortam("deneme", ILERI)
     Y = yazi(kid)
     say(Y.get("deneme") is True and Y["yayin"] == f"{gun}T{ILERI}:00+03:00" and Y.get("duyuru", "").startswith("DUYURU"), "özel gün: tür ve saat ayardan, duyuru notu yazıda, deneme işaretli", str({k: Y.get(k) for k in ("deneme", "yayin", "duyuru")}))
@@ -396,13 +397,13 @@ else:
     kod = sessiz(E.iptal, [kid])
     say(kod == 1 and durum_()["eposta"][kid]["durduruldu"]["hata"] == 3 and yazi(kid).get("durduruldu") is True, "iptal edilemezse hata kodu döner ve kayda geçer (yazı yine gizlenir)")
     # d) yayın saati geçmişse hemen gönderilir, önizleme yok
-    E, kid, ay = ortam("yayin", "00:01")
-    sessiz(E.gonder, gun, "yayin")
+    E, kid, ay = ortam("yayin", "00:01", bugun)
+    sessiz(E.gonder, bugun.isoformat(), "yayin")
     say(len(POSTA) == 3 and all("scheduled_at" not in x for x in POSTA) and "kimlikler" not in durum_()["eposta"][kid]["yayin"], "yayın saati geçmişse hemen gönderilir; önizleme ve zamanlama yok")
     # d2) oran sınırına takılan istek yeniden denenir
-    E, kid, ay = ortam("yayin", "00:01")
+    E, kid, ay = ortam("yayin", "00:01", bugun)
     ORAN_HATASI[0] = 2
-    kod = sessiz(E.gonder, gun, "yayin")
+    kod = sessiz(E.gonder, bugun.isoformat(), "yayin")
     say(kod == 0 and len(POSTA) == 3 and durum_()["eposta"][kid]["yayin"] == {**durum_()["eposta"][kid]["yayin"], "adet": 3, "hata": 0}, "oran sınırı (429) → aynı anahtarla yeniden denenir, kimse atlanmaz")
     # e) Resend zamanlama + iptal sınaması
     POSTA.clear(); IPTAL.clear(); IPTAL_KODU[0] = 200
@@ -411,6 +412,76 @@ else:
         "Resend sınaması: bir e-posta zamanlanıp hemen iptal ediliyor")
     IPTAL_KODU[0] = 500; time_ = __import__("time"); time_.sleep(1.1)
     say(sessiz(E.iptal_sina) == 1 and durum_()["resend_sinama"]["sonuc"] == "SORUN", "Resend sınaması: iptal çalışmazsa SORUN der")
+
+# ── 6) abone listesi: sabit liste + siteden abone olanlar ───────────────────────────────────────────────────────────
+print("6) Abone listesi (sahte abone sunucusu)")
+import hashlib as _h                                               # noqa: E402
+ABONE_YANIT = [200]
+ABONELER = [{"e": "abone1@ornek.test", "k": "a" * 32}, {"e": "IKI@ornek.test", "k": "b" * 32}, {"e": "abone2@ornek.test", "k": "c" * 32}, {"e": "bozuk", "k": "d" * 32}]
+
+
+class AS(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        yetkili = self.headers.get("Authorization") == "Bearer abone-gizli"
+        kod = ABONE_YANIT[0] if yetkili else 401
+        b = json.dumps({"aboneler": ABONELER, "cikanlar": [_h.sha256(b"uc@ornek.test").hexdigest()],
+                        "sayilar": {"onayli": 3, "bekliyor": 1, "sirada": 0, "cikti": 1, "sinir": 38}} if kod == 200 else {"hata": "x"}).encode()
+        self.send_response(kod); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+
+asu = ThreadingHTTPServer(("127.0.0.1", 0), AS); threading.Thread(target=asu.serve_forever, daemon=True).start()
+E, kid, ay = ortam("yayin", ILERI)
+os.environ.update(ABONE_URL=f"http://127.0.0.1:{asu.server_address[1]}", ABONE_ANAHTARI="abone-gizli", ANALIZ_BEKLE="0.05")
+AB = E.AB
+cift, bilgi = sessiz(AB.alicilar)
+say([c[0] for c in cift] == ["bir@ornek.test", "iki@ornek.test", "abone1@ornek.test", "abone2@ornek.test"] and [c[1] for c in cift] == [None, "b" * 32, "a" * 32, "c" * 32]
+    and (bilgi["sabit"], bilgi["abone"], bilgi["toplam"], bilgi["erisim"]) == (2, 2, 4, True),
+    "sıra: önce sabit liste, sonra aboneler; çıkan adres sabit listede olsa da yok; yinelenen birleşir; bozuk adres atılır", str([(c[0], bool(c[1])) for c in cift]) + str(bilgi))
+POSTA.clear(); ANAHTARLAR.clear()
+sessiz(E.gonder, gun, "yayin")
+zamanli = [x for x in POSTA if not x["subject"].startswith("[Önizleme]")]
+abone1 = next(x for x in zamanli if x["to"] == ["abone1@ornek.test"]); sahip = next(x for x in zamanli if x["to"] == ["bir@ornek.test"])
+cik = f"http://127.0.0.1:{asu.server_address[1]}/cik?k=" + "a" * 32
+say(len(zamanli) == 4 and cik in abone1["html"] and cik in abone1["text"] and abone1["headers"] == {"List-Unsubscribe": f"<{cik}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
+    and "yanıtlayarak bildirmeniz yeterli" not in abone1["html"] and "abone.html" in abone1["html"],
+    "aboneye kendi çıkış bağlantısı ve tek tıkla çıkış başlığı gidiyor", str(abone1.get("headers")))
+say("headers" not in sahip and "yanıtlayarak bildirmeniz yeterli" in sahip["html"] and "/cik?k=" not in sahip["html"], "yalnız sabit listedeki alıcının e-postası eskisi gibi")
+onz = [x for x in POSTA if x["subject"].startswith("[Önizleme]")]
+say(len(onz) == 1 and onz[0]["to"] == ["bir@ornek.test"], "önizleme yalnız sabit listenin ilk adresine (site sahibi)")
+E, kid, ay = ortam("deneme", ILERI)
+POSTA.clear(); sessiz(E.gonder, gun, "deneme")
+say(len(POSTA) == 1 and POSTA[0]["to"] == ["bir@ornek.test"], "deneme kipinde aboneler almaz: yalnız site sahibi")
+ABONE_YANIT[0] = 500
+cift, bilgi = sessiz(AB.alicilar)
+say([c[0] for c in cift] == ["bir@ornek.test", "iki@ornek.test", "uc@ornek.test"] and bilgi["erisim"] is False, "abone sunucusu yanıt vermezse yalnız sabit listeye gönderilir (bülten aksamaz)", str(bilgi))
+ABONE_YANIT[0] = 200; os.environ["ABONE_ANAHTARI"] = "yanlis"
+say(sessiz(AB.alicilar)[1]["erisim"] is False, "anahtar yanlışsa abone listesi okunmaz, sabit liste kullanılır")
+os.environ.pop("ABONE_ANAHTARI")
+say(sessiz(AB.alicilar)[1]["erisim"] is None and len(sessiz(AB.alicilar)[0]) == 3, "anahtar tanımlı değilse davranış eskisiyle aynı")
+os.environ["ABONE_ANAHTARI"] = "abone-gizli"; os.environ["ABONE_URL"] = "https://kotu.example"
+say(AB.abone_url() == "https://abone.ekordion.com.tr", "anahtar yalnız kendi alan adımıza gönderilir (başka adres yok sayılır)")
+os.environ["ABONE_URL"] = f"http://127.0.0.1:{asu.server_address[1]}"
+cift, bilgi = sessiz(AB.alicilar)
+d1 = AB.durum_yaz(bilgi); icerik = open(AB.DURUM, encoding="utf-8").read(); d2 = AB.durum_yaz(bilgi)
+say(d1 is True and d2 is False and "@" not in icerik and json.loads(icerik)["toplam"] == 4 and json.loads(icerik)["sinir"] == 38, "durum dosyası yalnız sayı içerir; sayılar değişmediyse yeniden yazılmaz", icerik[:200])
+# günlük bülten baştan sona: her alıcıya ayrı e-posta, aboneye çıkış bağlantısı
+sys.path.insert(0, os.path.join(KOPYA, "haberler"))
+import bulten_gonder as BG                                        # noqa: E402
+sys.path.pop(0)
+gunler = sorted(f[:-5] for f in os.listdir(os.path.join(KOPYA, "site", "data", "haber")) if __import__("re").fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f))
+POSTA.clear(); ANAHTARLAR.clear(); os.remove(AB.DURUM)
+sys.argv = ["bulten_gonder.py", "--mod", "evet", "--tur", "gunluk", "--gun", gunler[-1]]
+sessiz(BG.main)
+b_abone = next((x for x in POSTA if x["to"] == ["abone2@ornek.test"]), {}); b_sahip = next((x for x in POSTA if x["to"] == ["bir@ornek.test"]), {})
+say(len(POSTA) == 4 and "/cik?k=" + "c" * 32 in b_abone.get("html", "") and "List-Unsubscribe" in b_abone.get("headers", {}) and "headers" not in b_sahip
+    and "yanıtlayarak bildirmeniz yeterli" in b_sahip.get("html", "") and os.path.exists(BG.AB.DURUM), "günlük bülten: 4 alıcı, aboneye çıkış bağlantısı, sayılar dosyaya yazıldı", str([x["to"] for x in POSTA]))
+POSTA.clear(); sys.argv = ["bulten_gonder.py", "--mod", "test", "--tur", "gunluk", "--gun", gunler[-1]]
+ANAHTARLAR.clear(); sessiz(BG.main)
+say(len(POSTA) == 1 and POSTA[0]["to"] == ["bir@ornek.test"], "bülten test kipi: yalnız ilk alıcı (site sahibi)")
+for k in ("ABONE_URL", "ABONE_ANAHTARI"):
+    os.environ.pop(k, None)
+asu.shutdown()
 rs.shutdown()
 
 print(f"\n{gecen} geçti · {kalan} kaldı")

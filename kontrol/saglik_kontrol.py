@@ -515,6 +515,37 @@ def kontrol_carry(n):
 
 
 # ───────────────────────────── Analiz yazıları ─────────────────────────────
+def kontrol_abone(n):
+    """E-posta aboneliği (04.12.2026): alıcılar = sabit liste (BULTEN_ALICILAR) + siteden abone olanlar (cloudflare/abone,
+    abone.ekordion.com.tr). E-posta servisinin ücretsiz planı günde 100 e-postaya izin verir; Pazartesi ve Cuma herkese iki
+    e-posta gittiği için toplam ~45 alıcıya yeter (sunucudaki sınır: 38 abone + sabit liste). Kullanıcı kararı: ücretsiz
+    kalınsın, sınıra yaklaşınca haber verilsin → toplam alıcı 35'e gelince UYARI; ücretli plana geçmek kullanıcının kararı.
+    Sayılar haberler/abone_durum.json'da (adres içermez); günlük bülten koşusu yazar."""
+    r = git("show", "origin/main:haberler/abone_durum.json")
+    if r.returncode != 0:
+        return                                    # özellik henüz devrede değil ya da ilk bülten gitmedi
+    try:
+        d = json.loads(r.stdout)
+    except Exception:
+        return
+    toplam, sirada = d.get("toplam") or 0, d.get("sirada") or 0
+    if d.get("erisim") is False:
+        ekle("uyari", "Abone listesine ulaşılamadı: son bülten yalnız sabit listeye gitti", f"Son kayıt: {d.get('zaman', '?')}.",
+             "abone.ekordion.com.tr ayakta mı ve GitHub'daki ABONE_ANAHTARI sunucudakiyle aynı mı bakılmalı; bu oturumda 'abone listesine bak' denebilir.")
+    if d.get("kota_hatasi"):
+        ekle("sorun", f"E-posta servisinin günlük payı doldu: son bültende {d['kota_hatasi']} alıcıya gönderilemedi",
+             "Ücretsiz plan günde 100 e-postaya izin veriyor.", "Ücretli plana (aylık 20 dolar) geçmek ya da listeyi küçültmek gerekir — karar sizin.")
+    if toplam >= 35:
+        ekle("uyari", f"E-posta listesi ücretsiz sınıra yaklaştı: {toplam} alıcı",
+             f"Sabit {d.get('sabit', 0)} + abone {d.get('abone', 0)}. Ücretsiz plan yaklaşık 45 alıcıya yetiyor; sınır dolunca yeni kayıtlar sıraya alınır, mevcut abonelerin e-postası aksamaz.",
+             "Sınırı kaldırmak için e-posta servisinin aylık 20 dolarlık planı gerekir. Geçmek isterseniz söyleyin; sunucudaki sınırı yükseltirim.")
+    else:
+        ekle("bilgi", f"E-posta listesi: {toplam} alıcı (sabit {d.get('sabit', 0)} + abone {d.get('abone', 0)})"
+             + (f" · onay bekleyen {d['bekliyor']}" if d.get("bekliyor") else ""))
+    if sirada:
+        ekle("uyari", f"{sirada} kişi abonelik sırasında bekliyor (liste dolu)", "", "Yer açılınca ya da sınır yükseltilince kendiliğinden onay e-postası alırlar.")
+
+
 def kontrol_analiz(n):
     """Analiz yazıları (02.12.2026): Pazartesi 12:00 "Haftanın Analizi", Cuma 16:00 "Hafta Sonu Okuması". Bulut koşusu
     (analiz.yml) sabah bülteni bitince çalışır, yazıyı Claude ile üretir, analiz/derle.py her rakamı veriyle karşılaştırır.
@@ -633,7 +664,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("analiz", lambda: kontrol_analiz(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur

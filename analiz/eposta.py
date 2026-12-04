@@ -18,7 +18,8 @@
               zamanlar ve hemen iptal eder (iptal başarısızsa o e-posta sahibine ulaşır).
   --kuru DOSYA  göndermeden HTML önizlemeyi dosyaya yazar
 
-Ortam: RESEND_API_KEY, BULTEN_ALICILAR (secret — adresler ASLA yazdırılmaz), BULTEN_YANIT, BULTEN_GONDEREN.
+Ortam: RESEND_API_KEY, BULTEN_ALICILAR (secret — adresler ASLA yazdırılmaz), ABONE_ANAHTARI (siteden abone olanlar; haberler/aboneler.py),
+BULTEN_YANIT, BULTEN_GONDEREN. Alıcılar = sabit liste + onaylı aboneler; deneme ve önizleme yalnız sabit listenin İLK adresine gider.
 """
 import argparse
 import datetime as dt
@@ -34,6 +35,8 @@ from pathlib import Path
 DIZIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(DIZIN))
 import derle as D        # noqa: E402
+sys.path.insert(0, str(DIZIN.parent / "haberler"))
+import aboneler as AB    # noqa: E402  (sabit liste + siteden abone olanlar)
 
 KOK = DIZIN.parent
 CIKTI = KOK / "site" / "data" / "analiz"
@@ -234,11 +237,6 @@ def metin_yap(Y):
     return "\n".join(P)
 
 
-def alicilari_oku():
-    ham = [x.strip() for x in re.split(r"[,;\s]+", os.environ.get("BULTEN_ALICILAR", "")) if x.strip()]
-    return list(dict.fromkeys(x for x in ham if ADRES_DESENI.match(x)))
-
-
 def durum_oku():
     try:
         return json.loads((DIZIN / "durum.json").read_text(encoding="utf-8"))
@@ -280,10 +278,11 @@ def _postala(anahtar, yuk, alici, iz):
 
 
 def gonder(gun, kip):
-    anahtar, alicilar = os.environ.get("RESEND_API_KEY", "").strip(), alicilari_oku()
+    anahtar = os.environ.get("RESEND_API_KEY", "").strip()
     yazilar = bugunun_yazilari(gun)
     if not yazilar:
         print(f"  {gun} için yazı yok — e-posta gönderilmiyor"); return 0
+    alicilar, bilgi = AB.alicilar() if anahtar else ([], {})       # [(adres, çıkış anahtarı | None)]; ilk alıcı = site sahibi
     if not anahtar or not alicilar:
         print("  E-posta atlandı: RESEND_API_KEY ve/veya BULTEN_ALICILAR tanımlı değil."); return 0
     durum = durum_oku()
@@ -308,12 +307,13 @@ def gonder(gun, kip):
             if y > dt.datetime.now(TR) + dt.timedelta(minutes=3):
                 zaman = y.isoformat()
                 yuk0["scheduled_at"] = y.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")      # Resend belgelerindeki biçim (UTC, Z)
-        print(f"  {Y['id']}: kip {kip} · alıcı {len(hedef)} (listede {len(alicilar)}) · " + (f"{zaman} için zamanlanıyor" if zaman else "hemen gönderiliyor"))
+        print(f"  {Y['id']}: kip {kip} · gönderilecek {len(hedef)} · {AB.ozet(bilgi)} · " + (f"{zaman} için zamanlanıyor" if zaman else "hemen gönderiliyor"))
         tamam = yinelenen = hata = 0
         kimlikler = []
-        for i, alici in enumerate(hedef, 1):
+        for i, (alici, cikis) in enumerate(hedef, 1):
             iz = hashlib.sha256(f"{Y['id']}|{kip}|{alici.lower()}|{surum}".encode()).hexdigest()[:32]
-            sonuc, ek = _postala(anahtar, yuk0, alici, f"analiz-{Y['id'][:40]}-{iz}")
+            h, d, basliklar = AB.kisisellestir(yuk0["html"], yuk0["text"], cikis)      # aboneye kendi "abonelikten çık" bağlantısı
+            sonuc, ek = _postala(anahtar, {**yuk0, "html": h, "text": d, **({"headers": basliklar} if basliklar else {})}, alici, f"analiz-{Y['id'][:40]}-{iz}")
             if sonuc == "tamam":
                 tamam += 1
                 if ek:
@@ -333,10 +333,10 @@ def gonder(gun, kip):
             kod = 1
         # Zamanlanan yazının önizlemesi: sahibi saatinden önce okuyup durdurabilsin (deneme olarak zaten aldıysa yinelenmez)
         if zaman and (tamam or yinelenen) and not k.get("deneme") and not k.get("onizleme"):
-            iz = hashlib.sha256(f"{Y['id']}|onizleme|{alicilar[0].lower()}|{surum}".encode()).hexdigest()[:32]
+            iz = hashlib.sha256(f"{Y['id']}|onizleme|{alicilar[0][0].lower()}|{surum}".encode()).hexdigest()[:32]
             sonuc, ek = _postala(anahtar, {**{a: b for a, b in yuk0.items() if a != "scheduled_at"}, "subject": "[Önizleme] " + konu,
                                            "html": html_yap(Y, "onizleme", durum.get("resend_sinama", {}).get("sonuc") == "calisiyor")},
-                                 alicilar[0], f"analiz-{Y['id'][:40]}-{iz}")
+                                 alicilar[0][0], f"analiz-{Y['id'][:40]}-{iz}")
             print("    önizleme (yalnız ilk alıcıya, hemen): " + (sonuc if sonuc != "hata" else f"hata — {ek}"))
             if sonuc != "hata":
                 k["onizleme"] = {"zaman": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M")}
@@ -398,7 +398,7 @@ def iptal(kimlikler):
 def iptal_sina():
     """Resend'de zamanlama + iptal gerçekten çalışıyor mu? İlk alıcıya 25 dk sonrasına bir sınama e-postası zamanlar, hemen iptal eder."""
     import requests
-    anahtar, alicilar = os.environ.get("RESEND_API_KEY", "").strip(), alicilari_oku()
+    anahtar, alicilar = os.environ.get("RESEND_API_KEY", "").strip(), AB.sabit_liste()
     if not anahtar or not alicilar:
         print("  sınama atlandı: RESEND_API_KEY ve/veya BULTEN_ALICILAR tanımlı değil"); return 1
     simdi = dt.datetime.now(TR)

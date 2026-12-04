@@ -3,7 +3,9 @@
 
 Gönderim Resend API'si üzerinden yapılır. Ortam değişkenleri (GitHub Actions secret/variable):
   RESEND_API_KEY   — Resend API anahtarı (secret)
-  BULTEN_ALICILAR  — alıcılar; virgül, noktalı virgül veya satır sonuyla ayrılmış (secret)
+  BULTEN_ALICILAR  — sabit alıcılar; virgül, noktalı virgül veya satır sonuyla ayrılmış (secret). İLK adres site sahibidir.
+  ABONE_ANAHTARI   — siteden abone olanların listesini okuma anahtarı (secret; cloudflare/abone). Tanımlıysa alıcılar =
+                     sabit liste + onaylı aboneler; her aboneye kendi "abonelikten çık" bağlantısı konur (haberler/aboneler.py).
   BULTEN_YANIT     — isteğe bağlı yanıt adresi; alan adında posta kutusu olmadığından önerilir (secret)
   BULTEN_GONDEREN  — gönderen; varsayılan "Ekordion Gündem <bulten@ekordion.com.tr>"
 
@@ -472,6 +474,12 @@ def metin_aylik(B, notu=""):
     return "\n".join(S)
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aboneler as AB        # noqa: E402  (sabit liste + siteden abone olanlar)
+# Resend adresi yalnız yerel sınamada (127.0.0.1'deki sahte sunucu) değiştirilebilir; başka hiçbir adrese anahtar gönderilmez.
+RESEND = os.environ.get("RESEND_URL", "").strip() if re.fullmatch(r"http://127\.0\.0\.1:\d+", os.environ.get("RESEND_URL", "").strip()) else "https://api.resend.com"
+
+
 def alicilari_oku():
     ham = [x.strip() for x in re.split(r"[,;\s]+", os.environ.get("BULTEN_ALICILAR", "")) if x.strip()]
     return ham
@@ -494,6 +502,7 @@ def denetle():
         "yanıt adresi (BULTEN_YANIT): " + ("tanımlı, biçimi geçerli" if ADRES_DESENI.match(yanit)
                                           else "tanımlı ama biçimi HATALI" if yanit else "tanımlı değil"),
         "Resend anahtarı (RESEND_API_KEY): " + ("tanımlı" if os.environ.get("RESEND_API_KEY", "").strip() else "TANIMLI DEĞİL"),
+        "abone listesi: " + AB.ozet(AB.alicilar()[1]),
     ]
     for t in satirlar:
         print(t)
@@ -558,7 +567,7 @@ def main():
         return
 
     anahtar = os.environ.get("RESEND_API_KEY", "").strip()
-    alicilar = list(dict.fromkeys(x for x in alicilari_oku() if ADRES_DESENI.match(x)))
+    alicilar, bilgi = AB.alicilar() if anahtar else ([], {})       # [(adres, çıkış anahtarı | None)]: sabit liste + onaylı aboneler
     if not anahtar or not alicilar:
         print("Bülten atlandı: RESEND_API_KEY ve/veya BULTEN_ALICILAR tanımlı değil.")
         return
@@ -568,17 +577,20 @@ def main():
     gonderen = os.environ.get("BULTEN_GONDEREN", "").strip() or "Ekordion Gündem <bulten@ekordion.com.tr>"
     yanit = os.environ.get("BULTEN_YANIT", "").strip()
 
-    print(f"Bülten gönderiliyor — mod: {a.mod} · gönderilecek alıcı: {len(alicilar)} (listede {toplam}) · konu: {konu}")
-    tamam = atlanan = hata = 0
-    for i, alici in enumerate(alicilar, 1):
-        yuk = {"from": gonderen, "to": [alici], "subject": konu, "html": govde, "text": duz}
+    print(f"Bülten gönderiliyor — mod: {a.mod} · gönderilecek alıcı: {len(alicilar)} (listede {toplam}) · {AB.ozet(bilgi)} · konu: {konu}")
+    tamam = atlanan = hata = kota = 0
+    for i, (alici, cikis) in enumerate(alicilar, 1):
+        g, d, basliklar = AB.kisisellestir(govde, duz, cikis)     # aboneye kendi "abonelikten çık" bağlantısı
+        yuk = {"from": gonderen, "to": [alici], "subject": konu, "html": g, "text": d}
+        if basliklar:
+            yuk["headers"] = basliklar
         if ekler:
             yuk["attachments"] = ekler
         if yanit:
             yuk["reply_to"] = yanit
         iz = hashlib.sha256(f"{kimlik}|{a.mod}|{alici.lower()}".encode()).hexdigest()[:32]
         try:
-            r = requests.post("https://api.resend.com/emails", json=yuk, timeout=30,
+            r = requests.post(f"{RESEND}/emails", json=yuk, timeout=30,
                               headers={"Authorization": f"Bearer {anahtar}",
                                        "Idempotency-Key": f"gundem-{kimlik}-{iz}"})
             if r.status_code in (200, 201):
@@ -593,12 +605,17 @@ def main():
                     tur = r.json().get("name") or r.json().get("error") or ""
                 except Exception:
                     tur = ""
+                kota += "quota" in str(tur)                     # e-posta servisinin günlük / aylık payı doldu
                 print(f"  ✗ alıcı {i}: HTTP {r.status_code} {str(tur)[:60]}")   # yanıt gövdesi adres içerebilir: yazdırma
         except requests.RequestException as e:
             hata += 1
             print(f"  ✗ alıcı {i}: bağlantı hatası ({type(e).__name__})")
         time.sleep(0.6)   # Resend oran sınırı (saniyede ~2 istek)
     print(f"Bitti: {tamam} gönderildi · {atlanan} yinelenen atlandı · {hata} hata")
+    if kota:
+        print(f"::warning::E-posta servisinin payı doldu: {kota} alıcıya gönderilemedi (ücretsiz plan günde 100 e-posta).")
+    if a.mod == "evet" and a.tur == "gunluk" and AB.durum_yaz(bilgi, kota):
+        print("  abone sayıları güncellendi (haberler/abone_durum.json)")
     if hata and not tamam and not atlanan:
         sys.exit(1)
 
