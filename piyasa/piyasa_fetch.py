@@ -14,6 +14,14 @@ göredir. Neden ayrı hesap: TradingView'un 'change' alanı içinde bulunulan g�
 ama Türkiye tahvillerinde henüz işlem yoktur, ABD tahvilinde yalnız birkaç saatlik Asya işlemi vardır → değişim hep 0 görünür
 (02.12.2026'da kullanıcı fark etti; rakamlar doğru, değişim sütunu yanlıştı). Bu yüzden: kapanış = değer − mumun değişimi,
 önceki kapanış = Piyasa Defteri'ndeki (site/data/piyasa_defter.json) bir önceki günün kapanışı.
+
+SESSİZ EKSİK YOK (05.12.2026):
+  • Alınamayan gösterge tablodan sessizce düşmez: adı dosyadaki "eksik" listesine yazılır, bülten ve gündem sayfası tablonun
+    altında "Alınamayan göstergeler: …" notunu gösterir, sabah kontrolcüsü de haber verir.
+  • Son barı ESKI_GUN günden eski olan gösterge (kaynak o sembolü güncellemeyi bırakmış) tabloya konmaz, "eksik"e yazılır.
+  • Defterde önceki kapanış ile bu kapanış arasında kayıp iş günü varsa (o sabahlar koşu yapılmamış, kapanış deftere
+    hiç yazılmamış) fark iki günlük değişimdir; "günlük değişim" diye yazılmaz, değişim boş bırakılır (tabloda "—").
+  • Hiç çekilemezse dosya yazılmaz; bülten dünün dosyasını kullanmaz (haber_topla.piyasa_bolumu yalnız bugünün dosyasını alır).
 Kullanım: python piyasa/piyasa_fetch.py
 """
 import datetime as dt
@@ -28,6 +36,9 @@ import requests
 BASE = Path(__file__).resolve().parent.parent
 OUT = BASE / "site" / "data" / "piyasa.json"
 DEFTER = BASE / "site" / "data" / "piyasa_defter.json"
+HABER = BASE / "site" / "data" / "haber"          # günlük gündem dosyaları: hangi sabah koşu yapılmış, hangi satır alınmış
+ESKI_GUN = 12                                     # son barı bundan eski gösterge tabloya konmaz (en uzun bayram tatili 9 gün)
+TLREF_AD = "TLREF (gecelik)"
 DEFTER_KIMLIK = {"2 yıllık gösterge tahvil": "tr2y", "5 yıllık tahvil": "tr5y", "10 yıllık tahvil": "tr10y", "ABD 10 yıllık tahvil": "us10y"}
 TR = dt.timezone(dt.timedelta(hours=3))
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"}
@@ -86,10 +97,53 @@ def defter_kapanislari():
         return {}
 
 
-def faiz_kapanisa_cevir(satir, D, dosya_gunu):
+def bar_gunu(zaman, bugun):
+    """'04.12 01:00' · '03.12 kapanış' · '02-12' → tarih (yıl bugünden; yılbaşı geçişi düzeltilir). Okunamazsa None."""
+    m = re.match(r"^\s*(\d{1,2})[.\-](\d{1,2})", str(zaman or ""))
+    if not m:
+        return None
+    for yil in (bugun.year, bugun.year - 1):
+        try:
+            t = dt.date(yil, int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+        if t <= bugun + dt.timedelta(days=1):
+            return t
+    return None
+
+
+def kayit_var(ad, gun):
+    """O günün gündem dosyasında bu göstergenin satırı var mı? Varsa o sabah koşu yapılmış, rakam alınmış ve bir önceki
+    kapanış deftere yazılmıştır (defter gündem dosyalarından kurulur)."""
+    try:
+        pz = json.loads((HABER / f"{gun.isoformat()}.json").read_text(encoding="utf-8")).get("piyasa") or {}
+        return any(r.get("ad") == ad and r.get("deger") is not None for r in pz.get("satirlar", []))
+    except Exception:
+        return False
+
+
+def arada_kayip(defterde, onceki_gun, kapanis_gunu, kayit):
+    """İki kapanış arasında kalan, defterde olmayan ve tatil olduğu da gösterilemeyen iş günleri.
+    Bir iş gününün kapanışını ertesi sabahın koşusu (Cuma ise Cumartesi/Pazar/Pazartesi koşusu) deftere yazar. O koşu
+    yapılmış ama güne satır açılmamışsa o gün işlem olmamıştır (tatil); koşu hiç yapılmamışsa kapanış kayıptır.
+    kayit(gun) → o gün koşu yapılıp bu gösterge alınmış mı."""
+    kayip, z = [], onceki_gun + dt.timedelta(days=1)
+    while z < kapanis_gunu:
+        if z.weekday() < 5 and z not in defterde:
+            s = z + dt.timedelta(days=1)
+            while not kayit(s) and s.weekday() >= 5:
+                s += dt.timedelta(days=1)
+            if not kayit(s):
+                kayip.append(z)
+        z += dt.timedelta(days=1)
+    return kayip
+
+
+def faiz_kapanisa_cevir(satir, D, dosya_gunu, kayit=None):
     """Tahvil faizi satırını "son bitmiş günün kapanışı + bir önceki kapanışa göre değişim" hâline getirir (yerinde değiştirir).
     satir: {deger, degisim (içinde bulunulan mumun değişimi), zaman 'GG.AA SS:DD' | 'GG.AA kapanış', ondalik}
-    D: o göstergenin defterdeki kapanışları [(tarih, değer)], tarihe göre sıralı. Önceki kapanış bulunamazsa satıra dokunulmaz."""
+    D: o göstergenin defterdeki kapanışları [(tarih, değer)], tarihe göre sıralı. Önceki kapanış bulunamazsa satıra dokunulmaz.
+    kayit: (gun) → o sabah koşu yapılıp bu gösterge alınmış mı (verilirse kayıp gün denetimi yapılır, bkz. arada_kayip)."""
     m = re.match(r"^\s*(\d{1,2})\.(\d{1,2})", str(satir.get("zaman") or ""))
     if not m or satir.get("deger") is None or satir.get("degisim") is None:
         return False
@@ -106,13 +160,20 @@ def faiz_kapanisa_cevir(satir, D, dosya_gunu):
         kapanis, beklenen = float(satir["deger"]), bar
     onceki_ler = [x for x in D if x[0] < beklenen]
     if any(x[0] == beklenen for x in D):                      # bu kapanış defterde var (hafta sonu, pazartesi sabahı, günün ikinci koşusu)
-        tarih, onceki = beklenen, (onceki_ler[-1][1] if onceki_ler else None)
+        tarih, once = beklenen, (onceki_ler[-1] if onceki_ler else None)
     elif D and D[-1][0] > beklenen:                           # eski bir dosya ve o gün tatil: defterdeki son gerçek kapanışa bak
-        tarih, onceki = (onceki_ler[-1][0], onceki_ler[-2][1] if len(onceki_ler) >= 2 else None) if onceki_ler else (beklenen, None)
+        tarih, once = (onceki_ler[-1][0], onceki_ler[-2] if len(onceki_ler) >= 2 else None) if onceki_ler else (beklenen, None)
     else:                                                     # olağan sabah: dünün kapanışı deftere henüz yazılmadı
-        tarih, onceki = beklenen, (D[-1][1] if D else None)
-    if onceki is None:
+        tarih, once = beklenen, (D[-1] if D else None)
+    if once is None:
         return False
+    onceki = once[1]
+    kayip = arada_kayip({x[0] for x in D}, once[0], tarih, kayit) if kayit else []
+    if kayip:      # aradaki iş günlerinin kapanışı deftere hiç yazılmamış: fark günlük değişim değil → değişim boş bırakılır
+        print(f"  ~ {satir.get('ad', 'faiz')}: defterde {', '.join(g.strftime('%d.%m') for g in kayip)} kapanışı yok (o sabah koşu "
+              f"yapılmamış) — {once[0].strftime('%d.%m')} kapanışına göre fark günlük değişim olmazdı; değişim boş bırakıldı")
+        satir.update(deger=round(kapanis, ond), degisim=None, degisim_pct=None, zaman=tarih.strftime("%d.%m") + " kapanış")
+        return True
     satir.update(deger=round(kapanis, ond), degisim=round(kapanis - onceki, ond),
                  degisim_pct=round((kapanis / onceki - 1) * 100, 2) if onceki else None, zaman=tarih.strftime("%d.%m") + " kapanış")
     return True
@@ -202,22 +263,38 @@ def main():
         if ad in veri:
             s = {"ad": ad, "tur": tur, "birim": birim, "ondalik": ond, **veri[ad]}
             if tur == "faiz" and s.get("kaynak") == "TradingView" and ad in DEFTER_KIMLIK:
-                if not faiz_kapanisa_cevir(s, kapanislar.get(DEFTER_KIMLIK[ad], []), bugun):
+                if not faiz_kapanisa_cevir(s, kapanislar.get(DEFTER_KIMLIK[ad], []), bugun, kayit=lambda g, ad=ad: kayit_var(ad, g)):
                     print(f"  ~ {ad}: önceki kapanış defterde bulunamadı — TradingView'un mum değişimi kullanıldı")
             satirlar.append(s)
     try:
         t = tlref()
         if t:
-            satirlar.insert(3, {"ad": "TLREF (gecelik)", "tur": "faiz", "birim": "%", "ondalik": 2, **t})
+            satirlar.insert(3, {"ad": TLREF_AD, "tur": "faiz", "birim": "%", "ondalik": 2, **t})
             print("  TLREF: eklendi")
     except Exception as e:
         print(f"  ~ TLREF alınamadı ({type(e).__name__})")
+    # Bayat satırlar: son barı ESKI_GUN günden eski gösterge (kaynak sembolü güncellemeyi bırakmış) tabloya konmaz
+    bayat = {}
+    for s in satirlar:
+        g = bar_gunu(s.get("zaman"), bugun)
+        if g is not None and (bugun - g).days > ESKI_GUN:
+            bayat[s["ad"]] = g
+            print(f"  ~ {s['ad']}: son veri {g.strftime('%d.%m.%Y')} tarihli ({(bugun - g).days} gün önce) — tabloya konmadı")
+    satirlar = [s for s in satirlar if s["ad"] not in bayat]
     if not satirlar:
-        print("HATA: hiçbir piyasa verisi alınamadı", file=sys.stderr)
+        print("HATA: hiçbir piyasa verisi alınamadı — dosya YAZILMADI (bülten dünün rakamlarını kullanmaz)", file=sys.stderr)
         sys.exit(1)
+    # Eksik göstergeler tablodan sessizce düşmez: adlarıyla dosyaya yazılır (bülten ve gündem sayfası not olarak gösterir)
+    var = {s["ad"] for s in satirlar}
+    beklenen = [s[0] for s in SATIRLAR[:3]] + [TLREF_AD] + [s[0] for s in SATIRLAR[3:]]
+    eksik = [f"{ad} (son veri {bayat[ad].strftime('%d.%m.%Y')})" if ad in bayat else ad for ad in beklenen if ad not in var]
+    paket = {"updated": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M"), "satirlar": satirlar}
+    if eksik:
+        paket["eksik"] = eksik
+        print(("::warning::" if os.environ.get("GITHUB_ACTIONS") else "UYARI: ")
+              + f"günün rakamlarında {len(eksik)} gösterge alınamadı: {', '.join(eksik)} — tablo bu notla yayımlanır")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"updated": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M"), "satirlar": satirlar},
-                              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    OUT.write_text(json.dumps(paket, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for s in satirlar:
         dg = "" if s["degisim"] is None else f" ({s['degisim']:+.{s['ondalik']}f}" + (f" · {s['degisim_pct']:+.2f}%)" if s["degisim_pct"] is not None else ")")
         print(f"  {s['ad']:26s} {s['deger']:>12,.{s['ondalik']}f} {s['birim']:9s}{dg}  {s['zaman']}  [{s['kaynak']}]")

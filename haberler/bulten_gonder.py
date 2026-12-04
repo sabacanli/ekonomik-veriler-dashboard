@@ -61,6 +61,12 @@ def trn(v, ond=2, isaret=False):
     return s.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
 
 
+def eksik_notu(PZ):
+    """Rakam tablosunda alınamayan göstergeler varsa tablonun altına düşülecek not (yoksa boş metin)."""
+    e = [str(x) for x in ((PZ or {}).get("eksik") or [])]
+    return ("Alınamayan göstergeler: " + ", ".join(e) + ".") if e else ""
+
+
 def gun_kisa(t):
     d = dt.date.fromisoformat(t)
     return f"{GUN_KISA[d.weekday()]} {d.day:02d}.{d.month:02d}"
@@ -126,7 +132,7 @@ def html_yap(D):
                      f'<td align="right" style="padding:6px 0 6px 14px;border-bottom:1px solid #EEF1F6;color:{renk};white-space:nowrap;width:84px;">{dg}</td></tr>')
         P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı, değişim bir önceki kapanışa göre. '
                  'TLREF, TCMB’nin yayımladığı son değerdir (bir iş günü gecikebilir). '
-                 'Kaynak: TradingView, TCMB EVDS, Yahoo Finance.</div>')
+                 'Kaynak: TradingView, TCMB EVDS, Yahoo Finance.' + (" " + esc(eksik_notu(PZ)) if eksik_notu(PZ) else "") + '</div>')
     T = D.get("takvim")
     if T is not None:
         P.append('<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 6px;">Bugün Takvimde</div>')
@@ -194,6 +200,8 @@ def metin_yap(D):
             dg = (trn(s["degisim"], 2, True) + " puan") if s.get("tur") == "faiz" and s.get("degisim") is not None else \
                  (trn(s["degisim_pct"], 2, True) + "%" if s.get("degisim_pct") is not None else "—")
             S.append(f"  {s['ad']}: {trn(s['deger'], s.get('ondalik', 2))} {s.get('birim', '')} ({dg})".rstrip())
+        if eksik_notu(PZ):
+            S.append("  " + eksik_notu(PZ))
         S.append("")
     T = D.get("takvim")
     if T is not None:
@@ -317,7 +325,8 @@ def html_hafta(H):
         P.append(rakam_tablo_html(PZ["satirlar"], True))
         if H.get("piyasa_yorumu"):
             P.append(f'<div style="font-size:13.5px;color:#55627A;line-height:1.55;margin:8px 0 0;">{esc(H["piyasa_yorumu"])}</div>')
-        P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Cuma kapanışı; faizlerde hafta sütunu puan, diğerleri yüzde değişim. Kaynak: TradingView, TCMB EVDS, Yahoo Finance.</div>')
+        P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Cuma kapanışı; faizlerde hafta sütunu puan, diğerleri yüzde değişim. Kaynak: TradingView, TCMB EVDS, Yahoo Finance.'
+                 + (" " + esc(eksik_notu(PZ)) if eksik_notu(PZ) else "") + '</div>')
     if H.get("veriler"):
         P.append(veri_html(H["veriler"], "Bu Hafta Açıklanan Veriler", "Hafta içinde güncellenen Ekordion serileri — rakamlar sitedeki grafiklerle aynı"))
     P.append(f'<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">Gelecek Hafta: {esc(H["sonraki_aralik"])}</div>')
@@ -367,6 +376,8 @@ def metin_hafta(H):
             S.append(f"  {r['ad']}: {trn(r['deger'], r.get('ondalik', 2))} {r.get('birim', '')} · {hafta} · "
                      f"{'—' if r.get('ay_pct') is None else trn(r['ay_pct'], 1, True) + '%'} · "
                      f"{'—' if r.get('ytd_pct') is None else trn(r['ytd_pct'], 1, True) + '%'}".replace("  ·", " ·"))
+        if eksik_notu(PZ):
+            S.append("  " + eksik_notu(PZ))
         if H.get("piyasa_yorumu"):
             S += ["", f"  {H['piyasa_yorumu']}"]
     if H.get("veriler"):

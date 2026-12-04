@@ -525,11 +525,19 @@ def takvim_bolumu(simdi):
             "hafta": [o for o in ol if bugun.isoformat() < o["tarih"] <= hafta_son.isoformat() and o["onem"] >= 2]}
 
 
-def piyasa_bolumu():
+def piyasa_bolumu(bugun=None):
+    """Günün rakamları — yalnız BUGÜN çekilmiş dosya kabul edilir.
+    piyasa_fetch.py düşerse depodaki dosya dünün rakamlarıyla kalır; eskiden o tablo bugünün bültenine "Günün Rakamları"
+    diye girerdi (tabloda tarih yazmadığı için fark edilmezdi). Bayat dosyada tablo hiç konmaz (05.12.2026)."""
     try:
-        return json.loads(PIYASA_JSON.read_text(encoding="utf-8"))
+        d = json.loads(PIYASA_JSON.read_text(encoding="utf-8"))
     except Exception:
         return None
+    bugun = bugun or dt.datetime.now(TR).date()
+    if str(d.get("updated", ""))[:10] != bugun.strftime("%d.%m.%Y"):
+        print(f"  ~ günün rakamları bugün çekilememiş (eldeki dosya {str(d.get('updated', '?'))[:16]} tarihli) — tablo bu sayıya konmadı")
+        return None
+    return d
 
 
 def yaz(gun, simdi, saat, mod, ozet, secim, sayilar, ek=None):

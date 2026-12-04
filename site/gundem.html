@@ -189,7 +189,8 @@
         $("secPiyasa").style.display = P && P.satirlar && P.satirlar.length ? "" : "none";
         if (P && P.satirlar && P.satirlar.length) {
           $("capPiyasa").textContent = "Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı, değişim bir önceki kapanışa göre; TLREF, TCMB'nin yayımladığı son değer (bir iş günü gecikebilir) · " +
-            P.updated + " · Kaynak: TradingView, TCMB EVDS, Yahoo Finance";
+            P.updated + " · Kaynak: TradingView, TCMB EVDS, Yahoo Finance" +
+            (P.eksik && P.eksik.length ? " · Alınamayan göstergeler: " + P.eksik.join(", ") : "");
           $("tblPiyasa").innerHTML = rakamTablo(P.satirlar, false);
         }
 
@@ -248,7 +249,8 @@
         $("secPiyasa").style.display = P && P.satirlar && P.satirlar.length ? "" : "none";
         if (P && P.satirlar && P.satirlar.length) {
           $("capPiyasa").textContent = (H.piyasa_yorumu ? H.piyasa_yorumu + " · " : "") +
-            "Cuma kapanışı; faizlerde hafta sütunu puan, diğerleri yüzde değişim · Kaynak: TradingView, TCMB EVDS, Yahoo Finance";
+            "Cuma kapanışı; faizlerde hafta sütunu puan, diğerleri yüzde değişim · Kaynak: TradingView, TCMB EVDS, Yahoo Finance" +
+            (P.eksik && P.eksik.length ? " · Alınamayan göstergeler: " + P.eksik.join(", ") : "");
           $("tblPiyasa").innerHTML = rakamTablo(P.satirlar, true);
         }
 
