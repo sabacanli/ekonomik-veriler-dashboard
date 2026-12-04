@@ -2,10 +2,10 @@
 """Para Politikası & Beklentiler — EVDS'den çeker (TCMB sunumundaki temel göstergeler).
 
 Sayfalar (tcmb_faiz.xlsx):
-  Gunluk  : politika faizi (TCMB 1 haftalık borç verme kotasyonu — günlük, PPK karar günü değişir;
-            çekilemez ya da BIS aylık serisiyle tutmazsa BIS serisi iş günlerine taşınır), AOFM, TLREF,
+  Gunluk  : politika faizi (TCMB 1 haftalık borç verme kotasyonu — günlük, PPK karar günü değişir), AOFM, TLREF,
             BIST gecelik repo, TCMB net fonlama (Milyar TL), USD/TL
-  Aylik   : 12 ay sonrası enflasyon beklentileri (piyasa / reel sektör / hanehalkı), REDK (TÜFE bazlı)
+  Aylik   : BIS aylık politika faizi (yalnız günlük kotasyonu doğrulamak için), 12 ay sonrası enflasyon
+            beklentileri (piyasa / reel sektör / hanehalkı), REDK (TÜFE bazlı)
   Haftalik: TCMB haftalık bankacılık tabloları — kredi toplamları (TL/YP) ve mevduat (TL / YP-USD);
             kur etkisinden arındırılmış 13 haftalık yıllıklandırılmış kredi büyümesi ve TL mevduat payı
             burada değil site_export'ta hesaplanır (ham seriler saklanır)
@@ -13,9 +13,28 @@ Sayfalar (tcmb_faiz.xlsx):
 
 Anahtar: EVDS_API_KEY ortam değişkeni. EVDS tek istekte ~1000 satır verdiğinden günlük seriler
 yıl yıl pencereyle çekilir.
+
+YA HEP YA HİÇ (05.12.2026). Eski sürümde üç sessiz açık vardı:
+  • Bir yıl penceresi boş dönerse (200, kayıt yok) o yıl sessizce atlanıyordu. Günlük kotasyonda bu, eksik yılın
+    günlerine bir önceki yılın son faizinin SÜRESİZ taşınması demekti: 2026 penceresi boş gelseydi sitede politika
+    faizi %36 yerine %38 görünür, üstelik "günlük kaynak" diye işaretlendiğinden sabah kontrolcüsü de susardı.
+  • Günlük kotasyon çekilemezse ~1 ay gecikmeli BIS aylık serisine düşülüyor ve o değer "bugünkü politika faizi"
+    diye yayımlanıyordu (22.10.2026 indirimi bu yüzden bir ay görünmemişti). Artık yedeğe düşülmez: kotasyon
+    alınamaz, bayatsa ya da BIS ile tutmazsa betik durur, önceki dosya (dünkü doğru faiz) yerinde kalır.
+  • USD/TL ve diğer günlük seriler gelmeyi keserse son değer süresiz kullanılıyordu.
+Artık şu denetimlerden biri tutmazsa dosya YAZILMAZ (hata → çıkış 1, önceki dosya durur):
+  • hiçbir pencere boş değil (3 deneme; yalnız Ocak'ın ilk haftasında yeni yılın penceresi boş olabilir);
+    tarihi çözülemeyen kayıt yok;
+  • günlük: günler arası boşluk ≤ 12 gün, son gün bugünden en çok 12 gün eski, ileri tarih yok; beş serinin
+    hiçbiri art arda 5 günden fazla boş değil; kotasyon en çok 7 gün taşınır ve her ay sonunda BIS ile aynı;
+  • aylık: aylar kesintisiz; anket / REDK serilerinde ara boşluk yok ve son değer en çok 3 ay eski;
+  • haftalık: haftalar 7 gün arayla; veri başladıktan sonra yarım hafta yok; son hafta en çok 21 gün eski;
+  • çeyreklik: dönemler kesintisiz, boş hücre yok, son dönem en çok 280 gün eski;
+  • hiçbir sayfa önceki dosyadan geriye gitmez (son veri tarihi, satır sayısı).
 """
 import os
 import sys
+import time
 import datetime as dt
 from pathlib import Path
 
@@ -33,6 +52,7 @@ GUNLUK = {"TP.BISTTLREF.ORAN": "tlref", "TP.APIFON4": "aofm", "TP.AOFOBAP": "on_
 # kotasyonu. Bir hafta vadeli repo ihale faiziyle aynıdır ve PPK karar günü değişir. BIS aylık serisi
 # (TP.BISPOLFAIZ.TUR) ~1 ay gecikmeli yayımlanır: 22.10.2026 indirimi (%37 → %36) sitede 24.11.2026'ya
 # kadar görünmemişti. 24.11.2026'da 2022'den beri 58 ayın sonu karşılaştırıldı, hepsi BIS ile aynı.
+# 05.12.2026 ölçümü: kotasyon günlük tablonun 1238 gününün HEPSİNDE var (taşıma gerekmiyor).
 POLITIKA_GUNLUK = "TP.PY.P02.1H"
 AYLIK = {"TP.BISPOLFAIZ.TUR": "politika", "TP.ENFBEK.PKA12ENF": "bek_piyasa",
          "TP.ENFBEK.IYA12ENF": "bek_reel", "TP.ENFBEK.HBA12ENF": "bek_hane", "TP.RK.T1.Y": "redk"}
@@ -50,33 +70,52 @@ HAFTALIK = {
 CEYREK = {"TP.GSYIH20.CY.B1GQ": "gsyh", "TP.GSYIH20.CY.P311": "hane", "TP.GSYIH20.CY.P312": "hhkak",
           "TP.GSYIH20.CY.P32": "devlet", "TP.GSYIH20.CY.P51G": "yatirim"}
 
+BOSLUK_GUN = 12        # günlük tabloda iki gün arası en çok (bugüne dek en uzun 6: bayram + hafta sonu)
+BAYAT_GUN = 12         # günlük tablonun son günü bugünden en çok bu kadar eski olabilir
+ARDISIK_BOS = 5        # bir günlük seri art arda en çok bu kadar gün boş olabilir (bugüne dek: TLREF 1, gecelik repo 2)
+TASIMA_GUN = 7         # günlük kotasyon en çok bu kadar gün taşınır (bugüne dek hiç gerekmedi)
+AYLIK_GECIKME = 3      # anket / REDK serilerinin son değeri en çok bu kadar ay eski olabilir
+BIS_GECIKME = 6        # BIS aylık serisi (yalnız doğrulama) en çok bu kadar ay eski olabilir
+HAFTA_GECIKME = 21     # gün
+CEYREK_GECIKME = 280   # gün (çeyrek başından; 3. çeyrek Kasım sonunda yayımlanır → olağan en çok ~245)
 
-def fetch(codes, start, end):
+
+def bugun():
+    return dt.date.today()
+
+
+def fetch(codes, start, end, bos_olabilir=False):
+    """EVDS isteği — 3 deneme. Kayıtsız (boş) 200 yanıtı da hatadır; yalnız bos_olabilir=True ise [] döner."""
     url = f"{BASE_URL}/series={'-'.join(codes)}&startDate={start}&endDate={end}&type=json"
+    son_hata = None
     for deneme in range(3):
         try:
             r = requests.get(url, headers={"key": KEY, "User-Agent": "Mozilla/5.0"}, timeout=60)
             r.raise_for_status()
-            return r.json().get("items", [])
+            items = r.json().get("items") or []
+            if not items and not bos_olabilir:
+                raise ValueError(f"EVDS boş yanıt verdi ({codes[0]}{'…' if len(codes) > 1 else ''}, {start} → {end})")
+            return items
         except Exception as e:
-            if deneme == 2:
-                raise
-            print(f"  EVDS deneme {deneme + 1} hatası ({type(e).__name__}) — yeniden")
-    return []
+            son_hata = e
+            print(f"  EVDS deneme {deneme + 1} hatası ({type(e).__name__}: {str(e)[:120]})")
+            if deneme < 2:
+                time.sleep(5 * (deneme + 1))
+    raise RuntimeError(f"EVDS verisi çekilemedi: {son_hata}")
 
 
 def tablo(items, eslem, tarih_cozucu):
     rows = []
     for it in items:
         t = tarih_cozucu(it.get("Tarih"))
-        if t is None:
-            continue
+        if t is None:      # eskiden sessizce atlanırdı
+            raise ValueError(f"tarihi çözülemeyen kayıt: {it.get('Tarih')!r} ({next(iter(eslem))}…)")
         row = {"tarih": t}
         for code, ad in eslem.items():
             v = it.get(code.replace(".", "_"))
             row[ad] = float(v) if v not in (None, "", "ND") else None
         rows.append(row)
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(rows, columns=["tarih"] + list(eslem.values()))
     if df.empty:
         return df
     return df.sort_values("tarih").drop_duplicates("tarih").reset_index(drop=True)
@@ -105,81 +144,224 @@ def t_ceyrek(s):
         return None
 
 
-def politika_gunluk(bugun, son):
-    """TCMB 1 haftalık borç verme kotasyonu → tarih indeksli seri (boş ve sıfır günler atılır).
-
-    Ayrı istekle çekilir: seri bir gün kaldırılır ya da hata verirse diğer günlük seriler etkilenmesin.
-    Çekilemezse boş seri döner; çağıran BIS aylık serisine düşer.
-    """
+def yil_yil(codes, eslem, gun):
+    """2022'den bugüne yıl pencereleriyle günlük tablo. Boş pencere hatadır (yalnız Ocak'ın ilk haftasında yeni
+    yılın penceresi boş olabilir)."""
+    son = gun.strftime("%d-%m-%Y")
     parcalar = []
-    try:
-        for yil in range(2022, bugun.year + 1):
-            s = f"01-01-{yil}"
-            e = son if yil == bugun.year else f"31-12-{yil}"
-            parcalar.append(tablo(fetch([POLITIKA_GUNLUK], s, e), {POLITIKA_GUNLUK: "kot"}, t_gun))
-    except Exception as e:
-        print(f"  ~ politika faizi: günlük seri çekilemedi ({type(e).__name__}) — BIS aylık serisi kullanılacak")
-        return pd.Series(dtype=float)
-    parcalar = [p for p in parcalar if not p.empty]
-    if not parcalar:
-        return pd.Series(dtype=float)
-    df = pd.concat(parcalar, ignore_index=True).dropna(subset=["kot"])
+    for yil in range(2022, gun.year + 1):
+        s = f"01-01-{yil}"
+        e = son if yil == gun.year else f"31-12-{yil}"
+        yeni_yil = yil == gun.year and gun.month == 1 and gun.day <= 7
+        parcalar.append(tablo(fetch(codes, s, e, bos_olabilir=yeni_yil), eslem, t_gun))
+    return parcalar
+
+
+def ay_farki(a, b):
+    """b − a (ay)."""
+    return (b.year - a.year) * 12 + (b.month - a.month)
+
+
+def denetle_gunluk(g, gun):
+    if g.empty:
+        raise ValueError("günlük tabloda hiç dolu gün yok")
+    aralik = g["tarih"].diff().dt.days
+    if aralik.max() > BOSLUK_GUN:
+        i = aralik.idxmax()
+        raise ValueError(f"günlük boşluk: {g.loc[i - 1, 'tarih']:%d.%m.%Y} → {g.loc[i, 'tarih']:%d.%m.%Y} ({int(aralik[i])} gün)")
+    son_gun = g["tarih"].max()
+    if son_gun > pd.Timestamp(gun):
+        raise ValueError(f"ileri tarihli gün var ({son_gun:%d.%m.%Y})")
+    if (pd.Timestamp(gun) - son_gun).days > BAYAT_GUN:
+        raise ValueError(f"günlük seriler bayat: son gün {son_gun:%d.%m.%Y}")
+    for kol in GUNLUK.values():
+        bos = g[kol].isna()
+        if bos.all():
+            raise ValueError(f"{kol} serisi hiç gelmedi")
+        ardisik = bos.astype(int).groupby((~bos).cumsum()).cumsum()
+        if ardisik.max() > ARDISIK_BOS:
+            i = ardisik.idxmax()
+            dolu = g.loc[:i, "tarih"][~bos.loc[:i]]
+            raise ValueError(f"{kol} serisi art arda {int(ardisik.max())} gün boş "
+                             f"(son dolu gün {dolu.iloc[-1]:%d.%m.%Y}, boşluğun sonu {g.loc[i, 'tarih']:%d.%m.%Y})"
+                             if len(dolu) else f"{kol} serisinin başı {int(ardisik.max())} gün boş")
+
+
+def politika_gunluk(gun, gunler, pol):
+    """TCMB 1 haftalık borç verme kotasyonu → günlük tablonun günlerine hizalı seri.
+
+    Yedek yok: çekilemezse, bayatsa ya da BIS aylık serisiyle tutmazsa hata verir (çağıran dosyayı yazmaz).
+    gunler: günlük tablonun tarihleri; pol: BIS aylık politika faizi (ay başı tarihli seri).
+    """
+    parcalar = yil_yil([POLITIKA_GUNLUK], {POLITIKA_GUNLUK: "kot"}, gun)
+    df = pd.concat([p for p in parcalar if not p.empty], ignore_index=True).dropna(subset=["kot"])
     df = df[df["kot"] > 0].sort_values("tarih").drop_duplicates("tarih")
-    return df.set_index("tarih")["kot"].astype(float)
+    kot = df.set_index("tarih")["kot"].astype(float)
+    if kot.empty:
+        raise ValueError("günlük kotasyon serisi boş (TP.PY.P02.1H)")
+    # BIS'in yayımladığı her ayın sonunda iki seri aynı olmalı; değilse TCMB kotasyon düzenini değiştirmiş olabilir.
+    ay_sonu = kot.groupby(kot.index.to_period("M")).last()
+    ortak = [(str(p), float(v), float(ay_sonu[p])) for p, v in zip(pol.index.to_period("M"), pol.values) if p in ay_sonu.index]
+    farkli = [x for x in ortak if abs(x[2] - x[1]) > 1e-6]
+    if farkli:
+        raise ValueError(f"günlük kotasyon {len(farkli)} ayda BIS serisinden farklı "
+                         f"(ör. {farkli[-1][0]}: BIS {farkli[-1][1]}, kotasyon {farkli[-1][2]})")
+    if len(ortak) < 12:
+        raise ValueError(f"günlük kotasyon BIS ile yalnız {len(ortak)} ayda karşılaştırılabildi — doğrulanamadı")
+    idx = pd.DatetimeIndex(gunler)
+    g = kot.reindex(idx, method="ffill", tolerance=pd.Timedelta(days=TASIMA_GUN))
+    if g.isna().any():
+        ilk = idx[g.isna().values][0]
+        onceki = kot[kot.index <= ilk]
+        raise ValueError(f"günlük kotasyon eksik/bayat: {ilk:%d.%m.%Y} için son {TASIMA_GUN} günde kotasyon yok "
+                         f"(son kotasyon {onceki.index[-1]:%d.%m.%Y})" if len(onceki) else
+                         f"günlük kotasyon {ilk:%d.%m.%Y} gününden sonra başlıyor")
+    print(f"  politika faizi: günlük kotasyon {len(kot)} gün (son {kot.index[-1]:%d.%m.%Y}); BIS ile {len(ortak)} ay sonu aynı")
+    return g.values
+
+
+def denetle_aylik(a, gun):
+    if a.empty:
+        raise ValueError("aylık tabloda kayıt yok")
+    beklenen = pd.date_range(a["tarih"].min(), a["tarih"].max(), freq="MS")
+    eksik = [t for t in beklenen if t not in set(a["tarih"])]
+    if eksik:
+        raise ValueError(f"aylık dizi kesintili (eksik: {', '.join(f'{t:%m.%Y}' for t in eksik[-4:])})")
+    bu_ay = pd.Timestamp(gun.year, gun.month, 1)
+    if a["tarih"].max() > bu_ay:
+        raise ValueError(f"ileri tarihli ay var ({a['tarih'].max():%m.%Y})")
+    for kol in AYLIK.values():
+        s = a.set_index("tarih")[kol]
+        dolu = s.dropna()
+        if dolu.empty:
+            raise ValueError(f"{kol} serisi hiç gelmedi")
+        ara = s.loc[dolu.index[0]:dolu.index[-1]]
+        if ara.isna().any():
+            raise ValueError(f"{kol} serisinde ara boşluk: {', '.join(f'{t:%m.%Y}' for t in ara[ara.isna()].index[-4:])}")
+        gecikme = ay_farki(dolu.index[-1], bu_ay)
+        if gecikme > (BIS_GECIKME if kol == "politika" else AYLIK_GECIKME):
+            raise ValueError(f"{kol} serisi bayat: son değer {dolu.index[-1]:%m.%Y}")
+
+
+def denetle_haftalik(h, gun):
+    if h.empty:
+        raise ValueError("haftalık tabloda kayıt yok")
+    aralik = h["tarih"].diff().dt.days.dropna()
+    if (aralik != 7).any():
+        i = aralik[aralik != 7].index[-1]
+        raise ValueError(f"haftalık dizi kesintili ({h.loc[i - 1, 'tarih']:%d.%m.%Y} → {h.loc[i, 'tarih']:%d.%m.%Y}: {int(aralik[i])} gün)")
+    kolonlar = list(HAFTALIK.values())
+    var = h[kolonlar].notna()
+    herhangi = var.any(axis=1)
+    if not herhangi.any():
+        raise ValueError("haftalık tabloda hiç dolu hafta yok")
+    ilk, son = herhangi.idxmax(), herhangi[::-1].idxmax()
+    yarim = h.loc[ilk:son][~var.loc[ilk:son].all(axis=1)]
+    if len(yarim):
+        r = yarim.iloc[-1]
+        raise ValueError(f"yarım hafta: {r['tarih']:%d.%m.%Y} ({', '.join(k for k in kolonlar if pd.isna(r[k]))[:90]})"
+                         + (f" (+{len(yarim) - 1} hafta)" if len(yarim) > 1 else ""))
+    son_hafta = h.loc[son, "tarih"]
+    if son_hafta > pd.Timestamp(gun):
+        raise ValueError(f"ileri tarihli hafta var ({son_hafta:%d.%m.%Y})")
+    if (pd.Timestamp(gun) - son_hafta).days > HAFTA_GECIKME:
+        raise ValueError(f"haftalık seriler bayat: son hafta {son_hafta:%d.%m.%Y}")
+
+
+def denetle_ceyrek(c, gun):
+    if c.empty:
+        raise ValueError("çeyreklik tabloda kayıt yok")
+    kolonlar = list(CEYREK.values())
+    while len(c) and c.iloc[-1][kolonlar].isna().all():      # sondaki tümüyle boş dönem: henüz yayımlanmadı
+        c = c.iloc[:-1]
+    if c.empty:
+        raise ValueError("çeyreklik tabloda hiç dolu dönem yok")
+    beklenen = pd.date_range(c["tarih"].min(), c["tarih"].max(), freq="QS")
+    eksik = [t for t in beklenen if t not in set(c["tarih"])]
+    if eksik:
+        raise ValueError(f"çeyreklik dizi kesintili (eksik: {', '.join(f'{t.year}-Q{(t.month - 1) // 3 + 1}' for t in eksik[-4:])})")
+    bos = c[c[kolonlar].isna().any(axis=1)]
+    if len(bos):
+        r = bos.iloc[-1]
+        raise ValueError(f"çeyreklik tabloda boş hücre: {r['tarih'].year}-Q{(r['tarih'].month - 1) // 3 + 1} "
+                         f"({', '.join(k for k in kolonlar if pd.isna(r[k]))})")
+    son_donem = c["tarih"].max()
+    if son_donem > pd.Timestamp(gun):
+        raise ValueError(f"ileri tarihli çeyrek var ({son_donem:%m.%Y})")
+    if (pd.Timestamp(gun) - son_donem).days > CEYREK_GECIKME:
+        raise ValueError(f"çeyreklik seriler bayat: son dönem {son_donem.year}-Q{(son_donem.month - 1) // 3 + 1}")
+
+
+def _son_veri(df):
+    """Herhangi bir sütunu dolu olan son satırın tarihi."""
+    dolu = df[df.drop(columns=["tarih"]).notna().any(axis=1)]
+    return pd.to_datetime(dolu["tarih"]).max() if len(dolu) else None
+
+
+def geri_gitmez(sayfalar):
+    """Hiçbir sayfa önceki dosyadan geriye gidemez (son veri tarihi, satır sayısı)."""
+    if not OUT.exists():
+        return
+    for ad, df in sayfalar.items():
+        try:
+            eski = pd.read_excel(OUT, sheet_name=ad)
+            eski_son, eski_n = _son_veri(eski), len(eski)
+        except Exception as e:
+            print(f"  UYARI: önceki {OUT.name} / {ad} okunamadı ({type(e).__name__}) — geriye gitme denetimi atlandı")
+            continue
+        yeni_son = _son_veri(df)
+        if eski_son is not None and (yeni_son is None or yeni_son < eski_son):
+            raise ValueError(f"{ad}: yeni tablonun son verisi ({yeni_son:%d.%m.%Y}) önceki dosyadan ({eski_son:%d.%m.%Y}) eski"
+                             if yeni_son is not None else f"{ad}: yeni tabloda veri yok")
+        if len(df) < eski_n:
+            raise ValueError(f"{ad}: yeni tabloda {len(df)} satır var, önceki dosyada {eski_n} satır vardı")
 
 
 def main():
     if not KEY:
         print("HATA: EVDS_API_KEY tanımlı değil", file=sys.stderr)
         sys.exit(1)
-    bugun = dt.date.today()
-    son = bugun.strftime("%d-%m-%Y")
+    gun = bugun()
+    son = gun.strftime("%d-%m-%Y")
     print("Para politikası verileri çekiliyor (EVDS)...")
 
     # Günlük — yıl pencereleri (2022'den bugüne)
-    parcalar = []
-    for yil in range(2022, bugun.year + 1):
-        s = f"01-01-{yil}"
-        e = son if yil == bugun.year else f"31-12-{yil}"
-        parcalar.append(tablo(fetch(list(GUNLUK), s, e), GUNLUK, t_gun))
-        print(f"  günlük {yil}: {len(parcalar[-1])} gün")
-    gunluk = pd.concat(parcalar, ignore_index=True).sort_values("tarih").reset_index(drop=True)
+    parcalar = yil_yil(list(GUNLUK), GUNLUK, gun)
+    for yil, p in zip(range(2022, gun.year + 1), parcalar):
+        print(f"  günlük {yil}: {len(p)} gün")
+    gunluk = pd.concat([p for p in parcalar if not p.empty], ignore_index=True).sort_values("tarih").reset_index(drop=True)
     gunluk["net_fonlama"] = gunluk["net_fonlama"] / 1000.0          # Milyon TL → Milyar TL
-    gunluk = gunluk.dropna(subset=["tlref", "aofm", "on_repo", "net_fonlama"], how="all")
+    gunluk = gunluk.dropna(subset=["tlref", "aofm", "on_repo", "net_fonlama"], how="all").reset_index(drop=True)
+    denetle_gunluk(gunluk, gun)
 
     aylik = tablo(fetch(list(AYLIK), "01-01-2015", son), AYLIK, t_ay)
     print(f"  aylık: {len(aylik)} ay ({aylik['tarih'].min().date()} → {aylik['tarih'].max().date()})")
-    # politika faizi — yedek: aylık BIS serisi iş günlerine taşınır (ay içi değişimler bir sonraki ay görünür)
+    denetle_aylik(aylik, gun)
+    # politika faizi: günlük kotasyon; BIS aylık serisi yalnız doğrulamada kullanılır (yedek değil)
     pol = aylik[["tarih", "politika"]].dropna().set_index("tarih")["politika"]
-    bis = pd.to_numeric(gunluk["tarih"].map(lambda t: pol[pol.index <= t].iloc[-1] if (pol.index <= t).any() else None),
-                        errors="coerce")
-    # asıl kaynak: günlük kotasyon. BIS'in yayımladığı her ayın sonunda iki seri aynı olmalı; değilse
-    # (TCMB kotasyon düzenini değiştirmiş olabilir) günlük seriye güvenme, BIS'e dön.
-    kot = politika_gunluk(bugun, son)
-    gunluk["politika_g"] = float("nan")          # dolu = günlük kaynak kullanıldı (site_export buna bakar)
-    if not kot.empty:
-        ay_sonu = kot.groupby(kot.index.to_period("M")).last()
-        farkli = [(str(p), float(v), float(ay_sonu[p])) for p, v in zip(pol.index.to_period("M"), pol.values)
-                  if p in ay_sonu.index and abs(float(ay_sonu[p]) - float(v)) > 1e-6]
-        if farkli:
-            print(f"  ~ politika faizi: günlük kotasyon {len(farkli)} ayda BIS serisinden farklı "
-                  f"(ör. {farkli[-1][0]}: BIS {farkli[-1][1]}, kotasyon {farkli[-1][2]}) — BIS aylık serisi kullanıldı")
-        else:
-            gunluk["politika_g"] = kot.reindex(pd.DatetimeIndex(gunluk["tarih"]), method="ffill").values
-    gunluk["politika"] = gunluk["politika_g"].where(gunluk["politika_g"].notna(), bis)
-    kaynak = "günlük kotasyon" if gunluk["politika_g"].notna().any() else "BIS aylık (gecikmeli)"
-    print(f"  politika faizi kaynağı: {kaynak}")
+    gunluk["politika_g"] = politika_gunluk(gun, gunluk["tarih"], pol)      # dolu = günlük kaynak (site_export buna bakar)
+    gunluk["politika"] = gunluk["politika_g"]
+    print("  politika faizi kaynağı: günlük kotasyon")
 
     haftalik = tablo(fetch(list(HAFTALIK), "01-01-2022", son), HAFTALIK, t_gun)
     print(f"  haftalık: {len(haftalik)} hafta (son {haftalik['tarih'].max().date()})")
+    denetle_haftalik(haftalik, gun)
     ceyrek = tablo(fetch(list(CEYREK), "01-01-2015", son), CEYREK, t_ceyrek)
     print(f"  çeyrek: {len(ceyrek)} dönem (son {ceyrek['tarih'].max().date()})")
+    denetle_ceyrek(ceyrek, gun)
 
-    with pd.ExcelWriter(OUT) as w:
-        gunluk.to_excel(w, sheet_name="Gunluk", index=False)
-        aylik.to_excel(w, sheet_name="Aylik", index=False)
-        haftalik.to_excel(w, sheet_name="Haftalik", index=False)
-        ceyrek.to_excel(w, sheet_name="Ceyrek", index=False)
+    sayfalar = {"Gunluk": gunluk, "Aylik": aylik, "Haftalik": haftalik, "Ceyrek": ceyrek}
+    geri_gitmez(sayfalar)
+    # Önce geçici dosyaya yazılır: yazım yarıda kalırsa asıl dosya bozulmaz.
+    gecici = OUT.with_name(OUT.stem + ".yazim.xlsx")
+    try:
+        with pd.ExcelWriter(gecici) as w:
+            for ad, df in sayfalar.items():
+                df.to_excel(w, sheet_name=ad, index=False)
+        os.replace(gecici, OUT)
+    finally:
+        if gecici.exists():
+            gecici.unlink()
     g = gunluk.iloc[-1]
     print(f"  Son gün {g['tarih'].date()}: politika {g['politika']} · AOFM {g['aofm']} · TLREF {g['tlref']} · net fonlama {g['net_fonlama']:.0f} mlr")
     print(f"Kaydedildi: {OUT.name}")
@@ -192,5 +374,5 @@ if __name__ == "__main__":
     except Exception as e:
         import traceback
         traceback.print_exc()
-        print(f"HATA: {e}", file=sys.stderr)
+        print(f"HATA: {e} — dosya YAZILMADI, önceki veri duruyor", file=sys.stderr)
         sys.exit(1)
