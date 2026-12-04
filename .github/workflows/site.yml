@@ -16,9 +16,14 @@ permissions:
   pages: write
   id-token: write
 
+# Aynı "pages" kuyruğunu zamanlanmış koşular da kullanır (Veri Güncelleme, Finans Gündemi, Bankacılık Monitörü).
+# cancel-in-progress KAPALI olmalı: açıkken site/ altına yapılan her push, o sırada çalışan zamanlanmış koşuyu İPTAL
+# ediyordu (04.12.2026: gecikmeyle 22:53'te başlayan veri güncellemesi, veri çekerken bir site push'u yüzünden iptal
+# oldu; o günün öğleden sonra verisi yayımlanmadı). Kapalıyken push'un yayını çalışan koşunun bitmesini bekler.
+# Not: kuyrukta bekleyen (henüz başlamamış) bir koşu varsa yeni gelen onun yerini alır — bu GitHub'ın kuralıdır.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -27,8 +32,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Kodu al
+      # Push'un commit'i değil, dalın O ANKİ ucu yayımlanır: bu koşu kuyrukta beklerken araya giren zamanlanmış koşunun
+      # ürettiği veri commit'i eski bir kopyayla ezilmesin.
+      - name: Kodu al (dalın güncel ucu)
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Pages'i yapılandır (ilk çalışmada otomatik etkinleştirir)
         continue-on-error: true   # GitHub "Server Error" verirse (12.11.2026) yayın yine denenir; Pages zaten etkin
