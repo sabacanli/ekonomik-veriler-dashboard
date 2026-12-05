@@ -4,7 +4,8 @@
 Kaynaklar:
   1) takvim/sabit_takvim.json — elle derlenen yıllık takvim: TCMB PPK kararı/özeti, Enflasyon ve Finansal
      İstikrar Raporları, Fed FOMC, ECB, ABD TÜFE / istihdam / PCE / GSYH. Yıl sonunda resmî takvimlerden
-     yenilenir (kaynak adresleri dosyanın başında). Saatler kendi dilimindedir, burada TR saatine çevrilir.
+     yenilenir (kaynak adresleri dosyanın başında). Saatler kendi dilimindedir, burada TR saatine çevrilir;
+     saatsiz kayıt (karar açıklanmayan toplantı) günüyle alınır. Bozuk kayıt varsa durulur, sessizce atlanmaz.
   2) TÜİK Ulusal Veri Yayımlama Takvimi — tüm kurumların (TÜİK, TCMB, HMB, BDDK, SPK…) resmî istatistik
      yayın tarih ve saatleri. Uç nokta: /Kurumsal/GetYillikHaberBulteniListesi?yil=YYYY&kurum=TUIK
      (kurum parametresi olmadan 500 döner). Başarılı çekim takvim/ulusal_<yıl>.json önbelleğine yazılır;
@@ -158,13 +159,38 @@ def ulusal_olaylar(kayitlar):
     return out
 
 
+SABIT_KATEGORI = ("veri", "karar", "rapor", "ihale", "kuresel")
+
+
 def sabit_olaylar():
+    """Elle derlenen takvim (sabit_takvim.json). Saat verilmişse kendi diliminden TR saatine çevrilir; 'saat' yazılmamış
+    kayıt saatsiz gün kaydıdır (karar açıklanmayan toplantı gibi) ve günü olduğu gibi alınır.
+    Bozuk kayıt sessizce atlanmaz: kaçıncı kayıt olduğu söylenir ve durulur (iş akışı o zaman yayındaki takvim.json'u
+    kullanmayı sürdürür). Aynı gün + kurum + başlık ikinci kez yazılmışsa yalnız ilki alınır."""
     d = json.loads((HERE / "sabit_takvim.json").read_text(encoding="utf-8"))
-    out = []
-    for o in d["olaylar"]:
-        yerel = dt.datetime.fromisoformat(f"{o['tarih']}T{o['saat']}").replace(tzinfo=ZoneInfo(o["dilim"]))
-        t = yerel.astimezone(TR)
-        out.append({"tarih": t.strftime("%Y-%m-%d"), "saat": t.strftime("%H:%M"), "kurum": o["kurum"],
+    out, gorulen = [], set()
+    for i, o in enumerate(d["olaylar"], 1):
+        try:
+            gun = dt.date.fromisoformat(o["tarih"])
+            if o.get("saat"):
+                yerel = dt.datetime.fromisoformat(f"{gun.isoformat()}T{o['saat']}").replace(tzinfo=ZoneInfo(o["dilim"]))
+                t = yerel.astimezone(TR)
+                tarih, saat = t.strftime("%Y-%m-%d"), t.strftime("%H:%M")
+            else:
+                tarih, saat = gun.isoformat(), None
+            if not str(o["kurum"]).strip() or not str(o["baslik"]).strip():
+                raise ValueError("kurum ya da başlık boş")
+            if o["kategori"] not in SABIT_KATEGORI or o["onem"] not in (1, 2, 3):
+                raise ValueError(f"kategori/önem tanımsız ({o['kategori']!r}, {o['onem']!r})")
+        except Exception as e:
+            raise ValueError(f"sabit_takvim.json {i}. kayıt bozuk ({type(e).__name__}: {e}) → "
+                             f"{json.dumps(o, ensure_ascii=False)[:170]}") from e
+        anahtar = (o["tarih"], o["kurum"], o["baslik"])
+        if anahtar in gorulen:
+            print(f"  ~ sabit takvim: {i}. kayıt yineleniyor, atlandı ({o['tarih']} {o['kurum']} {o['baslik'][:50]})")
+            continue
+        gorulen.add(anahtar)
+        out.append({"tarih": tarih, "saat": saat, "kurum": o["kurum"],
                     "baslik": o["baslik"], "donem": None, "kategori": o["kategori"], "onem": o["onem"],
                     "link": o.get("link")})
     return out
@@ -205,6 +231,8 @@ def main():
             u = ulusal_olaylar(k)
             print(f"  ulusal takvim {yil}: {len(u)} seçili olay")
             olaylar += u
+        else:
+            print(f"  ulusal takvim {yil}: kayıt yok (liste henüz yayımlanmamış olabilir)")
     h = hazine_olaylar()
     print(f"  Hazine ihraç takvimi: {len(h)} gün")
     olaylar += h
