@@ -330,6 +330,8 @@ def main():
                 print(f"::error title=Sınama kaldı::Kalan takım: {', '.join(kalan)} ({len(kosan)} takımdan {len(kalan)}) — yerelde: python3 kontrol/sina.py {' '.join(kalan)}")
             return 1
         print(f"\nSONUÇ: {len(kosan)} takımın hepsi geçti ({toplam} denetim){ek} · {time.time() - t0:.0f} sn")
+        if os.environ.get("GITHUB_ACTIONS") == "true":              # koşunun herkese açık özeti (günlüğe girmeden okunabilsin)
+            print(f"::notice title=Sınama geçti::{len(kosan)} takım, {toplam} denetim{ek} · Python {sys.version.split()[0]}")
         return 0
     finally:
         if sec["tut"]:
