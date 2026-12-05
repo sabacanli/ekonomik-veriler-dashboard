@@ -1,0 +1,446 @@
+{
+ "_aciklama": "takvim/sabit_takvim.json'ın karşılaştırıldığı resmî takvimler: 05.12.2026'da kurumların kendi sayfalarından okunan tarihler (yalnız olgular; sayfaların kendisi depoda tutulmaz). Takvim uzatılırken (ör. 2028) aynı kaynaklardan yeni tarihler okunup buraya eklenir; kontrol/sinama/takvim_sabit_sinama.py dosyayı bu kayıtla karşılaştırır.",
+ "_kaynaklar": {
+  "bea": "ABD Ekonomik Analiz Bürosu (bea.gov) — 2027 yayın takvimi (GSYH tahminleri; Personal Income and Outlays)",
+  "omb": "ABD Yönetim ve Bütçe Ofisi (whitehouse.gov/omb) — 2027 Başlıca Federal Ekonomik Göstergeler yayın takvimi (PDF)",
+  "ecb": "Avrupa Merkez Bankası (ecb.europa.eu) — Yönetim Konseyi toplantı takvimi",
+  "fed": "Federal Reserve (federalreserve.gov) — FOMC toplantı takvimi sayfası ve 12.11.2026 tarihli 2027 takvimi duyurusu",
+  "tcmb": "TCMB (tcmb.gov.tr) — Para Politikası Kurulu ve rapor takvimi"
+ },
+ "okuma_tarihi": "2026-12-05",
+ "bea": {
+  "gsyh": {
+   "2027-01-28": [
+    "Advance",
+    4,
+    "8:30 AM"
+   ],
+   "2027-02-25": [
+    "Second",
+    4,
+    "8:30 AM"
+   ],
+   "2027-03-31": [
+    "Third",
+    4,
+    "8:30 AM"
+   ],
+   "2027-04-29": [
+    "Advance",
+    1,
+    "8:30 AM"
+   ],
+   "2027-05-27": [
+    "Second",
+    1,
+    "8:30 AM"
+   ],
+   "2027-06-25": [
+    "Third",
+    1,
+    "8:30 AM"
+   ],
+   "2027-07-29": [
+    "Advance",
+    2,
+    "8:30 AM"
+   ],
+   "2027-08-25": [
+    "Second",
+    2,
+    "8:30 AM"
+   ],
+   "2027-09-30": [
+    "Third",
+    2,
+    "8:30 AM"
+   ],
+   "2027-10-28": [
+    "Advance",
+    3,
+    "8:30 AM"
+   ],
+   "2027-11-24": [
+    "Second",
+    3,
+    "8:30 AM"
+   ],
+   "2027-12-22": [
+    "Third",
+    3,
+    "8:30 AM"
+   ]
+  },
+  "pce": {
+   "2027-01-28": [
+    "December",
+    "8:30 AM"
+   ],
+   "2027-02-25": [
+    "January",
+    "8:30 AM"
+   ],
+   "2027-03-31": [
+    "February",
+    "8:30 AM"
+   ],
+   "2027-04-29": [
+    "March",
+    "8:30 AM"
+   ],
+   "2027-05-27": [
+    "April",
+    "8:30 AM"
+   ],
+   "2027-06-25": [
+    "May",
+    "8:30 AM"
+   ],
+   "2027-07-29": [
+    "June",
+    "8:30 AM"
+   ],
+   "2027-08-25": [
+    "July",
+    "8:30 AM"
+   ],
+   "2027-09-30": [
+    "August",
+    "8:30 AM"
+   ],
+   "2027-10-28": [
+    "September",
+    "8:30 AM"
+   ],
+   "2027-11-24": [
+    "October",
+    "8:30 AM"
+   ],
+   "2027-12-22": [
+    "November",
+    "8:30 AM"
+   ]
+  }
+ },
+ "omb": {
+  "istihdam": [
+   8,
+   5,
+   5,
+   2,
+   7,
+   4,
+   2,
+   6,
+   3,
+   8,
+   5,
+   3
+  ],
+  "tufe": [
+   13,
+   11,
+   10,
+   13,
+   12,
+   10,
+   14,
+   11,
+   14,
+   14,
+   10,
+   10
+  ],
+  "pce": [
+   28,
+   25,
+   31,
+   29,
+   27,
+   25,
+   29,
+   25,
+   30,
+   28,
+   24,
+   22
+  ],
+  "gsyh": [
+   [
+    "28",
+    "4",
+    "26"
+   ],
+   [
+    "25",
+    "4",
+    "26"
+   ],
+   [
+    "31",
+    "4",
+    "26"
+   ],
+   [
+    "29",
+    "1",
+    "27"
+   ],
+   [
+    "27",
+    "1",
+    "27"
+   ],
+   [
+    "25",
+    "1",
+    "27"
+   ],
+   [
+    "29",
+    "2",
+    "27"
+   ],
+   [
+    "25",
+    "2",
+    "27"
+   ],
+   [
+    "30",
+    "2",
+    "27"
+   ],
+   [
+    "28",
+    "3",
+    "27"
+   ],
+   [
+    "24",
+    "3",
+    "27"
+   ],
+   [
+    "22",
+    "3",
+    "27"
+   ]
+  ]
+ },
+ "ecb": {
+  "karar_gunleri": [
+   "2026-12-17",
+   "2027-02-04",
+   "2027-03-18",
+   "2027-04-29",
+   "2027-06-10",
+   "2027-07-22",
+   "2027-09-09",
+   "2027-10-28",
+   "2027-12-16",
+   "2028-02-03",
+   "2028-03-23",
+   "2028-05-04",
+   "2028-06-08",
+   "2028-07-20",
+   "2028-09-07",
+   "2028-10-12",
+   "2028-12-07"
+  ]
+ },
+ "fed": {
+  "toplantilar": {
+   "2026-01-28": {
+    "ilk": 27,
+    "son": 28,
+    "ay": 0,
+    "sep": false,
+    "strateji": false
+   },
+   "2026-03-18": {
+    "ilk": 17,
+    "son": 18,
+    "ay": 2,
+    "sep": true,
+    "strateji": false
+   },
+   "2026-04-29": {
+    "ilk": 28,
+    "son": 29,
+    "ay": 3,
+    "sep": false,
+    "strateji": false
+   },
+   "2026-06-17": {
+    "ilk": 16,
+    "son": 17,
+    "ay": 5,
+    "sep": true,
+    "strateji": false
+   },
+   "2026-07-29": {
+    "ilk": 28,
+    "son": 29,
+    "ay": 6,
+    "sep": false,
+    "strateji": false
+   },
+   "2026-09-16": {
+    "ilk": 15,
+    "son": 16,
+    "ay": 8,
+    "sep": true,
+    "strateji": false
+   },
+   "2026-10-28": {
+    "ilk": 27,
+    "son": 28,
+    "ay": 9,
+    "sep": false,
+    "strateji": false
+   },
+   "2026-12-09": {
+    "ilk": 8,
+    "son": 9,
+    "ay": 11,
+    "sep": true,
+    "strateji": false
+   },
+   "2027-01-27": {
+    "ilk": 26,
+    "son": 27,
+    "ay": 0,
+    "sep": false,
+    "strateji": false
+   },
+   "2027-03-17": {
+    "ilk": 16,
+    "son": 17,
+    "ay": 2,
+    "sep": false,
+    "strateji": false
+   },
+   "2027-04-28": {
+    "ilk": 27,
+    "son": 28,
+    "ay": 3,
+    "sep": false,
+    "strateji": false
+   },
+   "2027-06-09": {
+    "ilk": 8,
+    "son": 9,
+    "ay": 5,
+    "sep": false,
+    "strateji": false
+   },
+   "2027-07-28": {
+    "ilk": 27,
+    "son": 28,
+    "ay": 6,
+    "sep": false,
+    "strateji": false
+   },
+   "2027-09-15": {
+    "ilk": 14,
+    "son": 15,
+    "ay": 8,
+    "sep": false,
+    "strateji": false
+   },
+   "2027-10-27": {
+    "ilk": 26,
+    "son": 27,
+    "ay": 9,
+    "sep": false,
+    "strateji": true
+   },
+   "2027-11-17": {
+    "ilk": 16,
+    "son": 17,
+    "ay": 10,
+    "sep": false,
+    "strateji": false
+   }
+  },
+  "okunamayan_satir": [],
+  "sayfa_notlari": [
+   "A two-day meeting is scheduled for January 25-26, 2028"
+  ],
+  "duyuru_aranan": [
+   "except the October 26-27 meeting",
+   "broad monetary policy strategy issues",
+   "January 26-27",
+   "March 16-17",
+   "April 27-28",
+   "June 8-9",
+   "July 27-28",
+   "September 14-15",
+   "October 26-27",
+   "November 16-17",
+   "January 25-26, 2028",
+   "December 7-8"
+  ],
+  "duyuru_gecen": [
+   "except the October 26-27 meeting",
+   "broad monetary policy strategy issues",
+   "January 26-27",
+   "March 16-17",
+   "April 27-28",
+   "June 8-9",
+   "July 27-28",
+   "September 14-15",
+   "October 26-27",
+   "November 16-17",
+   "January 25-26, 2028"
+  ]
+ },
+ "tcmb": {
+  "satir_sayisi": 12,
+  "sutunlar": {
+   "PPK faiz kararı": [
+    "2026-01-22",
+    "2026-03-12",
+    "2026-04-22",
+    "2026-06-11",
+    "2026-07-23",
+    "2026-09-10",
+    "2026-10-22",
+    "2026-12-10",
+    "2027-01-21",
+    "2027-03-18",
+    "2027-04-22",
+    "2027-06-10"
+   ],
+   "PPK toplantı özeti": [
+    "2026-01-29",
+    "2026-03-18",
+    "2026-04-30",
+    "2026-06-18",
+    "2026-07-30",
+    "2026-09-17",
+    "2026-10-30",
+    "2026-12-17",
+    "2027-01-28",
+    "2027-03-25",
+    "2027-04-29",
+    "2027-06-17"
+   ],
+   "Enflasyon Raporu": [
+    "2026-02-12",
+    "2026-05-14",
+    "2026-08-13",
+    "2026-11-12",
+    "2027-02-11",
+    "2027-05-13"
+   ],
+   "Finansal İstikrar Raporu": [
+    "2026-05-22",
+    "2026-11-27",
+    "2027-05-28"
+   ]
+  },
+  "okunamayan_hucre": []
+ }
+}

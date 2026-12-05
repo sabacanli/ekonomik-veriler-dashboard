@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Sabah kontrolcüsü (kontrol/saglik_kontrol.py) sınaması: veri koşusu kaydı (kontrol_kosu), bülten üretim saatleri
-(bulten_saatleri / kontrol_bulten_saati) ve tarihi yaklaşan elle işler (elle_is_bulgulari / program_bulgusu /
-kontrol_elle_isler). git çağrısı sahtelenir; ağ kullanılmaz, depoya yazılmaz, bugünün tarihine bağlı değildir.
+(bulten_saatleri / kontrol_bulten_saati), tarihi yaklaşan elle işler (elle_is_bulgulari / program_bulgusu /
+kontrol_elle_isler) ve buluttaki sınama koşusunun durumu (sinama_bulgusu / kontrol_sinama). git ve GitHub çağrıları
+sahtelenir; ağ kullanılmaz, depoya yazılmaz, bugünün tarihine bağlı değildir.
 
-    python3 kontrol/sinama/kontrol_sinama.py        çıkış kodu 0 = geçti, 1 = kaldı
+    python3 kontrol/sina.py kontrol        çıkış kodu 0 = geçti, 1 = kaldı
 """
 import datetime as dt
 import importlib.util
@@ -13,7 +14,8 @@ import tempfile
 import types
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[2]
+from _ortak import KOK      # noqa: E402
+
 spec = importlib.util.spec_from_file_location("saglik", KOK / "kontrol" / "saglik_kontrol.py")
 k = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(k)
@@ -237,6 +239,80 @@ sina(isinstance(gercek["isler"], list) and not kotu, "depodaki elle_isler.json: 
 B, _ = k.elle_is_bulgulari(gercek["isler"], dt.date(2000, 1, 1))
 sina(B == [], "depodaki elle_isler.json: bütün tarihler okunuyor (okunamayan kayıt yok)", str(B))
 sina(len({i["ad"] for i in gercek["isler"]}) == len(gercek["isler"]), "depodaki elle_isler.json: aynı iş iki kez yazılmamış")
+
+# ───────────────────────── buluttaki sınama koşusu ─────────────────────────
+print("\n■ sınama iş akışı (kontrol_sinama)")
+import urllib.error      # noqa: E402
+
+
+def kosu(gun, saat, sonuc_="success", olay="push", durum="completed", kimlik=1):
+    """GitHub'ın koşu kaydı biçiminde (saat Türkiye saatiyle verilir, kayıt UTC yazılır)."""
+    z = dt.datetime.fromisoformat(f"{gun}T{saat}:00+03:00").astimezone(dt.timezone.utc)
+    return {"id": kimlik, "name": "Sınama", "event": olay, "status": durum, "conclusion": sonuc_ if durum == "completed" else None,
+            "created_at": z.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+def sinama_kos(kosular, adim=None, ileti=None, hata=None):
+    """kontrol_sinama'yı sahte GitHub yanıtlarıyla çalıştırır → bulgular"""
+    istenen = []
+
+    def gh(yol):
+        istenen.append(yol)
+        if yol.startswith("/actions/workflows/"):
+            if hata is not None:
+                raise hata
+            return {"workflow_runs": kosular}
+        if yol.endswith("/jobs"):
+            return {"jobs": [{"id": 77, "steps": [{"name": a, "conclusion": s} for a, s in (adim or {}).items()]}]}
+        if yol.endswith("/annotations"):
+            return [{"annotation_level": "failure", "message": m} for m in (ileti or [])]
+        raise AssertionError(yol)
+
+    eski = k.gh
+    k.gh = gh
+    k.bulgular.clear()
+    try:
+        k.kontrol_sinama(N)
+    finally:
+        k.gh = eski
+    return [dict(b) for b in k.bulgular], istenen
+
+
+B, istenen = sinama_kos([kosu("2026-12-06", "01:10"), kosu("2026-12-05", "23:40", "failure", kimlik=2)])
+sina(len(B) == 1 and B[0]["duzey"] == "bilgi" and B[0]["baslik"] == "Sınama: son koşu 06.12 01:10 geçti" and istenen == ["/actions/workflows/sinama.yml/runs?per_page=15"],
+     "son koşu geçtiyse bilgi (önceki kalmış koşu sorun sayılmaz; iş ayrıntısı istenmez)", str(B) + str(istenen))
+B, istenen = sinama_kos([kosu("2026-12-04", "10:00"), kosu("2026-12-06", "22:15", "failure", kimlik=9)],
+                        adim={"Kitaplıkları kur": "success", "Sınama takımları": "failure"},
+                        ileti=["Kalan takım: faiz, rezerv (30 takımdan 2) — yerelde: python3 kontrol/sina.py faiz rezerv"])
+sina(len(B) == 1 and B[0]["duzey"] == "sorun" and B[0]["baslik"] == "Sınama takımı kalmış durumda (son koşu 06.12 22:15)"
+     and "Son gönderilen kod değişikliğinden sonra kaldı." in B[0]["ayrinti"] and "Başarısız adım: Sınama takımları" in B[0]["ayrinti"]
+     and "Kalan takım: faiz, rezerv" in B[0]["ayrinti"] and "kontrol/sina.py" in B[0]["oneri"] and "/actions/runs/9/jobs" in istenen,
+     "son koşu kaldıysa sorun: kalan takımların adı ve başarısız adım ayrıntıda", str(B))
+B, _ = sinama_kos([kosu("2026-11-20", "12:00", "failure", kimlik=3)])
+sina(len(B) == 1 and B[0]["duzey"] == "sorun" and "20.11" in B[0]["baslik"], "eski de olsa kalmış koşu düzelene kadar sorun (pencereye bakılmaz)", str(B))
+B, _ = sinama_kos([kosu("2026-12-07", "06:55", "failure", olay="schedule", kimlik=4)], adim={"Kitaplıkları kur": "failure"})
+sina(B[0]["duzey"] == "sorun" and "kitaplığın yeni sürümü" in B[0]["ayrinti"] and "Başarısız adım: Kitaplıkları kur" in B[0]["ayrinti"],
+     "haftalık koşuda (kod değişmeden) kaldıysa neden olarak kitaplık sürümü gösterilir", str(B))
+B, _ = sinama_kos([kosu("2026-12-07", "09:40", durum="in_progress", kimlik=5), kosu("2026-12-06", "01:10")])
+sina(B[0]["duzey"] == "bilgi" and "06.12 01:10" in B[0]["baslik"], "süren koşu sayılmaz; biten son koşuya bakılır", str(B))
+B, _ = sinama_kos([kosu("2026-12-07", "09:00", "cancelled", kimlik=6), kosu("2026-12-06", "01:10")])
+sina(B[0]["duzey"] == "bilgi", "iptal edilen koşu 'kaldı' sayılmaz", str(B))
+B, _ = sinama_kos([kosu("2026-11-27", "09:00")])
+sina(len(B) == 1 and B[0]["duzey"] == "uyari" and B[0]["baslik"] == "Sınama 10 gündür çalışmadı (son koşu 27.11.2026)", "on gündür koşu yoksa uyarı (haftalık koşu da gelmemiş)", str(B))
+B, _ = sinama_kos([kosu("2026-11-28", "09:00")])
+sina(B[0]["duzey"] == "bilgi", "dokuz gün sınırın içinde", str(B))
+B, _ = sinama_kos([])
+sina(len(B) == 1 and B[0]["duzey"] == "uyari" and "hiç çalışmamış" in B[0]["baslik"], "hiç koşu yoksa uyarı", str(B))
+B, _ = sinama_kos([], hata=urllib.error.HTTPError("u", 404, "Not Found", None, None))
+sina(len(B) == 1 and B[0]["duzey"] == "uyari" and "bulunamadı" in B[0]["baslik"] and "sinama.yml" in B[0]["ayrinti"], "iş akışı dosyası GitHub'da yoksa (404) açıkça söylenir", str(B))
+B, _ = sinama_kos([], hata=urllib.error.HTTPError("u", 403, "rate limit", None, None))
+sina(len(B) == 1 and B[0]["duzey"] == "uyari" and "denetlenemedi" in B[0]["baslik"] and "403" in B[0]["ayrinti"], "erişim sınırı (403) → denetlenemedi uyarısı", str(B))
+B, _ = sinama_kos([], hata=TimeoutError("zaman aşımı"))
+sina(len(B) == 1 and B[0]["duzey"] == "uyari" and "denetlenemedi" in B[0]["baslik"], "ağ hatası → denetlenemedi uyarısı (çökmez)", str(B))
+# iş akışı dosyası ile kontrolcünün beklediği ad / dosya adı / komut aynı mı
+akis = (KOK / ".github" / "workflows" / k.SINAMA_DOSYA).read_text(encoding="utf-8")
+sina(f"\nname: {k.SINAMA_AKISI}\n" in akis and "python kontrol/sina.py" in akis and "fetch-depth: 0" in akis and "secrets." not in akis.split("\nname:")[1],
+     "iş akışı dosyası: adı kontrolcüdekiyle aynı, tek komutu çalıştırır, geçmişi alır, hiçbir gizli değer kullanmaz")
 
 print("\nSONUÇ:", "hepsi geçti" if all(sonuc) else f"{sonuc.count(False)} DENETİM KALDI", f"({len(sonuc)} denetim)")
 sys.exit(0 if all(sonuc) else 1)

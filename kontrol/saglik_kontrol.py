@@ -28,6 +28,8 @@ Baktıkları (pencere = son kontrolden bugüne; ilk çalıştırmada 26 saat, Pa
      gitmez). 02.11–02.12.2026 arasında dokuz bülten gecikmiş yedek zamanlayıcı yüzünden yanlış saatte gitmiş, fark edilmemişti.
   9. Tarihi yaklaşan ELLE işler (kontrol_elle_isler): kontrol/elle_isler.json'daki vadeli işler (stopaj oranlarının süresi,
      yeni yıl parametreleri, anahtar yenileme…) ve Hazine finansman programının eksik baskıları.
+ 10. Sınama takımları (kontrol_sinama): buluttaki "Sınama" iş akışının son koşusu geçti mi (kod her değiştiğinde ve haftada
+     bir çalışır; python3 kontrol/sina.py); kaldıysa DÜZELENE KADAR her sabah söylenir; dokuz gündür hiç çalışmadıysa uyarı.
 
 Kullanım:
   python3 kontrol/saglik_kontrol.py              # denetle, raporu yaz, durum kaydını ilerlet
@@ -63,6 +65,8 @@ KAP_AYLARI = (2, 5, 8, 11)            # banka_kap_otomatik.sh yalnız bu aylarda
 VERI_AKISI = ("Veri Güncelleme", "Haftalık Veri Güncelleme")   # 24.11.2026'da adı ve takvimi değişti (hafta içi her gün)
 YAYINLAYANLAR = ("Site Yayınla", "Finans Gündemi", "Bankacılık Monitörü") + VERI_AKISI
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+SINAMA_AKISI, SINAMA_DOSYA = "Sınama", "sinama.yml"      # .github/workflows/sinama.yml → python kontrol/sina.py
+SINAMA_SESSIZ_GUN = 9                                      # haftalık koşu + GitHub zamanlayıcı gecikmesi payı
 
 bulgular = []   # {"duzey": "sorun" | "uyari" | "bilgi", "baslik": …, "ayrinti": …, "oneri": …}
 
@@ -210,6 +214,8 @@ def kontrol_github(t0, n):
             continue
         if x["name"].startswith("Finans Gündemi") and x["event"] == "workflow_dispatch":
             continue   # 1a'da raporlandı
+        if x["name"] == SINAMA_AKISI:
+            continue   # kontrol_sinama raporlar (pencereye değil, son duruma bakar)
         sonra_duzeldi = any(t > x["_t"] for t in basarili_yayin) if x["name"].startswith(YAYINLAYANLAR) else False
         ad_son, iletiler = adimlar(x["id"]) if sayac < 4 else ({}, [])
         sayac += 1
@@ -245,6 +251,51 @@ def kontrol_github(t0, n):
     if hv:
         son = max(hv, key=lambda k: k["_t"])
         ekle("bilgi", f"Veri güncellemesi: son başarılı bulut koşusu {son['_t']:%d.%m %H:%M}")
+
+
+# ───────────────────────────── 1d. Sınama takımları ─────────────────────────────
+def sinama_bulgusu(kosular, n):
+    """Sınama iş akışının koşularından tek bulgu (ağsız, saf): (düzey, başlık, ayrıntı, öneri, kalan koşu | None).
+    Pencereye değil SON DURUMA bakar: takım kaldıysa düzelene kadar her sabah söylenir."""
+    biten = [x for x in kosular if x.get("status") == "completed" and x.get("conclusion") in ("success", "failure", "timed_out", "startup_failure")]
+    if not biten:
+        return ("uyari", "Sınama iş akışı henüz hiç çalışmamış", "Kod değişikliklerini bulutta sınayan koşu görünmüyor.",
+                "GitHub → Actions → Sınama → Run workflow ile bir kez başlatılabilir.", None)
+    son = max(biten, key=lambda x: x["created_at"])
+    z = tr_saat(son["created_at"])
+    if son["conclusion"] != "success":
+        neden = ("Kod değişmeden, haftalık koşuda kaldı: buluttaki bir kitaplığın yeni sürümü davranışı değiştirmiş olabilir."
+                 if son.get("event") == "schedule" else "Son gönderilen kod değişikliğinden sonra kaldı.")
+        return ("sorun", f"Sınama takımı kalmış durumda (son koşu {z:%d.%m %H:%M})", neden,
+                "Kalan denetim, canlıdaki bir akışın da bozulmuş olabileceğini gösterir; neden bulunmadan yeni değişiklik gönderilmemeli. "
+                "Bu oturumda 'sınamalar neden kaldı' denebilir (yerelde aynı denetim: python3 kontrol/sina.py).", son)
+    yas = (n - z).days
+    if yas > SINAMA_SESSIZ_GUN:
+        return ("uyari", f"Sınama {yas} gündür çalışmadı (son koşu {z:%d.%m.%Y})",
+                "Haftalık koşu da gelmemiş: iş akışı kapatılmış ya da GitHub zamanlayıcısı durmuş olabilir.",
+                "GitHub → Actions → Sınama → Run workflow ile başlatılabilir.", None)
+    return ("bilgi", f"Sınama: son koşu {z:%d.%m %H:%M} geçti", "", "", None)
+
+
+def kontrol_sinama(n):
+    try:
+        kosular = gh(f"/actions/workflows/{SINAMA_DOSYA}/runs?per_page=15")["workflow_runs"]
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            ekle("uyari", "Sınama iş akışı GitHub'da bulunamadı", f".github/workflows/{SINAMA_DOSYA} silinmiş ya da adı değişmiş olabilir.",
+                 "Kod değişiklikleri bulutta sınanmıyor; bu oturumda 'sınama iş akışı neden yok' denebilir.")
+        else:
+            ekle("uyari", "Sınama koşuları denetlenemedi", f"GitHub API HTTP {e.code} (saatlik anahtarsız sınır dolmuş olabilir)", "Bir saat sonra yeniden çalıştırın.")
+        return
+    except Exception as e:
+        ekle("uyari", "Sınama koşuları denetlenemedi", f"{type(e).__name__}: {str(e)[:120]}", "Bir saat sonra yeniden çalıştırın.")
+        return
+    duzey, baslik, ayrinti, oneri, kalan = sinama_bulgusu(kosular, n)
+    if kalan is not None:
+        ad_son, iletiler = adimlar(kalan["id"])
+        ek = [f"Başarısız adım: {', '.join(k for k, v in ad_son.items() if v == 'failure')}"] if any(v == "failure" for v in ad_son.values()) else []
+        ayrinti = " · ".join([ayrinti] + ek + iletiler[:1])
+    ekle(duzey, baslik, ayrinti, oneri)
 
 
 # ───────────────────────────── 2. Canlı site ─────────────────────────────
@@ -1086,7 +1137,7 @@ def main():
     else:
         t0 = n - dt.timedelta(hours=74 if n.weekday() == 0 else 26)
 
-    for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
+    for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
                   ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         try:

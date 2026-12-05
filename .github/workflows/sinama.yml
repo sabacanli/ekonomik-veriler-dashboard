@@ -1,0 +1,50 @@
+# Sınama takımları: kod her değiştiğinde bütün takımlar bulutta, canlı akışlarla AYNI ortamda (Python 3.11 + en yeni
+# kitaplıklar) çalışır. Tek komut: python kontrol/sina.py (ayrıntı o dosyanın başında).
+#
+#   · Veri dosyaları sabitlenmiş bir sürümden okunur (kontrol/sina.py → SABIT); günlük veri güncellemeleri sonucu
+#     değiştirmez. Bir takım ancak kod (ya da elle tutulan takvim / iş listesi) değişince kalır.
+#   · Ağ kapalıdır; hiçbir anahtar ya da alıcı listesi verilmez (secrets kullanılmaz).
+#   · Haftada bir kez de kod değişmeden çalışır: yeni çıkan bir kitaplık sürümü davranışı bozduysa görülsün.
+#   · Kalırsa sabah kontrolcüsü söyler (kontrol/saglik_kontrol.py → kontrol_sinama). Herkese açık depoda ücretsizdir.
+name: Sınama
+
+on:
+  push:
+    branches: [main]
+    paths:                      # yalnız kod ve elle tutulan dosyalar; otomatik veri güncellemeleri sınamayı tetiklemez
+      - "**.py"
+      - "**.mjs"
+      - "**.js"
+      - "**.html"
+      - "**.css"
+      - "**.sh"
+      - "kontrol/**"
+      - ".github/workflows/**"
+      - "takvim/sabit_takvim.json"
+      - "analiz/ayar.json"
+      - "analiz/ornek.json"
+  schedule:
+    - cron: "40 3 * * 1"        # Pazartesi 03:40 UTC = 06:40 TR
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sina:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # sabitlenmiş veri sürümü depo geçmişinden okunur
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Kitaplıkları kur
+        run: pip install --quiet pandas requests openpyxl xlrd beautifulsoup4 matplotlib numpy pymupdf anthropic
+      - name: Sınama takımları
+        run: python kontrol/sina.py

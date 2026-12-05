@@ -199,7 +199,10 @@ kos("editör iki kez geri çevirdi → üçüncü okumada uygun", G, [YAZI, YAZI
 kos("editör üç kez geri çevirdi → yayımlanmaz", G, [YAZI, YAZI, YAZI], lambda k, d, s, y: k == 1 and d["sonuc"] == "uretilemedi" and not y and s["editor"] == 3,
     editor=[{"uygun": False, "sorunlar": ["kesin nedensellik"]}] * 3)
 kos("bağlantı ortada koptu → yeniden denendi", G, [("kop",), YAZI], tamam(2))
-kos("hep kopuyor → neden durum.json'a yazılır", G, [("kop",), ("kop",)], lambda k, d, s, y: k == 1 and d["sonuc"] == "uretilemedi" and "beklenmeyen hata" in d["neden"] and not y)
+# neden metni kitaplık sürümüne göre değişir: eski anthropic kopan akışı ham ağ hatası olarak verir ("beklenmeyen hata"),
+# yenisi APIConnectionError'a sarar ("Claude API hatası"). İkisinde de sonuç aynı olmalı: yazı yok, neden yazılı.
+kos("hep kopuyor → neden durum.json'a yazılır", G, [("kop",), ("kop",)],
+    lambda k, d, s, y: k == 1 and d["sonuc"] == "uretilemedi" and ("beklenmeyen hata" in d["neden"] or "Claude API hatası" in d["neden"]) and not y)
 kos("harcama tavanı düşük → koşu durur", G, [ile(son2={"beklenen": YAZI["olgular"]["son2"]["beklenen"] + 7})] * 4,
     lambda k, d, s, y: k == 1 and "harcama tavanı" in d["neden"] and s["yazim"] <= 2, sinir="0.5")
 kos("hazır taslak güncel → yalnız editör çağrısı", ["--gun", CUMA.isoformat()], [],
@@ -308,7 +311,11 @@ try:
 except ImportError:
     gorsel = False
 if True:
-    YARIN = bugun + dt.timedelta(days=1)
+    # Özel gün olarak kullanılan gün: yarından başlayarak, olağan yazı günü OLMAYAN ilk gün. Olağan günde o günün kendi türü
+    # geçerlidir (uret.py); "yarın" Cuma'ya denk gelince Hafta Sonu Okuması üretiliyor, aşağıdaki "Haftanın Analizi"
+    # beklentileri tutmuyordu — sınama Perşembe ve Cuma günleri kalıyordu (06.12.2026'da saat ileri alınarak bulundu).
+    OLAGAN = {v["gun"] for v in json.load(open(os.path.join(REPO, "analiz", "ayar.json"), encoding="utf-8"))["turler"].values()}
+    YARIN = next(g for g in (bugun + dt.timedelta(days=k) for k in range(1, 8)) if g.isoweekday() not in OLAGAN)
     ILERI = "12:00"
     BEKLENEN_UTC = f"{YARIN.isoformat()}T09:00:00.000Z"
 
@@ -319,7 +326,10 @@ if True:
         kopya_kur(); POSTA.clear(); IPTAL.clear(); ANAHTARLAR.clear(); IPTAL_KODU[0] = 200
         ayp = os.path.join(KOPYA, "analiz", "ayar.json")
         ay = json.load(open(ayp, encoding="utf-8")); ay["kip"] = kip
-        ay["ozel"] = [{"tarih": gunu.isoformat(), "tur": "haftanin-analizi", "saat": saat, "not": "DUYURU: bundan sonra Pazartesi & Cuma <yazı>"}]
+        # gün olağan bir yazı günüyse ("bugün" senaryosu Pazartesi ya da Cuma çalışırsa) özel kayıt o günün KENDİ türüyle yazılır;
+        # başka türle yazılsa uret.py onu yok sayar ve saat ayardan değil olağan saatten gelirdi
+        tur_ = next((t_ for t_, v in ay["turler"].items() if v["gun"] == gunu.isoweekday()), "haftanin-analizi")
+        ay["ozel"] = [{"tarih": gunu.isoformat(), "tur": tur_, "saat": saat, "not": "DUYURU: bundan sonra Pazartesi & Cuma <yazı>"}]
         json.dump(ay, open(ayp, "w", encoding="utf-8"), ensure_ascii=False)
         S.KARAR[0] = lambda g: (("ok", json.dumps(PLAN, ensure_ascii=False)) if "konu" in json.dumps(g.get("output_config", {})) else
                                 ("ok", json.dumps({"uygun": True, "sorunlar": []})) if "uygun" in json.dumps(g.get("output_config", {})) else
@@ -397,11 +407,11 @@ if True:
     kod = sessiz(E.iptal, [kid])
     say(kod == 1 and durum_()["eposta"][kid]["durduruldu"]["hata"] == 3 and yazi(kid).get("durduruldu") is True, "iptal edilemezse hata kodu döner ve kayda geçer (yazı yine gizlenir)")
     # d) yayın saati geçmişse hemen gönderilir, önizleme yok
-    E, kid, ay = ortam("yayin", "00:01", bugun)
+    E, kid, ay = ortam("yayin", "00:00", bugun)
     sessiz(E.gonder, bugun.isoformat(), "yayin")
     say(len(POSTA) == 3 and all("scheduled_at" not in x for x in POSTA) and "kimlikler" not in durum_()["eposta"][kid]["yayin"], "yayın saati geçmişse hemen gönderilir; önizleme ve zamanlama yok")
     # d2) oran sınırına takılan istek yeniden denenir
-    E, kid, ay = ortam("yayin", "00:01", bugun)
+    E, kid, ay = ortam("yayin", "00:00", bugun)
     ORAN_HATASI[0] = 2
     kod = sessiz(E.gonder, bugun.isoformat(), "yayin")
     say(kod == 0 and len(POSTA) == 3 and durum_()["eposta"][kid]["yayin"] == {**durum_()["eposta"][kid]["yayin"], "adet": 3, "hata": 0}, "oran sınırı (429) → aynı anahtarla yeniden denenir, kimse atlanmaz")
