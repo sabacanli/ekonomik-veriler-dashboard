@@ -16,6 +16,9 @@
 #   (cloudflare/gundem-tetik.js → workflow_dispatch: her gün 07:50 TR günlük; Pazar 19:00 TR haftalık).
 #   Aşağıdaki schedule'lar yalnız YEDEKTİR: o günün/haftanın Claude'lu çıktısı zaten üretilmişse hiçbir şey
 #   yapmadan çıkar. Yine de iki koşu olursa Resend'in Idempotency-Key'i sayesinde kimseye ikinci e-posta gitmez.
+#   Yedek, asıl tetiğin saatinden ÖNCE gelirse de (saatlerce gecikip ertesi güne sarkan koşu) hiçbir şey yapmadan çıkar:
+#   günlük yedek 08:00'den önce, haftalık yedek Pazar 19:00–24:00 dışında iş görmez (05.12.2026; ayrıntı "Tür ve yedek koşu
+#   kontrolü" adımında). Hangi yedeğin ateşlediği saatten değil cron ifadesinden anlaşılır (github.event.schedule).
 # İki tür: gunluk (Finans Gündemi, hafta içi e-posta) · haftalik (Pazar "Haftaya Bakış": geçen hafta + gelecek hafta).
 # Elle çalıştırma: Actions sekmesi → bu workflow → "Run workflow" (tür + bülten: hayir / test / evet).
 # Kaçan bülten: "Run workflow" → tür: gunluk · bülten: evet · gündemi yeniden üret: hayir → o günün mevcut gündemi değiştirilmeden
@@ -75,10 +78,29 @@ jobs:
         run: |
           TUR="${{ github.event.inputs.tur }}"
           OTOMATIK=false
-          if [ "${{ github.event_name }}" = "schedule" ] || [ -z "$TUR" ] || [ "$TUR" = "otomatik" ]; then
-            # Zamanlayıcı ya da tür belirtmeyen tetik (Cloudflare Worker): Pazar 17:00 TR sonrası haftalık, diğerleri günlük
+          GEC=""
+          GUN="$(TZ=Europe/Istanbul date +%u)"              # 1 = Pazartesi … 7 = Pazar (Türkiye saati)
+          SAAT=$((10#$(TZ=Europe/Istanbul date +%H)))       # 0–23; baştaki sıfır atılır
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            # YEDEK koşu. Türünü SAAT değil, ateşleyen zamanlayıcı belirler (github.event.schedule); yedek yalnız asıl tetiğin
+            # (Cloudflare: günlük 07:50, haftalık Pazar 19:00 TR) çalışmış olması gereken saatten SONRA iş görür, öncesinde çıkar.
+            # GitHub zamanlayıcısı bu depoda 20 saate kadar gecikiyor; eski kural yalnız saate baktığı için (05.12.2026'da bulundu):
+            #   · Pazar 20:30 yedeği Pazartesi 00:20–02:18'de gelip Pazartesi bültenini GECE üretti ve gönderdi (02.11–30.11.2026, 5 hafta);
+            #   · Salı 09:30 yedeği Çarşamba 06:21'de gelip bülteni 06:23'te gönderdi (02.12.2026);
+            #   · günlük yedek Pazar 17:14–18:47'de gelip Haftaya Bakış'ı 19:00'dan önce gönderdi (15.11, 22.11, 29.11.2026).
+            # Her seferinde asıl koşu sonradan çalışıp siteyi yeniledi ama e-posta ikinci kez gitmedi (aynı güne tek e-posta).
             OTOMATIK=true
-            if [ "$(TZ=Europe/Istanbul date +%u)" = "7" ] && [ "$(TZ=Europe/Istanbul date +%H)" -ge 17 ]; then TUR=haftalik; else TUR=gunluk; fi
+            if [ "${{ github.event.schedule }}" = "30 17 * * 0" ]; then        # aşağıdaki cron satırıyla AYNI olmalı (kontrol/akis_sinama.py denetler)
+              TUR=haftalik
+              if [ "$GUN" != "7" ] || [ "$SAAT" -lt 19 ]; then GEC="haftalık yedek Pazar 19:00–24:00 dışında geldi"; fi
+            else
+              TUR=gunluk
+              if [ "$SAAT" -lt 8 ]; then GEC="günlük yedek 08:00'den önce geldi"; fi
+            fi
+          elif [ -z "$TUR" ] || [ "$TUR" = "otomatik" ]; then
+            # Tür belirtmeyen tetik (Cloudflare Worker; dakik çalışır): Pazar 17:00 TR sonrası haftalık, diğerleri günlük
+            OTOMATIK=true
+            if [ "$GUN" = "7" ] && [ "$SAAT" -ge 17 ]; then TUR=haftalik; else TUR=gunluk; fi
           fi
           echo "tur=$TUR" >> "$GITHUB_OUTPUT"
           echo "otomatik=$OTOMATIK" >> "$GITHUB_OUTPUT"
@@ -87,7 +109,10 @@ jobs:
           else
             DOSYA="site/data/haber/$(TZ=Europe/Istanbul date +%Y-%m-%d).json"
           fi
-          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "$DOSYA" ] && grep -q '"mod":"ai"' "$DOSYA"; then
+          if [ -n "$GEC" ]; then
+            echo "::notice title=Yedek koşu atlandı::$GEC (GitHub zamanlayıcısı gecikmiş) — asıl tetiğin işine karışmamak için hiçbir şey yapılmadı."
+            echo "atla=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "schedule" ] && [ -f "$DOSYA" ] && grep -q '"mod":"ai"' "$DOSYA"; then
             echo "Bu $TUR çıktı zaten Claude ile üretilmiş (harici tetik çalışmış) — yedek koşu atlanıyor."
             echo "atla=true" >> "$GITHUB_OUTPUT"
           else

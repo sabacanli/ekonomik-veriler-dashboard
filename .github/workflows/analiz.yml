@@ -7,6 +7,7 @@
 #
 # Tetik: GitHub'ın kendi zamanlayıcısı bu depoda saatlerce geciktiği için bu iş akışı, Cloudflare'in her sabah 07:50'de dakik
 # başlattığı "Finans Gündemi (günlük)" koşusu BİTİNCE çalışır (workflow_run). Pazartesi ve Cuma dışındaki günlerde ilk adımda çıkar.
+# 07:30'dan önce biten bir gündem koşusu (gecikmiş yedek zamanlayıcının gece koşusu) yazı ürettirmez (05.12.2026).
 # Sabah bülteninden tamamen bağımsızdır: burada ne olursa olsun bülten etkilenmez.
 #
 # Kip (analiz/ayar.json): "deneme" = yazı sitede yalnız doğrudan bağlantıyla görünür, e-posta yalnız listenin ilk alıcısına
@@ -84,7 +85,14 @@ jobs:
               durum = json.load(open("analiz/durum.json", encoding="utf-8"))
           except Exception:
               durum = {}
-          bugun = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).date()
+          simdi = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
+          if os.environ.get("SINAMA_SIMDI"):                      # yalnız kontrol/akis_sinama.py kullanır (saati sahteler)
+              simdi = dt.datetime.fromisoformat(os.environ["SINAMA_SIMDI"])
+          bugun = simdi.date()
+          # Bülten koşusu bitince tetiklenen koşu 07:30'dan önce yazı üretmez. Gecikmiş yedek zamanlayıcı gece yarısı bir gündem
+          # koşusu başlatabiliyor (o koşu artık hiçbir şey yapmadan çıkar, yine de "bitti" sayılıp burayı tetikler); Pazartesi
+          # yazısı gece değil, sabah bülteninden (07:50) sonraki koşuda yazılsın. Elle ve push tetikleri bundan etkilenmez.
+          erken = os.environ.get("OLAY") == "workflow_run" and (simdi.hour, simdi.minute) < (7, 30)
           elle = os.environ.get("ELLE_TUR", "").strip()
           push = os.environ.get("OLAY") == "push"
           sinama = ayar.get("sinama") or {}
@@ -93,7 +101,9 @@ jobs:
           gunun_turu = next((t for t, v in ayar["turler"].items() if v["gun"] == bugun.isoweekday()), None)
           ozel = next((o for o in ayar.get("ozel", []) if o.get("tarih") == bugun.isoformat() and o.get("tur") in ayar["turler"]), None)
           kimlik = lambda x: re.fullmatch(r"[0-9a-z-]{8,90}", str(x))
-          if elle in ayar["turler"]:
+          if erken:
+              calis, arg, kip, not_ = "false", "", "", "Sabah bülteninden önce tetiklendi (07:30'dan önce) — yazı sabah koşusundan sonra üretilecek."
+          elif elle in ayar["turler"]:
               calis, arg, kip, not_ = "true", f"--tur {elle}", "", f"Elle çalıştırma: {elle}"
           elif gunun_turu:
               calis, arg, kip, not_ = "true", "", "", f"Bugün analiz günü: {gunun_turu}"
