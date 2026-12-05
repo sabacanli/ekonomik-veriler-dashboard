@@ -23,6 +23,11 @@ Baktıkları (pencere = son kontrolden bugüne; ilk çalıştırmada 26 saat, Pa
      taramaları da buraya yazılır ("Düzenleme taraması — KURUM").
   7. Bültenin rakam tablosu ve takvimi: Günün Rakamları tablosu yok / eksik gösterge / değişimi boş faiz satırı
      (kontrol_site içinde); elle derlenen takvim tükeniyor mu, ulusal takvim boş mu (kontrol_takvim).
+  8. Bülten üretim saatleri (kontrol_bulten_saati): günlük gündem 07:30'dan, Haftaya Bakış Pazar 19:00'dan ÖNCE üretilmiş mi?
+     1. madde bunu göremez: asıl koşu sonradan çalışınca e-posta adımı yine "başarılı" görünür (aynı güne ikinci e-posta
+     gitmez). 02.11–02.12.2026 arasında dokuz bülten gecikmiş yedek zamanlayıcı yüzünden yanlış saatte gitmiş, fark edilmemişti.
+  9. Tarihi yaklaşan ELLE işler (kontrol_elle_isler): kontrol/elle_isler.json'daki vadeli işler (stopaj oranlarının süresi,
+     yeni yıl parametreleri, anahtar yenileme…) ve Hazine finansman programının eksik baskıları.
 
 Kullanım:
   python3 kontrol/saglik_kontrol.py              # denetle, raporu yaz, durum kaydını ilerlet
@@ -786,6 +791,153 @@ def kontrol_takvim(n):
             ekle("uyari", "Yayındaki ekonomik takvim okunamadı", f"site/data/takvim.json: {type(e).__name__}: {str(e)[:100]}")
 
 
+# ───────────────────────────── Bülten üretim saatleri ─────────────────────────────
+BULTEN_KONU = re.compile(r"^(Finans gündemi|Haftaya Bakış) \((\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})\)\s*$")
+GUNLUK_EN_ERKEN = dt.time(7, 30)       # asıl tetik 07:50 (Cloudflare) — bundan önce üretilen gündem yanlış koşunun işidir
+HAFTALIK_EN_ERKEN = dt.time(19, 0)     # asıl tetik Pazar 19:00
+BULTEN_SAAT_ONERI = ("Elle çalıştırılmadıysa gecikmiş yedek zamanlayıcının işidir (05.12.2026'da kapatılan hata geri gelmiş olabilir). "
+                     "Bu oturumda 'bülten yanlış saatte üretilmiş, bak' denebilir (.github/workflows/gundem.yml → 'Tür ve yedek koşu "
+                     "kontrolü' adımı; sınaması: python3 kontrol/akis_sinama.py).")
+
+
+def bulten_saatleri(konular, t0):
+    """Bülten koşularının commit konularından ('Finans gündemi (GG.AA.YYYY SS:DD)' / 'Haftaya Bakış (GG.AA.YYYY SS:DD)')
+    yanlış saatte üretilenleri ayıklar; başka konular yok sayılır. Saat konudaki saattir (Türkiye saati), commit saati değil.
+    Saf işlev — sınaması kontrol/sinama/kontrol_sinama.py. Döner: (olağan koşu sayısı, [(düzey, başlık, ayrıntı)])."""
+    olagan, bulgu = 0, []
+    for k in konular:
+        e = BULTEN_KONU.match(k.strip())
+        if not e:
+            continue
+        g, a, y, sa, dk = (int(x) for x in e.groups()[1:])
+        try:
+            z = dt.datetime(y, a, g, sa, dk, tzinfo=TR)
+        except ValueError:
+            continue
+        if z < t0:
+            continue                   # önceki kontrolde bakıldı
+        gun = GUNLER[z.weekday()]
+        if e.group(1) == "Finans gündemi":
+            if z.time() < GUNLUK_EN_ERKEN:
+                bulgu.append(("sorun", f"{z:%d.%m.%Y} {gun}: günlük bülten sabah koşusundan ÖNCE üretilmiş ({z:%H:%M})",
+                              "Gündem 07:50'deki asıl koşudan önce üretilmiş; e-posta da o saatte gitmiş olabilir. Asıl koşu sonradan "
+                              "çalışıp siteyi yenilese de aynı güne ikinci e-posta gitmez: okura erken (eksik) sürüm ulaşır."))
+            else:
+                olagan += 1
+        elif z.weekday() != 6:
+            bulgu.append(("uyari", f"{z:%d.%m.%Y} {gun}: Haftaya Bakış Pazar dışında bir gün üretilmiş ({z:%H:%M})",
+                          "Haftaya Bakış yalnız Pazar 19:00'da üretilir."))
+        elif z.time() < HAFTALIK_EN_ERKEN:
+            bulgu.append(("sorun", f"{z:%d.%m.%Y} Pazar: Haftaya Bakış 19:00'dan ÖNCE üretilmiş ({z:%H:%M})",
+                          "E-posta o saatte gitmiş olabilir; 19:00 koşusu sonradan siteyi yenilese de ikinci e-posta gitmez."))
+        else:
+            olagan += 1
+    return olagan, bulgu
+
+
+def kontrol_bulten_saati(t0, n):
+    """Bülten yanlış saatte üretilmiş mi? (05.12.2026) GitHub'ın yedek zamanlayıcıları bu depoda saatlerce gecikir; koşunun
+    türü yalnız saate bakılarak seçildiği için gecikmiş Pazar yedeği Pazartesi gündemini gece üretip gönderiyor, gecikmiş
+    günlük yedek Haftaya Bakış'ı 19:00'dan önce gönderiyordu (02.11–02.12.2026 arasında dokuz kez). kontrol_github bunu
+    göremez: asıl koşu saatinde çalışır, e-posta adımı da 'başarılı' biter (alıcıya ikinci e-posta gitmediği günlükte yazar,
+    günlük ise herkese açık değildir). Burada koşuların depoya bıraktığı commit konularındaki saate bakılır."""
+    r = git("log", "origin/main", f"--since={(t0 - dt.timedelta(hours=3)).isoformat()}", "--format=%s")
+    if r.returncode != 0:
+        return
+    olagan, bulgu = bulten_saatleri(r.stdout.splitlines(), t0)
+    for duzey, baslik, ayrinti in bulgu:
+        ekle(duzey, baslik, ayrinti, BULTEN_SAAT_ONERI)
+    if olagan and not bulgu:
+        ekle("bilgi", f"Bülten üretim saatleri olağan ({olagan} koşu)")
+
+
+# ───────────────────────────── Tarihi yaklaşan elle işler ─────────────────────────────
+ELLE_ISLER = REPO / "kontrol" / "elle_isler.json"
+PROGRAM_YOL = "hazine ihale /borclanma programi/program.json"      # klasör adının sonundaki boşluk gerçek
+PROGRAM_SESSIZ_GUN = 38       # HMB her ay sonunda yeni baskı yayımlar: son baskı 38 günden eskiyse yenisi çıkmış demektir
+AYLAR_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+
+def elle_is_bulgulari(isler, bugun):
+    """Vadeli elle işlerden bugün söylenecek olanlar. Saf işlev — sınaması kontrol/sinama/kontrol_sinama.py.
+    isler: kontrol/elle_isler.json → "isler". Vadeye 'once' gün kala UYARI; vade geçtiyse onem 'yuksek' ise SORUN, değilse UYARI.
+    Okunamayan kayıt sessizce atlanmaz (UYARI). Döner: ([(düzey, başlık, ayrıntı, öneri)], sıradaki iş | None)."""
+    bulgu, bekleyen = [], []
+    for i, k in enumerate(isler if isinstance(isler, list) else []):
+        try:
+            ad, son = str(k["ad"]).strip(), dt.date.fromisoformat(k["son"])
+            once = int(k.get("once", 14))
+            if not ad or once < 0:
+                raise ValueError("ad boş ya da 'once' eksi")
+        except Exception as e:
+            bulgu.append(("uyari", f"Elle iş listesinde okunamayan kayıt (sıra {i + 1})", f"kontrol/elle_isler.json: {type(e).__name__}: {str(e)[:80]}",
+                          "Kayıt düzeltilmeli: ad, son (YYYY-AA-GG), once (gün)."))
+            continue
+        kalan = (son - bugun).days
+        oneri = (f"Bu oturumda '{k['soz']}' denebilir. " if k.get("soz") else "") + "İş bitince kayıt kontrol/elle_isler.json'dan silinir ya da tarihi ileri alınır."
+        ne = str(k.get("ne", ""))
+        if kalan < 0:
+            bulgu.append(("sorun" if k.get("onem") == "yuksek" else "uyari", f"Elle iş GECİKTİ ({-kalan} gün): {ad}", ne, oneri))
+        elif kalan <= once:
+            ne_zaman = "bugün son gün" if kalan == 0 else f"{kalan} gün kaldı"
+            bulgu.append(("uyari", f"Elle iş yaklaşıyor ({ne_zaman}, {son:%d.%m.%Y}): {ad}", ne, oneri))
+        else:
+            bekleyen.append((son, ad))
+    return bulgu, (min(bekleyen) if bekleyen else None)
+
+
+def program_bulgusu(aylar, bugun):
+    """Hazine finansman programı (hazine.html "Finansman Programı vs Gerçekleşme"): HMB her ay sonunda yeni İç Borçlanma
+    Stratejisi yayımlar; PDF'ler otomatik inmez, kullanıcının diskinden elle kopyalanır. Saf işlev.
+    aylar: program.json → "aylar" ({"2026-11": {"yayin": "2026-08-31", "kaynak": "Tr09-…pdf", …}}). Döner: (düzey, başlık, ayrıntı, öneri) | None."""
+    yayinlar = sorted({v["yayin"] for v in aylar.values() if isinstance(v, dict) and v.get("yayin")})
+    if not yayinlar:
+        return None
+    son = dt.date.fromisoformat(yayinlar[-1])
+    yas = (bugun - son).days
+    if yas <= PROGRAM_SESSIZ_GUN:
+        return None
+    ay = f"{bugun:%Y-%m}"
+    eksik = max(1, int((yas - 2) / 30.44))          # ay sonlarında birer baskı: geçen süreden yaklaşık sayı
+    durum = (f"{AYLAR_TR[bugun.month - 1]} {bugun.year} programda hiç yok" if ay not in aylar
+             else f"{AYLAR_TR[bugun.month - 1]} {bugun.year} eski baskının öngörüsüyle duruyor")
+    return ("uyari", f"Hazine finansman programı güncel değil (son baskı {son:%d.%m.%Y}; o günden beri {eksik} yeni baskı çıkmış olmalı)",
+            f"Sitedeki 'Finansman Programı vs Gerçekleşme' tablosunda {durum}. HMB her ay sonunda yeni İç Borçlanma Stratejisi yayımlar; "
+            "PDF'ler otomatik indirilmiyor.",
+            "Harici diskteki yeni strateji PDF'leri bilgisayara takılıyken bu oturumda 'finansman programını güncelle' denebilir.")
+
+
+def kontrol_elle_isler(n):
+    """Tarihi yaklaşan ELLE işler (05.12.2026). Otomasyonun yapamadığı, günü belli işler unutulunca site sessizce eskir
+    (vergi oranının süresi dolar, yeni yılın parametreleri girilmez, anahtarın süresi biter). İki kaynak:
+      • kontrol/elle_isler.json — vadeli işler listesi (elle tutulur; iş bitince kayıt silinir ya da tarihi ileri alınır);
+      • Hazine finansman programı — eksik baskı veriden anlaşılır (program_bulgusu).
+    Veriden anlaşılan öbür elle işler kendi denetimlerinde: sabit takvim (kontrol_takvim), Finansal İstikrar Raporu (kontrol_carry)."""
+    bugun = n.date()
+    try:
+        isler = json.loads(ELLE_ISLER.read_text(encoding="utf-8"))["isler"]
+    except FileNotFoundError:
+        isler = None
+        ekle("uyari", "Elle iş listesi bulunamadı", "kontrol/elle_isler.json yok — vadeli elle işler hatırlatılamıyor.")
+    except Exception as e:
+        isler = None
+        ekle("uyari", "Elle iş listesi okunamadı", f"kontrol/elle_isler.json: {type(e).__name__}: {str(e)[:100]}")
+    if isler is not None:
+        bulgu, siradaki = elle_is_bulgulari(isler, bugun)
+        for b in bulgu:
+            ekle(*b)
+        if not bulgu:
+            ekle("bilgi", "Elle işler: yaklaşan yok" + (f" (sıradaki {siradaki[0]:%d.%m.%Y}: {siradaki[1]})" if siradaki else ""))
+    r = git("show", "origin/main:" + PROGRAM_YOL)
+    try:
+        aylar = json.loads(r.stdout if r.returncode == 0 else (REPO / PROGRAM_YOL).read_text(encoding="utf-8"))["aylar"]
+        b = program_bulgusu(aylar, bugun)
+        if b:
+            ekle(*b)
+    except Exception as e:
+        ekle("uyari", "Hazine finansman programı okunamadı", f"{PROGRAM_YOL}: {type(e).__name__}: {str(e)[:100]}")
+
+
 # ───────────────────────────── Analiz yazıları ─────────────────────────────
 def kontrol_abone(n):
     """E-posta aboneliği (04.12.2026): alıcılar = sabit liste (BULTEN_ALICILAR) + siteden abone olanlar (cloudflare/abone,
@@ -934,9 +1086,9 @@ def main():
     else:
         t0 = n - dt.timedelta(hours=74 if n.weekday() == 0 else 26)
 
-    for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("depo", lambda: kontrol_depo(n)),
+    for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur

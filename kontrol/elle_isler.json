@@ -1,0 +1,46 @@
+{
+ "_aciklama": "Tarihi belli, ELLE yapılması gereken işler. Sabah kontrolcüsü (kontrol/saglik_kontrol.py → kontrol_elle_isler) vadesine 'once' gün kala hatırlatır (UYARI); vade geçince onem 'yuksek' ise SORUN (ekranda pencere), değilse UYARI olarak her sabah yineler. İş yapılınca: tek seferlikse kaydı sil; yineleniyorsa 'son' tarihini bir sonraki vadeye çek. Veriden anlaşılan elle işler burada DEĞİL, kontrolcünün kendi denetimlerindedir: Hazine finansman programı baskıları (kontrol_elle_isler), sabit ekonomik takvimin tükenmesi (kontrol_takvim), Finansal İstikrar Raporu tablosu (kontrol_carry).",
+ "_alanlar": "ad: kısa başlık · son: vade (YYYY-AA-GG) · once: kaç gün önceden hatırlatılsın · onem: yuksek | normal · ne: yapılacak iş ve neden · soz: bu işi başlatmak için Claude oturumunda söylenecek cümle",
+ "isler": [
+  {
+   "ad": "Stopaj oranları: 31.12.2026'da süresi doluyor",
+   "son": "2026-12-31",
+   "once": 21,
+   "onem": "yuksek",
+   "ne": "Devlet tahvili / Hazine bonosunda bireysel yatırımcıya %0 stopaj ve TL mevduatta %17,5 / %15 / %10 oranları 31.12.2026'ya kadar geçerli (20.06.2026 tarihli, 11444 sayılı Cumhurbaşkanı Kararı). Yeni karar Resmî Gazete'de çıkınca Tahvil Hesaplama (hesap-tahvil.html: DIBS_SIFIR_SON, kutu varsayılanları, not metni) ve Mevduat Hesaplama (hesap-mevduat.html) birlikte güncellenir. Karar çıkmadan sayfalar değiştirilmez; oran kaynaktan doğrulanır.",
+   "soz": "stopaj oranlarını yeni karara göre güncelle"
+  },
+  {
+   "ad": "TCMB 2027 Yılı Para Politikası metni",
+   "son": "2026-12-31",
+   "once": 14,
+   "onem": "normal",
+   "ne": "Metin Aralık'ta yayımlanır. İki iş: (1) 2027'nin ikinci yarısındaki PPK toplantı tarihleri ekonomik takvime eklenir (takvim/sabit_takvim.json şu an Haziran 2027'de bitiyor); (2) 2027 için açıklanan APİ portföy hedefi TCMB Doğrudan Alım sayfasının işaretlerine eklenir (tcmb dogrudan alım/resmi_referans.json).",
+   "soz": "TCMB 2027 para politikası metnini işle"
+  },
+  {
+   "ad": "Maaş Hesaplama: 2027 parametreleri",
+   "son": "2027-01-04",
+   "once": 14,
+   "onem": "yuksek",
+   "ne": "Maaş Hesaplama sayfası 2026 parametreleriyle açılıyor. 2027 için gelir vergisi tarifesi (Resmî Gazete, yıl sonu), brüt asgari ücret, SGK tavanı, damga vergisi oranı, asgari ücret istisna tutarları ve engellilik indirimi resmî kaynaktan doğrulanıp güncellenir (hesap-maas.html: VARSAYILAN, 'Hesap Nasıl Yapılıyor' metni, başlıktaki yıl).",
+   "soz": "maaş hesaplamayı 2027 parametrelerine geçir"
+  },
+  {
+   "ad": "Mevduat Hesaplama: 2027 TMSF sigorta limiti",
+   "son": "2027-01-15",
+   "once": 14,
+   "onem": "normal",
+   "ne": "Mevduat Hesaplama sayfasında TMSF güvencesi 2026 limitiyle yazıyor (1.200.000 TL). 2027 limiti açıklanınca metin güncellenir (hesap-mevduat.html).",
+   "soz": "mevduat sayfasındaki TMSF limitini 2027'ye güncelle"
+  },
+  {
+   "ad": "Bülten tetiğinin GitHub anahtarı (ekordion-gundem-tetik) doluyor",
+   "son": "2027-09-01",
+   "once": 45,
+   "onem": "yuksek",
+   "ne": "Sabah bültenini ve Pazar e-postasını başlatan Cloudflare tetiği GitHub'a bu anahtarla bağlanır; anahtarın süresi Eylül 2027'de doluyor (kesin gün GitHub → Settings → Developer settings → Personal access tokens sayfasında yazar; buradaki tarih yaklaşıktır). Süre dolarsa bültenler zamanında başlamaz. Anahtarı yalnız siz yenileyebilirsiniz; adımları oturumda birlikte yaparız.",
+   "soz": "bülten tetiğinin GitHub anahtarını yenileyelim"
+  }
+ ]
+}
