@@ -37,6 +37,10 @@ HOME_JSON = BASE / "site" / "data" / "home.json"        # modül özet kartları
 DURUM_JSON = OUT_DIR / "veri_durum.json"                 # son bültende görülen kart imzaları
 TAKVIM_JSON = BASE / "site" / "data" / "takvim.json"     # ekonomik takvim (takvim/takvim_uret.py)
 PIYASA_JSON = BASE / "site" / "data" / "piyasa.json"     # günün rakamları (piyasa/piyasa_fetch.py)
+# "Yeni açıklanan veriler" listesine GİRMEYEN kartlar: veri açıklaması değil, araç sayfaları. Kart metinleri kendiliğinden
+# değiştiği için (Piyasa Defteri her gün yeni kapanış satırı alır, Grafik Atölyesi'nde seri sayısı artar) bültende "yeni
+# veri" diye çıkıyorlardı (kullanıcı kararı, 05.12.2026). Yeni bir ARAÇ kartı eklenirse bağlantısı buraya da yazılır.
+VERI_DISI = {"piyasa-defteri.html", "atolye.html"}
 TR = dt.timezone(dt.timedelta(hours=3))
 ARSIV_GUN = 60
 MODEL = os.environ.get("HABER_MODEL", "claude-opus-5")
@@ -487,7 +491,8 @@ def veri_bolumu(bulten, durum_dosyasi=None):
     modüller — yeni veri açıklanınca site_export kart cümlesini yeniler, imzası (metin özeti) değişir.
     Durum dosyası yalnız bülten koşusunda (--bulten) güncellenir; böylece Pazartesi bülteni Cuma ve hafta
     sonu açıklanan verileri de kapsar, yerel/hafta sonu koşuları listeyi tüketmez. İlk koşuda (durum
-    dosyası yokken) liste boş döner, yalnız imzalar kaydedilir."""
+    dosyası yokken) liste boş döner, yalnız imzalar kaydedilir. VERI_DISI'ndaki araç kartları (Piyasa Defteri,
+    Grafik Atölyesi) listeye girmez; haftalık "Haftaya Bakış" da bu işlevi kullandığı için orada da çıkmaz."""
     try:
         kartlar = json.loads(HOME_JSON.read_text(encoding="utf-8")).get("cards", [])
     except Exception:
@@ -502,6 +507,8 @@ def veri_bolumu(bulten, durum_dosyasi=None):
         link = k.get("link") or ""
         metin = re.sub(r"<[^>]+>", "", k.get("html") or "").strip()
         if not link or link.startswith("gundem") or not metin:
+            continue
+        if link.split("?")[0].split("#")[0] in VERI_DISI:      # araç kartı: "yeni veri" sayılmaz
             continue
         imza = hashlib.sha1(metin.encode("utf-8")).hexdigest()[:12]
         yeni[link] = imza
