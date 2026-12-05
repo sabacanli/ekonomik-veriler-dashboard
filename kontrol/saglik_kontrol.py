@@ -601,7 +601,8 @@ PAKET_SAYFA = {"tcmb_stok": "Yabancı Menkul Kıymet Yatırımı", "dth": "Yaban
                "mevduat": "Mevduat Faizleri", "cari": "Cari Denge", "bddk": "BDDK Bankacılık", "hazine": "Hazine İhaleleri",
                "tcmb_alim": "TCMB Doğrudan Alım", "tcmb_faiz": "Para Politikası", "tahvil": "Tahvil Hesaplama",
                "piyasa_defter": "Piyasa Defteri", "carry": "Carry Trade Monitörü", "atolye": "Grafik Atölyesi",
-               "banka_kar": "Banka Kârlılık Analizi", "duzenleme": "Düzenleme Zaman Çizelgesi", "home": "Ana sayfa"}
+               "banka_kar": "Banka Kârlılık Analizi", "duzenleme": "Düzenleme Zaman Çizelgesi", "haftalik": "Haftalık Veriler",
+               "home": "Ana sayfa"}
 
 
 def kontrol_kosu(n):
@@ -670,6 +671,72 @@ def kontrol_kosu(n):
              "Kart ana sayfadan düşmez ama eski rakamı gösterir. Aynı sayfanın paketi de üretilemiyorsa yukarıdaki sorunla birlikte düzelir.")
     if okundu and not (agir or hafif or paket or korunan):
         ekle("bilgi", "Veri koşusu: son koşuda bütün kaynaklar çekildi, bütün sayfa paketleri üretildi")
+
+
+# ───────────────────────────── Haftalık Veriler ─────────────────────────────
+HAFTALIK_SESSIZ_GUN = 9      # TCMB haftalık verileri her Perşembe gelir: defter en geç 7 günde bir kayıt alır; 9 gün = bir hafta kaçmış
+# Bir serinin son dönemi sıklığına göre bundan eskiyse seri yerinde sayıyor olabilir. Eşikler olağan gecikmenin üstündedir:
+# haftalık veri 6–13 gün, aylık veri en çok ~105 gün (cari denge: dönem ayın 1'iyle tarihlenir, sonraki ay ~6 hafta sonra
+# açıklanır), çeyreklik GSYH ~181 gün, günlük seriler 1–4 gün (uzun bayram tatilinde ~10 gün) geriden gelir.
+HAFTALIK_BAYAT_GUN = {"günlük": 12, "haftalık": 24, "aylık": 120, "çeyreklik": 215}
+
+
+def kontrol_haftalik(n):
+    """Haftalık Veriler sayfası (05.12.2026). Sayfanın paketi (site/data/haftalik.json) öbür paketlerden kurulur ve bir
+    'açıklama defteri' tutar: bir serinin yeni dönemi siteye ilk girdiği gün deftere kayıt düşer. Paketin üretilememesi
+    kosu.json'a yazılır (kontrol_kosu); burada koşu yeşilken SESSİZ kalabilecek üç şeye bakılır:
+      • deftere günlerdir yeni kayıt girmemesi (olağan haftada en geç Perşembe girer),
+      • BDDK ek satırlarının yayındaki BDDK haftasının gerisinde kalması — bu satırlar bddk.json'daki satır ADIYLA eşlenir;
+        BDDK adı değiştirirse satır hata vermeden güncellenmez olur,
+      • bir serinin son döneminin sıklığına göre çok eski kalması — o seriyi gösteren asıl sayfa da yerinde sayıyor demektir
+        (sitedeki ~115 seri için ortak bir 'yerinde sayan seri' denetimi)."""
+    r = git("show", "origin/main:site/data/haftalik.json")
+    if r.returncode != 0:
+        ekle("uyari", "Haftalık Veriler paketi depoda yok", "site/data/haftalik.json okunamadı; sayfa veri gösteremez.",
+             "Paket bir sonraki veri koşusunda yeniden üretilir; defter kaybolduysa haftalik/gecmis_kur.py onu depo geçmişinden kurar.")
+        return
+    d = json.loads(r.stdout)
+    S, durum, kayit = d.get("seriler") or {}, d.get("durum") or {}, d.get("aciklanan") or []
+    bugun = n.date()
+    yas = lambda iso: (bugun - dt.date.fromisoformat(iso)).days
+    once = len(bulgular)
+
+    son = max((e["g"] for e in kayit), default=None)
+    if son is None or yas(son) > HAFTALIK_SESSIZ_GUN:
+        ekle("uyari", "Haftalık Veriler: deftere yeni veri girmiyor",
+             ("Defter boş." if son is None else f"Son kayıt {son[8:10]}.{son[5:7]}.{son[:4]} tarihli ({yas(son)} gün önce); olağan haftada en geç Perşembe yeni kayıt girer.")
+             + " Sayfa eski haftayı gösteriyor olabilir.",
+             "Uzun bayram tatilinde olağandır. Değilse veri koşusunun çıktısındaki '· haftalık:' satırına bakılmalı.")
+
+    try:          # BDDK ek satırları yayındaki BDDK haftasıyla aynı mı
+        b = json.loads(git("show", "origin/main:site/data/bddk.json").stdout).get("son", "")
+        b_iso = f"{b[6:10]}-{b[3:5]}-{b[:2]}"
+        dt.date.fromisoformat(b_iso)
+        geride = [S[k].get("ad", k) for k in S if S[k].get("ek") and (k not in durum or durum[k]["t"] < b_iso)]
+        if geride:
+            ekle("uyari", f"Haftalık Veriler: {len(geride)} BDDK satırı güncellenmiyor",
+                 f"BDDK haftalık verisi {b} haftasında, şu satırlar geride: " + "; ".join(geride[:4]) + ("…" if len(geride) > 4 else "")
+                 + ". BDDK tablosundaki satır adı değişmiş olabilir.",
+                 "Bu oturumda 'Haftalık Veriler'deki BDDK satırlarını düzelt' denebilir (haftalik/haftalik_veri.py → EK_BDDK).")
+    except Exception:
+        pass      # BDDK paketinin kendisi kontrol_bddk'da izlenir
+
+    bayat = []
+    for k, s in S.items():
+        f = s.get("frekans")
+        if f == "günlük":
+            g = (d.get("gunluk") or {}).get(k) or []
+            t = g[0]["t"] if g else None
+        else:
+            t = (durum.get(k) or {}).get("t")
+        if f in HAFTALIK_BAYAT_GUN and (t is None or yas(t) > HAFTALIK_BAYAT_GUN[f]):
+            bayat.append((s.get("ad", k), s.get("sayfa_ad", ""), t))
+    if bayat:
+        ornek = "; ".join(f"{ad} ({sayfa}; son {t[8:10]}.{t[5:7]}.{t[:4]})" if t else f"{ad} ({sayfa}; veri yok)" for ad, sayfa, t in bayat[:5])
+        ekle("uyari", f"{len(bayat)} seride son veri olağandan eski — seri yerinde sayıyor olabilir", ornek + (" …" if len(bayat) > 5 else ""),
+             "Kaynak yayını durdurmuş ya da çekim o seriyi sessizce atlıyor olabilir. Bu oturumda 'yerinde sayan serilere bak' denebilir.")
+    if len(bulgular) == once:        # bu denetim hiçbir uyarı eklemediyse
+        ekle("bilgi", f"Haftalık Veriler: defter güncel ({len(kayit)} kayıt, son kayıt {son[8:10]}.{son[5:7]}); {len(S)} serinin hiçbiri yerinde saymıyor")
 
 
 # ───────────────────────────── Ekonomik takvim ─────────────────────────────
@@ -869,7 +936,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("site", lambda: kontrol_site(n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("takvim", lambda: kontrol_takvim(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftalık veriler", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur

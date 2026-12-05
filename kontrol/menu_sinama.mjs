@@ -18,6 +18,9 @@
 //   8. Analiz Yazıları kartı home.json'da DEĞİLDİR (orada olursa bülten her yeni yazıyı "yeni açıklanan veri" sayar);
 //      ana sayfa onu yazı dizininden (data/analiz.json) kurar: son GÖRÜNÜR yazı (deneme ve saati gelmemiş yazı gösterilmez),
 //      menüdeki yerinde, zararlı etiketler ayıklanmış, uzun spot kısaltılmış; dizin yoksa ya da bozuksa kart çıkmaz, sayfa bozulmaz.
+//   9. Haftalık Veriler kartı da home.json'da DEĞİLDİR (cümlesi her yeni veride değişir; bülten onu her gün ikinci kez listelerdi);
+//      ana sayfa onu sayfanın paketindeki (data/haftalik.json) özet cümlesinden kurar: menüdeki yerinde, <b> dışındaki etiketler
+//      ayıklanmış; paket yoksa, bozuksa ya da özet boşsa kart çıkmaz, öbür kartlar eksilmez.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -81,7 +84,7 @@ for (const k of kaplar) sina(basliklar.includes(k), `ana sayfadaki "${k}" kabın
 const betik = [...index.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(b => b.includes("data/home.json"));
 sina(!!betik, "ana sayfada kart betiği bulunamadı");
 
-async function calistir(kartlar, analiz) {       // kartlar: dizi → home.json yanıtı; null → yükleme hatası · analiz: yazı dizini; verilmezse dizin yüklenemez
+async function calistir(kartlar, analiz, haftalik) {       // kartlar: dizi → home.json yanıtı; null → yükleme hatası · analiz: yazı dizini; verilmezse dizin yüklenemez · haftalik: haftalık paket; verilmezse yüklenemez
   const ogeler = {};
   const oge = () => ({ innerHTML: "", textContent: "", style: {}, appendChild() {}, insertAdjacentHTML(_, h) { this.innerHTML += h; } });
   const document = {
@@ -92,6 +95,7 @@ async function calistir(kartlar, analiz) {       // kartlar: dizi → home.json 
   const getJSON = async yol => {
     if (yol.includes("home.json")) { if (kartlar === null) throw new Error("sınama: yüklenemedi"); return { updated: "", cards: kartlar }; }
     if (yol.includes("analiz.json")) { if (analiz === undefined) throw new Error("sınama: dizin yok"); return analiz; }
+    if (yol.includes("haftalik.json")) { if (haftalik === undefined) throw new Error("sınama: haftalık paket yok"); return haftalik; }
     return { ozet: [] };
   };
   vm.runInNewContext(betik, { NAV, getJSON, document, console });
@@ -225,6 +229,49 @@ if (betik) {
   // home.json'a yanlışlıkla analiz kartı girerse ana sayfada iki kart çıkmaz
   o = await calistir(kartlar.concat({ icon: "•", title: "Çift", html: "z", link: AH }), dizin);
   sina(baglantilar(tumu(o)).filter(h => h === AH).length === 1, "analiz kartı iki kez çıkıyor (home.json + yazı dizini)");
+
+  // 9) Haftalık Veriler kartı
+  const HH = "haftalik.html";
+  sina(!kartlar.some(k => k.link === HH), "home.json'da haftalik.html kartı var — bu kart ana sayfada sayfanın paketinden kurulur; home.json'a girerse bülten onu her gün 'yeni açıklanan veri' sayar");
+  sina(girdiler.some(g => g.href === HH && g.bolum === "GÜNDEM" && g.grup === null), "haftalik.html menüde GÜNDEM bölümünün üst düzeyinde değil (kartın yeri oradan gelir)");
+  const hkart = o => { const m = tumu(o).match(/<a class="card" href="haftalik\.html">([\s\S]*?)<span class="go">/); return m ? m[1] : null; };
+  const hyok = async (ad, paket) => {
+    const o = await calistir(kartlar, undefined, paket);
+    sina(hkart(o) === null, `haftalık kart: ${ad} — kart çıkmamalıydı`);
+    sina(baglantilar(tumu(o)).length === kartlar.length, `haftalık kart: ${ad} — öbür kartlar eksik yerleşti (${baglantilar(tumu(o)).length}/${kartlar.length})`);
+  };
+  // a) yayındaki gerçek paket: kart menüdeki yerinde, haftanın adını ve özet cümlesini taşır
+  const hp = JSON.parse(oku("data/haftalik.json"));
+  o = await calistir(kartlar, dizin, hp);
+  const beklenenH = kartlar.map(k => k.link).concat(gorunen.length ? [AH] : [], [HH]).sort((a, b) => sirasi(a) - sirasi(b));
+  sina(JSON.stringify(baglantilar(tumu(o))) === JSON.stringify(beklenenH), "haftalık kart: gerçek paketle kart sırası menü sırası değil\n      beklenen: " + beklenenH.join(", ") + "\n      çıkan:    " + baglantilar(tumu(o)).join(", "));
+  {
+    const g = (o["GÜNDEM"] || {}).innerHTML || "", yer = g.indexOf(`href="${HH}"`), k = hkart(o) || "";
+    sina(yer >= 0, "haftalık kart GÜNDEM bölümünde değil");
+    sina(yer >= 0 && !/<h3 class="grup-baslik">/.test(g.slice(0, yer)), "haftalık kart bir grup başlığının altına düşmüş (bölümün üstünde olmalı)");
+    sina(k.includes("Haftalık Veriler") && k.includes(hp.ozet_html), "haftalık kart paketin özet cümlesini taşımıyor");
+    const dolu = hp.haftalar.find(h => h.n > 0);
+    sina(!dolu || k.includes("<b>" + dolu.aralik + "</b>"), "haftalık kart en son verisi olan haftanın adını taşımıyor: " + (dolu ? dolu.aralik : "—"));
+    sina(!/undefined|null|NaN/.test(k), "haftalık kartta boş değer izi var: " + k.slice(0, 200));
+    sina(!/<(?!\/?b>|div class="[td]">|\/div>)/.test(k), "haftalık kart: paketin özetinde <b> dışında etiket var → " + k.slice(0, 200));
+    if (k.replace(/<[^>]+>/g, "").length > 640) uyarilar.push(`haftalık kart uzun (${k.replace(/<[^>]+>/g, "").length} harf) — ana sayfada öbür kartlardan taşabilir`);
+  }
+  sina(!tumu(o).includes(">Diğer<"), 'haftalık kart "Diğer" başlığına düşmüş');
+  // b) zararlı metin: <b> dışındaki etiketler ayıklanır
+  o = await calistir(kartlar, undefined, { ozet_html: 'A<script>alert(1)</script>B <b>kalın</b> S&amp;P <img src=x onerror=alert(2)> <a href="javascript:alert(3)">tıkla</a> <iframe src=x' });
+  k = hkart(o) || "";
+  sina(k !== "" && !/<(?!\/?b>|div class="[td]">|\/div>)/.test(k), "haftalık kart: <b> dışında etiket kaldı → " + k);
+  sina(k.includes("<b>kalın</b>") && k.includes("S&amp;P") && !k.includes("&amp;amp;"), "haftalık kart: güvenli metin bozuldu → " + k);
+  // c) paket yok / boş / bozuk → kart yok, öbür kartlar tam
+  await hyok("paket yüklenemedi", undefined);
+  await hyok("paket null", null);
+  await hyok("özet alanı yok", {});
+  await hyok("özet boş", { ozet_html: "   " });
+  await hyok("özet metin değil", { ozet_html: 7 });
+  await hyok("özet yalnız etiket", { ozet_html: "<script></script>" });
+  // d) home.json'a yanlışlıkla haftalık kart girerse ana sayfada iki kart çıkmaz
+  o = await calistir(kartlar.concat({ icon: "•", title: "Çift", html: "z", link: HH }), undefined, hp);
+  sina(baglantilar(tumu(o)).filter(h => h === HH).length === 1, "haftalık kart iki kez çıkıyor (home.json + sayfanın paketi)");
 }
 
 // ── sonuç ──

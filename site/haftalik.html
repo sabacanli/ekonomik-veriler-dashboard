@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haftalık Veriler — Haftanın Veri Özeti | Ekordion</title>
+  <meta name="description" content="Türkiye ekonomisinde o hafta açıklanan veriler tek tabloda: enflasyon, büyüme, bütçe, rezervler, yabancı yatırımcı, kredi ve mevduat, bankacılık. Açıklanan değer, önceki dönem ve değişim yan yana; kur, faiz ve rezervlerin haftalık değişimi ve haftanın takvimi.">
+  <link rel="canonical" href="https://ekordion.com.tr/haftalik.html">
+  <meta property="og:title" content="Haftalık Veriler — Haftanın Veri Özeti | Ekordion">
+  <meta property="og:description" content="O hafta açıklanan veriler tek tabloda: açıklanan değer, önceki dönem ve değişim yan yana; kur, faiz ve rezervlerin haftalık değişimi ve haftanın takvimi.">
+  <meta property="og:url" content="https://ekordion.com.tr/haftalik.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=34">
+  <style>
+    .hv-ust { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 4px 0 18px; }
+    .hv-ust .range { margin: 0; }
+    .hv-ust .btn { margin: 0; }
+    .hv-gez { display: flex; align-items: center; gap: 6px; }
+    .hv-gez .btn { padding: 8px 12px; }
+    .hv-gez .btn[disabled] { opacity: .4; cursor: default; pointer-events: none; }
+    .hv-gez select { font: 600 14px 'IBM Plex Sans', 'Open Sans', sans-serif; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+                     background: var(--panel); color: var(--text); max-width: 100%; }
+    .hv-uyari { color: var(--muted); font-size: 13px; margin: -8px 0 16px; }
+    .hv-uyari a { color: var(--blue); cursor: pointer; }
+    table.heat.hv { min-width: 820px; }
+    table.heat.hv th { text-transform: none; letter-spacing: 0; font-size: 12px; text-align: right; }
+    table.heat.hv th:first-child, table.heat.hv th.sol, table.heat.hv td.lbl { text-align: left; }
+    table.heat.hv td.lbl small.dar { display: none; }
+    table.heat.hv td.lbl { min-width: 250px; white-space: normal; line-height: 1.35; }
+    table.heat.hv td.lbl a.ad { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--border); }
+    table.heat.hv td.lbl a.ad:hover { color: var(--amber); border-bottom-color: var(--amber); }
+    table.heat.hv td.lbl a.gr { margin-left: 6px; text-decoration: none; font-size: 12px; opacity: .65; }
+    table.heat.hv td.lbl a.gr:hover { opacity: 1; }
+    table.heat.hv td.sol { text-align: left; }
+    table.heat.hv tr.grp td { text-align: left; font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+                              color: var(--amber); padding: 14px 9px 5px; border-bottom: 1px solid var(--border); }
+    table.heat.hv tr.grp:first-child td { padding-top: 6px; }
+    table.heat.hv .birim { color: var(--muted); font-size: 11.5px; font-weight: 400; }
+    table.heat.hv td small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+    table.heat.hv td.asil { font-weight: 700; }
+    table.heat.hv td.bos-satir { text-align: left; color: var(--muted); font-family: inherit; white-space: normal; padding: 14px 9px; }
+    .hv-art { color: var(--green); } .hv-az { color: var(--red); }
+    .hv-duz { color: var(--muted); cursor: help; margin-left: 3px; }
+    .hv-not { color: var(--muted); font-size: 12.5px; margin: 8px 0 2px; line-height: 1.55; }
+    .hv-tak h4 { margin: 16px 0 2px; font-size: 14px; }
+    .hv-tak h4:first-child { margin-top: 4px; }
+    .hv-tak .gun { margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .hv-tak .haber { padding: 7px 2px; }
+    .hv-tak .gecti { opacity: .55; }
+    .hv-tak li b { font-weight: 700; }
+    /* Dar ekran (telefon): Dönem, Kaynak ve Siteye giriş sütunları gizlenir; dönem ve kaynak gösterge adının altına iner,
+       birim sayının altına geçer → Gösterge · Açıklanan · Önceki · Değişim yana kaydırmadan sığar. */
+    @media (max-width: 760px) {
+      .chart-card { padding-left: 12px; padding-right: 12px; }
+      table.heat.hv { min-width: 0; }
+      table.heat.hv .genis { display: none; }
+      table.heat.hv th { font-size: 11px; white-space: normal; vertical-align: bottom; line-height: 1.25; }
+      table.heat.hv th, table.heat.hv td { padding-left: 4px; padding-right: 4px; }
+      table.heat.hv td { font-size: 12px; }
+      table.heat.hv td.lbl { min-width: 0; width: 46%; font-size: 12.5px; }
+      table.heat.hv td.lbl a.gr { display: none; }
+      table.heat.hv td.lbl small.dar { display: block; margin-top: 2px; }
+      table.heat.hv .birim { display: block; font-size: 10.5px; }
+      table.heat.hv tr.grp td { padding-left: 4px; }
+      .hv-gez { width: 100%; }
+      .hv-gez select { flex: 1; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Haftalık Veriler</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 30 Kasım – 6 Aralık 2026 haftasında 79 seride yeni dönem verisi siteye girdi. Öne çıkanlar: TÜFE yıllık enflasyon, Kasım 2026: %30,08 (önceki %29,77); TÜFE aylık enflasyon, Kasım 2026: %1,11 (önceki %2,58); GSYH büyümesi (yıllık), 2026 3. çeyrek: %3,0 (önceki %2,2); Altın rezervi (haftalık), 27.11.2026: 86,3 milyar USD (önceki 91,6 milyar USD); Döviz rezervi (haftalık), 27.11.2026: 50,3 milyar USD (önceki 50,4 milyar USD).</div>
+
+    <div class="hv-ust">
+      <div class="hv-gez">
+        <button class="btn" id="bOnceki" type="button" title="Önceki hafta">‹</button>
+        <select id="haftaSec" aria-label="Hafta seçin"></select>
+        <button class="btn" id="bSonraki" type="button" title="Sonraki hafta">›</button>
+      </div>
+      <div class="range" id="gorunum"></div>
+      <button class="btn" id="bCsv" type="button">📥 Excel'e indir</button>
+      <button class="btn" id="bKopya" type="button">📋 Tabloyu kopyala (Excel)</button>
+    </div>
+    <div class="hv-uyari" id="uyari" style="display:none"></div>
+
+    <section class="chart-card" id="secAciklanan">
+      <h3 id="h3Aciklanan">Açıklanan Veriler</h3>
+      <p class="cap" id="capAciklanan"></p>
+      <div class="table-wrap"><table class="heat hv" id="tAciklanan"></table></div>
+      <p class="hv-not">“Önceki” bir önceki dönemin değeridir (haftalık veride önceki hafta, aylık veride önceki ay). Yeşil artışı, kırmızı azalışı
+        gösterir; iyi ya da kötü anlamı taşımaz. Gösterge adına tıklayınca verinin kendi sayfası, 📈 işaretine tıklayınca Grafik Atölyesi açılır.</p>
+    </section>
+
+    <section class="chart-card" id="secGunluk">
+      <h3 id="h3Gunluk">Günlük Göstergeler — Haftalık Değişim</h3>
+      <p class="cap" id="capGunluk">Her gün değişen göstergelerde haftanın son değeri, bir önceki haftanın son değeriyle karşılaştırılır.</p>
+      <div class="table-wrap"><table class="heat hv" id="tGunluk"></table></div>
+    </section>
+
+    <section class="chart-card hv-tak" id="secTakvim" style="display:none">
+      <h3>Takvim — Bu Hafta ve Gelecek Hafta</h3>
+      <p class="cap">Resmî yayın takvimleri (TÜİK, TCMB, HMB, BDDK), Hazine ihraç takvimi, Fed, ECB ve ABD verileri · saatler TR.
+        Günlük gündem ve haberler için <a href="gundem.html" style="color:var(--blue)">Finans Gündemi</a>.</p>
+      <div id="takvim"></div>
+    </section>
+
+    <footer><b>Nasıl hazırlanır?</b> Bu sayfa yeni veri çekmez; sitedeki öbür sayfaların yayımladığı serileri bir araya getirir. Bir veri,
+      yeni dönemi siteye ilk girdiği günün haftasında listelenir. Site hafta içi günde iki kez (sabah ve öğleden sonra) güncellendiği için
+      “siteye giriş” günü çoğunlukla verinin açıklandığı gündür; bazı seriler kaynağa bir iki gün gecikmeyle düşer. Değişimler yuvarlanmamış
+      değerlerden hesaplanır, bu yüzden tabloda görünen iki rakamın farkından son hanede ayrışabilir. Bir dönemin değeri sonradan
+      düzeltilirse satır güncellenir ve ↻ işaretiyle gösterilir. <span id="gecmisNot">Geçmiş haftalar 23.11.2026 haftasından başlar.</span> Son ayı eksik gelebilen seriler
+      (Hazine ihale toplamları, TCMB'nin ay içi DİBS alımı) bu tabloya alınmaz; kendi sayfalarında izlenir.
+      Kaynaklar: TÜİK, TCMB (EVDS), Hazine ve Maliye Bakanlığı, BDDK; piyasa kapanışları TradingView (gecikmeli veri). Yatırım tavsiyesi değildir.</footer>
+  </main>
+
+  <script src="assets/app.js?v=46"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/haftalik.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const el = id => document.getElementById(id);
+      const esc = s => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const S = D.seriler, H = D.haftalar, GRUP = D.gruplar, SIRA = Object.keys(S);
+      const GUNK = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+      const GUNU = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      const AYU = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const utc = iso => new Date(iso + "T00:00:00Z");
+      const isoYap = d => d.toISOString().slice(0, 10);
+      const gunEkle = (iso, n) => { const d = utc(iso); d.setUTCDate(d.getUTCDate() + n); return isoYap(d); };
+      const kisaGun = iso => iso.slice(8, 10) + "." + iso.slice(5, 7);
+      const kisaGunAd = iso => kisaGun(iso) + " " + GUNK[utc(iso).getUTCDay()];
+      const tamGun = iso => iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+      // Bugün (Türkiye saati) ve içinde bulunduğu haftanın Pazartesi'si
+      const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const haftaBasi = iso => gunEkle(iso, -((utc(iso).getUTCDay() + 6) % 7));
+      const buHafta = haftaBasi(bugun);
+
+      // ── biçim ──
+      const birimHtml = b => ' <span class="birim">' + esc(b) + "</span>";
+      function deger(s, v, duz) {                    // duz: dışa aktarma için etiketsiz metin
+        if (v === null || v === undefined) return "—";
+        if (s.birim === "%") return (v < 0 ? "-" : "") + "%" + trNum(Math.abs(v), s.ondalik);
+        return trNum(v, s.ondalik) + (duz ? "" : birimHtml(s.birim));
+      }
+      function degisim(s, dg, duz) {
+        if (dg === null || dg === undefined) return "—";
+        const sifir = Math.abs(dg) < 1e-12;
+        if (s.dt === "yuzde") return (sifir ? "" : dg < 0 ? "-" : "+") + "%" + trNum(Math.abs(dg), 1);
+        const sayi = sifir ? trNum(0, s.ondalik) : trNum(dg, s.ondalik, true);
+        return sayi + (duz ? "" : birimHtml(s.dt === "puan" ? "puan" : s.birim));
+      }
+      const degisimBirimi = s => s.dt === "yuzde" ? "%" : s.dt === "puan" ? "puan" : s.birim;
+      const yon = dg => dg === null || dg === undefined || Math.abs(dg) < 1e-12 ? "" : dg > 0 ? " hv-art" : " hv-az";
+      const atolyeBag = (id, s) => "atolye.html#s=" + encodeURIComponent(id) + "&p=" + (s.grup === "piyasa" ? "tum" : (s.frekans === "aylık" || s.frekans === "çeyreklik") ? "5y" : "2y");
+      function adHucre(id, s, alt) {                 // alt: yalnız dar ekranda görünen ikinci satır (gizlenen sütunların özeti)
+        const ipucu = s.uzun + (s.not ? " — " + s.not : "") + " · " + s.sayfa_ad;
+        return '<td class="lbl"><a class="ad" href="' + esc(s.sayfa) + '" title="' + esc(ipucu) + '">' + esc(s.ad) + "</a>" +
+          (s.ek ? "" : '<a class="gr" href="' + atolyeBag(id, s) + '" title="Grafik Atölyesi\'nde aç">📈</a>') +
+          (alt ? '<small class="dar">' + esc(alt) + "</small>" : "") + "</td>";
+      }
+
+      // ── durum ──
+      const hashHafta = () => { const m = /(?:^|[#&])h=(\d{4}-W\d{2})/.exec(location.hash); return m && H.some(h => h.id === m[1]) ? m[1] : null; };
+      const dolu = H.find(h => h.n > 0);
+      const varsayilan = dolu ? dolu.id : H[0].id;   // açılışta gösterilen hafta: en son verisi olan hafta
+      const durum = { hafta: hashHafta() || varsayilan, tum: false };
+      const haftaAl = () => H.find(h => h.id === durum.hafta) || H[0];
+      const haftaSifati = h => h.bas === buHafta ? "bu hafta" : h.bas === gunEkle(buHafta, -7) ? "geçen hafta" : "";
+
+      function satirlarAciklanan(h) {                // seçili haftanın kayıtları, sayfadaki sırayla
+        return D.aciklanan.filter(e => e.g >= h.bas && e.g <= h.bit && S[e.s] && (durum.tum || S[e.s].m))
+          .sort((a, b) => SIRA.indexOf(a.s) - SIRA.indexOf(b.s) || (a.t < b.t ? 1 : -1));
+      }
+      function satirlarGunluk(h) {
+        const out = [];
+        SIRA.forEach(id => {
+          const s = S[id];
+          if (s.frekans !== "günlük" || !(durum.tum || s.m)) return;
+          const e = (D.gunluk[id] || []).find(x => x.h === h.id);
+          if (e) out.push(Object.assign({ s: id }, e));
+        });
+        return out;
+      }
+      function grupla(satirlar, hucreler, sutun) {   // grup başlık satırlarıyla tablo gövdesi
+        let h = "", son = null;
+        satirlar.forEach(e => {
+          const s = S[e.s];
+          if (s.grup !== son) {
+            son = s.grup;
+            const g = GRUP.find(x => x.kod === son);
+            h += '<tr class="grp"><td colspan="' + sutun + '">' + esc(g ? g.ad : son) + "</td></tr>";
+          }
+          h += "<tr>" + hucreler(e, s) + "</tr>";
+        });
+        return h;
+      }
+
+      function ciz() {
+        const h = haftaAl(), i = H.indexOf(h), sifat = haftaSifati(h);
+        el("haftaSec").innerHTML = H.map(x => { const sf = haftaSifati(x); return '<option value="' + x.id + '"' + (x.id === h.id ? " selected" : "") + ">" + esc(x.aralik) + (sf ? " · " + sf : "") + "</option>"; }).join("");
+        el("bOnceki").disabled = i >= H.length - 1;
+        el("bSonraki").disabled = i <= 0;
+        el("gorunum").innerHTML = [["Öne çıkanlar", 0], ["Tüm seriler", 1]].map(o => '<button type="button" data-k="' + o[1] + '"' + (+durum.tum === o[1] ? ' class="active"' : "") + ">" + o[0] + "</button>").join("");
+        el("gorunum").querySelectorAll("button").forEach(b => { b.onclick = () => { durum.tum = b.dataset.k === "1"; ciz(); }; });
+        // Adres: yalnız açılıştakinden BAŞKA bir hafta seçilince #h=… yazılır. Açılıştaki haftada adres yalın kalır ki sayfayı
+        // sık kullanılanlara ekleyen kişi hep en son haftayı görsün (adreste eski haftanın kimliği kalıp orada takılmasın).
+        const istenen = h.id === varsayilan ? "" : "#h=" + h.id;
+        if (location.hash !== istenen) { try { history.replaceState(null, "", istenen || (location.pathname + location.search)); } catch (e) {} }
+
+        // Yeni hafta başlamış ama veri girmemişse: neden eski haftanın göründüğü söylenir
+        const uy = el("uyari");
+        const guncel = H.find(x => x.bas === buHafta);
+        if (!secildi && h.bas !== buHafta && (!guncel || guncel.n === 0) && h === dolu) {
+          uy.style.display = "";
+          uy.textContent = "Bu hafta henüz yeni dönem verisi girmedi; en son verisi olan hafta gösteriliyor (" + h.aralik + ").";
+        } else { uy.style.display = "none"; }
+
+        // 1) Açıklanan veriler
+        const A = satirlarAciklanan(h), toplam = new Set(D.aciklanan.filter(e => e.g >= h.bas && e.g <= h.bit && S[e.s]).map(e => e.s)).size;
+        el("h3Aciklanan").textContent = h.aralik + " Haftasında Açıklanan Veriler";
+        el("capAciklanan").textContent = toplam
+          ? "Bu haftada " + toplam + " seride yeni dönem verisi siteye girdi" + (durum.tum ? "." : "; öne çıkan " + new Set(A.map(e => e.s)).size + " tanesi gösteriliyor (hepsi için “Tüm seriler”).")
+          : "";
+        let g = '<thead><tr><th>Gösterge</th><th class="sol genis">Dönem</th><th>Açıklanan</th><th>Önceki</th><th>Değişim</th><th class="sol genis">Kaynak</th><th class="sol genis">Siteye giriş</th></tr></thead><tbody>';
+        if (A.length) {
+          g += grupla(A, (e, s) => adHucre(e.s, s, e.d + " · " + s.kaynak + " · giriş " + kisaGun(e.g)) +
+            '<td class="sol genis">' + esc(e.d) + "</td>" +
+            '<td class="num asil">' + deger(s, e.v) + (e.r ? '<span class="hv-duz" title="Bu dönemin değeri ilk girişten sonra düzeltildi">↻</span>' : "") + "</td>" +
+            '<td class="num">' + deger(s, e.o) + (e.od ? "<small>" + esc(e.od) + "</small>" : "") + "</td>" +
+            '<td class="num' + yon(e.dg) + '">' + degisim(s, e.dg) + "</td>" +
+            '<td class="sol genis">' + esc(s.kaynak) + "</td>" +
+            '<td class="sol genis">' + kisaGunAd(e.g) + "</td>", 7);
+        } else {
+          g += '<tr><td class="bos-satir" colspan="7">' + (toplam
+            ? "Bu haftanın verileri “Öne çıkanlar” arasında değil; görmek için “Tüm seriler”i seçin."
+            : (h.bas === buHafta ? "Bu hafta henüz yeni dönem verisi girmedi. " : "Bu haftada yeni dönem verisi kaydı yok. ") + "Önceki haftalara ‹ düğmesiyle bakabilirsiniz.") + "</td></tr>";
+        }
+        el("tAciklanan").innerHTML = g + "</tbody>";
+
+        // 2) Günlük göstergeler
+        const G = satirlarGunluk(h);
+        el("h3Gunluk").textContent = "Günlük Göstergeler — Haftalık Değişim (" + h.aralik + ")";
+        el("capGunluk").textContent = "Her gün değişen göstergelerde haftanın son değeri, bir önceki haftanın son değeriyle karşılaştırılır." +
+          (h.bas === buHafta ? " Hafta bitmediyse “son değer” bugüne kadarki en son değerdir." : "");
+        let t = '<thead><tr><th>Gösterge</th><th>Haftanın son değeri</th><th>Önceki hafta sonu</th><th>Değişim</th><th class="sol genis">Kaynak</th></tr></thead><tbody>';
+        if (G.length) {
+          t += grupla(G, (e, s) => adHucre(e.s, s, s.kaynak) +
+            '<td class="num asil">' + deger(s, e.v) + "<small>" + tamGun(e.t) + "</small></td>" +
+            '<td class="num">' + deger(s, e.o) + (e.od ? "<small>" + tamGun(e.od) + "</small>" : "") + "</td>" +
+            '<td class="num' + yon(e.dg) + '">' + degisim(s, e.dg) + "</td>" +
+            '<td class="sol genis">' + esc(s.kaynak) + "</td>", 5);
+        } else {
+          t += '<tr><td class="bos-satir" colspan="5">Bu hafta için günlük gösterge kaydı yok.</td></tr>';
+        }
+        el("tGunluk").innerHTML = t + "</tbody>";
+      }
+
+      // ── gezinme ──
+      let secildi = !!hashHafta();                   // hafta adresle ya da elle seçilmişse "eski hafta gösteriliyor" notu çıkmaz
+      const git = id => { durum.hafta = id; secildi = true; ciz(); };
+      el("haftaSec").onchange = e => git(e.target.value);
+      el("bOnceki").onclick = () => { const i = H.indexOf(haftaAl()); if (i < H.length - 1) git(H[i + 1].id); };
+      el("bSonraki").onclick = () => { const i = H.indexOf(haftaAl()); if (i > 0) git(H[i - 1].id); };
+      window.addEventListener("hashchange", () => { const k = hashHafta() || varsayilan; if (k !== durum.hafta) git(k); });
+
+      // ── dışa aktarma: seçili hafta, görünen satırlar ──
+      const duzSayi = (v, d) => v === null || v === undefined ? "" : v.toLocaleString("tr-TR", { useGrouping: false, minimumFractionDigits: d, maximumFractionDigits: d });
+      function tabloVerisi() {
+        const h = haftaAl(), grupAd = k => (GRUP.find(x => x.kod === k) || { ad: k }).ad;
+        const satir = [["Bölüm", "Grup", "Gösterge", "Dönem", "Değer", "Birim", "Önceki", "Önceki dönem", "Değişim", "Değişim birimi", "Kaynak", "Siteye giriş"]];
+        satirlarAciklanan(h).forEach(e => { const s = S[e.s]; satir.push(["Açıklanan veriler", grupAd(s.grup), s.ad, e.d, duzSayi(e.v, s.ondalik), s.birim,
+          duzSayi(e.o, s.ondalik), e.od || "", duzSayi(e.dg, s.dt === "yuzde" ? 1 : s.ondalik), degisimBirimi(s), s.kaynak, tamGun(e.g)]); });
+        satirlarGunluk(h).forEach(e => { const s = S[e.s]; satir.push(["Günlük göstergeler", grupAd(s.grup), s.ad, tamGun(e.t), duzSayi(e.v, s.ondalik), s.birim,
+          duzSayi(e.o, s.ondalik), e.od ? tamGun(e.od) : "", duzSayi(e.dg, s.dt === "yuzde" ? 1 : s.ondalik), degisimBirimi(s), s.kaynak, ""]); });
+        return satir;
+      }
+      function gecici(b, metin) { const eski = b.dataset.eski || (b.dataset.eski = b.textContent); b.textContent = metin; setTimeout(() => { b.textContent = eski; }, 3000); }
+      el("bCsv").onclick = () => {
+        const csv = tabloVerisi().map(r => r.map(x => /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x).join(";")).join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = "ekordion-haftalik-veriler-" + durum.hafta + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        gecici(el("bCsv"), "✓ İndirildi — Excel ile açılır");
+      };
+      el("bKopya").onclick = async () => {
+        try { await navigator.clipboard.writeText(tabloVerisi().map(r => r.join("\t")).join("\n")); gecici(el("bKopya"), "✓ Kopyalandı — Excel'e yapıştırın"); }
+        catch (e) { gecici(el("bKopya"), "Kopyalanamadı — “Excel'e indir”i kullanın"); }
+      };
+
+      window.ekordionHaftalik = { durum: durum, tablo: tabloVerisi, haftalar: H, bugun: bugun };   // sınama kancası
+      ciz();
+      if (D.ilk_hafta) el("gecmisNot").textContent = "Geçmiş haftalar " + tamGun(D.ilk_hafta) + " haftasından başlar; en çok bir yıl geriye gidilir.";
+
+      // ── takvim: bu hafta ve gelecek hafta (takvim.json; yüklenemezse bölüm görünmez) ──
+      getJSON("data/takvim.json").then(T => {
+        const son = gunEkle(buHafta, 13);
+        const olay = (T.olaylar || []).filter(o => o && typeof o.tarih === "string" && o.tarih >= buHafta && o.tarih <= son)
+          .sort((a, b) => a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : (a.saat || "99") < (b.saat || "99") ? -1 : 1);
+        if (!olay.length) return;
+        const aralik = bas => {                      // "30 Kasım – 6 Aralık" · "7–13 Aralık"
+          const a = utc(bas), b = utc(gunEkle(bas, 6));
+          return a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + "–" + b.getUTCDate() + " " + AYU[b.getUTCMonth()]
+            : a.getUTCDate() + " " + AYU[a.getUTCMonth()] + " – " + b.getUTCDate() + " " + AYU[b.getUTCMonth()];
+        };
+        let h = "";
+        [[buHafta, "Bu hafta"], [gunEkle(buHafta, 7), "Gelecek hafta"]].forEach(([bas, ad]) => {
+          const bit = gunEkle(bas, 6), liste = olay.filter(o => o.tarih >= bas && o.tarih <= bit);
+          h += "<h4>" + ad + " · " + aralik(bas) + "</h4>";
+          if (!liste.length) { h += '<ul class="haber-liste"><li class="haber"><span class="oz">Takvimde kayıt yok.</span></li></ul>'; return; }
+          let gun = null;
+          liste.forEach(o => {
+            if (o.tarih !== gun) {
+              if (gun !== null) h += "</ul>";
+              gun = o.tarih;
+              const d = utc(gun);
+              h += '<div class="gun' + (gun < bugun ? " gecti" : "") + '">' + GUNU[d.getUTCDay()] + ", " + d.getUTCDate() + " " + AYU[d.getUTCMonth()] + (gun === bugun ? " · bugün" : "") + '</div><ul class="haber-liste' + (gun < bugun ? " gecti" : "") + '">';
+            }
+            h += '<li class="haber"><span class="meta">' + esc(o.saat || "—") + " · " + esc(o.kurum) + "</span> " + (o.onem >= 3 ? "<b>" : "") + esc(o.baslik) + (o.onem >= 3 ? "</b>" : "") +
+              (o.donem ? ' <span class="oz" style="display:inline">' + esc(o.donem) + "</span>" : "") + "</li>";
+          });
+          h += "</ul>";
+        });
+        el("takvim").innerHTML = h;
+        el("secTakvim").style.display = "";
+      }).catch(() => {});
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>

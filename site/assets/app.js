@@ -24,6 +24,7 @@ const NAV = [
 
   { head: "GÜNDEM" },
   { href: "gundem.html", label: "Finans Gündemi" },
+  { href: "haftalik.html", label: "Haftalık Veriler" },       // haftanın veri özeti (bankacılık grubundaki "BDDK Haftalık Veriler" ayrı sayfadır)
   { href: "piyasa-defteri.html", label: "Piyasa Defteri" },
   { href: "analiz.html", label: "Analiz Yazıları" },
   { href: "duzenlemeler.html", label: "Düzenleme Çizelgesi" },

@@ -1669,6 +1669,26 @@ def _at_tarih(t):
     return None
 
 
+def _at_seri(s, onbellek, oku=None):
+    """Katalogdaki bir seriyi veri dosyasından okur ve SINAR → [(ISO tarih, değer), …], eskiden yeniye.
+    Yol yoksa, tarih ve değer sayısı tutmuyorsa, tarih tanınmıyorsa, iki noktadan azsa ya da sıra bozuksa hata verir.
+    Grafik Atölyesi ve Haftalık Veriler aynı okumayı kullanır. oku: dosya adı → içerik (verilmezse site/data'dan)."""
+    if s["dosya"] not in onbellek:
+        onbellek[s["dosya"]] = oku(s["dosya"]) if oku else json.loads((DATA / s["dosya"]).read_text(encoding="utf-8"))
+    tarih, deger = _at_yol(onbellek[s["dosya"]], s["t"]), _at_yol(onbellek[s["dosya"]], s["d"])
+    if len(tarih) != len(deger):
+        raise ValueError(f"tarih {len(tarih)} ≠ değer {len(deger)}")
+    cift = [(_at_tarih(t), float(d) * s["carpan"]) for t, d in zip(tarih, deger)
+            if d is not None and not (isinstance(d, float) and np.isnan(d))]
+    if any(c[0] is None for c in cift):
+        raise ValueError("tanınmayan tarih biçimi")
+    if len(cift) < 2:
+        raise ValueError("yeterli nokta yok")
+    if any(a[0] >= b[0] for a, b in zip(cift, cift[1:])):
+        raise ValueError("tarihler sıralı değil")
+    return cift
+
+
 def build_atolye():
     """site/data/atolye.json — Grafik Atölyesi'nin seri kataloğu + düzenleme kararlarının kısa listesi.
 
@@ -1677,19 +1697,7 @@ def build_atolye():
     onbellek, seriler, atlanan = {}, [], []
     for s in _at_katalog():
         try:
-            if s["dosya"] not in onbellek:
-                onbellek[s["dosya"]] = json.loads((DATA / s["dosya"]).read_text(encoding="utf-8"))
-            tarih, deger = _at_yol(onbellek[s["dosya"]], s["t"]), _at_yol(onbellek[s["dosya"]], s["d"])
-            if len(tarih) != len(deger):
-                raise ValueError(f"tarih {len(tarih)} ≠ değer {len(deger)}")
-            cift = [(_at_tarih(t), float(d) * s["carpan"]) for t, d in zip(tarih, deger)
-                    if d is not None and not (isinstance(d, float) and np.isnan(d))]
-            if any(c[0] is None for c in cift):
-                raise ValueError("tanınmayan tarih biçimi")
-            if len(cift) < 2:
-                raise ValueError("yeterli nokta yok")
-            if any(a[0] >= b[0] for a, b in zip(cift, cift[1:])):
-                raise ValueError("tarihler sıralı değil")
+            cift = _at_seri(s, onbellek)
         except Exception as e:      # tek serinin bozulması kataloğu durdurmasın
             atlanan.append(f"{s['id']} ({e})")
             continue
@@ -1718,6 +1726,55 @@ def build_atolye():
         "konular": konular,
         "olaylar": olaylar,
     })
+
+
+def _haftalik_modul():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("haftalik_veri", BASE / "haftalik" / "haftalik_veri.py")
+    hv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hv)
+    return hv
+
+
+def _haftalik_girdi(hv, oku=None):
+    """Haftalık Veriler'in girdileri: (meta, seriler, ek, okunamayan). oku: dosya adı → içerik (verilmezse site/data'dan);
+    haftalik/gecmis_kur.py depo geçmişindeki eski sürümleri bununla okutur."""
+    oku = oku or (lambda ad: json.loads((DATA / ad).read_text(encoding="utf-8")))
+    meta = hv.meta_kur(_at_katalog(), _AT_SAYFA)
+    onbellek, seriler, okunamayan = {}, {}, []
+    for m in meta:
+        if m.get("ek"):
+            continue
+        try:
+            seriler[m["id"]] = _at_seri(m, onbellek, oku)
+        except Exception as e:      # tek serinin bozulması sayfayı durdurmasın; o seri bu koşuda atlanır
+            okunamayan.append(f"{m['id']} ({type(e).__name__}: {e})")
+    try:
+        ek = hv.ek_oku(oku("bddk.json"))
+    except Exception as e:
+        ek = {}
+        okunamayan.append(f"BDDK haftalık satırları ({type(e).__name__}: {e})")
+    return meta, seriler, ek, okunamayan
+
+
+def build_haftalik():
+    """site/data/haftalik.json — Haftalık Veriler sayfası: o hafta açıklanan veriler (açıklanan / önceki / değişim),
+    günlük göstergelerin haftalık değişimi. Öbür paketlerin bu koşuda yazdığı dosyaları okur; yeni veri ÇEKMEZ.
+
+    Açıklama defteri dosyanın kendisindedir: önceki haftalik.json okunur, yeni dönemler üstüne eklenir. Mantık ve kurallar
+    haftalik/haftalik_veri.py'de. Dosya bozuksa ya da denetim tutmuyorsa hata verir → önceki dosya yayında kalır."""
+    from zoneinfo import ZoneInfo
+    hv = _haftalik_modul()
+    meta, seriler, ek, okunamayan = _haftalik_girdi(hv)
+    yol = DATA / "haftalik.json"
+    onceki = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else None
+    simdi = datetime.now(ZoneInfo("Europe/Istanbul"))      # bulut UTC çalışır; "bugün" Türkiye saatiyle
+    paket, rapor = hv.kur(meta, seriler, ek, onceki, simdi.date(), dict(_AT_GRUP), simdi.strftime("%d.%m.%Y %H:%M"))
+    for satir in hv.rapor_metni(rapor):
+        print("  · haftalık: " + satir)
+    if okunamayan:
+        print("  ~ haftalık: " + "; ".join(okunamayan))
+    dump("haftalik.json", paket)
 
 
 HOME_SORUN = {}       # son build_home koşusunda üretilemeyen kartlar: bağlantı → neden (main() kosu.json'a işler)
@@ -2064,7 +2121,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
@@ -2091,7 +2148,7 @@ def ozet_gom():
             "nakit.html": "nakit.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
             "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json",
-            "carry-trade.html": "carry.json"}
+            "carry-trade.html": "carry.json", "haftalik.html": "haftalik.json"}
     for sayfa, js in esle.items():
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
@@ -2139,6 +2196,7 @@ def main():
                 ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
                 ("piyasa_defter", build_piyasa_defter), ("carry", build_carry),
                 ("atolye", build_atolye),         # öbür paketlerin yazdığı dosyaları okur
+                ("haftalik", build_haftalik),     # öbür paketlerin yazdığı dosyaları okur; açıklama defterini ilerletir
                 # Ana sayfa EN SONDA: kartlar öbür paketlerin bu koşuda yazdığı dosyalardan kurulur. Eskiden üçüncü sıradaydı;
                 # carry, piyasa defteri ve atölye kartları bir koşu geriden geliyordu.
                 ("home", build_home)]
