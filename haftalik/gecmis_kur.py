@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Haftalık Veriler'in açıklama defterini DEPO GEÇMİŞİNDEN kurar — ilk kuruluş ve kurtarma aracı.
+"""Haftanın Veri Özeti'nin (haftalik.html) açıklama defterini DEPO GEÇMİŞİNDEN kurar — ilk kuruluş ve kurtarma aracı.
 
 Olağan akışta gerekmez: site_export.build_haftalik her koşuda defteri (site/data/haftalik.json) kendisi ilerletir.
 Bu betik iki durumda kullanılır:

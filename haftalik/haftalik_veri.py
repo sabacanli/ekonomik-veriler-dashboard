@@ -1,4 +1,4 @@
-"""Haftalık Veriler — site/data/haftalik.json'un mantığı (çağıran: site_export.build_haftalik).
+"""Haftanın Veri Özeti (site/haftalik.html; ilk adı "Haftalık Veriler") — site/data/haftalik.json'un mantığı (çağıran: site_export.build_haftalik).
 
 Sayfa (site/haftalik.html) bir haftanın veri özetidir:
 
@@ -106,12 +106,18 @@ def tr_sayi(v, d, isaret=False):
     return ("-" if y < 0 else ("+" if isaret else "")) + s
 
 
-def deger_metni(v, birim, d):
-    """Sayfadaki gösterimle aynı: yüzde başta (%30,08; eksi işareti yüzdenin önünde: -%1,6), öbür birimler sonda (136,7 milyar USD)."""
+def deger_parca(v, birim, d):
+    """Değerin (sayı, birim) parçaları: ('%30,08', '') · ('-%1,6', '') · ('136,7', 'milyar USD'). Yüzde işareti sayının parçasıdır."""
     if birim == "%":
         y = yuvarla(v, d)
-        return ("-" if y < 0 else "") + "%" + tr_sayi(abs(y), d)
-    return tr_sayi(v, d) + " " + birim
+        return ("-" if y < 0 else "") + "%" + tr_sayi(abs(y), d), ""
+    return tr_sayi(v, d), birim
+
+
+def deger_metni(v, birim, d):
+    """Sayfadaki gösterimle aynı: yüzde başta (%30,08; eksi işareti yüzdenin önünde: -%1,6), öbür birimler sonda (136,7 milyar USD)."""
+    sayi, b = deger_parca(v, birim, d)
+    return sayi + (" " + b if birim != "%" else "")
 
 
 def hafta_basi(gun):
@@ -408,6 +414,64 @@ def ozet_html(paket):
         parca.append(metin)
     bas = f"<b>{kac(hafta['aralik'], quote=False)}</b> haftasında <b>{len({e['s'] for e in buhafta})} seride</b> yeni dönem verisi siteye girdi"
     return bas + (". Öne çıkanlar: " + "; ".join(parca) + "." if parca else ".")
+
+
+def degisim_parca(s, dg):
+    """'Değişim' hücresinin (sayı, birim) parçaları — sayfadaki gösterimle aynı: ('+0,31', 'puan') · ('-%0,3', '') ·
+    ('-5,3', 'milyar USD') · değişim yoksa ('—', ''). s: paket["seriler"] girdisi (dt, birim, ondalik)."""
+    if dg is None:
+        return "—", ""
+    if s["dt"] == "yuzde":
+        return ("" if dg == 0 else "-" if dg < 0 else "+") + "%" + tr_sayi(abs(dg), 1), ""
+    sayi = tr_sayi(0, s["ondalik"]) if dg == 0 else tr_sayi(dg, s["ondalik"], True)
+    return sayi, ("puan" if s["dt"] == "puan" else s["birim"])
+
+
+def degisim_metni(s, dg):
+    """'Değişim' hücresinin tek parça metni: '+0,31 puan' · '-%0,3' · '-5,3 milyar USD' · '—'."""
+    sayi, b = degisim_parca(s, dg)
+    return sayi + (" " + b if b else "")
+
+
+def hafta_tablosu(paket, hafta_id, tum=False, en_cok=40):
+    """Bir haftanın 'Açıklanan Veriler' tablosu — sayfanın (site/haftalik.html) o haftadaki görünümüyle AYNI satırlar, aynı
+    sıra, aynı metinler. tum=False: 'Öne çıkanlar' (sayfanın açılış görünümü) · tum=True: 'Tüm seriler'.
+
+    Pazar 'Haftaya Bakış' e-postası bu tabloyu taşır (haberler/hafta_ozeti.py kaydeder, bulten_gonder.py çizer): e-postadaki
+    rakam sayfadakiyle birebir aynı olsun diye metinler burada, sayfanın biçimiyle kurulur. Yalnız sözlük / liste / metin /
+    sayı döner (JSON'a yazılır). Hafta pakette yoksa ya da gösterilecek kaydı yoksa None.
+    en_cok: en çok satır (e-posta uzamasın; olağan haftada 15–25 satır çıkar) — aşan satır sayısı 'kirpilan'da."""
+    h = next((x for x in paket.get("haftalar", []) if x.get("id") == hafta_id), None)
+    if h is None:
+        return None
+    S = paket["seriler"]
+    sira = {k: i for i, k in enumerate(S)}
+    hafta = [e for e in paket["aciklanan"] if h["bas"] <= e["g"] <= h["bit"] and e["s"] in S]
+    kayit = [e for e in hafta if tum or S[e["s"]].get("m")]
+    if not kayit:
+        return None
+    kayit.sort(key=lambda e: e["t"], reverse=True)            # aynı serinin iki dönemi girdiyse yenisi üstte
+    kayit.sort(key=lambda e: sira[e["s"]])                    # kararlı sıralama: seri sırası sayfadakiyle aynı
+    grup_ad = {g["kod"]: g["ad"] for g in paket.get("gruplar", [])}
+    gruplar = []
+    for e in kayit[:en_cok]:
+        s = S[e["s"]]
+        birim, ond = s.get("birim", ""), s["ondalik"]
+        if not gruplar or gruplar[-1]["kod"] != s["grup"]:
+            gruplar.append({"kod": s["grup"], "ad": grup_ad.get(s["grup"], s["grup"]), "satirlar": []})
+        sayi, b = deger_parca(e["v"], birim, ond)
+        o = e.get("o")
+        dsayi, db = degisim_parca(s, e.get("dg"))
+        dg = e.get("dg")
+        gruplar[-1]["satirlar"].append({
+            "s": e["s"], "ad": s["ad"], "donem": e["d"], "sayi": sayi, "birim": b,
+            "onceki": "—" if o is None else deger_parca(o, birim, ond)[0], "onceki_donem": e.get("od") or "",
+            "degisim": dsayi, "degisim_birim": db, "yon": 0 if not dg else (1 if dg > 0 else -1),
+            "duzeltme": 1 if e.get("r") else 0, "kaynak": s.get("kaynak", ""), "sayfa": s.get("sayfa", ""), "giris": e["g"],
+        })
+    return {"hafta": h["id"], "aralik": h["aralik"], "bas": h["bas"], "bit": h["bit"], "tum": bool(tum),
+            "toplam": len({e["s"] for e in hafta}), "gosterilen": len({e["s"] for e in kayit[:en_cok]}),
+            "kirpilan": max(0, len(kayit) - en_cok), "gruplar": gruplar}
 
 
 def denetle(paket, onceki, bugun, okunan, dusen, tanim):

@@ -264,6 +264,106 @@ def rakam_tablo_html(satirlar, haftalik):
     return "".join(P)
 
 
+# ── Haftanın Veri Özeti tablosu (Pazar "Haftaya Bakış") ──
+# Kaynak: haftalık dosyadaki "veri_tablosu" (hafta_ozeti.py → haftalik_veri.hafta_tablosu). Satırlar ve metinler sitedeki
+# haftalik.html'in "Öne çıkanlar" görünümüyle aynıdır; burada yalnız çizilir, hesap yapılmaz.
+VERI_OZETI = KOK + "haftalik.html"
+_TABLO_ALAN = ("ad", "donem", "sayi", "onceki", "degisim")
+_TABLO_SATIR_SINIRI = 60
+GMAIL_SINIRI = 98_000        # Gmail 102 KB'yi aşan iletiyi keser ("İletinin tamamını görüntüle"); pay bırakılır
+
+
+def tr_buyuk(s):
+    """Türkçe büyük harf (i → İ, ı → I). CSS text-transform e-posta programlarında dile bakmaz: "KREDILER" yazardı."""
+    return str(s).replace("i", "İ").replace("ı", "I").upper()
+
+
+def tablo_gecerli(T):
+    """'veri_tablosu' çizilebilir mi? Ya hep ya hiç: tek satırı bozuksa tablo hiç çizilmez (yarım tablo eksik veriyi gizlerdi);
+    e-posta tablosuz gider. Geçerliyse T'nin kendisi, değilse None."""
+    try:
+        if not isinstance(T, dict) or not isinstance(T.get("gruplar"), list) or not T["gruplar"]:
+            return None
+        if not re.fullmatch(r"\d{4}-W\d{2}", str(T.get("hafta", ""))):
+            return None
+        n = 0
+        for g in T["gruplar"]:
+            if not isinstance(g, dict) or not isinstance(g.get("ad"), str) or not isinstance(g.get("satirlar"), list) or not g["satirlar"]:
+                return None
+            for r in g["satirlar"]:
+                if not isinstance(r, dict) or any(not isinstance(r.get(a), str) or not r[a].strip() for a in _TABLO_ALAN):
+                    return None
+                if any(not isinstance(r.get(a, ""), str) for a in ("birim", "degisim_birim", "sayfa")) or r.get("yon", 0) not in (-1, 0, 1):
+                    return None
+                n += 1
+        return T if 0 < n <= _TABLO_SATIR_SINIRI else None
+    except Exception:
+        return None
+
+
+def veri_tablosu_html(T):
+    """Tablo (e-posta): Gösterge + dönem | Açıklanan (altında önceki) | Değişim. Üç sütun: telefonda gösterge adına yer kalsın.
+    Stil satır içi ve tablo tabanlıdır (e-posta programları <style> ve esnek kutu desteklemez)."""
+    sag = 'padding:6px 0 6px 10px;border-bottom:1px solid #EEF1F6;white-space:nowrap;text-align:right;vertical-align:top;'
+    alt = 'color:#8A93A6;font-size:11px;font-weight:400;line-height:1.35;'
+    bas = 'color:#8A93A6;font-size:11px;font-weight:600;letter-spacing:.5px;'      # büyük harf metinde (tr_buyuk): CSS dile bakmaz
+    satir_say = sum(len(g["satirlar"]) for g in T["gruplar"])
+    toplam, gost = T.get("toplam"), T.get("gosterilen")
+    kapsam = (f"öne çıkan {gost} seri; bu hafta {toplam} seride yeni veri var" if isinstance(toplam, int) and isinstance(gost, int) and toplam > gost
+              else f"{satir_say} satır")
+    P = [f'<div style="font-size:12.5px;color:#8A93A6;margin:0 0 6px;">Açıklanan değer, önceki dönem ve değişim — {esc(kapsam)}</div>',
+         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13.5px;">',
+         f'<tr><th style="padding:6px 0;border-bottom:1px solid #EEF1F6;text-align:left;{bas}">{tr_buyuk("Gösterge")}</th>'
+         f'<th style="{sag}{bas}">{tr_buyuk("Açıklanan")}</th><th style="{sag}{bas}">{tr_buyuk("Değişim")}</th></tr>']
+    duzeltme = False
+    for g in T["gruplar"]:
+        P.append(f'<tr><td colspan="3" style="padding:10px 0 2px;font-size:11.5px;font-weight:700;color:#B86E00;letter-spacing:.5px;">{esc(tr_buyuk(g["ad"]))}</td></tr>')
+        for r in g["satirlar"]:
+            ad = esc(r["ad"])
+            if re.fullmatch(r"[a-z0-9-]+\.html", r.get("sayfa") or ""):
+                ad = f'<a href="{KOK}{r["sayfa"]}" style="color:#1A2233;text-decoration:none;">{ad}</a>'
+            birim = f'<div style="{alt}">{esc(r["birim"])}</div>' if r.get("birim") else ""
+            dbirim = f'<div style="{alt}">{esc(r["degisim_birim"])}</div>' if r.get("degisim_birim") else ""
+            isaret = ' <span style="color:#8A93A6;font-weight:400;">↻</span>' if r.get("duzeltme") else ""
+            duzeltme = duzeltme or bool(r.get("duzeltme"))
+            renk = "#8A93A6" if not r.get("yon") else ("#2E7D5B" if r["yon"] > 0 else "#C0392B")
+            P.append(f'<tr><td style="padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;vertical-align:top;line-height:1.4;">{ad}'
+                     f'<div style="{alt}">{esc(r["donem"])}</div></td>'
+                     f'<td style="{sag}color:#1A2233;"><b>{esc(r["sayi"])}</b>{isaret}{birim}<div style="{alt}">önceki {esc(r["onceki"])}</div></td>'
+                     f'<td style="{sag}color:{renk};">{esc(r["degisim"])}{dbirim}</td></tr>')
+    P.append("</table>")
+    kirpilan = T.get("kirpilan") if isinstance(T.get("kirpilan"), int) else 0
+    P.append('<div style="font-size:11.5px;color:#8A93A6;line-height:1.55;margin:6px 0 0;">“Önceki” bir önceki dönemin değeridir; yeşil artışı, kırmızı azalışı gösterir. '
+             'Değişim yuvarlanmamış değerlerden hesaplanır.'
+             + (" ↻: değer ilk girişten sonra düzeltildi." if duzeltme else "")
+             + (f" {kirpilan} satır daha sitede." if kirpilan else "")
+             + f' Tüm seriler ve önceki haftalar: <a href="{VERI_OZETI}#h={esc(T["hafta"])}" style="color:#B86E00;font-weight:700;text-decoration:none;">Haftanın Veri Özeti →</a></div>')
+    return "".join(P)
+
+
+def veri_tablosu_metin(T):
+    """Tablonun düz metin karşılığı (HTML göstermeyen e-posta programları için)."""
+    S = []
+    for g in T["gruplar"]:
+        S.append(f"  {tr_buyuk(g['ad'])}")
+        for r in g["satirlar"]:
+            b = (" " + r["birim"]) if r.get("birim") else ""
+            db = (" " + r["degisim_birim"]) if r.get("degisim_birim") else ""
+            S.append(f"    • {r['ad']} ({r['donem']}): {r['sayi']}{b} · önceki {r['onceki']} · değişim {r['degisim']}{db}")
+    S.append(f"  Tüm seriler ve önceki haftalar: {VERI_OZETI}#h={T['hafta']}")
+    return S
+
+
+def guvenli_tablo(H, ciz):
+    """Tabloyu çizer; herhangi bir hata e-postayı düşürmez — tablo atlanır (None)."""
+    try:
+        T = tablo_gecerli(H.get("veri_tablosu"))
+        return ciz(T) if T else None
+    except Exception as e:
+        print(f"  ~ veri tablosu çizilemedi ({type(e).__name__}) — e-posta tablosuz gidiyor")
+        return None
+
+
 def veri_html(veriler, baslik, alt):
     P = [f'<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">{baslik}</div>'
          f'<div style="font-size:12.5px;color:#8A93A6;margin:0 0 6px;">{alt}</div>']
@@ -300,8 +400,8 @@ def yabanci_metin(S, liste, baslik):
     S.append("")
 
 
-def html_hafta(H):
-    """Pazar 'Haftaya Bakış' e-postası."""
+def html_hafta(H, tablosuz=False):
+    """Pazar 'Haftaya Bakış' e-postası. tablosuz: veri tablosu çizilmez (yalnız boyut sınırı aşılınca, kendi içinden çağrılır)."""
     P = [f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Haftaya Bakış</title></head>
 <body style="margin:0;padding:0;background:#F3F5F9;">
@@ -327,7 +427,12 @@ def html_hafta(H):
             P.append(f'<div style="font-size:13.5px;color:#55627A;line-height:1.55;margin:8px 0 0;">{esc(H["piyasa_yorumu"])}</div>')
         P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Cuma kapanışı; faizlerde hafta sütunu puan, diğerleri yüzde değişim. Kaynak: TradingView, TCMB EVDS, Yahoo Finance.'
                  + (" " + esc(eksik_notu(PZ)) if eksik_notu(PZ) else "") + '</div>')
-    if H.get("veriler"):
+    tablo = None if tablosuz else guvenli_tablo(H, veri_tablosu_html)
+    if tablo:
+        P.append('<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">Bu Hafta Açıklanan Veriler</div>' + tablo)
+        if H.get("veriler"):
+            P.append(veri_html(H["veriler"], "Sayfa Sayfa Özetler", "Hafta içinde güncellenen Ekordion sayfalarının özet cümleleri — rakamlar sitedeki grafiklerle aynı"))
+    elif H.get("veriler"):
         P.append(veri_html(H["veriler"], "Bu Hafta Açıklanan Veriler", "Hafta içinde güncellenen Ekordion serileri — rakamlar sitedeki grafiklerle aynı"))
     P.append(f'<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">Gelecek Hafta: {esc(H["sonraki_aralik"])}</div>')
     if H.get("gelecek_hafta"):
@@ -360,7 +465,11 @@ def html_hafta(H):
   Bu bülteni almak istemiyorsanız bu e-postayı yanıtlayarak bildirmeniz yeterli.
 </td></tr>
 </table></td></tr></table></body></html>""")
-    return "".join(P)
+    govde = "".join(P)
+    if tablo and len(govde.encode("utf-8")) > GMAIL_SINIRI:
+        print(f"  ~ e-posta {len(govde.encode('utf-8')) // 1024} KB: Gmail kesme sınırını aşıyor — veri tablosu çıkarıldı (tablo sitede: {VERI_OZETI})")
+        return html_hafta(H, tablosuz=True)
+    return govde
 
 
 def metin_hafta(H):
@@ -380,8 +489,11 @@ def metin_hafta(H):
             S.append("  " + eksik_notu(PZ))
         if H.get("piyasa_yorumu"):
             S += ["", f"  {H['piyasa_yorumu']}"]
+    tablo = guvenli_tablo(H, veri_tablosu_metin)
+    if tablo:
+        S += ["", "BU HAFTA AÇIKLANAN VERİLER (açıklanan · önceki · değişim)"] + tablo
     if H.get("veriler"):
-        S += ["", "BU HAFTA AÇIKLANAN VERİLER (Ekordion)"]
+        S += ["", "SAYFA SAYFA ÖZETLER (Ekordion)" if tablo else "BU HAFTA AÇIKLANAN VERİLER (Ekordion)"]
         for v in H["veriler"]:
             S += [f"  • {v['baslik']}: {v['ozet']}", f"    {KOK}{v['link']}"]
     S += ["", f"GELECEK HAFTA: {H['sonraki_aralik']}"]

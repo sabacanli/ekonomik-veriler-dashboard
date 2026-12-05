@@ -4,6 +4,8 @@
 Girdiler (hepsi depoda hazır):
   site/data/haber/<gün>.json   haftanın günlük seçkileri (günün özeti maddeleri + öne çıkan haberler)
   site/data/home.json          modül özet kartları → "bu hafta açıklanan veriler" (haftalık durum dosyasıyla)
+  site/data/haftalik.json      Haftanın Veri Özeti sayfasının paketi → o haftanın "açıklanan / önceki / değişim" tablosu
+                               (05.12.2026; yoksa ya da okunamazsa e-posta tablosuz gider)
   site/data/piyasa.json        günün rakamları + haftalık / aylık / yılbaşı değişimler (piyasa_fetch.py)
   site/data/takvim.json        gelecek haftanın olayları (takvim_uret.py)
 Çıktı: site/data/haber/hafta-YYYY-Www.json + index.json "haftalik" listesi; e-posta: bulten_gonder.py --tur haftalik.
@@ -28,6 +30,8 @@ import haber_topla as ht  # noqa: E402  (ortak yardımcılar: veri_bolumu, TR, M
 BASE = ht.BASE
 OUT_DIR = ht.OUT_DIR
 DURUM_HAFTA = OUT_DIR / "veri_durum_hafta.json"
+HAFTALIK_JSON = BASE / "site" / "data" / "haftalik.json"        # Haftanın Veri Özeti (site_export.build_haftalik üretir)
+HAFTALIK_KOD = BASE / "haftalik" / "haftalik_veri.py"
 TR = ht.TR
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
@@ -68,6 +72,25 @@ def gunluk_topla(gunler):
     haberler.sort(key=lambda h: (-h["onem"], -h["kaynak_sayisi"], h["gun"]))
     yabanci.sort(key=lambda y: (-len(y.get("diger") or []), y["gun"]))
     return ozetler, haberler, yabanci[:7]
+
+
+def veri_tablosu(hafta_id):
+    """O haftanın 'açıklanan / önceki / değişim' tablosu: Haftanın Veri Özeti sayfasının (site/haftalik.html) 'Öne çıkanlar'
+    görünümüyle aynı satırlar, aynı metinler (haftalik_veri.hafta_tablosu). Yeni veri çekilmez; depodaki paket okunur.
+    Paket yoksa, bozuksa ya da o hafta kayıt yoksa None döner: e-posta tablosuz gider, akış bozulmaz."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("haftalik_veri", HAFTALIK_KOD)
+        hv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hv)
+        paket = json.loads(HAFTALIK_JSON.read_text(encoding="utf-8"))
+        tablo = hv.hafta_tablosu(paket, hafta_id)
+        if tablo is not None:
+            json.dumps(tablo, ensure_ascii=False, allow_nan=False)      # yazılamayacak içerik burada yakalanır
+        return tablo
+    except Exception as e:
+        print(f"  ~ veri tablosu kurulamadı ({type(e).__name__}: {str(e)[:120]}) — e-posta tablosuz gider")
+        return None
 
 
 def gelecek_hafta(gunler_sonraki):
@@ -177,8 +200,10 @@ def main():
     veriler = ht.veri_bolumu(a.bulten, DURUM_HAFTA)
     piyasa = ht.piyasa_bolumu()
     takvim = gelecek_hafta(sonraki)
+    tablo = veri_tablosu(hafta_id)
     print(f"  günlük özet: {len(ozetler)} gün · öne çıkan haber: {len(haberler)} · veri: {len(veriler)} modül · "
-          f"piyasa: {len((piyasa or {}).get('satirlar', []))} satır · gelecek hafta: {len(takvim)} olay")
+          f"piyasa: {len((piyasa or {}).get('satirlar', []))} satır · gelecek hafta: {len(takvim)} olay · veri tablosu: "
+          + (f"{sum(len(g['satirlar']) for g in tablo['gruplar'])} satır ({tablo['toplam']} seriden)" if tablo else "yok"))
     if not ozetler and not haberler:
         print("HATA: bu haftaya ait günlük gündem dosyası yok", file=sys.stderr)
         sys.exit(1)
@@ -203,6 +228,8 @@ def main():
         "one_cikan": haberler[:12], "yabanci": yabanci, "veriler": veriler, "piyasa": piyasa, "takvim": takvim,
         "gunluk_ozetler": ozetler,
     }
+    if tablo:
+        kayit["veri_tablosu"] = tablo
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / f"hafta-{hafta_id}.json").write_text(json.dumps(kayit, ensure_ascii=False, separators=(",", ":")),
                                                     encoding="utf-8")

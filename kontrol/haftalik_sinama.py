@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Haftalık Veriler (site/haftalik.html + site/data/haftalik.json) sınaması.
+"""Haftanın Veri Özeti (site/haftalik.html + site/data/haftalik.json) sınaması.
 
     python3 kontrol/haftalik_sinama.py           çıkış kodu 0 = geçti, 1 = kaldı
     python3 kontrol/haftalik_sinama.py --siki    paketler yeni üretilmişken: defter bugünkü paketlerle BİREBİR aynı olmalı
 
-Üç bölüm:
+Dört bölüm:
   A. Hesap (haftalik/haftalik_veri.py), yapay veriyle — yuvarlama ve sayı biçimi, hafta hesabı, yeni dönem / düzeltme /
      geriye giden kaynak / okunamayan seri / birden çok dönem atlama, BDDK ek satırları, günlük göstergelerin hafta
      kapanışları, saklama süresi, özet cümlesi ve yazmadan önceki denetimin yakalaması gerekenler.
@@ -15,9 +15,15 @@
      adres (#h=…), "Öne çıkanlar / Tüm seriler", sayı ve değişim biçimi (Python tarafıyla aynı mı), düzeltme işareti,
      takvim bölümü, dışa aktarılan tablo, zararlı metnin kaçışlanması, veri gelmezse davranış.
      (node yoksa bu bölüm atlanır ve SÖYLENİR; atlanmış bölümle "geçti" denmez → çıkış kodu 1.)
+  D. Pazar e-postası — "Haftaya Bakış" e-postasındaki "Bu Hafta Açıklanan Veriler" tablosu (haftalik_veri.hafta_tablosu →
+     haberler/hafta_ozeti.py kaydeder → haberler/bulten_gonder.py çizer): satırlar sayfanın o haftadaki görünümüyle birebir
+     aynı mı (hafta sınır günleri, değişmeyen değer, öncekisi olmayan ilk gözlem, düzeltilmiş değer dahil), her satır kendi
+     hücrelerinde doğru mu (değer, önceki, değişim, yön rengi), düz metin karşılığı, bozuk tablo / çizim hatası / bozuk paket
+     e-postayı düşürmüyor mu (tablo hiç çizilmez, e-posta eski hâliyle gider), zararlı metin, Gmail boyut sınırı.
 
-Ne zaman çalıştırılır: haftalik/haftalik_veri.py, site_export.py içindeki _at_seri / _at_katalog / build_haftalik ya da
-site/haftalik.html değiştiğinde; göndermeden önce iki ortamda (yerel Python ve bulutla aynı Python 3.11 + yeni pandas).
+Ne zaman çalıştırılır: haftalik/haftalik_veri.py, site_export.py içindeki _at_seri / _at_katalog / build_haftalik,
+site/haftalik.html ya da haftalık e-posta (haberler/hafta_ozeti.py, haberler/bulten_gonder.py) değiştiğinde; göndermeden
+önce iki ortamda (yerel Python ve bulutla aynı Python 3.11 + yeni pandas).
 Ağ ve anahtar istemez; depodaki dosyalara yazmaz.
 """
 import datetime as dt
@@ -826,6 +832,268 @@ def bolum_c(yapay, gercek):
         gercek["sayfa_satir"] = satir_say
 
 
+
+# ───────────────────────── D. Pazar e-postası (Haftaya Bakış) ─────────────────────────
+
+def _modul(ad, yol):
+    spec = importlib.util.spec_from_file_location(ad, yol)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def tablo_satir(T, paket):
+    """hafta_tablosu çıktısı → b_aciklanan'ın (sayfanın beklenen satırları) biçimi. Parçalardan (sayı + birim) yeniden kurulur."""
+    S, out = paket["seriler"], []
+    for g in T["gruplar"]:
+        out.append(("GRUP", g["ad"]))
+        for r in g["satirlar"]:
+            s, b = S[r["s"]], (" " + r["birim"] if r["birim"] else "")
+            gg = gun(r["giris"])
+            out.append((r["ad"] + ("" if s.get("ek") else "📈") + f" | {r['donem']} · {r['kaynak']} · giriş {r['giris'][8:10]}.{r['giris'][5:7]}", r["donem"],
+                        r["sayi"] + b + ("↻" if r["duzeltme"] else ""),
+                        ("—" if r["onceki"] == "—" else r["onceki"] + b) + (f" | {r['onceki_donem']}" if r["onceki_donem"] else ""),
+                        r["degisim"] + (" " + r["degisim_birim"] if r["degisim_birim"] else ""), r["kaynak"], f"{r['giris'][8:10]}.{r['giris'][5:7]} {GUNK[gg.weekday()]}"))
+    return out
+
+
+def bolum_d(yapay, gercek):
+    """Pazar e-postasındaki 'Bu Hafta Açıklanan Veriler' tablosu. Satırlar sayfanın o haftadaki görünümüyle birebir aynıdır
+    (b_aciklanan; C bölümü aynı beklentiyi sayfanın kendisiyle karşılaştırır → e-posta = sayfa). Bozuk tablo e-postayı düşürmez."""
+    import contextlib
+    import io
+    p8, p6b, p0 = yapay["p8"], yapay["p6b"], yapay["p0"]
+    kopya = lambda x: json.loads(json.dumps(x))
+    # pc: p8'in kopyası + yapay "öne çıkanlar"ın içermediği üç durum — değişmeyen değer (değişim 0), öncekisi olmayan ilk
+    # gözlem ve sonradan düzeltilmiş değer (↻)
+    pc = kopya(p8)
+    one = [e for e in pc["aciklanan"] if pc["seriler"][e["s"]].get("m")]
+    sina(len(one) >= 3, f"pc kurulamadı: en az 3 öne çıkan kayıt gerekli → {len(one)}")
+    if len(one) >= 3:
+        one[0].update(o=one[0]["v"], dg=0.0)
+        one[1].update(o=None, od=None, dg=None)
+        one[2].update(r=1)
+
+    # — 1) tablo = sayfa (yapay ve gerçek paketlerde, her hafta, iki görünüm) —
+    for ad, paket in [("yapay p8", p8), ("yapay p6b (düzeltmeli)", p6b), ("yapay pc (değişmeyen / öncekisiz)", pc)] + ([("gerçek", gercek["paket"])] if gercek else []):
+        for h in paket["haftalar"]:
+            for tum in (False, True):
+                T, bek = hv.hafta_tablosu(paket, h["id"], tum=tum, en_cok=10 ** 6), b_aciklanan(paket, h["id"], tum)
+                if T is None:
+                    sina(not bek, f"e-posta tablosu · {ad} {h['id']} tum={tum}: tablo yok ama sayfada {len(bek)} satır var")
+                    continue
+                karsilastir(f"e-posta tablosu · {ad} {h['id']} tum={tum}", tablo_satir(T, paket), bek)
+                tumu = [e for e in paket["aciklanan"] if h["bas"] <= e["g"] <= h["bit"] and e["s"] in paket["seriler"]]
+                gosterilen = {e["s"] for e in tumu if tum or paket["seriler"][e["s"]].get("m")}
+                sina(T["hafta"] == h["id"] and T["aralik"] == h["aralik"] and T["bas"] == h["bas"] and T["bit"] == h["bit"] and T["tum"] is tum
+                     and T["toplam"] == len({e["s"] for e in tumu}) and T["gosterilen"] == len(gosterilen) and T["kirpilan"] == 0,
+                     f"e-posta tablosu · {ad} {h['id']} tum={tum}: başlık bilgileri → {T['hafta']} toplam {T['toplam']} gösterilen {T['gosterilen']}")
+                sina(json.loads(json.dumps(T, ensure_ascii=False, allow_nan=False)) == T, f"e-posta tablosu · {ad} {h['id']}: JSON'dan aynı dönmüyor")
+    sina(hv.hafta_tablosu(p8, "2031-W01") is None and hv.hafta_tablosu(p0, p0["haftalar"][0]["id"]) is None, "olmayan hafta / kayıtsız hafta → tablo yok (None)")
+    # hafta sınırları: Pazartesi (bas) ve Pazar (bit) günü giren kayıt haftanın içinde; bir gün öncesi / sonrası dışında
+    ps = kopya(p8)
+    hs = next(h for h in ps["haftalar"] if h["id"] == "2026-W49")
+    onc = [e for e in ps["aciklanan"] if hs["bas"] <= e["g"] <= hs["bit"] and ps["seriler"][e["s"]].get("m")]
+    sina(len(onc) >= 4, f"sınır sınaması için en az 4 öne çıkan kayıt gerekli → {len(onc)}")
+    if len(onc) >= 4:
+        onc[0]["g"], onc[1]["g"] = hs["bas"], hs["bit"]
+        onc[2]["g"], onc[3]["g"] = (gun(hs["bas"]) - dt.timedelta(days=1)).isoformat(), (gun(hs["bit"]) + dt.timedelta(days=1)).isoformat()
+        Ts = hv.hafta_tablosu(ps, "2026-W49")
+        icinde = {(r["s"], r["donem"], r["giris"]) for g in Ts["gruplar"] for r in g["satirlar"]}
+        sina(all((e["s"], e["d"], e["g"]) in icinde for e in onc[:2]), "hafta sınırı: Pazartesi ve Pazar günü giren kayıt tabloda olmalı")
+        sina(not any((e["s"], e["d"], e["g"]) in icinde for e in onc[2:4]) and len(icinde) == len(onc) - 2, "hafta sınırı: bir gün önce / sonra giren kayıt tabloda olmamalı")
+        karsilastir("e-posta tablosu · sınır günleri", tablo_satir(Ts, ps), b_aciklanan(ps, "2026-W49", False))
+    T8 = hv.hafta_tablosu(p8, "2026-W49")
+    kirp = hv.hafta_tablosu(p8, "2026-W49", tum=True, en_cok=3)
+    tam = hv.hafta_tablosu(p8, "2026-W49", tum=True)
+    n_tam = sum(len(g["satirlar"]) for g in tam["gruplar"])
+    sina(sum(len(g["satirlar"]) for g in kirp["gruplar"]) == 3 and kirp["kirpilan"] == n_tam - 3 and tam["kirpilan"] == 0, f"satır sınırı: 3 satır + kırpılan {kirp['kirpilan']} (tamamı {n_tam})")
+    yonler = {r["degisim"]: r["yon"] for g in tam["gruplar"] for r in g["satirlar"]}
+    sina(all((y == 1) == d.startswith("+") and (y == -1) == d.startswith("-") for d, y in yonler.items()), f"yön işareti değişimin işaretiyle aynı → {yonler}")
+    s_oran, s_yuzde, s_birim = ({"dt": "puan", "birim": "%", "ondalik": 2}, {"dt": "yuzde", "birim": "endeks", "ondalik": 2}, {"dt": "birim", "birim": "milyar USD", "ondalik": 1})
+    sina([hv.degisim_metni(s_oran, 0.31), hv.degisim_metni(s_oran, -1.47), hv.degisim_metni(s_oran, 0.0), hv.degisim_metni(s_oran, None)] == ["+0,31 puan", "-1,47 puan", "0,00 puan", "—"], "değişim metni: puan")
+    sina([hv.degisim_metni(s_yuzde, -0.3), hv.degisim_metni(s_yuzde, 0.4), hv.degisim_metni(s_yuzde, 0.0)] == ["-%0,3", "+%0,4", "%0,0"], "değişim metni: yüzde")
+    sina([hv.degisim_metni(s_birim, -5.3), hv.degisim_metni(s_birim, 10.8)] == ["-5,3 milyar USD", "+10,8 milyar USD"], "değişim metni: kendi birimi")
+    sina(hv.deger_parca(30.08, "%", 2) == ("%30,08", "") and hv.deger_parca(-1.6, "%", 1) == ("-%1,6", "") and hv.deger_parca(86.3, "milyar USD", 1) == ("86,3", "milyar USD"), "değer parçaları")
+    sina(all(hv.deger_metni(v, b, d) == (lambda x: x[0] + (" " + x[1] if b != "%" else ""))(hv.deger_parca(v, b, d)) for v, b, d in [(30.08, "%", 2), (-892, "milyon USD", 0), (107.34, "endeks", 2)]), "değer metni = parçaların birleşimi")
+
+    # — 2) e-postanın çizimi —
+    try:
+        sys.path.insert(0, str(BASE / "haberler"))
+        bg = _modul("bulten_gonder_sinama", BASE / "haberler" / "bulten_gonder.py")
+        ho = _modul("hafta_ozeti_sinama", BASE / "haberler" / "hafta_ozeti.py")
+    except Exception as e:
+        sina(False, f"D bölümü: bülten modülleri yüklenemedi ({type(e).__name__}: {e})")
+        return
+    kart = [{"ikon": "📊", "baslik": "TÜFE Enflasyon", "ozet": "Kasım: aylık %1,11, yıllık %30,08", "link": "enflasyon.html"}]
+    H0 = {"hafta": "2026-W49", "aralik": "30 Kasım – 6 Aralık 2026", "sonraki_aralik": "7–13 Aralık 2026", "baslik": "Başlık", "hafta_ozeti": ["Madde bir"],
+          "piyasa": None, "piyasa_yorumu": "", "veriler": [], "gelecek_hafta": ["Perşembe: PPK"], "takvim": [], "one_cikan": [], "yabanci": []}
+    html0, metin0 = bg.html_hafta(H0), bg.metin_hafta(H0)
+    sina("haftalik.html" not in html0 and "Bu Hafta Açıklanan Veriler" not in html0, "tablosuz ve kartsız e-postada veri bölümü olmamalı")
+    Ht = dict(H0, veri_tablosu=kopya(T8))
+    html1, metin1 = bg.html_hafta(Ht), bg.metin_hafta(Ht)
+    satirlar = [r for g in T8["gruplar"] for r in g["satirlar"]]
+    sina(html1.count("Bu Hafta Açıklanan Veriler") == 1 and "Sayfa Sayfa Özetler" not in html1, "tablolu e-posta: başlık bir kez, yazılı özet başlığı yok (kart yokken)")
+    RENK = {1: "#2E7D5B", -1: "#C0392B", 0: "#8A93A6"}
+    SATIR_BASI = '<tr><td style="padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;vertical-align:top;'
+
+    def html_satirlari(ad, govde, T):
+        """Her satır KENDİ hücrelerinde: ad, dönem, değer (+birim, düzeltme işareti), önceki, değişim (+birim) ve yön rengi."""
+        beklenen = [r for g in T["gruplar"] for r in g["satirlar"]]
+        parca = [c.split("</tr>")[0] for c in govde.split(SATIR_BASI)[1:]]
+        sina(len(parca) == len(beklenen), f"{ad}: {len(beklenen)} satır çizilmeli → {len(parca)}")
+        for r, c in zip(beklenen, parca):
+            hucre = c.split("</td>")
+            tamam = (len(hucre) == 4 and bg.esc(r["ad"]) in hucre[0] and hucre[0].endswith(f'>{bg.esc(r["donem"])}</div>')
+                     and f"<b>{bg.esc(r['sayi'])}</b>" in hucre[1] and hucre[1].endswith(f">önceki {bg.esc(r['onceki'])}</div>")
+                     and (f'>{bg.esc(r["birim"])}</div><div' in hucre[1]) == bool(r["birim"]) and ("↻" in hucre[1]) == bool(r["duzeltme"])
+                     and f'color:{RENK[r["yon"]]};">{bg.esc(r["degisim"])}' in hucre[2]
+                     and (hucre[2].endswith(f'>{bg.esc(r["degisim_birim"])}</div>') if r["degisim_birim"] else hucre[2].endswith(bg.esc(r["degisim"]))))
+            if not tamam:
+                sina(False, f"{ad}: satır tutmuyor → {r['ad']} ({r['donem']}): {c[:300]}")
+                break
+        else:
+            sina(True, "")
+
+    def metin_satiri(r):
+        return (f"    • {r['ad']} ({r['donem']}): {r['sayi']}" + (" " + r["birim"] if r["birim"] else "")
+                + f" · önceki {r['onceki']} · değişim {r['degisim']}" + (" " + r["degisim_birim"] if r["degisim_birim"] else ""))
+
+    def metin_satirlari(ad, metin, T):
+        """Düz metindeki tablo bloğu: grup başlıkları ve satırlar, sırasıyla ve eksiksiz."""
+        s = metin.split("\n")
+        try:
+            i = s.index("BU HAFTA AÇIKLANAN VERİLER (açıklanan · önceki · değişim)")
+            j = next(k for k in range(i, len(s)) if s[k].startswith("  Tüm seriler ve önceki haftalar: "))
+        except (ValueError, StopIteration):
+            sina(False, f"{ad}: düz metinde tablo bloğu yok")
+            return
+        beklenen = []
+        for g in T["gruplar"]:
+            beklenen.append("  " + bg.tr_buyuk(g["ad"]))
+            beklenen += [metin_satiri(r) for r in g["satirlar"]]
+        sina(s[i + 1:j] == beklenen and s[j] == f"  Tüm seriler ve önceki haftalar: https://ekordion.com.tr/haftalik.html#h={T['hafta']}",
+             f"{ad}: düz metindeki tablo bloğu beklenenle aynı değil")
+
+    html_satirlari("tablolu e-posta (p8, öne çıkanlar)", html1, T8)
+    metin_satirlari("tablolu e-posta (p8, öne çıkanlar)", metin1, T8)
+    for ad, paket in (("p6b düzeltmeli", p6b), ("pc değişmeyen / öncekisiz", pc), ("p8 tüm seriler", p8)):
+        for hh in paket["haftalar"]:
+            Tx = hv.hafta_tablosu(paket, hh["id"], tum=ad.endswith("tüm seriler"))
+            if Tx is None:
+                continue
+            Hx = dict(H0, hafta=hh["id"], veri_tablosu=kopya(Tx))
+            html_satirlari(f"tablolu e-posta ({ad}, {hh['id']})", bg.html_hafta(Hx), Tx)
+            metin_satirlari(f"tablolu e-posta ({ad}, {hh['id']})", bg.metin_hafta(Hx), Tx)
+    cesit = [r for paket in (p8, p6b, pc) for hh in paket["haftalar"] for Tx in [hv.hafta_tablosu(paket, hh["id"])] if Tx for g in Tx["gruplar"] for r in g["satirlar"]]
+    sina({r["yon"] for r in cesit} == {1, -1, 0} and any(r["duzeltme"] for r in cesit) and any(r["onceki"] == "—" and r["degisim"] == "—" for r in cesit)
+         and any(r["yon"] == 0 and r["degisim"] != "—" and r["onceki"] == r["sayi"] for r in cesit)
+         and any(r["birim"] for r in cesit) and any(not r["birim"] for r in cesit) and any(r["degisim_birim"] == "puan" for r in cesit),
+         "yapay tablolar (öne çıkanlar) her durumu içermeli: artış / azalış / değişmedi, düzeltme, öncekisi olmayan, birimli / birimsiz, puan")
+    sina(html1.count("<tr><td style=\"padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;vertical-align:top;") == len(satirlar), f"tablolu e-posta: {len(satirlar)} satır çizilmeli")
+    sina(all(bg.esc(bg.tr_buyuk(g["ad"])) in html1 for g in T8["gruplar"]), "grup başlıkları Türkçe büyük harfle")
+    tablo_html = bg.veri_tablosu_html(T8)
+    sina(">GÖSTERGE</th>" in tablo_html and ">AÇIKLANAN</th>" in tablo_html and ">DEĞİŞİM</th>" in tablo_html and "text-transform" not in tablo_html,
+         "sütun başlıkları metinde Türkçe büyük harfle (CSS büyük harfi e-posta programında 'DEĞIŞIM' yazabilir)")
+    sina('href="https://ekordion.com.tr/haftalik.html#h=2026-W49"' in html1 and "Haftanın Veri Özeti →" in html1, "tabloda sayfanın o haftasına bağlantı")
+    sina(("#2E7D5B" in html1) == any(r["yon"] > 0 for r in satirlar) and ("#C0392B" in html1) == any(r["yon"] < 0 for r in satirlar), "artış yeşil, azalış kırmızı")
+    import re as _re
+    iz = _re.findall(r"\b(?:None|undefined|nan|NaN|null)\b|[{}]", html1 + metin1)
+    sina(not iz, f"tablolu e-postada boş değer / biçim izi → {iz[:5]}")
+    sina(html1.replace(bg.guvenli_tablo(Ht, bg.veri_tablosu_html), "").replace('<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">Bu Hafta Açıklanan Veriler</div>', "") == html0,
+         "tablo çıkarılınca e-posta tablosuz hâliyle birebir aynı (başka hiçbir yer değişmedi)")
+    sina(all(f"• {r['ad']} ({r['donem']}): {r['sayi']}" in metin1 for r in satirlar) and "haftalik.html#h=2026-W49" in metin1 and metin1.replace("\n".join(["", "", "BU HAFTA AÇIKLANAN VERİLER (açıklanan · önceki · değişim)"] + bg.veri_tablosu_metin(T8)), "") == metin0,
+         "düz metin: tablo satırları ve bağlantı var; gerisi değişmedi")
+    Hk = dict(H0, veriler=kart)
+    hk, hkt = bg.html_hafta(Hk), bg.html_hafta(dict(Hk, veri_tablosu=kopya(T8)))
+    sina(hk.count("Bu Hafta Açıklanan Veriler") == 1 and "Sayfa Sayfa Özetler" not in hk, "kart var, tablo yok: eski görünüm (tek başlık)")
+    sina(hkt.count("Bu Hafta Açıklanan Veriler") == 1 and hkt.count("Sayfa Sayfa Özetler") == 1 and hkt.index("Haftanın Veri Özeti →") < hkt.index("Sayfa Sayfa Özetler") < hkt.index("TÜFE Enflasyon</a>"),
+         "kart + tablo: önce tablo, sonra 'Sayfa Sayfa Özetler'")
+    mk = bg.metin_hafta(dict(Hk, veri_tablosu=kopya(T8)))
+    sina("SAYFA SAYFA ÖZETLER (Ekordion)" in mk and "BU HAFTA AÇIKLANAN VERİLER (Ekordion)" not in mk and "BU HAFTA AÇIKLANAN VERİLER (Ekordion)" in bg.metin_hafta(Hk), "düz metin: başlıklar kart/tablo durumuna göre")
+    sina(bg.tr_buyuk("Krediler") == "KREDİLER" and bg.tr_buyuk("Dış ışık") == "DIŞ IŞIK", "Türkçe büyük harf")
+
+    # — 3) bozuk tablo e-postayı düşürmez: tablo hiç çizilmez (yarım tablo yok) —
+    def boz(fn):
+        t = kopya(T8); fn(t); return t
+    bozuklar = {
+        "None": None, "metin": "x", "liste": [1, 2], "boş sözlük": {}, "grupsuz": boz(lambda t: t.update(gruplar=[])),
+        "hafta bozuk": boz(lambda t: t.update(hafta="2026-49")), "hafta yok": boz(lambda t: t.pop("hafta")),
+        "satır alanı eksik": boz(lambda t: t["gruplar"][0]["satirlar"][0].pop("sayi")),
+        "değer sayı (metin değil)": boz(lambda t: t["gruplar"][0]["satirlar"][0].update(sayi=30.08)),
+        "boş değer": boz(lambda t: t["gruplar"][-1]["satirlar"][-1].update(degisim="  ")),
+        "yön bozuk": boz(lambda t: t["gruplar"][0]["satirlar"][0].update(yon=2)),
+        "grup adı yok": boz(lambda t: t["gruplar"][0].update(ad=None)), "satır sözlük değil": boz(lambda t: t["gruplar"][0]["satirlar"].append("x")),
+        "boş grup": boz(lambda t: t["gruplar"].append({"ad": "Boş", "satirlar": []})),
+        "çok satır": boz(lambda t: t["gruplar"][0].update(satirlar=t["gruplar"][0]["satirlar"] * 80)),
+        "birim sayı": boz(lambda t: t["gruplar"][0]["satirlar"][0].update(birim=5)),
+    }
+    for ad, bt in bozuklar.items():
+        try:
+            hb, mb = bg.html_hafta(dict(H0, veri_tablosu=bt)), bg.metin_hafta(dict(H0, veri_tablosu=bt))
+            sina(hb == html0 and mb == metin0, f"bozuk tablo ({ad}): e-posta tablosuz hâliyle aynı olmalıydı")
+        except Exception as e:
+            sina(False, f"bozuk tablo ({ad}): e-posta DÜŞTÜ → {type(e).__name__}: {e}")
+    # çizim sırasında beklenmeyen hata da e-postayı düşürmez
+    for hata in (KeyError("x"), RuntimeError("x"), ZeroDivisionError(), TypeError("x")):
+        def patla(T, _h=hata):
+            raise _h
+        for alan, kur, beklenen in (("veri_tablosu_html", bg.html_hafta, html0), ("veri_tablosu_metin", bg.metin_hafta, metin0)):
+            asil = getattr(bg, alan)
+            try:
+                setattr(bg, alan, patla)
+                with contextlib.redirect_stdout(io.StringIO()) as cikti:
+                    cx = kur(Ht)
+                sina(cx == beklenen and "çizilemedi" in cikti.getvalue(), f"çizim hatası ({type(hata).__name__}, {alan}): e-posta tablosuz gider, günlüğe not düşer")
+            except Exception as e:
+                sina(False, f"çizim hatası ({type(hata).__name__}, {alan}): e-posta DÜŞTÜ → {type(e).__name__}")
+            finally:
+                setattr(bg, alan, asil)
+    # zararlı metin kaçışlanır; tanımsız sayfa adına bağlantı verilmez
+    zt = boz(lambda t: t["gruplar"][0]["satirlar"][0].update(ad='<script>alert(1)</script>', sayfa="https://kotu.example/x.html", donem='"><img src=x>'))
+    hz = bg.html_hafta(dict(H0, veri_tablosu=zt))
+    sina("<script>alert(1)" not in hz and "&lt;script&gt;alert(1)&lt;/script&gt;" in hz and "kotu.example" not in hz and "<img src=x>" not in hz, "zararlı metin kaçışlanmalı, yabancı adrese bağlantı verilmemeli")
+    # boyut: Gmail sınırını aşan e-posta tablosuz kurulur
+    sisman = dict(Ht, hafta_ozeti=["x" * 900] * 100)
+    with contextlib.redirect_stdout(io.StringIO()) as cikti:
+        hs = bg.html_hafta(sisman)
+    sina("haftalik.html#h=" not in hs and "Gmail" in cikti.getvalue() and len(bg.html_hafta(dict(sisman, veri_tablosu=None)).encode()) == len(hs.encode()), "Gmail sınırını aşan e-postada tablo çıkarılır")
+    if gercek:
+        gp = gercek["paket"]
+        dolu = next((h for h in gp["haftalar"] if h["n"]), None)
+        Tg = hv.hafta_tablosu(gp, dolu["id"]) if dolu else None
+        if Tg:
+            kartlar = kart * 14
+            boyut = len(bg.html_hafta(dict(H0, veri_tablosu=Tg, veriler=kartlar)).encode())
+            sina(bg.tablo_gecerli(Tg) is Tg and len(bg.veri_tablosu_html(Tg).encode()) < 45_000, f"gerçek tablo ({dolu['id']}) geçerli ve 45 KB'nin altında → {len(bg.veri_tablosu_html(Tg).encode())} bayt")
+            sina(boyut < bg.GMAIL_SINIRI, f"gerçek tablo + 14 kartla e-posta gövdesi Gmail sınırının altında → {boyut} bayt")
+
+    # — 4) hafta_ozeti.veri_tablosu: paketi okur; paket yoksa / bozuksa / hafta yoksa None (e-posta tablosuz gider) —
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        asil_yol = ho.HAFTALIK_JSON
+        try:
+            ho.HAFTALIK_JSON = td / "haftalik.json"
+            with contextlib.redirect_stdout(io.StringIO()) as cikti:
+                sina(ho.veri_tablosu("2026-W49") is None and "tablosuz" in cikti.getvalue(), "hafta_ozeti: paket yoksa None + not")
+                ho.HAFTALIK_JSON.write_text("{bozuk", encoding="utf-8")
+                sina(ho.veri_tablosu("2026-W49") is None, "hafta_ozeti: bozuk paket → None")
+                ho.HAFTALIK_JSON.write_text(json.dumps({"haftalar": 5}), encoding="utf-8")
+                sina(ho.veri_tablosu("2026-W49") is None, "hafta_ozeti: türü yanlış paket → None")
+                ho.HAFTALIK_JSON.write_text(json.dumps({"haftalar": [{"id": "2026-W49", "bas": "2026-11-30", "bit": "2026-12-06", "aralik": "x", "n": 1}]}), encoding="utf-8")
+                sina(ho.veri_tablosu("2026-W49") is None, "hafta_ozeti: alanları eksik paket → None")
+                ho.HAFTALIK_JSON.write_text(json.dumps(p8, ensure_ascii=False), encoding="utf-8")
+                sina(ho.veri_tablosu("2026-W49") == T8, "hafta_ozeti: sağlam paketten tablo = haftalik_veri.hafta_tablosu")
+                sina(ho.veri_tablosu("2031-W01") is None, "hafta_ozeti: pakette olmayan hafta → None")
+        finally:
+            ho.HAFTALIK_JSON = asil_yol
+    sina(ho.HAFTALIK_JSON == BASE / "site" / "data" / "haftalik.json" and ho.HAFTALIK_KOD.exists(), "hafta_ozeti: paket ve kod yolları yerinde")
+    if gercek:
+        dolu = next((h for h in gercek["paket"]["haftalar"] if h["n"]), None)
+        if dolu and (BASE / "site" / "data" / "haftalik.json").exists() and json.loads((BASE / "site" / "data" / "haftalik.json").read_text(encoding="utf-8")) == gercek["paket"]:
+            sina(ho.veri_tablosu(dolu["id"]) == hv.hafta_tablosu(gercek["paket"], dolu["id"]), "hafta_ozeti: yayındaki paketten tablo kurulabiliyor")
+
+
 def main():
     siki = "--siki" in sys.argv[1:]
     meta, yapay = bolum_a()
@@ -834,6 +1102,8 @@ def main():
     b_say = SAYAC[0] - a_say
     bolum_c(yapay, gercek)
     c_say = SAYAC[0] - a_say - b_say
+    bolum_d(yapay, gercek)
+    d_say = SAYAC[0] - a_say - b_say - c_say
     if gercek:
         gp = gercek["paket"]
         print(f"gerçek paket: {len(gp['seriler'])} seri, {len(gp['aciklanan'])} kayıt, {len(gp['haftalar'])} hafta ({gp['haftalar'][-1]['id']} → {gp['haftalar'][0]['id']}), "
@@ -841,11 +1111,11 @@ def main():
         if gercek["bekleyen"]:
             print(f"  ~ paketlerde deftere henüz işlenmemiş {len(gercek['bekleyen'])} yeni dönem var (bir sonraki site_export koşusunda girer): {', '.join(gercek['bekleyen'][:8])}")
     if SORUN:
-        print(f"✘ haftalık veriler sınaması: {len(SORUN)} sorun ({SAYAC[0]} denetim)")
+        print(f"✘ haftanın veri özeti sınaması: {len(SORUN)} sorun ({SAYAC[0]} denetim)")
         for s in SORUN:
             print("  - " + s)
         return 1
-    print(f"✔ haftalık veriler sınaması: {SAYAC[0]} denetim, sorun yok (hesap {a_say} · gerçek veri {b_say} · sayfa {c_say})" + (" · sıkı kip" if siki else ""))
+    print(f"✔ haftanın veri özeti sınaması: {SAYAC[0]} denetim, sorun yok (hesap {a_say} · gerçek veri {b_say} · sayfa {c_say} · e-posta {d_say})" + (" · sıkı kip" if siki else ""))
     return 0
 
 

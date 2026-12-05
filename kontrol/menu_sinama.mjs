@@ -18,7 +18,7 @@
 //   8. Analiz Yazıları kartı home.json'da DEĞİLDİR (orada olursa bülten her yeni yazıyı "yeni açıklanan veri" sayar);
 //      ana sayfa onu yazı dizininden (data/analiz.json) kurar: son GÖRÜNÜR yazı (deneme ve saati gelmemiş yazı gösterilmez),
 //      menüdeki yerinde, zararlı etiketler ayıklanmış, uzun spot kısaltılmış; dizin yoksa ya da bozuksa kart çıkmaz, sayfa bozulmaz.
-//   9. Haftalık Veriler kartı da home.json'da DEĞİLDİR (cümlesi her yeni veride değişir; bülten onu her gün ikinci kez listelerdi);
+//   9. Haftanın Veri Özeti kartı da home.json'da DEĞİLDİR (cümlesi her yeni veride değişir; bülten onu her gün ikinci kez listelerdi);
 //      ana sayfa onu sayfanın paketindeki (data/haftalik.json) özet cümlesinden kurar: menüdeki yerinde, <b> dışındaki etiketler
 //      ayıklanmış; paket yoksa, bozuksa ya da özet boşsa kart çıkmaz, öbür kartlar eksilmez.
 
@@ -230,7 +230,7 @@ if (betik) {
   o = await calistir(kartlar.concat({ icon: "•", title: "Çift", html: "z", link: AH }), dizin);
   sina(baglantilar(tumu(o)).filter(h => h === AH).length === 1, "analiz kartı iki kez çıkıyor (home.json + yazı dizini)");
 
-  // 9) Haftalık Veriler kartı
+  // 9) Haftanın Veri Özeti kartı (haftalik.html)
   const HH = "haftalik.html";
   sina(!kartlar.some(k => k.link === HH), "home.json'da haftalik.html kartı var — bu kart ana sayfada sayfanın paketinden kurulur; home.json'a girerse bülten onu her gün 'yeni açıklanan veri' sayar");
   sina(girdiler.some(g => g.href === HH && g.bolum === "GÜNDEM" && g.grup === null), "haftalik.html menüde GÜNDEM bölümünün üst düzeyinde değil (kartın yeri oradan gelir)");
@@ -249,7 +249,12 @@ if (betik) {
     const g = (o["GÜNDEM"] || {}).innerHTML || "", yer = g.indexOf(`href="${HH}"`), k = hkart(o) || "";
     sina(yer >= 0, "haftalık kart GÜNDEM bölümünde değil");
     sina(yer >= 0 && !/<h3 class="grup-baslik">/.test(g.slice(0, yer)), "haftalık kart bir grup başlığının altına düşmüş (bölümün üstünde olmalı)");
-    sina(k.includes("Haftalık Veriler") && k.includes(hp.ozet_html), "haftalık kart paketin özet cümlesini taşımıyor");
+    const hAd = (girdiler.find(g => g.href === HH) || {}).label || "";      // sayfanın adı tek yerden: menü (app.js NAV)
+    sina(hAd && k.includes(" " + hAd + "</div>"), "haftalık kartın başlığı menüdeki adla aynı değil: " + hAd);
+    sina(oku(HH).includes('<h1 class="page-title">' + hAd + "</h1>"), "haftalik.html sayfa başlığı (h1) menüdeki adla aynı değil: " + hAd);
+    sina(oku(HH).includes("<title>" + hAd + " — ") && oku(HH).includes('<meta property="og:title" content="' + hAd + " — "), "haftalik.html <title> / og:title menüdeki adla başlamıyor: " + hAd);
+    sina(!/Haftalık Veriler/.test(k) && girdiler.filter(g => /Haftalık Veriler/.test(g.label)).every(g => g.href === "bddk.html"), '"Haftalık Veriler" adı yalnız BDDK sayfasında kalmalı (iki sayfa karışıyordu)');
+    sina(k.includes(hp.ozet_html), "haftalık kart paketin özet cümlesini taşımıyor");
     const dolu = hp.haftalar.find(h => h.n > 0);
     sina(!dolu || k.includes("<b>" + dolu.aralik + "</b>"), "haftalık kart en son verisi olan haftanın adını taşımıyor: " + (dolu ? dolu.aralik : "—"));
     sina(!/undefined|null|NaN/.test(k), "haftalık kartta boş değer izi var: " + k.slice(0, 200));

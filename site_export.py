@@ -1672,7 +1672,7 @@ def _at_tarih(t):
 def _at_seri(s, onbellek, oku=None):
     """Katalogdaki bir seriyi veri dosyasından okur ve SINAR → [(ISO tarih, değer), …], eskiden yeniye.
     Yol yoksa, tarih ve değer sayısı tutmuyorsa, tarih tanınmıyorsa, iki noktadan azsa ya da sıra bozuksa hata verir.
-    Grafik Atölyesi ve Haftalık Veriler aynı okumayı kullanır. oku: dosya adı → içerik (verilmezse site/data'dan)."""
+    Grafik Atölyesi ve Haftanın Veri Özeti (haftalik.html) aynı okumayı kullanır. oku: dosya adı → içerik (verilmezse site/data'dan)."""
     if s["dosya"] not in onbellek:
         onbellek[s["dosya"]] = oku(s["dosya"]) if oku else json.loads((DATA / s["dosya"]).read_text(encoding="utf-8"))
     tarih, deger = _at_yol(onbellek[s["dosya"]], s["t"]), _at_yol(onbellek[s["dosya"]], s["d"])
@@ -1737,7 +1737,7 @@ def _haftalik_modul():
 
 
 def _haftalik_girdi(hv, oku=None):
-    """Haftalık Veriler'in girdileri: (meta, seriler, ek, okunamayan). oku: dosya adı → içerik (verilmezse site/data'dan);
+    """Haftanın Veri Özeti'nin (haftalik.html) girdileri: (meta, seriler, ek, okunamayan). oku: dosya adı → içerik (verilmezse site/data'dan);
     haftalik/gecmis_kur.py depo geçmişindeki eski sürümleri bununla okutur."""
     oku = oku or (lambda ad: json.loads((DATA / ad).read_text(encoding="utf-8")))
     meta = hv.meta_kur(_at_katalog(), _AT_SAYFA)
@@ -1758,7 +1758,7 @@ def _haftalik_girdi(hv, oku=None):
 
 
 def build_haftalik():
-    """site/data/haftalik.json — Haftalık Veriler sayfası: o hafta açıklanan veriler (açıklanan / önceki / değişim),
+    """site/data/haftalik.json — Haftanın Veri Özeti sayfası (haftalik.html): o hafta açıklanan veriler (açıklanan / önceki / değişim),
     günlük göstergelerin haftalık değişimi. Öbür paketlerin bu koşuda yazdığı dosyaları okur; yeni veri ÇEKMEZ.
 
     Açıklama defteri dosyanın kendisindedir: önceki haftalik.json okunur, yeni dönemler üstüne eklenir. Mantık ve kurallar

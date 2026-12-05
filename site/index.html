@@ -106,7 +106,7 @@
     </footer>
   </main>
 
-  <script src="assets/app.js?v=46"></script>
+  <script src="assets/app.js?v=47"></script>
   <script>
     // Gündem kartı: akışlardan gelen metin yalnız textContent ile yazılır
     getJSON("data/haber/index.json").then(G => {
@@ -157,7 +157,7 @@
       } catch (e) { return null; }
     };
 
-    // Haftalık Veriler kartı da data/home.json'da DEĞİLDİR; sayfanın kendi paketindeki (data/haftalik.json) özet cümlesinden kurulur.
+    // Haftanın Veri Özeti kartı da data/home.json'da DEĞİLDİR; sayfanın kendi paketindeki (data/haftalik.json) özet cümlesinden kurulur.
     // Neden: cümle, haftanın açıklanan verilerini sayar ve her yeni veride değişir; home.json'a girerse sabah bülteni onu her gün
     // "yeni açıklanan veri" diye, asıl verinin kartının yanında ikinci kez listeler. Özet haftalik/haftalik_veri.py'den yalnız <b>
     // içererek gelir (denetle); yine de <b> dışındaki etiket ayıklanır. Paket yoksa ya da özet boşsa kart çıkmaz, sayfa bozulmaz.
@@ -165,7 +165,7 @@
       try {
         const ozet = (H && typeof H.ozet_html === "string" ? H.ozet_html : "").replace(/<(?!\/?b>)[^>]*>?/g, "").trim();
         if (!ozet) return null;
-        return { icon: "🗓️", title: "Haftalık Veriler", link: "haftalik.html",
+        return { icon: "🗓️", title: "Haftanın Veri Özeti", link: "haftalik.html",
           html: ozet + " Kur, faiz ve rezervlerin haftalık değişimi ile haftanın takvimi de bu sayfada." };
       } catch (e) { return null; }
     };
