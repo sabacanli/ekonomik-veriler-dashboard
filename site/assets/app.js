@@ -27,6 +27,7 @@ const NAV = [
   { href: "haftalik.html", label: "Haftanın Veri Özeti" },    // 05.12.2026: adı "Haftalık Veriler"di; "BDDK Haftalık Veriler"le karışmasın diye değişti
   { href: "piyasa-defteri.html", label: "Piyasa Defteri" },
   { href: "analiz.html", label: "Analiz Yazıları" },
+  { href: "videolar.html", label: "Videolar" },                // 06.12.2026: bütün videolar tek sayfada, dizilere ayrılı (data/videolar.json)
   { href: "duzenlemeler.html", label: "Düzenleme Çizelgesi" },
 
   { head: "VERİLER" },

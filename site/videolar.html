@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Videolar — Türkiye Ekonomisi, Veriyle | Ekordion</title>
+  <meta name="description" content="ekordion videoları tek sayfada: Pazar akşamı Haftaya Bakış, Perşembe akşamı Haftanın Verileri, Cuma akşamı Hafta Kapanışı, faiz kararı günleri ve konu anlatımları. Rakamlar TCMB, BDDK, Hazine ve TÜİK verilerine dayanır.">
+  <link rel="canonical" href="https://ekordion.com.tr/videolar.html">
+  <meta property="og:title" content="Videolar — Türkiye Ekonomisi, Veriyle | Ekordion">
+  <meta property="og:description" content="Haftaya Bakış, Haftanın Verileri, Hafta Kapanışı, faiz kararı günleri ve konu anlatımları: ekordion videoları tek sayfada.">
+  <meta property="og:url" content="https://ekordion.com.tr/videolar.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=35">
+  <style>
+    .vd-gez { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+    .vd-gez a { border: 1px solid var(--border); border-radius: 16px; padding: 5px 13px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; }
+    .vd-gez a:hover { border-color: var(--amber); color: var(--amber); }
+    .vd-gez a.bos { color: var(--muted); font-weight: 400; }
+    .vd-dizi { margin: 30px 0 0; scroll-margin-top: 14px; }
+    .vd-dizi h2 { font-size: 21px; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .vd-dizi h2 small { font-size: 13px; font-weight: 600; color: var(--amber); }
+    .vd-dizi > p { margin: 4px 0 14px; color: var(--muted); font-size: 14px; }
+    .vd-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .vd-izgara.tek { grid-template-columns: minmax(0, 760px); }
+    .vd-kart { min-width: 0; }
+    .vd-cerceve { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1C3044; border: 0; padding: 0; cursor: pointer; }
+    .vd-cerceve img, .vd-cerceve iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+    .vd-cerceve .oynat { position: absolute; left: 50%; top: 50%; width: 64px; height: 44px; margin: -22px 0 0 -32px; border-radius: 12px; background: rgba(212, 0, 49, .92); }
+    .vd-cerceve .oynat::after { content: ""; position: absolute; left: 26px; top: 12px; border-style: solid; border-width: 10px 0 10px 17px; border-color: transparent transparent transparent #fff; }
+    .vd-cerceve:hover .oynat { background: #D40031; }
+    .vd-cerceve .sure { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+    .vd-kart h3 { font-size: 16px; line-height: 1.35; margin: 10px 0 4px; }
+    .vd-kart .kunye { color: var(--muted); font-size: 12.5px; margin: 0 0 6px; }
+    .vd-kart .ozet { font-size: 13.5px; line-height: 1.5; margin: 0 0 6px; }
+    .vd-kart .bag { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .vd-kart .bag a { color: var(--blue); font-weight: 600; text-decoration: none; } .vd-kart .bag a:hover { text-decoration: underline; }
+    .vd-bos { border: 1px dashed var(--border); border-radius: 10px; padding: 14px 16px; color: var(--muted); font-size: 14px; max-width: 760px; }
+    .vd-not { margin: 34px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; max-width: 860px; }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Videolar</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box">🎬 ekordion'daki verilerden hazırlanan kısa söyleşiler. Her hafta üç bölüm: <b>Pazar akşamı Haftaya Bakış</b>,
+      <b>Perşembe akşamı Haftanın Verileri</b>, <b>Cuma akşamı Hafta Kapanışı</b>; ayrıca faiz kararı günlerinde ve bilanço dönemlerinde özel bölümler.
+      Videoya tıklayınca burada oynar.</div>
+    <nav class="vd-gez" id="gez" aria-label="Diziler"></nav>
+    <div id="icerik"><p class="vd-bos">Videolar yükleniyor…</p></div>
+    <p class="vd-not">Konuşmacılar kurgusal karakterlerdir, sesleri yapay zekâ ile üretilmiştir. Rakamlar TCMB, BDDK, Hazine ve Maliye Bakanlığı ile TÜİK
+      verilerine dayanır ve yayından önce veriyle karşılaştırılır. İçerikler bilgi amaçlıdır, yatırım tavsiyesi değildir.
+      Videolar YouTube'da yayımlanır; oynat düğmesine basana kadar YouTube'dan içerik yüklenmez (yalnız kapak resmi).
+      Yeni bölümlerden haberdar olmak için <a id="kanal" href="https://www.youtube.com/@ekordion" target="_blank" rel="noopener" style="color:var(--amber);font-weight:600">YouTube kanalına</a> abone olabilirsiniz.</p>
+  </main>
+
+  <script src="assets/app.js?v=49"></script>
+  <script>
+    (async () => {
+      const el = id => document.getElementById(id);
+      const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const tr = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? m[3] + "." + m[2] + "." + m[1] : ""; };
+      const gecerli = v => v && /^[A-Za-z0-9_-]{11}$/.test(v.id || "") && typeof v.baslik === "string";      // yalnız YouTube kimliği biçimindeki kayıt gösterilir
+      const V = await getJSON("data/videolar.json");
+      const videolar = (V.videolar || []).filter(gecerli).sort((a, b) => (a.tarih < b.tarih ? 1 : a.tarih > b.tarih ? -1 : 0));
+      const kart = (v, dizi) =>
+        '<div class="vd-kart"><button class="vd-cerceve" type="button" data-id="' + v.id + '" aria-label="Oynat: ' + esc(v.baslik) + '">' +
+        '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg"><span class="oynat"></span>' +
+        (v.sure ? '<span class="sure">' + esc(v.sure) + "</span>" : "") + "</button>" +
+        "<h3>" + esc(v.baslik) + "</h3>" +
+        '<p class="kunye">' + [dizi ? esc(dizi) : "", tr(v.tarih)].filter(Boolean).join(" · ") + "</p>" +
+        (v.ozet ? '<p class="ozet">' + esc(v.ozet) + "</p>" : "") +
+        '<div class="bag">' + (v.sayfa && /^[a-z0-9-]+\.html$/.test(v.sayfa) ? '<a href="' + v.sayfa + '">📊 ' + esc(v.sayfa_ad || "Verinin sayfası") + "</a>" : "") +
+        '<a href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">YouTube\'da aç</a></div></div>';
+      const adlar = {};
+      (V.diziler || []).forEach(d => { adlar[d.kod] = d.ad; });
+      const parca = [], gez = [];
+      if (videolar.length) {
+        parca.push('<section class="vd-dizi" id="son"><h2>Son bölüm</h2><p></p><div class="vd-izgara tek">' + kart(videolar[0], adlar[videolar[0].dizi]) + "</div></section>");
+      }
+      (V.diziler || []).forEach(d => {
+        const k = videolar.filter(v => v.dizi === d.kod);
+        gez.push('<a href="#' + esc(d.kod) + '"' + (k.length ? "" : ' class="bos"') + ">" + esc(d.ad) + (k.length ? " (" + k.length + ")" : "") + "</a>");
+        parca.push('<section class="vd-dizi" id="' + esc(d.kod) + '"><h2>' + esc(d.ad) + (d.gun ? "<small>" + esc(d.gun) + "</small>" : "") + "</h2><p>" + esc(d.aciklama) + "</p>" +
+          (k.length ? '<div class="vd-izgara">' + k.map(v => kart(v, "")).join("") + "</div>" : '<div class="vd-bos">Bu dizinin ilk bölümü henüz yayımlanmadı.</div>') + "</section>");
+      });
+      const acikta = videolar.filter(v => !(v.dizi in adlar));      // dizisi tanımsız kayıt kaybolmasın
+      if (acikta.length) parca.push('<section class="vd-dizi"><h2>Diğer</h2><p></p><div class="vd-izgara">' + acikta.map(v => kart(v, "")).join("") + "</div></section>");
+      el("gez").innerHTML = gez.join("");
+      el("icerik").innerHTML = parca.join("") || '<p class="vd-bos">Henüz video yok.</p>';
+      if (V.guncelleme) el("updated").textContent = "Son güncelleme: " + tr(V.guncelleme) + " · " + videolar.length + " video";
+      el("icerik").addEventListener("click", e => {      // tıklanınca kapak yerine oynatıcı gelir (çerezsiz alan adı)
+        const b = e.target.closest(".vd-cerceve");
+        if (!b || !/^[A-Za-z0-9_-]{11}$/.test(b.dataset.id || "")) return;
+        const f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.id + "?autoplay=1&rel=0";
+        f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        f.allowFullscreen = true;
+        f.title = b.getAttribute("aria-label") || "Video";
+        const kap = document.createElement("div");
+        kap.className = "vd-cerceve"; kap.style.cursor = "default";
+        kap.appendChild(f);
+        b.replaceWith(kap);
+      });
+    })().catch(e => { document.getElementById("icerik").innerHTML = '<p class="vd-bos">Videolar yüklenemedi: ' + e.message + "</p>"; });
+  </script>
+</body>
+</html>

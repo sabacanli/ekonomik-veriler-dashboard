@@ -106,7 +106,7 @@
     </footer>
   </main>
 
-  <script src="assets/app.js?v=48"></script>
+  <script src="assets/app.js?v=49"></script>
   <script>
     // Gündem kartı: akışlardan gelen metin yalnız textContent ile yazılır
     getJSON("data/haber/index.json").then(G => {
@@ -170,11 +170,27 @@
       } catch (e) { return null; }
     };
 
+    // Videolar kartı da data/home.json'da DEĞİLDİR (bülten yeni videoyu "yeni açıklanan veri" saymasın); video dizininden (data/videolar.json) kurulur.
+    // Başlık düz metindir, kaçışlanır. Dizin yoksa ya da geçerli video yoksa kart çıkmaz.
+    const videoKarti = V => {
+      try {
+        const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const liste = (V && Array.isArray(V.videolar) ? V.videolar : []).filter(v => v && /^[A-Za-z0-9_-]{11}$/.test(v.id || "") && typeof v.baslik === "string" && v.baslik.trim())
+          .sort((a, b) => (a.tarih < b.tarih ? 1 : a.tarih > b.tarih ? -1 : 0));
+        if (!liste.length) return null;
+        const v = liste[0], t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof v.tarih === "string" ? v.tarih : "");
+        const dizi = ((Array.isArray(V.diziler) ? V.diziler : []).find(d => d && d.kod === v.dizi) || {}).ad;
+        const ust = [t ? "<b>" + t[3] + "." + t[2] + "." + t[1] + "</b>" : "", typeof dizi === "string" ? esc(dizi) : ""].filter(Boolean).join(", ");
+        return { icon: "🎬", title: "Videolar", link: "videolar.html",
+          html: "Son bölüm" + (ust ? " (" + ust + ")" : "") + ": <b>“" + esc(v.baslik.trim()) + "”</b>. Pazar akşamı Haftaya Bakış, Perşembe akşamı Haftanın Verileri, Cuma akşamı Hafta Kapanışı; toplam " + liste.length + " video." };
+      } catch (e) { return null; }
+    };
+
     (async () => {
       const yer = ad => document.querySelector('[data-bolum="' + ad + '"]');
-      let D, A, H;
+      let D, A, H, V;
       try {
-        [D, A, H] = await Promise.all([getJSON("data/home.json"), getJSON("data/analiz.json").catch(() => null), getJSON("data/haftalik.json").catch(() => null)]);
+        [D, A, H, V] = await Promise.all([getJSON("data/home.json"), getJSON("data/analiz.json").catch(() => null), getJSON("data/haftalik.json").catch(() => null), getJSON("data/videolar.json").catch(() => null)]);
       } catch (e) {
         yer("VERİLER").innerHTML = '<div class="cards"><div class="card"><div class="d">Veri yüklenemedi: ' + e.message + "</div></div></div>";
         return;
@@ -190,7 +206,7 @@
       };
       const izgara = k => k.length ? '<div class="cards">' + k.map(kartHtml).join("") + "</div>" : "";
       const kalan = D.cards.slice();                       // henüz yerleştirilmemiş kartlar
-      [analizKarti(A), haftalikKarti(H)].forEach(k => {      // yerleri menü sırasından gelir (aşağıda), listenin sonunda durmaları önemsiz
+      [analizKarti(A), haftalikKarti(H), videoKarti(V)].forEach(k => {      // yerleri menü sırasından gelir (aşağıda), listenin sonunda durmaları önemsiz
         if (k && !kalan.some(c => c.link === k.link)) kalan.push(k);
       });
       const al = href => {                                   // o sayfanın kart(lar)ını listeden çeker
