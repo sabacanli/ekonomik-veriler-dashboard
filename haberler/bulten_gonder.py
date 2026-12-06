@@ -172,8 +172,9 @@ def html_yap(D):
             P.append(f'<div style="font-size:12.5px;color:#8A93A6;padding:8px 0 0;">+{kalan} haber daha — '
                      f'<a href="{SITE}" style="color:#B86E00;">sitede</a></div>')
     if D.get("yabanci"):
-        P.append(yabanci_html(D["yabanci"], "Yabancı Basın",
-                              "Son 24 saatte uluslararası finans basınında en çok yankı bulan 5 haber — Türkçe başlık ve özetler otomatik"))
+        P.append(yabanci_html(D["yabanci"], "Yurt Dışı Gündemi",
+                              f"Son 24 saatte uluslararası finans basınında en çok yankı bulan {len(D['yabanci'])} haber — Türkçe başlık ve özetler otomatik",
+                              dunya=D.get("dunya"), grupla=True))
     P.append(f"""</td></tr>
 <tr><td align="center" style="padding:20px 28px 26px;">
   <a href="{SITE}" style="display:inline-block;background:#FF9E1B;color:#0B0E14;font-size:14px;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:7px;">Tüm gündemi sitede aç →</a>
@@ -227,7 +228,8 @@ def metin_yap(D):
             S.append(f"    {h['link']}")
         S.append("")
     if D.get("yabanci"):
-        yabanci_metin(S, D["yabanci"], "YABANCI BASIN (son 24 saatte en çok yankı bulan 5 haber)")
+        yabanci_metin(S, D["yabanci"], f"YURT DIŞI GÜNDEMİ (son 24 saatte en çok yankı bulan {len(D['yabanci'])} haber)",
+                      dunya=D.get("dunya"), grupla=True)
     S += [f"Tüm gündem: {SITE}", "",
           "Seçki ve özetler otomatik üretilir — yatırım tavsiyesi değildir.",
           "Bu bülteni almak istemiyorsanız bu e-postayı yanıtlayarak bildirmeniz yeterli."]
@@ -375,28 +377,59 @@ def veri_html(veriler, baslik, alt):
     return "".join(P)
 
 
-def yabanci_html(liste, baslik, alt):
+BOLGE_SIRA = ["ABD", "Avrupa", "Asya", "Emtia ve Enerji", "Küresel"]      # haber_topla.YABANCI_BOLGE ile aynı sıra
+
+
+def yabanci_gruplar(liste, grupla):
+    """→ [(başlık ya da None, haberler)]. Bölgesi yazılmamış (eski) kayıt varsa ya da grupla istenmediyse tek, başlıksız grup."""
+    if not grupla or not liste or any(h.get("bolge") not in BOLGE_SIRA for h in liste):
+        return [(None, liste)]
+    return [(b, [h for h in liste if h["bolge"] == b]) for b in BOLGE_SIRA if any(h["bolge"] == b for h in liste)]
+
+
+def dunya_cumleler(dunya):
+    c = (dunya or {}).get("cumleler") if isinstance(dunya, dict) else None
+    return [x for x in c if isinstance(x, str) and x.strip()] if isinstance(c, list) else []
+
+
+def yabanci_html(liste, baslik, alt, dunya=None, grupla=False):
     P = [f'<div style="font-size:16px;font-weight:700;color:#1A2233;margin:20px 0 2px;">{baslik}</div>'
          f'<div style="font-size:12.5px;color:#8A93A6;margin:0 0 6px;">{alt}</div>']
-    for h in liste:
-        diger = f' · +{len(h["diger"])} kaynak' if h.get("diger") else ""
-        alt_baslik = (f'<div style="color:#8A93A6;font-size:12px;margin-top:2px;">{esc(h["baslik_orj"])}</div>'
-                      if h.get("baslik_orj") and h["baslik_orj"] != h["baslik"] else "")
-        P.append(f'<div style="padding:10px 0;border-bottom:1px solid #EEF1F6;">'
-                 f'<a href="{guvenli_link(h["link"])}" style="color:#1A2233;font-size:15px;font-weight:700;line-height:1.4;text-decoration:none;">{esc(h["baslik"])}</a>'
-                 + alt_baslik
-                 + (f'<div style="color:#55627A;font-size:13.5px;line-height:1.55;margin-top:4px;">{esc(h["ozet"])}</div>' if h.get("ozet") else "")
-                 + f'<div style="color:#8A93A6;font-size:12px;margin-top:4px;">{esc(h["kaynak"])} · {esc(h.get("zaman", ""))}{diger}</div></div>')
+    cumleler = dunya_cumleler(dunya)
+    if cumleler:
+        P.append('<div style="background:#F5F7FA;border-left:3px solid #FF9E1B;border-radius:4px;padding:10px 14px;margin:8px 0 6px;">'
+                 '<div style="font-size:12px;font-weight:700;color:#55627A;letter-spacing:.4px;margin-bottom:4px;">DÜNYA PİYASALARI</div>'
+                 + "".join(f'<div style="color:#1A2233;font-size:13.5px;line-height:1.6;margin-top:2px;">{esc(c)}</div>' for c in cumleler)
+                 + '</div>')
+    for grup, haberler in yabanci_gruplar(liste, grupla):
+        if grup:
+            P.append(f'<div style="font-size:12px;font-weight:700;color:#B86E00;letter-spacing:.5px;margin:14px 0 0;">{esc(tr_buyuk(grup))}</div>')
+        for h in haberler:
+            diger = f' · +{len(h["diger"])} kaynak' if h.get("diger") else ""
+            alt_baslik = (f'<div style="color:#8A93A6;font-size:12px;margin-top:2px;">{esc(h["baslik_orj"])}</div>'
+                          if h.get("baslik_orj") and h["baslik_orj"] != h["baslik"] else "")
+            P.append(f'<div style="padding:10px 0;border-bottom:1px solid #EEF1F6;">'
+                     f'<a href="{guvenli_link(h["link"])}" style="color:#1A2233;font-size:15px;font-weight:700;line-height:1.4;text-decoration:none;">{esc(h["baslik"])}</a>'
+                     + alt_baslik
+                     + (f'<div style="color:#55627A;font-size:13.5px;line-height:1.55;margin-top:4px;">{esc(h["ozet"])}</div>' if h.get("ozet") else "")
+                     + f'<div style="color:#8A93A6;font-size:12px;margin-top:4px;">{esc(h["kaynak"])} · {esc(h.get("zaman", ""))}{diger}</div></div>')
     return "".join(P)
 
 
-def yabanci_metin(S, liste, baslik):
+def yabanci_metin(S, liste, baslik, dunya=None, grupla=False):
     S.append(baslik)
-    for h in liste:
-        S.append(f"  • {h['baslik']} ({h['kaynak']}, {h.get('zaman', '')})")
-        if h.get("ozet"):
-            S.append(f"    {h['ozet']}")
-        S.append(f"    {h['link']}")
+    cumleler = dunya_cumleler(dunya)
+    if cumleler:
+        S.append("  Dünya piyasaları:")
+        S += [f"    {c}" for c in cumleler]
+    for grup, haberler in yabanci_gruplar(liste, grupla):
+        if grup:
+            S.append(f"  — {grup} —")
+        for h in haberler:
+            S.append(f"  • {h['baslik']} ({h['kaynak']}, {h.get('zaman', '')})")
+            if h.get("ozet"):
+                S.append(f"    {h['ozet']}")
+            S.append(f"    {h['link']}")
     S.append("")
 
 

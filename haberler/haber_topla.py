@@ -96,7 +96,7 @@ KATEGORILER = {
         "halka arz", "bedelli", "bedelsiz", "temettü", "kap", "spk", "birleşme", "satın al", "konkordato",
         "iflas", "yatırım", "otomotiv", "enerji", "turizm", "havayolu", "sanayi", "kâr açıkla", "bilanço"]),
 }
-# Yabancı finans basını (İngilizce akışlar) — "Yabancı Basın" bölümü: son 24 saatte en çok yankı bulan 5 haber.
+# Yabancı finans basını (İngilizce akışlar) — "Yurt Dışı Gündemi" bölümü (eski adı Yabancı Basın): son 24 saatte en çok yankı bulan 8–10 haber, bölgelere ayrılı.
 # Sıra = küme temsilcisi önceliği. Reuters'ın açık RSS'i olmadığından Google News araması üzerinden alınır
 # (bağlantılar Google yönlendirmesiyle reuters.com'a gider). Yahoo Finance akışı güncellenmediği için listede yok.
 YABANCI = [
@@ -106,6 +106,9 @@ YABANCI = [
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
     ("CNBC", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),
     ("CNBC", "https://www.cnbc.com/id/10000664/device/rss/rss.html"),
+    ("CNBC", "https://www.cnbc.com/id/100727362/device/rss/rss.html"),      # dünya (07.12.2026: bölge dengesi için)
+    ("CNBC", "https://www.cnbc.com/id/19794221/device/rss/rss.html"),       # Avrupa
+    ("CNBC", "https://www.cnbc.com/id/19832390/device/rss/rss.html"),       # Asya
     ("WSJ", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"),
     ("WSJ", "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness"),
     ("WSJ", "https://feeds.content.dowjones.io/public/rss/RSSWorldNews"),
@@ -113,6 +116,8 @@ YABANCI = [
     ("Financial Times", "https://www.ft.com/markets?format=rss"),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
     ("BBC", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+    ("New York Times", "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"),   # 07.12.2026 (kullanıcı isteği: çok izlenen bir kaynak daha)
+    ("New York Times", "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"),
     ("The Guardian", "https://www.theguardian.com/uk/business/rss"),
     ("Investing.com", "https://www.investing.com/rss/news.rss"),
     ("Investing.com", "https://www.investing.com/rss/news_25.rss"),
@@ -355,26 +360,48 @@ def ai_sec(kumeler):
     return veri
 
 
-YABANCI_SISTEM = """Türkiye'de bir bankanın sabit getirili menkul kıymetler masası için günlük bültenin "Yabancı Basın" \
-bölümünü hazırlıyorsun. Sana uluslararası finans basınından (Reuters, Bloomberg, CNBC, WSJ, FT, MarketWatch, BBC, \
-Guardian, Investing.com, Seeking Alpha) son 24 saatin İngilizce haber başlıkları numaralı liste olarak verilecek; \
-"+N kaynak" o haberin başka kaynaklarda da yer aldığını gösterir.
+YABANCI_BOLGE = ["ABD", "Avrupa", "Asya", "Emtia ve Enerji", "Küresel"]      # bültendeki başlık sırası
+YABANCI_AZAMI, YABANCI_YEDEK = 10, 8                                      # yapay zekâ seçkisi en çok 10; anahtar kelime yedeği 8 haber
 
-Görevin: son 24 saatte uluslararası finans basınında EN ÇOK YANKI BULAN ve masayı ilgilendiren TAM 5 haberi seç \
+YABANCI_SISTEM = """Türkiye'de bir bankanın sabit getirili menkul kıymetler masası için günlük bültenin "Yurt Dışı Gündemi" \
+bölümünü hazırlıyorsun. Sana uluslararası finans basınından (Reuters, Bloomberg, CNBC, WSJ, FT, New York Times, \
+MarketWatch, BBC, Guardian, Investing.com, Seeking Alpha) son 24 saatin İngilizce haber başlıkları numaralı liste \
+olarak verilecek; "+N kaynak" o haberin başka kaynaklarda da yer aldığını gösterir.
+
+Görevin: son 24 saatte uluslararası finans basınında EN ÇOK YANKI BULAN ve masayı ilgilendiren 8 ila 10 haberi seç \
 (kriterler: birden çok kaynakta yer alma, piyasa etkisi — Fed ve ABD tahvilleri, dolar, petrol, gelişen piyasalar \
 ve Türkiye, küresel büyüme/enflasyon, jeopolitik, büyük şirket/sektör kırılmaları). Kişisel finans, tüketici \
-rehberi, magazin, spor ve köşe yazısı niteliğindeki içerikleri alma. Her seçim için "baslik_tr": haberin Türkçe \
-kısa başlığı (en çok 12 kelime) ve "ozet": haberin ne söylediğini kendi cümlenle anlatan tek cümlelik Türkçe özet \
-(en çok 30 kelime; başlık ve açıklamada olmayan bilgiyi uydurma). Sıralama: en çok yankı bulandan başla."""
+rehberi, magazin, spor ve köşe yazısı niteliğindeki içerikleri alma. Aynı olayı iki kez seçme. Her seçim için \
+"baslik_tr": haberin Türkçe kısa başlığı (en çok 12 kelime); "ozet": haberin ne söylediğini kendi cümlenle anlatan \
+tek cümlelik Türkçe özet (en çok 30 kelime; başlık ve açıklamada olmayan bilgiyi uydurma); "bolge": haberin yeri — \
+"ABD" (Fed, ABD verileri, Wall Street, ABD şirketleri ve siyaseti), "Avrupa" (ECB, İngiltere dahil Avrupa ekonomileri \
+ve şirketleri), "Asya" (Çin, Japonya, Hindistan ve diğer Asya), "Emtia ve Enerji" (petrol, doğal gaz, altın, metaller, \
+tarım ürünleri, OPEC), "Küresel" (birden çok bölgeyi ilgilendiren, gelişen piyasalar, Orta Doğu, jeopolitik, kripto). \
+Bölgeler arasında denge gözet ama önemli haberi olmayan bölgeye zorla haber koyma. Sıralama: en çok yankı bulandan başla."""
 
 YABANCI_SEMA = {
     "type": "object",
     "properties": {"secilenler": {"type": "array", "items": {
         "type": "object",
-        "properties": {"id": {"type": "integer"}, "baslik_tr": {"type": "string"}, "ozet": {"type": "string"}},
-        "required": ["id", "baslik_tr", "ozet"], "additionalProperties": False}}},
+        "properties": {"id": {"type": "integer"}, "baslik_tr": {"type": "string"}, "ozet": {"type": "string"},
+                       "bolge": {"type": "string", "enum": YABANCI_BOLGE}},
+        "required": ["id", "baslik_tr", "ozet", "bolge"], "additionalProperties": False}}},
     "required": ["secilenler"], "additionalProperties": False,
 }
+YABANCI_BOLGE_IPUCU = [      # anahtar kelime yedeğinde bölge (ilk tutan); hiçbiri tutmazsa "Küresel"
+    ("Emtia ve Enerji", ["oil", "opec", "brent", "crude", "gold", "copper", "natural gas", "lng", "commodit", "wheat", "silver"]),
+    ("Asya", ["china", "chinese", "japan", "boj", "yen", "india", "korea", "hong kong", "taiwan", "nikkei", "yuan", "asia"]),
+    ("Avrupa", ["ecb", "euro", "europe", "german", "france", "french", "uk ", "britain", "boe", "bank of england", "italy", "spain", "sterling", "lagarde"]),
+    ("ABD", ["fed", "fomc", "powell", "treasury", "treasuries", "wall street", "s&p", "nasdaq", "dow", "u.s.", "us ", "america", "trump", "payrolls", "white house"]),
+]
+
+
+def yabanci_bolge(k):
+    bas = " " + kucuk(k["baslik"]) + " "
+    for bolge, ipuclari in YABANCI_BOLGE_IPUCU:
+        if any(i in bas for i in ipuclari):
+            return bolge
+    return "Küresel"
 
 
 def yabanci_puan(k):
@@ -385,7 +412,7 @@ def yabanci_puan(k):
 
 
 def yabanci_sec(kumeler):
-    """→ (mod, [(kume, baslik_tr, ozet)]) — en çok yankı bulan 5 yabancı haber."""
+    """→ (mod, [(kume, baslik_tr, ozet, bolge)]) — en çok yankı bulan yabancı haberler (yapay zekâ: 8–10, yedek: 8)."""
     aday = sorted(kumeler, key=lambda k: (-len(k["diger"]), -yabanci_puan(k)))
     aday = [k for k in aday if yabanci_puan(k) > -3][:120]
     if aday and ai_kullanilabilir():
@@ -395,7 +422,7 @@ def yabanci_sec(kumeler):
             liste = "\n".join(
                 f"[{i}] ({k['kaynak']}" + (f", +{len(k['diger'])} kaynak" if k["diger"] else "") + f") {k['baslik']}"
                 + (f" — {k['snippet'][:160]}" if k["snippet"] else "") for i, k in enumerate(aday))
-            istek = dict(model=MODEL, max_tokens=3000, system=YABANCI_SISTEM,
+            istek = dict(model=MODEL, max_tokens=5000, system=YABANCI_SISTEM,
                          messages=[{"role": "user", "content": "Haber listesi:\n\n" + liste}],
                          output_config={"effort": "medium", "format": {"type": "json_schema", "schema": YABANCI_SEMA}})
             try:
@@ -411,13 +438,14 @@ def yabanci_sec(kumeler):
                 i = s["id"]
                 if 0 <= i < len(aday) and i not in gorulen:
                     gorulen.add(i)
-                    secim.append((aday[i], s["baslik_tr"].strip(), s["ozet"].strip()))
+                    secim.append((aday[i], s["baslik_tr"].strip(), s["ozet"].strip(),
+                                  s.get("bolge") if s.get("bolge") in YABANCI_BOLGE else "Küresel"))
             print(f"  Claude yabancı basın ({r.model}): {len(secim)} haber · girdi {r.usage.input_tokens} / çıktı {r.usage.output_tokens} token")
             if secim:
-                return "ai", secim[:5]
+                return "ai", secim[:YABANCI_AZAMI]
         except Exception as e:
             print(f"  ~ yabancı basın seçkisi başarısız ({type(e).__name__}: {str(e)[:70]}) — anahtar kelime moduna düşülüyor")
-    return "anahtar", [(k, "", "") for k in sorted(aday, key=lambda k: -yabanci_puan(k))[:5]]
+    return "anahtar", [(k, "", "", yabanci_bolge(k)) for k in sorted(aday, key=lambda k: -yabanci_puan(k))[:YABANCI_YEDEK]]
 
 
 def yabanci_topla(simdi, esik):
@@ -441,8 +469,8 @@ def yabanci_topla(simdi, esik):
     kumeler = kumele(hepsi, YABANCI_ONCELIK)
     mod, secim = yabanci_sec(kumeler)
     out = [{"baslik": bt or k["baslik"], "baslik_orj": k["baslik"], "ozet": oz or None, "link": k["link"],
-            "kaynak": k["kaynak"], "zaman": k["tarih"].astimezone(TR).strftime("%d.%m %H:%M"), "diger": k["diger"]}
-           for k, bt, oz in secim]
+            "kaynak": k["kaynak"], "zaman": k["tarih"].astimezone(TR).strftime("%d.%m %H:%M"), "diger": k["diger"], "bolge": bolge}
+           for k, bt, oz, bolge in secim]
     print(f"  yabancı basın: {len(hepsi)} haber → {len(kumeler)} küme → {len(out)} seçildi · mod: {mod}")
     return out, {"kaynak": calisan, "pencere": len(hepsi), "kume": len(kumeler), "mod": mod}
 
@@ -547,6 +575,99 @@ def piyasa_bolumu(bugun=None):
     return d
 
 
+# ── Dünya piyasaları paragrafı (07.12.2026) ─────────────────────────────────────────────────────────────────────────────
+# "Yurt Dışı Gündemi" bölümünün başındaki kısa paragraf. Rakamlar TradingView'dan (borsa endeksleri) ve günün rakamları
+# tablosundan (ABD 10 yıllık, dolar endeksi, Brent, altın) gelir; cümleler KODLA kurulur, yapay zekâ rakam yazmaz.
+# Alınamayan ya da bayat (son barı DUNYA_ESKI_GUN günden eski) endeks cümleye girmez; hiçbiri yoksa paragraf hiç konmaz.
+DUNYA = [   # (grup, ad, TradingView sembolü)
+    ("ABD", "S&P 500", "SP:SPX"), ("ABD", "Nasdaq", "NASDAQ:IXIC"), ("ABD", "Dow Jones", "DJ:DJI"),
+    ("Avrupa", "DAX", "XETR:DAX"), ("Avrupa", "STOXX 600", "TVC:SXXP"),
+    ("Asya", "Nikkei 225", "TVC:NI225"), ("Asya", "Şanghay", "SSE:000001"), ("Asya", "Hang Seng", "TVC:HSI"),
+]
+DUNYA_ESKI_GUN = 5
+DUNYA_YATAY = 0.05            # yüzde; bunun altındaki değişim "yatay"
+
+
+def tr_sayi(v, ondalik):
+    s = f"{abs(v):,.{ondalik}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return ("−" if v < 0 else "") + s
+
+
+def dunya_cek(simdi):
+    r = requests.post("https://scanner.tradingview.com/global/scan", headers={"User-Agent": UA["User-Agent"], "Content-Type": "application/json"},
+                      json={"symbols": {"tickers": [s for _, _, s in DUNYA]}, "columns": ["close", "change", "time"]}, timeout=30)
+    r.raise_for_status()
+    veri = {x["s"]: x["d"] for x in r.json().get("data", [])}
+    out = []
+    for grup, ad, sembol in DUNYA:
+        d = veri.get(sembol)
+        if not d or d[0] is None or d[1] is None or not d[2]:
+            continue
+        bar = dt.datetime.fromtimestamp(d[2], TR)
+        if (simdi.date() - bar.date()).days > DUNYA_ESKI_GUN or bar.date() > simdi.date():
+            continue
+        out.append({"grup": grup, "ad": ad, "deger": round(float(d[0]), 2), "degisim_pct": round(float(d[1]), 2), "gun": bar.date().isoformat()})
+    return out
+
+
+def dunya_metin(satirlar, piyasa, simdi):
+    """Endeks satırları + günün rakamları → cümle listesi. Hiç veri yoksa boş liste."""
+    def parca(s):
+        p = s["degisim_pct"]
+        if abs(p) < DUNYA_YATAY:
+            return f"{s['ad']} yatay ({tr_sayi(s['deger'], 0)})"
+        return f"{s['ad']} %{tr_sayi(abs(p), 2)} {'yükselişle' if p > 0 else 'düşüşle'} {tr_sayi(s['deger'], 0)}"
+
+    def yon(liste):
+        yukari = sum(1 for s in liste if s["degisim_pct"] >= DUNYA_YATAY)
+        asagi = sum(1 for s in liste if s["degisim_pct"] <= -DUNYA_YATAY)
+        if yukari and asagi:
+            return "karışık seyretti"
+        return "yükseldi" if yukari else "geriledi" if asagi else "yatay seyretti"
+
+    def zaman(liste):          # hepsi aynı gündeyse: bugün → "bu sabah", dün → "dün", daha eski → tarih
+        gunler = {s["gun"] for s in liste}
+        if len(gunler) != 1:
+            return "son işlem gününde"
+        g = dt.date.fromisoformat(gunler.pop())
+        fark = (simdi.date() - g).days
+        return "bu sabah" if fark == 0 else "dün" if fark == 1 else f"son işlem gününde ({g.strftime('%d.%m')})"
+
+    cumleler = []
+    for grup, ozne in (("ABD", "ABD borsaları"), ("Avrupa", "Avrupa borsaları"), ("Asya", "Asya borsaları")):
+        liste = [s for s in satirlar if s["grup"] == grup]
+        if liste:
+            cumleler.append(f"{ozne} {zaman(liste)} {yon(liste)}: " + ", ".join(parca(s) for s in liste) + ".")
+    pz = {r.get("ad"): r for r in ((piyasa or {}).get("satirlar") or []) if r.get("deger") is not None}
+    ek = []
+    if "ABD 10 yıllık tahvil" in pz:
+        r = pz["ABD 10 yıllık tahvil"]
+        d = r.get("degisim")
+        ek.append(f"ABD 10 yıllık tahvil faizi %{tr_sayi(r['deger'], 2)}" + (f" ({'+' if d > 0 else ''}{tr_sayi(d, 2)} puan)" if d else ""))
+    for ad, etiket, ond, birim in (("Dolar endeksi (DXY)", "dolar endeksi", 2, ""), ("Brent petrol", "Brent petrol", 2, " dolar"), ("Altın", "ons altın", 0, " dolar")):
+        if ad in pz:
+            r = pz[ad]
+            p = r.get("degisim_pct")
+            ek.append(f"{etiket} {tr_sayi(r['deger'], ond)}{birim}" + (f" ({'+' if p > 0 else '−'}%{tr_sayi(abs(p), 2)})" if p else ""))
+    if ek:
+        c = "; ".join(ek) + "."
+        cumleler.append(c[0].upper() + c[1:])
+    return cumleler
+
+
+def dunya_bolumu(piyasa, simdi):
+    """→ {"cumleler": [...], "satirlar": [...]} ya da None. Hata bülteni bozmaz."""
+    try:
+        satirlar = dunya_cek(simdi)
+    except Exception as e:
+        print(f"  ~ dünya borsaları alınamadı ({type(e).__name__}: {str(e)[:70]})")
+        satirlar = []
+    if not satirlar:               # endeks yoksa paragraf konmaz (yalnız tablodaki rakamları yinelemek anlamsız)
+        return None
+    cumleler = dunya_metin(satirlar, piyasa, simdi)
+    return {"cumleler": cumleler, "satirlar": satirlar} if cumleler else None
+
+
 def yaz(gun, simdi, saat, mod, ozet, secim, sayilar, ek=None):
     kats = []
     for kod in KATEGORI_SIRA:
@@ -645,8 +766,10 @@ def main():
         yabanci, yabanci_sayilar = [], None
     print(f"  takvim: {'yok' if takvim is None else str(len(takvim['bugun'])) + ' olay bugün'} · "
           f"piyasa: {'yok' if piyasa is None else str(len(piyasa['satirlar'])) + ' satır'}")
+    dunya = dunya_bolumu(piyasa, simdi)
+    print(f"  dünya piyasaları: {'yok' if dunya is None else str(len(dunya['satirlar'])) + ' endeks'}")
     yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa,
-                                                         "yabanci": yabanci, "yabanci_sayilar": yabanci_sayilar})
+                                                         "yabanci": yabanci, "yabanci_sayilar": yabanci_sayilar, "dunya": dunya})
     print(f"  {len(hepsi)} haber → {len(kumeler)} küme → {len(secim)} seçildi · mod: {mod}")
     print(f"Kaydedildi: site/data/haber/{gun}.json + index.json")
     print("BAŞARILI")

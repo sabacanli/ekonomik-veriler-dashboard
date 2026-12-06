@@ -75,9 +75,10 @@
     <div id="kategoriler"></div>
 
     <section class="chart-card" id="secYabanci" style="display:none">
-      <h3 id="h3Yabanci">🌐 Yabancı Basın</h3>
+      <h3 id="h3Yabanci">🌐 Yurt Dışı Gündemi</h3>
       <p class="cap" id="capYabanci"></p>
-      <ul class="haber-liste" id="yabanci"></ul>
+      <div class="info-box" id="dunya" style="display:none"></div>
+      <div id="yabanci"></div>
     </section>
 
     <p class="cap" style="margin:4px 0 16px;font-size:14px">📬 Finans Gündemi'ni hafta içi her sabah e-postayla almak için <a href="abone.html" style="color:var(--amber);font-weight:600">abone olun</a>.</p>
@@ -127,13 +128,25 @@
           return h + "</tr>";
         }).join("");
       }
-      function yabanciListe(liste) {
-        return (liste || []).map(h => '<li class="haber"><a class="baslik" href="' + guvenliLink(h.link) +
+      const BOLGE_SIRA = ["ABD", "Avrupa", "Asya", "Emtia ve Enerji", "Küresel"];
+      function yabanciListe(liste, grupla) {       // grupla: bölge başlıklarıyla (bölgesi yazılmamış eski kayıt varsa düz liste)
+        liste = liste || [];
+        const oge = h => '<li class="haber"><a class="baslik" href="' + guvenliLink(h.link) +
           '" target="_blank" rel="noopener nofollow">' + esc(h.baslik) + "</a>" +
           (h.baslik_orj && h.baslik_orj !== h.baslik ? '<div class="meta">' + esc(h.baslik_orj) + "</div>" : "") +
           (h.ozet ? '<div class="oz">' + esc(h.ozet) + "</div>" : "") +
           '<div class="meta">' + esc(h.kaynak) + " · " + esc(h.gun ? gunKisa(h.gun) + " " : "") + esc(h.zaman || "") +
-          (h.diger && h.diger.length ? " · +" + h.diger.length + " kaynak" : "") + "</div></li>").join("");
+          (h.diger && h.diger.length ? " · +" + h.diger.length + " kaynak" : "") + "</div></li>";
+        if (!grupla || !liste.length || liste.some(h => !BOLGE_SIRA.includes(h.bolge)))
+          return '<ul class="haber-liste">' + liste.map(oge).join("") + "</ul>";
+        return BOLGE_SIRA.filter(b => liste.some(h => h.bolge === b)).map(b =>
+          '<h4 style="margin:16px 0 2px;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--amber)">' + esc(b) + "</h4>" +
+          '<ul class="haber-liste">' + liste.filter(h => h.bolge === b).map(oge).join("") + "</ul>").join("");
+      }
+      function dunyaKutusu(d) {                     // dünya piyasaları paragrafı (cümleler düz metin)
+        const c = d && Array.isArray(d.cumleler) ? d.cumleler.filter(x => typeof x === "string" && x.trim()) : [];
+        $("dunya").style.display = c.length ? "" : "none";
+        $("dunya").innerHTML = c.length ? "<b>Dünya piyasaları.</b> " + c.map(esc).join(" ") : "";
       }
       function veriListe(veriler) {
         return (veriler || []).map(v => '<li class="haber"><a class="baslik" href="' + esc(v.link) + '">' + esc(v.ikon) + " " +
@@ -226,10 +239,11 @@
               esc(d.kaynak) + "</a>").join(", ") : "") +
             "</div></li>").join("") + "</ul></section>").join("");
 
-        $("h3Yabanci").textContent = "🌐 Yabancı Basın";
-        $("capYabanci").textContent = "Son 24 saatte uluslararası finans basınında en çok yankı bulan 5 haber (Reuters, Bloomberg, CNBC, WSJ, FT…) — Türkçe başlık ve özetler otomatik";
+        $("h3Yabanci").textContent = "🌐 Yurt Dışı Gündemi";
+        $("capYabanci").textContent = "Son 24 saatte uluslararası finans basınında en çok yankı bulan " + ((D.yabanci || []).length || "") + " haber (Reuters, Bloomberg, CNBC, WSJ, FT, New York Times…) — Türkçe başlık ve özetler otomatik";
         $("secYabanci").style.display = D.yabanci && D.yabanci.length ? "" : "none";
-        $("yabanci").innerHTML = yabanciListe(D.yabanci);
+        $("yabanci").innerHTML = yabanciListe(D.yabanci, true);
+        dunyaKutusu(D.dunya);
       }
 
       async function yukleHafta() {
@@ -284,7 +298,8 @@
         $("h3Yabanci").textContent = "🌐 Haftanın Yabancı Basını";
         $("capYabanci").textContent = "Hafta boyunca uluslararası finans basınında en çok yankı bulan haberler";
         $("secYabanci").style.display = H.yabanci && H.yabanci.length ? "" : "none";
-        $("yabanci").innerHTML = yabanciListe(H.yabanci);
+        $("yabanci").innerHTML = yabanciListe(H.yabanci, false);
+        dunyaKutusu(null);
       }
 
       if (hafta) yukleHafta(); else yukle();
