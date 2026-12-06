@@ -486,8 +486,9 @@ def html_hafta(H, tablosuz=False):
                      + (f'<div style="color:#55627A;font-size:13.5px;line-height:1.55;margin-top:3px;">{esc(h["ozet"])}</div>' if h.get("ozet") else "")
                      + f'<div style="color:#8A93A6;font-size:12px;margin-top:3px;">{esc(h["kaynak"])} · {h["gun"][8:]}.{h["gun"][5:7]} · {esc(h["kategori"])}</div></div>')
     if H.get("yabanci"):
-        P.append(yabanci_html(H["yabanci"], "Haftanın Yabancı Basını",
-                              "Hafta boyunca uluslararası finans basınında en çok yankı bulan haberler"))
+        P.append(yabanci_html(H["yabanci"], "Haftanın Yurt Dışı Gündemi",
+                              "Hafta boyunca uluslararası finans basınında en çok yankı bulan haberler",
+                              dunya=H.get("dunya"), grupla=True))
     P.append(f"""</td></tr>
 <tr><td align="center" style="padding:20px 28px 26px;">
   <a href="{SITE}?hafta={esc(H["hafta"])}" style="display:inline-block;background:#FF9E1B;color:#0B0E14;font-size:14px;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:7px;">Haftaya Bakış'ı sitede aç →</a>
@@ -542,7 +543,7 @@ def metin_hafta(H):
             S += [f"  • {h['baslik']} ({h['kaynak']}, {h['gun'][8:]}.{h['gun'][5:7]})", f"    {h['link']}"]
     if H.get("yabanci"):
         S.append("")
-        yabanci_metin(S, H["yabanci"], "HAFTANIN YABANCI BASINI")
+        yabanci_metin(S, H["yabanci"], "HAFTANIN YURT DIŞI GÜNDEMİ", dunya=H.get("dunya"), grupla=True)
     S += ["", f"Sitede: {SITE}?hafta={H['hafta']}", "",
           "Özet ve yorumlar otomatik üretilir — yatırım tavsiyesi değildir.",
           "Bu bülteni almak istemiyorsanız bu e-postayı yanıtlayarak bildirmeniz yeterli."]

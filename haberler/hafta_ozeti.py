@@ -62,7 +62,8 @@ def gunluk_topla(gunler):
             ozetler[g.isoformat()] = D["ozet"]
         for y in D.get("yabanci") or []:
             if y["link"] not in {x["link"] for x in yabanci}:
-                yabanci.append(dict(y, gun=g.isoformat()))
+                yabanci.append(dict(y, gun=g.isoformat(),      # bölgesi yazılmamış eski kayıt: başlığından kestirilir
+                                    bolge=y.get("bolge") or ht.yabanci_bolge({"baslik": y.get("baslik_orj") or y["baslik"]})))
         for k in D.get("kategoriler", []):
             for h in k["haberler"]:
                 if int(h.get("onem") or 0) >= 4:
@@ -71,7 +72,7 @@ def gunluk_topla(gunler):
                                      "kaynak_sayisi": 1 + len(h.get("diger") or [])})
     haberler.sort(key=lambda h: (-h["onem"], -h["kaynak_sayisi"], h["gun"]))
     yabanci.sort(key=lambda y: (-len(y.get("diger") or []), y["gun"]))
-    return ozetler, haberler, yabanci[:7]
+    return ozetler, haberler, yabanci[:10]
 
 
 def veri_tablosu(hafta_id):
@@ -228,6 +229,9 @@ def main():
         "one_cikan": haberler[:12], "yabanci": yabanci, "veriler": veriler, "piyasa": piyasa, "takvim": takvim,
         "gunluk_ozetler": ozetler,
     }
+    dunya = ht.dunya_bolumu(piyasa, simdi, haftalik=True)      # dünya borsalarının haftalık değişimi (cümleler kodla kurulur)
+    if dunya:
+        kayit["dunya"] = dunya
     if tablo:
         kayit["veri_tablosu"] = tablo
     OUT_DIR.mkdir(parents=True, exist_ok=True)

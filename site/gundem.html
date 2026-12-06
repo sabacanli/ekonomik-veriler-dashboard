@@ -295,11 +295,11 @@
             '<div class="meta">' + esc(h.kaynak) + " · " + gunKisa(h.gun) + " · " + esc(h.kategori) + "</div></li>").join("") +
           "</ul></section>";
 
-        $("h3Yabanci").textContent = "🌐 Haftanın Yabancı Basını";
+        $("h3Yabanci").textContent = "🌐 Haftanın Yurt Dışı Gündemi";
         $("capYabanci").textContent = "Hafta boyunca uluslararası finans basınında en çok yankı bulan haberler";
         $("secYabanci").style.display = H.yabanci && H.yabanci.length ? "" : "none";
-        $("yabanci").innerHTML = yabanciListe(H.yabanci, false);
-        dunyaKutusu(null);
+        $("yabanci").innerHTML = yabanciListe(H.yabanci, true);
+        dunyaKutusu(H.dunya);
       }
 
       if (hafta) yukleHafta(); else yukle();

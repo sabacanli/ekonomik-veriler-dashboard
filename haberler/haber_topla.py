@@ -595,7 +595,7 @@ def tr_sayi(v, ondalik):
 
 def dunya_cek(simdi):
     r = requests.post("https://scanner.tradingview.com/global/scan", headers={"User-Agent": UA["User-Agent"], "Content-Type": "application/json"},
-                      json={"symbols": {"tickers": [s for _, _, s in DUNYA]}, "columns": ["close", "change", "time"]}, timeout=30)
+                      json={"symbols": {"tickers": [s for _, _, s in DUNYA]}, "columns": ["close", "change", "time", "Perf.W"]}, timeout=30)
     r.raise_for_status()
     veri = {x["s"]: x["d"] for x in r.json().get("data", [])}
     out = []
@@ -606,21 +606,28 @@ def dunya_cek(simdi):
         bar = dt.datetime.fromtimestamp(d[2], TR)
         if (simdi.date() - bar.date()).days > DUNYA_ESKI_GUN or bar.date() > simdi.date():
             continue
-        out.append({"grup": grup, "ad": ad, "deger": round(float(d[0]), 2), "degisim_pct": round(float(d[1]), 2), "gun": bar.date().isoformat()})
+        out.append({"grup": grup, "ad": ad, "deger": round(float(d[0]), 2), "degisim_pct": round(float(d[1]), 2), "gun": bar.date().isoformat(),
+                    "hafta_pct": None if len(d) < 4 or d[3] is None else round(float(d[3]), 2)})
     return out
 
 
-def dunya_metin(satirlar, piyasa, simdi):
-    """Endeks satırları + günün rakamları → cümle listesi. Hiç veri yoksa boş liste."""
+def dunya_metin(satirlar, piyasa, simdi, haftalik=False):
+    """Endeks satırları + günün rakamları → cümle listesi. Hiç veri yoksa boş liste.
+    haftalik: Pazar bülteni — günlük değil HAFTALIK değişim yazılır (haftalık değişimi olmayan endeks cümleye girmez)."""
+    alan = "hafta_pct" if haftalik else "degisim_pct"
+    satirlar = [s for s in satirlar if s.get(alan) is not None]
+
     def parca(s):
-        p = s["degisim_pct"]
+        p = s[alan]
         if abs(p) < DUNYA_YATAY:
             return f"{s['ad']} yatay ({tr_sayi(s['deger'], 0)})"
         return f"{s['ad']} %{tr_sayi(abs(p), 2)} {'yükselişle' if p > 0 else 'düşüşle'} {tr_sayi(s['deger'], 0)}"
 
     def yon(liste):
-        yukari = sum(1 for s in liste if s["degisim_pct"] >= DUNYA_YATAY)
-        asagi = sum(1 for s in liste if s["degisim_pct"] <= -DUNYA_YATAY)
+        yukari = sum(1 for s in liste if s[alan] >= DUNYA_YATAY)
+        asagi = sum(1 for s in liste if s[alan] <= -DUNYA_YATAY)
+        if haftalik:
+            return "haftayı " + ("karışık" if yukari and asagi else "yükselişle" if yukari else "düşüşle" if asagi else "yatay") + " kapattı"
         if yukari and asagi:
             return "karışık seyretti"
         return "yükseldi" if yukari else "geriledi" if asagi else "yatay seyretti"
@@ -637,25 +644,27 @@ def dunya_metin(satirlar, piyasa, simdi):
     for grup, ozne in (("ABD", "ABD borsaları"), ("Avrupa", "Avrupa borsaları"), ("Asya", "Asya borsaları")):
         liste = [s for s in satirlar if s["grup"] == grup]
         if liste:
-            cumleler.append(f"{ozne} {zaman(liste)} {yon(liste)}: " + ", ".join(parca(s) for s in liste) + ".")
+            cumleler.append((f"{ozne} {yon(liste)}: " if haftalik else f"{ozne} {zaman(liste)} {yon(liste)}: ") + ", ".join(parca(s) for s in liste) + ".")
     pz = {r.get("ad"): r for r in ((piyasa or {}).get("satirlar") or []) if r.get("deger") is not None}
     ek = []
     if "ABD 10 yıllık tahvil" in pz:
         r = pz["ABD 10 yıllık tahvil"]
-        d = r.get("degisim")
-        ek.append(f"ABD 10 yıllık tahvil faizi %{tr_sayi(r['deger'], 2)}" + (f" ({'+' if d > 0 else ''}{tr_sayi(d, 2)} puan)" if d else ""))
+        d = r.get("hafta_puan") if haftalik else r.get("degisim")
+        on = "haftalık " if haftalik else ""
+        ek.append(f"ABD 10 yıllık tahvil faizi %{tr_sayi(r['deger'], 2)}" + (f" ({on}{'+' if d > 0 else ''}{tr_sayi(d, 2)} puan)" if d else ""))
     for ad, etiket, ond, birim in (("Dolar endeksi (DXY)", "dolar endeksi", 2, ""), ("Brent petrol", "Brent petrol", 2, " dolar"), ("Altın", "ons altın", 0, " dolar")):
         if ad in pz:
             r = pz[ad]
-            p = r.get("degisim_pct")
-            ek.append(f"{etiket} {tr_sayi(r['deger'], ond)}{birim}" + (f" ({'+' if p > 0 else '−'}%{tr_sayi(abs(p), 2)})" if p else ""))
+            p = r.get("hafta_pct") if haftalik else r.get("degisim_pct")
+            on = "haftalık " if haftalik else ""
+            ek.append(f"{etiket} {tr_sayi(r['deger'], ond)}{birim}" + (f" ({on}{'+' if p > 0 else '−'}%{tr_sayi(abs(p), 2)})" if p else ""))
     if ek:
         c = "; ".join(ek) + "."
         cumleler.append(c[0].upper() + c[1:])
     return cumleler
 
 
-def dunya_bolumu(piyasa, simdi):
+def dunya_bolumu(piyasa, simdi, haftalik=False):
     """→ {"cumleler": [...], "satirlar": [...]} ya da None. Hata bülteni bozmaz."""
     try:
         satirlar = dunya_cek(simdi)
@@ -664,7 +673,9 @@ def dunya_bolumu(piyasa, simdi):
         satirlar = []
     if not satirlar:               # endeks yoksa paragraf konmaz (yalnız tablodaki rakamları yinelemek anlamsız)
         return None
-    cumleler = dunya_metin(satirlar, piyasa, simdi)
+    cumleler = dunya_metin(satirlar, piyasa, simdi, haftalik)
+    if haftalik and not any(s.get("hafta_pct") is not None for s in satirlar):
+        return None
     return {"cumleler": cumleler, "satirlar": satirlar} if cumleler else None
 
 
