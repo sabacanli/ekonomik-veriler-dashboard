@@ -649,8 +649,9 @@ def kontrol_hazine(n):
 # ───────────────────────────── Veri koşusu durum kaydı ─────────────────────────────
 # Bir kaynağın çekilememesi kaç gün sürerse "sorun" sayılır (listede olmayanlar: KOSU_SORUN_KOSU koşu ya da 2 gün).
 # HMB sunucusu bulut koşularına sık sık yanıt vermez, ihale dosyaları da ayda bir yenilenir: birkaç günlük kesinti
-# okuru etkilemez (verinin yerinde sayması ayrıca kontrol_hazine'de izlenir).
-KOSU_SABIR_GUN = {"Hazine İhale — çek": 7, "Hazine İhale — analiz": 7, "Hazine İhale — ödeme": 7}
+# okuru etkilemez (verinin yerinde sayması ayrıca kontrol_hazine'de izlenir). Borçlanma stratejisi de ayda bir çıkar;
+# baskının tabloya girmemesi ayrıca veriden izlenir (program_bulgusu, ayın PROGRAM_PAY_GUN'ünden sonra).
+KOSU_SABIR_GUN = {"Hazine İhale — çek": 7, "Hazine İhale — analiz": 7, "Hazine İhale — ödeme": 7, "Hazine Borçlanma Stratejisi": 7}
 KOSU_SORUN_KOSU = 3
 PAKET_SAYFA = {"tcmb_stok": "Yabancı Menkul Kıymet Yatırımı", "dth": "Yabancı Para Hareketi", "enflasyon": "Enflasyon",
                "butce": "Bütçe", "nakit": "Hazine Nakit", "rezerv": "TCMB Rezervleri", "kredi": "Kredi Faizleri",
@@ -905,7 +906,9 @@ def kontrol_bulten_saati(t0, n):
 # ───────────────────────────── Tarihi yaklaşan elle işler ─────────────────────────────
 ELLE_ISLER = REPO / "kontrol" / "elle_isler.json"
 PROGRAM_YOL = "hazine ihale /borclanma programi/program.json"      # klasör adının sonundaki boşluk gerçek
-PROGRAM_PAY_GUN = 8           # bir ayın baskısı önceki ayın son iş günü çıkar; içinde bulunulan ayınki ayın 8'ine kadar beklenir
+# Bir ayın baskısı önceki ayın son iş günü 17:00'de çıkar ve sonraki veri güncellemesinde kendiliğinden indirilir
+# (program_cek.py; 06.12.2026'ya kadar elle kopyalanıyordu, bekleme 8 gündü). İçinde bulunulan ayınki ayın 3'üne kadar beklenir.
+PROGRAM_PAY_GUN = 3
 AYLAR_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 
@@ -981,15 +984,17 @@ def program_bulgusu(aylar, bugun):
     return ("uyari", f"Hazine İç Borçlanma Stratejisi tablosu eksik: {len(eksik)} baskı işlenmemiş ({liste})",
             "Sitedeki 'Finansman Programı vs Gerçekleşme' tablosu HMB'nin AYLIK İç Borçlanma Stratejisi duyurularından kurulur "
             "(yılda bir çıkan Hazine Finansman Programı duyurusu değil). Baskısı işlenmeyen aylardan " + "; ".join(durum) + ".",
-            f"Eksik dosyalar: {dosyalar} — HMB sitesindeki 'İç Borçlanma Stratejisi' duyurularının PDF'leri. "
-            "Bu oturumda 'borçlanma stratejisini güncelle' denebilir.")
+            f"Eksik baskılar: {dosyalar}. Yeni baskı her veri güncellemesinde HMB'den kendiliğinden indirilir; bu uyarı çıktıysa "
+            "otomatik çekim baskıyı bulamamış ya da okuyamamıştır (neden, veri koşusu kaydındaki 'Hazine Borçlanma Stratejisi' "
+            "satırında yazar; HMB baskıyı geç yayımlamış da olabilir). Bu oturumda 'borçlanma stratejisini güncelle' denebilir.")
 
 
 def kontrol_elle_isler(n):
     """Tarihi yaklaşan ELLE işler (05.12.2026). Otomasyonun yapamadığı, günü belli işler unutulunca site sessizce eskir
     (vergi oranının süresi dolar, yeni yılın parametreleri girilmez, anahtarın süresi biter). İki kaynak:
       • kontrol/elle_isler.json — vadeli işler listesi (elle tutulur; iş bitince kayıt silinir ya da tarihi ileri alınır);
-      • Hazine İç Borçlanma Stratejisi (aylık) — eksik baskı veriden anlaşılır (program_bulgusu).
+      • Hazine İç Borçlanma Stratejisi (aylık) — 06.12.2026'dan beri elle iş değil (program_cek.py indirir); otomatik çekim
+        kaçırırsa eksik baskı veriden anlaşılır (program_bulgusu).
     Veriden anlaşılan öbür elle işler kendi denetimlerinde: sabit takvim (kontrol_takvim), Finansal İstikrar Raporu (kontrol_carry)."""
     bugun = n.date()
     try:

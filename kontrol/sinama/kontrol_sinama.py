@@ -187,15 +187,25 @@ sina(k.elle_is_bulgulari(None, BUGUN) == ([], None) and k.elle_is_bulgulari({"a"
 
 AY = lambda yayin, *aylar: {a: {"ufuk": i + 1, "yayin": yayin, "kaynak": "TrXX.pdf"} for i, a in enumerate(aylar)}
 PROG = {**AY("2026-07-31", "2026-08"), **AY("2026-08-31", "2026-09", "2026-10", "2026-11")}
-sina(k.program_bulgusu(PROG, dt.date(2026, 9, 20)) is None and k.program_bulgusu(PROG, dt.date(2026, 10, 7)) is None, "her ayın kendi baskısı işlenmişse hatırlatma yok; yeni ayın baskısı ayın 8'ine kadar beklenir")
-b = k.program_bulgusu(PROG, dt.date(2026, 10, 8))
+PAY = k.PROGRAM_PAY_GUN      # içinde bulunulan ayın baskısı ayın bu gününe kadar beklenir
+sina(2 <= PAY <= 5, "baskı otomatik indirildiği için bekleme kısa (ayın 2–5'i): gecikme günlerce sessiz kalmaz", str(PAY))
+sina(k.program_bulgusu(PROG, dt.date(2026, 9, 20)) is None and k.program_bulgusu(PROG, dt.date(2026, 10, PAY - 1)) is None,
+     "her ayın kendi baskısı işlenmişse hatırlatma yok; yeni ayın baskısı bekleme gününe kadar sayılmaz")
+b = k.program_bulgusu(PROG, dt.date(2026, 10, PAY))
 sina(b and b[0] == "uyari" and "1 baskı işlenmemiş (Ekim 2026)" in b[1] and "Ekim 2026 eski bir baskının öngörüsüyle duruyor" in b[2] and "Tr10 (2026)" in b[3],
-     "ayın 8'inde uyarı: ay tabloda var ama eski baskının öngörüsüyle", str(b))
-b = k.program_bulgusu(PROG, dt.date(2026, 12, 5))
-sina(b and "2 baskı işlenmemiş (Ekim 2026, Kasım 2026)" in b[1] and "hiç yok" not in b[2], "ayın 8'inden önce o ayın baskısı sayılmaz (05.12: Ekim, Kasım)", str(b))
+     "bekleme gününde uyarı: ay tabloda var ama eski baskının öngörüsüyle", str(b))
+b = k.program_bulgusu(PROG, dt.date(2026, 12, PAY - 1))
+sina(b and "2 baskı işlenmemiş (Ekim 2026, Kasım 2026)" in b[1] and "hiç yok" not in b[2], "bekleme gününden önce o ayın baskısı sayılmaz (Aralık başı: Ekim, Kasım)", str(b))
 b = k.program_bulgusu(PROG, dt.date(2026, 12, 8))
 sina(b and "3 baskı işlenmemiş (Ekim 2026, Kasım 2026, Aralık 2026)" in b[1] and "Aralık 2026 tabloda hiç yok" in b[2] and "borçlanma stratejisini güncelle" in b[3],
      "08.12: üç baskı eksik, Aralık tabloda yok", str(b))
+sina("kendiliğinden indirilir" in b[3] and "Hazine Borçlanma Stratejisi" in b[3], "öneri otomatik çekimi ve koşu kaydındaki satırın adını söyler", b[3])
+spec_vc = importlib.util.spec_from_file_location("veri_cek", KOK / "veri_cek.py")
+vc = importlib.util.module_from_spec(spec_vc)
+spec_vc.loader.exec_module(vc)
+sina(set(k.KOSU_SABIR_GUN) <= {ad for ad, _ in vc.MODULLER} and k.KOSU_SABIR_GUN.get("Hazine Borçlanma Stratejisi") == 7,
+     "sabır tanınan kaynakların hepsi veri_cek listesinde adıyla var (ad değişirse sabır sessizce düşmesin); strateji çekimi 7 gün",
+     str(set(k.KOSU_SABIR_GUN) - {ad for ad, _ in vc.MODULLER}))
 sina("İç Borçlanma Stratejisi" in b[1] and "yılda bir çıkan Hazine Finansman Programı duyurusu değil" in b[2] and "Tr10 (2026), Tr11 (2026), Tr12 (2026)" in b[3],
      "hatırlatma belgenin adını ve eksik dosyaları tek tek söyler (yıllık programla karışmasın)", str(b))
 sina("4 baskı işlenmemiş" in k.program_bulgusu(PROG, dt.date(2027, 1, 8))[1] and "Tr01 (2027)" in k.program_bulgusu(PROG, dt.date(2027, 1, 8))[3], "yıl dönümü: Ocak 2027 baskısı Tr01 (2027)")

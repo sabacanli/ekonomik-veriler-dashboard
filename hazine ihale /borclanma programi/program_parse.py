@@ -10,14 +10,28 @@ Her ay 3 ardışık baskıda görünür (ilk ay = kesinleşmiş program, 2./3. a
 Ay bazında en yakın ufuklu baskı esas alınır; kesin baskısı olmayan aylar "ufuk" > 1 ile
 öngörü olarak işaretli kalır. Çıktı: program.json (tüm tutarlar Milyar TL).
 
-Kullanım: yeni baskıyı pdf/ klasörüne at, bu scripti çalıştır, site_export'u koştur.
+Bu belge yılda bir çıkan "Hazine Finansman Programı" duyurusu DEĞİLDİR (o belge sitede kullanılmıyor).
+
+Yeni baskılar kendiliğinden gelir: program_cek.py (veri güncellemesinin bir adımı) HMB'nin duyuru listesine bakar,
+yeni PDF'i indirir, baski_oku + denetle + ekle ile pakete işler. Bu betik doğrudan çalıştırılırsa pdf/ klasöründeki
+BÜTÜN baskılardan paketi baştan kurar (kur); bir baskı denetimden geçmezse ya da sonuç eldeki paketten geriye
+gidiyorsa hiçbir şey yazmaz (--zorla ile yazar).
+
+    python3 "hazine ihale /borclanma programi/program_parse.py"          baştan kur (pdf/ klasöründen)
+    python3 "hazine ihale /borclanma programi/program_parse.py" --kuru   yazmadan göster
 """
+import copy
+import datetime as dt
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
-import fitz  # PyMuPDF
+try:                    # PyMuPDF: yeni sürümlerde adı "pymupdf"; eski "fitz" adı kaldırılacak
+    import pymupdf as fitz
+except ImportError:
+    import fitz
 
 HERE = Path(__file__).resolve().parent
 PDF_DIR = HERE / "pdf"
@@ -206,60 +220,262 @@ def yayin_tarihi(page):
     return None
 
 
-def main():
-    baskilar = []
-    for f in sorted(PDF_DIR.glob("*.pdf")):
-        doc = fitz.open(f)
+CUMLE = re.compile(r"(\S+) ayında toplam ([\d.,]+) milyar TL.lik iç borç servisine karşılık toplam ([\d.,]+) milyar TL.lik iç borçlanma")
+
+
+def parse_cumleler(page, aylar):
+    """Sayfa 2'nin giriş cümleleri ('Aralık ayında toplam 117,6 milyar TL'lik iç borç servisine karşılık toplam 105,9 milyar
+    TL'lik iç borçlanma…') → {'2026-12': {'ic_servis': 117.6, 'ic_borclanma': 105.9}}. Tablodan bağımsız ikinci okumadır:
+    sütunlar yanlış aya düşerse satır özdeşlikleri yine tutar ama bu cümleler tutmaz (denetle karşılaştırır)."""
+    out = {}
+    for ad, servis, borclanma in CUMLE.findall(re.sub(r"\s+", " ", page.get_text())):
+        ay = next((a for a in aylar if int(a[5:]) == AY_NO.get(ad, 0)), None)
+        if ay:
+            out[ay] = {"ic_servis": sayi(servis), "ic_borclanma": sayi(borclanma)}
+    return out
+
+
+class BaskiHatasi(Exception):
+    """Baskı okunamadı ya da denetimden geçmedi — pakete alınmaz."""
+
+
+def kisa_ad(dosya):
+    """Dosya adının iletilerde kullanılan kısası ('Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b….pdf' →
+    'Tr12-Aralik-2026-Subat-2027'). Hata iletileri koşu kaydına ve sabah raporuna kısaltılarak geçer; 75 karakterlik
+    dosya adı asıl nedeni satırın dışına itiyordu."""
+    ad = Path(str(dosya or "?")).name
+    return re.sub(r"[-_ ]*(Ic[-_ ]Borclanma[-_ ]Stratejisi.*|\.pdf)$", "", ad, flags=re.I) or ad
+
+
+def ay_ekle(ay, n=1):
+    y, m = int(ay[:4]), int(ay[5:]) + n
+    while m > 12:
+        y, m = y + 1, m - 12
+    while m < 1:
+        y, m = y - 1, m + 12
+    return f"{y}-{m:02d}"
+
+
+def baski_oku(yol):
+    """Tek PDF → {'dosya', 'yayin', 'aylar', 'odeme', 'program', 'takvim', 'cumle'}. Açılamaz / ayrıştırılamazsa BaskiHatasi."""
+    dosya = Path(yol).name
+    ad = kisa_ad(dosya)
+    try:
+        doc = fitz.open(yol)
+    except Exception as e:
+        raise BaskiHatasi(f"{ad}: PDF açılamadı ({type(e).__name__})") from e
+    try:
+        if len(doc) < 3:
+            raise BaskiHatasi(f"{ad}: {len(doc)} sayfa (en az 3 beklenir: ödemeler, finansman programı, ihraç takvimi)")
         od = parse_odemeler(doc[0])
         pr, aylar = parse_program(doc[1])
-        if len(aylar) != 3:
-            print(f"UYARI: {f.name}: {len(aylar)} ay başlığı bulundu, atlandı", file=sys.stderr)
+        return {"dosya": dosya, "yayin": yayin_tarihi(doc[0]), "aylar": aylar, "odeme": od, "program": pr,
+                "takvim": parse_ihale_takvimi(doc), "cumle": parse_cumleler(doc[1], aylar)}
+    except BaskiHatasi:
+        raise
+    except Exception as e:
+        raise BaskiHatasi(f"{ad}: ayrıştırılamadı ({type(e).__name__}: {str(e)[:80]})") from e
+    finally:
+        doc.close()
+
+
+# Her ayın sütununda bulunması gereken satırlar (bugüne kadarki bütün baskılarda hepsi var) ve satırlar arası özdeşlikler.
+# Özdeşlikler ayrıştırmanın en güvenilir sağlamasıdır: bir sayı yanlış sütuna / satıra düşerse toplam tutmaz.
+ZORUNLU = ("odemeler", "ic_servis", "ic_anapara", "ic_faiz", "dis_servis", "borclanma_disi", "borclanma", "ic_borclanma",
+           "ihale", "dogrudan", "kamuya")
+OZDESLIK = [
+    ("Ödemeler = İç + Dış Borç Servisi", lambda p: p["odemeler"] - p["ic_servis"] - p["dis_servis"]),
+    ("İç Borç Servisi = Anapara + Faiz", lambda p: p["ic_servis"] - p["ic_anapara"] - p["ic_faiz"]),
+    ("İç Borçlanma = İhale + Doğrudan + Kamuya Satış", lambda p: p["ic_borclanma"] - p["ihale"] - p["dogrudan"] - p["kamuya"]),
+    ("Ödemeler = Borçlanma Dışı Kaynaklar + Borçlanma", lambda p: p["odemeler"] - p["borclanma_disi"] - p["borclanma"]),
+]
+PAY = 0.25                 # Milyar TL; tablolar tek ondalıkla yayımlanır (bugüne kadarki en büyük yuvarlama farkı 0,10)
+TUTAR_SINIRI = 20000       # Milyar TL; bunun üstü okuma hatasıdır (yıllık toplam borç servisi ~8.000)
+
+
+def denetle(b, ilk_ay=None):
+    """Okunan baskının pakete girebilecek kadar sağlam olduğunu denetler → sorun listesi (boşsa sağlam).
+    ilk_ay verilirse (duyuru başlığından) baskının ilk ayı onunla aynı olmalıdır."""
+    ad, s = kisa_ad(b.get("dosya")), []
+    aylar = b.get("aylar") or []
+    if len(aylar) != 3:
+        return [f"{ad}: {len(aylar)} ay başlığı bulundu (3 beklenir)"]
+    if aylar[1] != ay_ekle(aylar[0]) or aylar[2] != ay_ekle(aylar[0], 2):
+        s.append(f"{ad}: aylar ardışık değil ({', '.join(aylar)})")
+    if ilk_ay and aylar[0] != ilk_ay:
+        s.append(f"{ad}: ilk ay {aylar[0]}, duyuruda {ilk_ay}")
+    try:
+        yayin = dt.date.fromisoformat(b.get("yayin") or "")
+        fark = (dt.date(int(aylar[0][:4]), int(aylar[0][5:]), 1) - yayin).days
+        if not -5 <= fark <= 15:          # baskı, ilk ayından önceki ayın son iş günü çıkar (bugüne kadar 1–6 gün önce)
+            s.append(f"{ad}: yayın tarihi {yayin:%d.%m.%Y} ilk ayla ({aylar[0]}) tutmuyor")
+    except ValueError:
+        s.append(f"{ad}: yayın tarihi okunamadı")
+    for a in aylar:
+        pr = (b.get("program") or {}).get(a) or {}
+        eksik = [k for k in ZORUNLU if not isinstance(pr.get(k), (int, float))]
+        if eksik:
+            s.append(f"{ad} {a}: finansman programında okunamayan satır ({', '.join(eksik)})")
             continue
-        # Tutarlılık: sayfa 1 toplam ödeme ≈ sayfa 2 iç borç servisi
-        for a in aylar:
-            s1, s2 = od.get(a, {}).get("toplam"), pr.get(a, {}).get("ic_servis")
-            if s1 is not None and s2 is not None and abs(s1 - s2) > 0.15:
-                print(f"UYARI: {f.name} {a}: sayfa1 toplam {s1:.1f} ≠ sayfa2 servis {s2:.1f}",
-                      file=sys.stderr)
-        baskilar.append({"dosya": f.name, "yayin": yayin_tarihi(doc[0]),
-                         "aylar": aylar, "odeme": od, "program": pr,
-                         "takvim": parse_ihale_takvimi(doc)})
+        kotu = [k for k, v in pr.items() if abs(v) > TUTAR_SINIRI or (v < 0 and k != "borclanma_disi")]
+        if kotu:                          # yalnız "Borçlanma Dışı Kaynaklar" eksi olabilir (kasa birikimi)
+            s.append(f"{ad} {a}: akla yatmayan tutar ({', '.join(kotu)})")
+        for ne, fark_ in OZDESLIK:
+            if abs(fark_(pr)) > PAY:
+                s.append(f"{ad} {a}: '{ne}' tutmuyor (fark {fark_(pr):+.1f})")
+        c = (b.get("cumle") or {}).get(a)
+        if c is None:
+            s.append(f"{ad} {a}: metindeki program cümlesi okunamadı (tablo ikinci kez doğrulanamıyor)")
+        elif abs(c["ic_servis"] - pr["ic_servis"]) > 0.051 or abs(c["ic_borclanma"] - pr["ic_borclanma"]) > 0.051:
+            s.append(f"{ad} {a}: tablo ile metin tutmuyor (iç borç servisi {pr['ic_servis']:.1f} / metinde {c['ic_servis']:.1f}; "
+                     f"iç borçlanma {pr['ic_borclanma']:.1f} / metinde {c['ic_borclanma']:.1f})")
+        od = (b.get("odeme") or {}).get(a)
+        if od is None:
+            s.append(f"{ad} {a}: iç borç ödemeleri tablosu okunamadı")
+        elif abs(od["toplam"] - pr["ic_servis"]) > PAY:
+            s.append(f"{ad} {a}: sayfa 1 toplam ödeme {od['toplam']:.1f} ≠ sayfa 2 iç borç servisi {pr['ic_servis']:.1f}")
+        elif abs(od["piyasa"] + od["kamu"] - od["toplam"]) > PAY:
+            s.append(f"{ad} {a}: piyasa + kamu ödemesi toplamı tutmuyor")
+    for a in aylar:
+        if not any(r.get("ay") == a for r in b.get("takvim") or []):
+            s.append(f"{ad}: {a} ihraç takvimi okunamadı")
+    return s
 
-    aylik, revizyon = {}, {}
-    for b in baskilar:
-        for ufuk, ay in enumerate(b["aylar"], start=1):
-            kayit = {"ufuk": ufuk, "kaynak": b["dosya"], "yayin": b["yayin"],
-                     "odeme": b["odeme"].get(ay), "program": b["program"].get(ay)}
-            revizyon.setdefault(ay, []).append(
-                {"ufuk": ufuk, "yayin": b["yayin"],
-                 "ihale": kayit["program"].get("ihale") if kayit["program"] else None})
-            if ay not in aylik or ufuk < aylik[ay]["ufuk"]:
-                aylik[ay] = kayit
-    for ay in revizyon:
-        revizyon[ay].sort(key=lambda r: -r["ufuk"])   # en eski öngörüden kesine
 
-    # İhraç takvimi: her ay için en yeni baskı geçerli (Ekim/Kasım geçici takvimleri sonraki baskı günceller)
-    takvim = {}
-    for b in baskilar:
-        for ay in {r["ay"] for r in b["takvim"]}:
-            if ay not in takvim or (b["yayin"] or "") > (takvim[ay][0] or ""):
-                takvim[ay] = (b["yayin"], [dict(r, kaynak=b["dosya"], yayin=b["yayin"])
-                                           for r in b["takvim"] if r["ay"] == ay])
-    ihale_takvimi = sorted((r for _, rows in takvim.values() for r in rows), key=lambda r: (r["ihale"], r["itfa"]))
+def bos_paket():
+    return {"aylar": {}, "revizyon": {}, "baski_sayisi": 0, "ihale_takvimi": [], "baskilar": []}
 
-    OUT.write_text(json.dumps({
-        "aylar": dict(sorted(aylik.items())),
-        "revizyon": dict(sorted(revizyon.items())),
-        "baski_sayisi": len(baskilar),
-        "ihale_takvimi": ihale_takvimi,
-    }, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    print(f"{len(baskilar)} baskı → {len(aylik)} ay · ihraç takvimi {len(ihale_takvimi)} satır ({len(takvim)} ay) · {OUT.name}")
-    for ay, r in sorted(aylik.items()):
+def islenenler(paket):
+    """Pakete işlenmiş baskıların ilk ayları. Eski paketlerde 'baskilar' yoktur: kendi baskısı işlenmiş ay = ufuk 1."""
+    if paket.get("baskilar"):
+        return {b["ilk_ay"] for b in paket["baskilar"]}
+    return {a for a, v in (paket.get("aylar") or {}).items() if isinstance(v, dict) and v.get("ufuk") == 1}
+
+
+def ekle(paket, b):
+    """Denetimden geçmiş bir baskıyı pakete işler → yeni paket (girdi değişmez). Baskıların eklenme SIRASI sonucu değiştirmez:
+    her ay için en yakın ufuklu baskı, her ayın ihraç takvimi için en yeni baskı geçerlidir. Aynı dönemin baskısı
+    zaten işlenmişse paket olduğu gibi döner (HMB bir baskıyı düzeltip yeniden yüklerse paket baştan kurulur)."""
+    ilk = b["aylar"][0]
+    if ilk in islenenler(paket):
+        return paket
+    p = copy.deepcopy(paket)
+    p.setdefault("baskilar", [])
+    if not p["baskilar"]:                 # eski paket: işlenmiş baskıların listesini kayıtlardan kur
+        p["baskilar"] = [{"ilk_ay": a, "dosya": v.get("kaynak"), "yayin": v.get("yayin")}
+                         for a, v in sorted(p.get("aylar", {}).items()) if isinstance(v, dict) and v.get("ufuk") == 1]
+    for ufuk, ay in enumerate(b["aylar"], start=1):
+        kayit = {"ufuk": ufuk, "kaynak": b["dosya"], "yayin": b["yayin"],
+                 "odeme": b["odeme"].get(ay), "program": b["program"].get(ay)}
+        rev = p["revizyon"].setdefault(ay, [])
+        if not any(r["ufuk"] == ufuk for r in rev):
+            rev.append({"ufuk": ufuk, "yayin": b["yayin"], "ihale": kayit["program"].get("ihale") if kayit["program"] else None})
+            rev.sort(key=lambda r: -r["ufuk"])            # en eski öngörüden kesine
+        if ay not in p["aylar"] or ufuk < p["aylar"][ay]["ufuk"]:
+            p["aylar"][ay] = kayit
+    # İhraç takvimi: her ay için en yeni baskı geçerli (2. ve 3. ayın takvimi geçicidir; sonraki baskı günceller)
+    takvim = list(p.get("ihale_takvimi", []))
+    for ay in sorted({r["ay"] for r in b["takvim"]}):
+        eldeki = next((r.get("yayin") or "" for r in takvim if r["ay"] == ay), None)
+        if eldeki is None or (b["yayin"] or "") > eldeki:
+            takvim = [r for r in takvim if r["ay"] != ay] + [dict(r, kaynak=b["dosya"], yayin=b["yayin"]) for r in b["takvim"] if r["ay"] == ay]
+    p["ihale_takvimi"] = sorted(takvim, key=lambda r: (r["ihale"], r["itfa"], r["ay"], r.get("senet", ""), r.get("vade", "")))
+    p["baskilar"] = sorted(p["baskilar"] + [{"ilk_ay": ilk, "dosya": b["dosya"], "yayin": b["yayin"]}], key=lambda x: x["ilk_ay"])
+    p["baski_sayisi"] = len(p["baskilar"])
+    p["aylar"] = dict(sorted(p["aylar"].items()))
+    p["revizyon"] = dict(sorted(p["revizyon"].items()))
+    return {k: p[k] for k in ("aylar", "revizyon", "baski_sayisi", "ihale_takvimi", "baskilar")}
+
+
+def kur(baskilar):
+    """Baskı listesinden paketi baştan kurar (ekle'nin art arda uygulanması)."""
+    p = bos_paket()
+    for b in sorted(baskilar, key=lambda b: (b["aylar"][0], b["dosya"])):
+        p = ekle(p, b)
+    return p
+
+
+def geriye_gidis(eski, yeni):
+    """Yeni paket eskisinden bilgi kaybediyorsa nedenleri (boş liste = kayıp yok)."""
+    s = []
+    for a, v in (eski.get("aylar") or {}).items():
+        if a not in yeni["aylar"]:
+            s.append(f"{a} yeni pakette yok")
+        elif isinstance(v, dict) and yeni["aylar"][a]["ufuk"] > v.get("ufuk", 9):
+            s.append(f"{a} kesin programdan öngörüye dönüyor")
+    eksik = islenenler(eski) - islenenler(yeni)
+    if eksik:
+        s.append("işlenmiş baskılar kayboluyor: " + ", ".join(sorted(eksik)))
+    # İhraç takvimi: geçici takvim kesinleşince birkaç satır azalabilir (Aralık 2026: öngörüde 4, kesin baskıda 3 satır);
+    # bir ayın takviminin bütünüyle kaybolması ya da toplamın belirgin düşmesi ise kayıptır.
+    e_t, y_t = eski.get("ihale_takvimi") or [], yeni["ihale_takvimi"]
+    kayip = sorted({r["ay"] for r in e_t} - {r["ay"] for r in y_t})
+    if kayip:
+        s.append("ihraç takvimi kayboluyor: " + ", ".join(kayip))
+    if len(y_t) < len(e_t) * 0.9 and len(e_t) - len(y_t) > 5:
+        s.append(f"ihraç takvimi {len(e_t)} satırdan {len(y_t)} satıra düşüyor")
+    return s
+
+
+def yaz(paket, yol=None):
+    """Paketi dosyaya yazar (önce geçici dosya, sonra yer değiştirme: yarım dosya kalmaz)."""
+    yol = Path(yol or OUT)
+    gecici = yol.with_suffix(".json.yeni")
+    gecici.write_text(json.dumps(paket, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(gecici, yol)
+
+
+def ozet_yaz(paket):
+    print(f"{paket['baski_sayisi']} baskı → {len(paket['aylar'])} ay · ihraç takvimi {len(paket['ihale_takvimi'])} satır "
+          f"({len({r['ay'] for r in paket['ihale_takvimi']})} ay)")
+    for ay, r in sorted(paket["aylar"].items()):
         p, o = r["program"] or {}, r["odeme"] or {}
         print(f"  {ay}  ufuk={r['ufuk']}  ihale={p.get('ihale', '—'):>6}  servis={p.get('ic_servis', '—'):>6}"
               f"  ödeme(piyasa/kamu)={o.get('piyasa', '—')}/{o.get('kamu', '—')}  ← {r['kaynak'][:24]}")
 
 
+def main(argv=None):
+    arg = sys.argv[1:] if argv is None else argv
+    baskilar, sorunlar = [], []
+    for f in sorted(PDF_DIR.glob("*.pdf")):
+        try:
+            b = baski_oku(f)
+            s = denetle(b)
+        except BaskiHatasi as e:
+            b, s = None, [str(e)]
+        if s:
+            sorunlar += s
+        else:
+            baskilar.append(b)
+    for s in sorunlar:
+        print("UYARI:", s, file=sys.stderr)
+    if not baskilar:
+        print("HATA: pdf/ klasöründe işlenebilir baskı yok — YAZILMADI")
+        return 1
+    paket = kur(baskilar)
+    ozet_yaz(paket)
+    zorla = "--zorla" in arg
+    if sorunlar and not zorla:
+        print(f"HATA: {len(sorunlar)} baskı sorunu var — YAZILMADI (bile bile yazmak için --zorla)")
+        return 1
+    try:
+        eski = json.loads(OUT.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        eski = {}
+    geri = geriye_gidis(eski, paket)
+    if geri and not zorla:
+        print("HATA: GERİYE GİDEN paket — YAZILMADI: " + "; ".join(geri[:4])
+              + " (pdf/ klasörü eksik olabilir: yeni baskılar bulutta indirilir, buraya gelmez → önce program_cek.py --arsiv; "
+                "bile bile yazmak için --zorla)")
+        return 1
+    if "--kuru" in arg:
+        print("(kuru koşu: yazılmadı)")
+        return 0
+    yaz(paket)
+    print(f"yazıldı: {OUT.name}")
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

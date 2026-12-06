@@ -77,9 +77,9 @@ EK_TAKIMLAR = [
 # Her takımın en az kaç denetim yapması gerektiği (sessizce küçülen takım da bir hatadır). Denetim eklenince yükseltilebilir.
 EN_AZ = {
     "alim": 124, "analitik": 28, "bddk_aylik": 29, "bddk_haftalik": 33, "bilesen": 32, "butce": 37, "cari": 32, "dth": 27,
-    "faiz": 59, "hazine": 12, "home": 29, "kontrol": 69, "kosu": 40, "kosucu": 50, "likidite": 27, "nakit": 38, "odeme": 15, "odemeler": 28,
-    "paket": 36, "piyasa": 37, "rezerv": 35, "stok": 21, "takvim_duzenleme": 28, "takvim_sabit": 166, "veri_bolumu": 21,
-    "vericek": 29, "haftalik": 1000, "akis": 62, "analiz": 65, "menu": 225,
+    "faiz": 59, "hazine": 12, "home": 29, "kontrol": 72, "kosu": 40, "kosucu": 50, "likidite": 27, "nakit": 38, "odeme": 15, "odemeler": 28,
+    "paket": 36, "piyasa": 37, "rezerv": 35, "stok": 21, "strateji": 122, "takvim_duzenleme": 28, "takvim_sabit": 166, "veri_bolumu": 21,
+    "vericek": 30, "haftalik": 1000, "akis": 62, "analiz": 65, "menu": 225,
 }
 
 # Sayı yazmadığı için alt sınırı olmayan ama yine de bulunması gereken takımlar (silinir / adı değişirse koşu durur).
