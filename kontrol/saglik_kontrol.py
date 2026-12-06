@@ -905,7 +905,7 @@ def kontrol_bulten_saati(t0, n):
 # ───────────────────────────── Tarihi yaklaşan elle işler ─────────────────────────────
 ELLE_ISLER = REPO / "kontrol" / "elle_isler.json"
 PROGRAM_YOL = "hazine ihale /borclanma programi/program.json"      # klasör adının sonundaki boşluk gerçek
-PROGRAM_SESSIZ_GUN = 38       # HMB her ay sonunda yeni baskı yayımlar: son baskı 38 günden eskiyse yenisi çıkmış demektir
+PROGRAM_PAY_GUN = 8           # bir ayın baskısı önceki ayın son iş günü çıkar; içinde bulunulan ayınki ayın 8'ine kadar beklenir
 AYLAR_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 
@@ -937,32 +937,59 @@ def elle_is_bulgulari(isler, bugun):
     return bulgu, (min(bekleyen) if bekleyen else None)
 
 
+def eksik_baskilar(aylar, bugun):
+    """İşlenmemiş İç Borçlanma Stratejisi baskıları → ilk aylarının listesi (["2026-04", "2026-12"]). Saf işlev.
+    Her baskı üç ayı kapsar ve İLK ayı için kesin programdır (program.json'da o ay "ufuk": 1 olur). Bir ayın kaydı yoksa ya da
+    ay başka bir baskının öngörüsüyle (ufuk > 1) duruyorsa o ayın KENDİ baskısı işlenmemiş demektir — sondaki eksikler kadar
+    aradaki boşluklar da görülür (06.12.2026: Nisan ve Mayıs 2026 baskıları aylarca fark edilmeden eksik kalmıştı).
+    Verinin ilk ayından bugüne bakılır; içinde bulunulan ayın baskısı ayın PROGRAM_PAY_GUN'üne kadar beklenir."""
+    gecerli = sorted(a for a, v in aylar.items() if isinstance(v, dict) and re.fullmatch(r"\d{4}-\d{2}", str(a)))
+    if not gecerli:
+        return []
+    y, m = int(gecerli[0][:4]), int(gecerli[0][5:])
+    son = (bugun.year, bugun.month) if bugun.day >= PROGRAM_PAY_GUN else ((bugun.year, bugun.month - 1) if bugun.month > 1 else (bugun.year - 1, 12))
+    eksik = []
+    while (y, m) <= son:
+        a = f"{y}-{m:02d}"
+        v = aylar.get(a)
+        if not (isinstance(v, dict) and v.get("ufuk") == 1):
+            eksik.append(a)
+        y, m = (y, m + 1) if m < 12 else (y + 1, 1)
+    return eksik
+
+
 def program_bulgusu(aylar, bugun):
-    """Hazine finansman programı (hazine.html "Finansman Programı vs Gerçekleşme"): HMB her ay sonunda yeni İç Borçlanma
-    Stratejisi yayımlar; PDF'ler otomatik inmez, kullanıcının diskinden elle kopyalanır. Saf işlev.
-    aylar: program.json → "aylar" ({"2026-11": {"yayin": "2026-08-31", "kaynak": "Tr09-…pdf", …}}). Döner: (düzey, başlık, ayrıntı, öneri) | None."""
-    yayinlar = sorted({v["yayin"] for v in aylar.values() if isinstance(v, dict) and v.get("yayin")})
-    if not yayinlar:
+    """hazine.html'deki "Finansman Programı vs Gerçekleşme" tablosu HMB'nin AYLIK "İç Borçlanma Stratejisi" duyurularından
+    kurulur (belgenin "B. Finansman Programı" bölümü; dosya adı TrNN-…-Ic-Borclanma-Stratejisi-….pdf). Yılda bir çıkan
+    "Hazine Finansman Programı" duyurusu DEĞİL — o belge sitede kullanılmıyor (06.12.2026'da kullanıcı ikisini ayırt etmek
+    istedi; hatırlatma o yüzden belgenin adını ve eksik baskıları tek tek söyler). Saf işlev.
+    aylar: program.json → "aylar" ({"2026-11": {"ufuk": 3, "yayin": "2026-08-31", …}}). Döner: (düzey, başlık, ayrıntı, öneri) | None."""
+    eksik = eksik_baskilar(aylar, bugun)
+    if not eksik:
         return None
-    son = dt.date.fromisoformat(yayinlar[-1])
-    yas = (bugun - son).days
-    if yas <= PROGRAM_SESSIZ_GUN:
-        return None
-    ay = f"{bugun:%Y-%m}"
-    eksik = max(1, int((yas - 2) / 30.44))          # ay sonlarında birer baskı: geçen süreden yaklaşık sayı
-    durum = (f"{AYLAR_TR[bugun.month - 1]} {bugun.year} programda hiç yok" if ay not in aylar
-             else f"{AYLAR_TR[bugun.month - 1]} {bugun.year} eski baskının öngörüsüyle duruyor")
-    return ("uyari", f"Hazine finansman programı güncel değil (son baskı {son:%d.%m.%Y}; o günden beri {eksik} yeni baskı çıkmış olmalı)",
-            f"Sitedeki 'Finansman Programı vs Gerçekleşme' tablosunda {durum}. HMB her ay sonunda yeni İç Borçlanma Stratejisi yayımlar; "
-            "PDF'ler otomatik indirilmiyor.",
-            "Harici diskteki yeni strateji PDF'leri bilgisayara takılıyken bu oturumda 'finansman programını güncelle' denebilir.")
+    ad = lambda a: f"{AYLAR_TR[int(a[5:]) - 1]} {a[:4]}"
+    adlar = [ad(a) for a in eksik]
+    liste = ", ".join(adlar[:6]) + (f" ve {len(adlar) - 6} baskı daha" if len(adlar) > 6 else "")
+    ongoru = [ad(a) for a in eksik if a in aylar]
+    yok = [ad(a) for a in eksik if a not in aylar]
+    durum = []
+    if ongoru:
+        durum.append(f"{', '.join(ongoru[:6])} eski bir baskının öngörüsüyle duruyor")
+    if yok:
+        durum.append(f"{', '.join(yok[:6])} tabloda hiç yok")
+    dosyalar = ", ".join(f"Tr{int(a[5:]):02d} ({a[:4]})" for a in eksik[:6])
+    return ("uyari", f"Hazine İç Borçlanma Stratejisi tablosu eksik: {len(eksik)} baskı işlenmemiş ({liste})",
+            "Sitedeki 'Finansman Programı vs Gerçekleşme' tablosu HMB'nin AYLIK İç Borçlanma Stratejisi duyurularından kurulur "
+            "(yılda bir çıkan Hazine Finansman Programı duyurusu değil). Baskısı işlenmeyen aylardan " + "; ".join(durum) + ".",
+            f"Eksik dosyalar: {dosyalar} — HMB sitesindeki 'İç Borçlanma Stratejisi' duyurularının PDF'leri. "
+            "Bu oturumda 'borçlanma stratejisini güncelle' denebilir.")
 
 
 def kontrol_elle_isler(n):
     """Tarihi yaklaşan ELLE işler (05.12.2026). Otomasyonun yapamadığı, günü belli işler unutulunca site sessizce eskir
     (vergi oranının süresi dolar, yeni yılın parametreleri girilmez, anahtarın süresi biter). İki kaynak:
       • kontrol/elle_isler.json — vadeli işler listesi (elle tutulur; iş bitince kayıt silinir ya da tarihi ileri alınır);
-      • Hazine finansman programı — eksik baskı veriden anlaşılır (program_bulgusu).
+      • Hazine İç Borçlanma Stratejisi (aylık) — eksik baskı veriden anlaşılır (program_bulgusu).
     Veriden anlaşılan öbür elle işler kendi denetimlerinde: sabit takvim (kontrol_takvim), Finansal İstikrar Raporu (kontrol_carry)."""
     bugun = n.date()
     try:
@@ -986,7 +1013,7 @@ def kontrol_elle_isler(n):
         if b:
             ekle(*b)
     except Exception as e:
-        ekle("uyari", "Hazine finansman programı okunamadı", f"{PROGRAM_YOL}: {type(e).__name__}: {str(e)[:100]}")
+        ekle("uyari", "Hazine İç Borçlanma Stratejisi paketi okunamadı", f"{PROGRAM_YOL}: {type(e).__name__}: {str(e)[:100]}")
 
 
 # ───────────────────────────── Analiz yazıları ─────────────────────────────

@@ -187,13 +187,28 @@ sina(k.elle_is_bulgulari(None, BUGUN) == ([], None) and k.elle_is_bulgulari({"a"
 
 AY = lambda yayin, *aylar: {a: {"ufuk": i + 1, "yayin": yayin, "kaynak": "TrXX.pdf"} for i, a in enumerate(aylar)}
 PROG = {**AY("2026-07-31", "2026-08"), **AY("2026-08-31", "2026-09", "2026-10", "2026-11")}
-sina(k.program_bulgusu(PROG, dt.date(2026, 9, 20)) is None and k.program_bulgusu(PROG, dt.date(2026, 10, 8)) is None, "son baskı 38 günden yeniyse hatırlatma yok (ay sonu baskısı + kopyalama payı)")
-b = k.program_bulgusu(PROG, dt.date(2026, 10, 9))
-sina(b and b[0] == "uyari" and "31.08.2026" in b[1] and "1 yeni baskı" in b[1] and "Ekim 2026 eski baskının öngörüsüyle" in b[2], "39. günde uyarı: ay programda var ama eski baskıdan", str(b))
+sina(k.program_bulgusu(PROG, dt.date(2026, 9, 20)) is None and k.program_bulgusu(PROG, dt.date(2026, 10, 7)) is None, "her ayın kendi baskısı işlenmişse hatırlatma yok; yeni ayın baskısı ayın 8'ine kadar beklenir")
+b = k.program_bulgusu(PROG, dt.date(2026, 10, 8))
+sina(b and b[0] == "uyari" and "1 baskı işlenmemiş (Ekim 2026)" in b[1] and "Ekim 2026 eski bir baskının öngörüsüyle duruyor" in b[2] and "Tr10 (2026)" in b[3],
+     "ayın 8'inde uyarı: ay tabloda var ama eski baskının öngörüsüyle", str(b))
 b = k.program_bulgusu(PROG, dt.date(2026, 12, 5))
-sina(b and "3 yeni baskı" in b[1] and "Aralık 2026 programda hiç yok" in b[2] and "finansman programını güncelle" in b[3], "05.12.2026 durumu: üç baskı eksik, Aralık programda yok", str(b))
-sina("3 yeni baskı" in k.program_bulgusu(PROG, dt.date(2026, 12, 25))[1] and "4 yeni baskı" in k.program_bulgusu(PROG, dt.date(2027, 1, 2))[1], "baskı sayısı ay sonunda artar (25.12: 3, 02.01: 4)")
-sina(k.program_bulgusu({}, BUGUN) is None and k.program_bulgusu({"2026-11": {"ufuk": 1}, "2026-12": "x"}, BUGUN) is None, "yayın tarihi olmayan paket: hatırlatma yok, düşmez")
+sina(b and "2 baskı işlenmemiş (Ekim 2026, Kasım 2026)" in b[1] and "hiç yok" not in b[2], "ayın 8'inden önce o ayın baskısı sayılmaz (05.12: Ekim, Kasım)", str(b))
+b = k.program_bulgusu(PROG, dt.date(2026, 12, 8))
+sina(b and "3 baskı işlenmemiş (Ekim 2026, Kasım 2026, Aralık 2026)" in b[1] and "Aralık 2026 tabloda hiç yok" in b[2] and "borçlanma stratejisini güncelle" in b[3],
+     "08.12: üç baskı eksik, Aralık tabloda yok", str(b))
+sina("İç Borçlanma Stratejisi" in b[1] and "yılda bir çıkan Hazine Finansman Programı duyurusu değil" in b[2] and "Tr10 (2026), Tr11 (2026), Tr12 (2026)" in b[3],
+     "hatırlatma belgenin adını ve eksik dosyaları tek tek söyler (yıllık programla karışmasın)", str(b))
+sina("4 baskı işlenmemiş" in k.program_bulgusu(PROG, dt.date(2027, 1, 8))[1] and "Tr01 (2027)" in k.program_bulgusu(PROG, dt.date(2027, 1, 8))[3], "yıl dönümü: Ocak 2027 baskısı Tr01 (2027)")
+ARA = {**AY("2026-01-30", "2026-02", "2026-03", "2026-04"), **AY("2026-02-27", "2026-03", "2026-04", "2026-05"), **AY("2026-05-26", "2026-06", "2026-07", "2026-08"),
+       **AY("2026-06-30", "2026-07"), **AY("2026-07-31", "2026-08"), **AY("2026-08-31", "2026-09")}
+sina(k.eksik_baskilar(ARA, dt.date(2026, 9, 20)) == ["2026-04", "2026-05"], "ARADAKİ boşluk da görülür: Nisan ve Mayıs baskıları işlenmemiş (yalnız son baskının yaşına bakılsaydı görünmezdi)",
+     str(k.eksik_baskilar(ARA, dt.date(2026, 9, 20))))
+b = k.program_bulgusu(ARA, dt.date(2026, 9, 20))
+sina(b and "2 baskı işlenmemiş (Nisan 2026, Mayıs 2026)" in b[1] and "Tr04 (2026), Tr05 (2026)" in b[3], "aradaki boşluk hatırlatmada adıyla yazar", str(b))
+cok = k.program_bulgusu(AY("2025-12-31", "2026-01"), dt.date(2026, 12, 20))
+sina(cok and "11 baskı işlenmemiş" in cok[1] and "ve 5 baskı daha" in cok[1], "çok sayıda eksik: başlık ilk altısını yazar, gerisini sayar", str(cok and cok[1]))
+sina(k.program_bulgusu({}, BUGUN) is None and k.eksik_baskilar({"x": 1, "2026-12": "bozuk"}, BUGUN) == [], "boş ya da okunamayan paket: hatırlatma yok, düşmez")
+sina(k.eksik_baskilar({"2026-11": {"ufuk": 1}, "2026-12": "x"}, dt.date(2026, 12, 20)) == ["2026-12"], "bozuk ay kaydı eksik sayılır")
 
 
 def elle_kos(dosya_icerik, program=PROG, program_donus=0):
@@ -220,13 +235,13 @@ TAZE = AY("2026-11-30", "2026-12", "2027-01", "2027-02")
 B = elle_kos({"isler": [is_("uzak", "2027-03-01")]}, TAZE)
 sina(duzey(B) == ["bilgi"] and "yaklaşan yok" in B[0]["baslik"] and "01.03.2027: uzak" in B[0]["baslik"], "yaklaşan iş yok: tek bilgi satırı, sıradaki işle", str(B))
 B = elle_kos({"isler": [is_("stopaj", "2026-12-31", 30, "yuksek"), is_("geçmiş", "2026-12-01", onem="yuksek")]}, PROG)
-sina(duzey(B) == ["sorun", "uyari", "uyari"] and any("finansman programı" in b["baslik"] for b in B), "yaklaşan + geciken + program: üçü de raporda", str([b["baslik"] for b in B]))
+sina(duzey(B) == ["sorun", "uyari", "uyari"] and any("İç Borçlanma Stratejisi" in b["baslik"] for b in B), "yaklaşan + geciken + program: üçü de raporda", str([b["baslik"] for b in B]))
 B = elle_kos(None, TAZE)
 sina(duzey(B) == ["uyari"] and "bulunamadı" in B[0]["baslik"], "liste dosyası yoksa uyarı (sessiz kalmaz)", str(B))
 B = elle_kos("{bozuk", TAZE)
 sina(duzey(B) == ["uyari"] and "okunamadı" in B[0]["baslik"], "liste bozuksa uyarı")
 B = elle_kos({"isler": []}, "{bozuk")
-sina(sorted(b["baslik"] for b in B) == ["Elle işler: yaklaşan yok", "Hazine finansman programı okunamadı"], "program paketi bozuksa uyarı; liste yine işlenir", str(B))
+sina(sorted(b["baslik"] for b in B) == ["Elle işler: yaklaşan yok", "Hazine İç Borçlanma Stratejisi paketi okunamadı"], "program paketi bozuksa uyarı; liste yine işlenir", str(B))
 B = elle_kos({"isler": []}, TAZE, program_donus=128)
 sina(duzey(B) == ["bilgi", "uyari"] and any("okunamadı" in b["baslik"] for b in B), "program depoda yoksa (ve yerelde de yoksa) uyarı", str(B))
 
