@@ -84,7 +84,10 @@ def html_metin(parca):
 
 
 def pdf_metin(veri):
-    import fitz  # PyMuPDF
+    try:                    # PyMuPDF: yeni sürümlerde adı "pymupdf"; eski "fitz" adı kaldırılacak
+        import pymupdf as fitz
+    except ImportError:
+        import fitz
     d = fitz.open(stream=veri, filetype="pdf")
     return "\n".join(s.get_text() for s in d), len(d)
 

@@ -57,7 +57,10 @@ def pdf_al(k):
 
 def paragraflar(veri):
     """PDF → (üyeler, [paragraf, …]). Başlık, tarih/sayı satırı, sayfa numarası ve alt bilgi atılır."""
-    import fitz  # PyMuPDF
+    try:                    # PyMuPDF: yeni sürümlerde adı "pymupdf"; eski "fitz" adı kaldırılacak
+        import pymupdf as fitz
+    except ImportError:
+        import fitz
     belge = fitz.open(stream=veri, filetype="pdf")
     bloklar = []
     for sn, sayfa in enumerate(belge):

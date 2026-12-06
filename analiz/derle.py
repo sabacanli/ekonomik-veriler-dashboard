@@ -166,7 +166,10 @@ def sayfa_metni(url):
                                                    "Accept-Language": "tr-TR,tr;q=0.9"})
         r.raise_for_status()
         if r.content[:5] == b"%PDF-" or "pdf" in r.headers.get("content-type", "").lower():
-            import fitz
+            try:                    # PyMuPDF: yeni sürümlerde adı "pymupdf"; eski "fitz" adı kaldırılacak
+                import pymupdf as fitz
+            except ImportError:
+                import fitz
             metin = "\n".join(s.get_text() for s in fitz.open(stream=r.content, filetype="pdf"))
         else:
             metin = re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S | re.I)
