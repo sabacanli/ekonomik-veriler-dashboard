@@ -1,0 +1,116 @@
+# YouTube piyasa notu — seçili YouTube kanallarının son 24 saatteki videolarından ÖZEL günlük not (kullanıcı isteği, 06.12.2026).
+#
+# Ne yapar: youtube_izle/izle.py kanalların (Bianco Research, Bloomberg Podcasts) yeni videolarını listeler, başlık + açıklamaya
+# bakıp yalnız siyasi/ekonomik ANALİZ içerenleri (öncelik: dolar, altın, gümüş, gelişen ülke para birimleri, TL) seçer, seçilenleri
+# Gemini'ye izletip Türkçe özetletir ve notu YALNIZ site sahibine e-postayla yollar. Siteye, depoya ve bülten listesine hiçbir şey
+# yazılmaz. İlgili video yoksa e-posta gitmez.
+#
+# Gizlilik: bu deponun günlükleri herkese açıktır → günlüğe yalnız sayılar, video kimlikleri ve harcama yazılır; özet metni ve
+# alıcı adresi ASLA yazdırılmaz.
+#
+# Tetik: GitHub'ın zamanlayıcısı bu depoda saatlerce gecikebildiği için, Cloudflare'in her sabah 07:50'de dakik başlattığı
+# "Finans Gündemi (günlük)" koşusu BİTİNCE çalışır (analiz.yml ile aynı yöntem). Günde BİR not: o günün dilimi işlendiyse
+# (önbellek işareti) sonraki tetikler (yedek zamanlayıcı, Pazar akşamı haftalık koşu) hiçbir şey yapmaz. 07:30–13:00 TR dışındaki
+# tetikler de iş görmez. Sabah bülteninden bağımsızdır: burada ne olursa olsun bülten etkilenmez.
+# Kaçan gün: Run workflow → "gun" = notun tarihi (YYYY-AA-GG).
+#
+# Secret'lar: GEMINI_API_KEY (ücretli: videoları izleyen model), YOUTUBE_API_KEY (ücretsiz: video listesi), RESEND_API_KEY,
+#   BULTEN_ALICILAR (yalnız İLK adres = site sahibi kullanılır) ya da OZEL_ALICI (başka bir adrese gitsin istenirse).
+#   GEMINI_API_KEY ya da YOUTUBE_API_KEY tanımlı değilse koşu hiçbir şey yapmadan başarıyla biter (özellik kapalı).
+# Variable: YOUTUBE_NOT_MODEL (varsayılan gemini-3.8-flash)
+# Harcama tavanı: günde en çok 8 video / 240 dakika (izle.py → AZAMI_VIDEO, AZAMI_DAKIKA); her koşu harcamasını günlüğe yazar.
+name: YouTube piyasa notu (özel)
+
+on:
+  workflow_run:
+    workflows: ["Finans Gündemi (günlük)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      gun:
+        description: "Notun tarihi (YYYY-AA-GG); boş = bugün. Elle çalıştırma, o gün not gönderilmiş olsa da yeniden gönderir."
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-not
+  cancel-in-progress: false
+
+jobs:
+  notu-gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Çalışsın mı?
+        id: gun
+        env:
+          OLAY: ${{ github.event_name }}
+          ELLE_GUN: ${{ github.event.inputs.gun }}
+          VAR_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
+          VAR_YOUTUBE: ${{ secrets.YOUTUBE_API_KEY != '' }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import datetime as dt, os, re, sys
+          simdi = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
+          elle = os.environ.get("OLAY") == "workflow_dispatch"
+          gun = os.environ.get("ELLE_GUN", "").strip()
+          if os.environ.get("VAR_GEMINI") != "true" or os.environ.get("VAR_YOUTUBE") != "true":
+              calis, not_ = "false", "GEMINI_API_KEY ve/veya YOUTUBE_API_KEY tanımlı değil — özellik kapalı, yapılacak iş yok."
+          elif elle and gun and not re.fullmatch(r"20\d\d-\d\d-\d\d", gun):
+              calis, not_ = "false", "Geçersiz tarih (YYYY-AA-GG olmalı)."
+          elif elle:
+              calis, not_ = "true", "Elle çalıştırma" + (f": {gun}" if gun else "")
+          elif not (7, 30) <= (simdi.hour, simdi.minute) < (13, 0):
+              calis, not_ = "false", "Sabah penceresi (07:30–13:00 TR) dışında tetiklendi — yapılacak iş yok."
+          else:
+              calis, not_ = "true", "Sabah koşusu"
+          print(f"calis={calis}\ngun={gun or simdi.date().isoformat()}\nelle={'true' if elle else 'false'}")
+          print(not_, file=sys.stderr)
+          PY
+
+      # Günde bir not: o günün işareti önbellekte varsa (not gönderilmiş ya da "ilgili video yok" denmiş) yeniden çalışmaz.
+      - name: Bugünün notu gönderildi mi?
+        if: steps.gun.outputs.calis == 'true'
+        id: isaret
+        uses: actions/cache/restore@v4
+        with:
+          path: .youtube-not-isaret
+          key: youtube-not-${{ steps.gun.outputs.gun }}
+
+      - name: Kodu al
+        if: steps.gun.outputs.calis == 'true' && (steps.isaret.outputs.cache-hit != 'true' || steps.gun.outputs.elle == 'true')
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: youtube_izle
+
+      - name: Python kur
+        if: steps.gun.outputs.calis == 'true' && (steps.isaret.outputs.cache-hit != 'true' || steps.gun.outputs.elle == 'true')
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Videoları seç, özetle, notu gönder
+        if: steps.gun.outputs.calis == 'true' && (steps.isaret.outputs.cache-hit != 'true' || steps.gun.outputs.elle == 'true')
+        id: nott
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          OZEL_ALICI: ${{ secrets.OZEL_ALICI }}
+          YOUTUBE_NOT_MODEL: ${{ vars.YOUTUBE_NOT_MODEL }}
+          GUN: ${{ steps.gun.outputs.gun }}
+        run: |
+          pip install --quiet requests
+          python youtube_izle/izle.py --gun "$GUN"
+          date > .youtube-not-isaret
+
+      - name: İşareti kaydet
+        if: steps.nott.outcome == 'success' && steps.isaret.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .youtube-not-isaret
+          key: youtube-not-${{ steps.gun.outputs.gun }}
