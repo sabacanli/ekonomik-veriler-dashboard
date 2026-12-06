@@ -73,6 +73,7 @@ const NAV = [
   ] },
 ];
 const ABONE = { href: "abone.html", label: "E-posta Aboneliği" };   // kenar çubuğunun altındaki düğme
+const YOUTUBE = { href: "https://www.youtube.com/@ekordion", label: "YouTube Kanalı" };   // abonelik düğmesinin altında; yeni sekmede açılır (06.12.2026)
 
 /* Seri renkleri — temaya göre. Açık tema TCMB paleti: kırmızı ana seri, lacivert ikinci seri,
    açık mavi / bej / gri yardımcı; yeşil yalnız "fazla/artış" anlamı için. */
@@ -100,6 +101,7 @@ const ANN_FONT = ACIK_TEMA ? { family: "'Open Sans', sans-serif", weight: 700 } 
 
 /* ── Kenar çubuğu ── */
 const SIMGE = {   // satır içi SVG: her işletim sisteminde aynı görünür (emoji değil)
+  oynat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9.5 4.5 2.5-4.5 2.5z" fill="currentColor"/></svg>',
   zarf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>',
   ay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
   gunes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
@@ -143,6 +145,7 @@ function renderShell() {
     "</nav>" +
     '<div class="side-alt">' +
     '<a class="abone-btn' + (here === ABONE.href ? ' active" aria-current="page' : "") + '" href="' + ABONE.href + '">' + SIMGE.zarf + "<span>" + ABONE.label + "</span></a>" +
+    '<a class="abone-btn yt-btn" href="' + YOUTUBE.href + '" target="_blank" rel="noopener">' + SIMGE.oynat + "<span>" + YOUTUBE.label + "</span></a>" +
     '<div class="side-satir"><button class="tema-btn" type="button" id="temaBtn">' + (ACIK_TEMA ? SIMGE.ay + "<span>Koyu tema</span>" : SIMGE.gunes + "<span>Açık tema</span>") + "</button>" +
     '<span class="side-foot">v3.0</span></div>' +
     "</div>";
