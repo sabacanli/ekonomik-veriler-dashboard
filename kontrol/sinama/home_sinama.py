@@ -14,7 +14,7 @@ import pandas as pd              # noqa: E402
 
 GERCEK = KOK / "site" / "data"
 OKUNAN = ["home.json", "carry.json", "bankacilik.json", "banka_kar.json", "banka_turev.json", "duzenleme.json",
-          "piyasa_defter.json", "ppk_metin.json", "atolye.json"]
+          "piyasa_defter.json", "ppk_metin.json", "atolye.json", "ic_borc.json"]
 sonuc = []
 
 
