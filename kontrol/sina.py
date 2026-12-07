@@ -48,7 +48,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[1]
 
 # Verinin dondurulduğu sürüm (07.12.2026; origin/main üzerinde). Değiştirmeden önce: python3 kontrol/sina.py --sabit <yeni>
-SABIT = "68d003fffc2840ecf0575b2407330b7206351ee7"
+SABIT = "99cb9b10f0d3e08030e889bcdf0fc02fcbcc0fc8"
 
 # ── Hangi dosya "veri" (dondurulur), hangisi "kod" (güncel)? ──
 # Veri: otomatik koşuların (veri-guncelle, gundem, analiz, bddk-aylik, yerel BDDK/KAP yayını) ya da elle veri girişinin
