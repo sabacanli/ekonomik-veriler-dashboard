@@ -923,6 +923,26 @@
     "Karar 27/11/2026 tarihli ve 90/2114 sayılıdır; fonlar 30.11.2026'da TEFAS ve TEFAS dışı dağıtım kanallarında alım ve satım işlemlerine açılabilecek."
    ],
    "alinti": "tarih ve 57/1708 sayılı kararı uyarınca ise TEFAS dışında alım ve satım yönünde işleme kapatılan fonlardan, aşağıda ünvanı yer"
+  },
+  {
+   "id": "spk-basin-20261207-5e489dfe",
+   "kaynak": [
+    "spk-basin-20261207-5e489dfe"
+   ],
+   "tarih": "2026-12-07",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "piyasa",
+   "onem": 1,
+   "baslik": "Pay satış bilgi formu formatı güncellendi; borsa dışı satışlar için ayrı format getirildi",
+   "ozet": "Pay satışı için Kurula yapılacak başvurularda güncellenmiş pay satış bilgi formu formatının esas alınması gerekiyor. 31.08.2026 tarihli İlke Kararı kapsamındaki başvurular için ayrı bir format hazırlandı.",
+   "detay": [
+    "VII-128.1 sayılı Pay Tebliği'nin 27 nci maddesi uyarınca hazırlanan pay satış bilgi formu (Borsa) formatı güncellendi; bu madde kapsamındaki başvurularda güncel format esas alınacak.",
+    "i-SPK 128.31.a sayılı 31.08.2026 tarihli İlke Kararı uyarınca yapılacak başvurular için ayrı bir pay satış bilgi formu (Borsa Dışı) formatı hazırlandı ve bu başvurularda kullanılması zorunlu tutuldu.",
+    "Duyuruda yürürlük tarihi belirtilmedi."
+   ],
+   "alinti": "pay satış bilgi formu formatında güncelleme yapılmış olup, ilgili madde kapsamında Kurulumuza yapılacak başvurularda güncellenmiş formatın esas alınması gerekmektedir",
+   "otomatik": true
   }
  ],
  "elenen": [
@@ -1010,6 +1030,11 @@
   {
    "id": "spk-basin-20261130-b293b94f",
    "neden": "Bültende T.C. kimlik numaralarının maskelenmeden yayımlanmasına ilişkin hata/açıklama duyurusu; piyasayı bağlayan karar veya düzenleme içermiyor",
+   "otomatik": true
+  },
+  {
+   "id": "spk-basin-20261207-a4f8f4cc",
+   "neden": "Daha önce yürürlüğe girmiş düzenlemelerin toplu özeti ve gelecek dönem çalışma planı; yeni bir karar, kural ya da parametre değişikliği içermiyor.",
    "otomatik": true
   }
  ]
