@@ -1,0 +1,179 @@
+{
+ "id": "2026-12-07-rezervdeki-toparlanmayi-swap-tasiyor",
+ "tur": "haftanin-analizi",
+ "tarih": "2026-12-07",
+ "baslik": "Rezervdeki toparlanmayı swap taşıyor; swap hariç net rezerv eksi",
+ "spot": "TCMB'nin brüt rezervi {brut_dip:tarih} günü son iki yılın en düşük düzeyini gördü, ardından {brut_son} milyar dolara çıktı. Aynı günlerde bankalarla yapılan alım yönlü swaplar da {alim_guncel} milyar dolara ulaştı. Swaplar düşüldüğünde net rezerv hâlâ eksi bölgede. Toparlanmanın ne kadarının ödünç dövizden geldiğini görmek için swap hariç rakama bakmak gerekiyor.",
+ "olgular": {
+  "brut_dip": {
+   "seri": "rezerv_brut",
+   "en": "dusuk",
+   "bas": "2024-12-07",
+   "beklenen": 138.45
+  },
+  "brut_son": {
+   "seri": "rezerv_brut",
+   "son": true,
+   "beklenen": 143.15
+  },
+  "net_bas": {
+   "seri": "rezerv_net",
+   "tarih": "2026-11-23",
+   "beklenen": 14.47
+  },
+  "net_son": {
+   "seri": "rezerv_net",
+   "son": true,
+   "beklenen": 27.88
+  },
+  "net_d": {
+   "hesap": "net_son - net_bas",
+   "beklenen": 13.41
+  },
+  "alim_bas": {
+   "seri": "tcmb_swap_alim",
+   "tarih": "2026-11-23",
+   "beklenen": 0
+  },
+  "alim_guncel": {
+   "seri": "tcmb_swap_alim",
+   "son": true,
+   "beklenen": 18.09
+  },
+  "sh_bas": {
+   "seri": "rezerv_swap_haric",
+   "tarih": "2026-11-23",
+   "beklenen": 1.86
+  },
+  "sh_dip": {
+   "seri": "rezerv_swap_haric",
+   "en": "dusuk",
+   "bas": "2024-12-07",
+   "beklenen": -7.3
+  },
+  "sh_son": {
+   "seri": "rezerv_swap_haric",
+   "son": true,
+   "beklenen": -5.33
+  },
+  "sh_d": {
+   "hesap": "sh_son - sh_bas",
+   "beklenen": -7.19
+  },
+  "shp_son": {
+   "seri": "rezerv_swap_haric_piyasa",
+   "son": true,
+   "beklenen": 0.18
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Dipten toparlanma"
+  },
+  {
+   "tip": "p",
+   "metin": "TCMB'nin brüt rezervi, yani elindeki toplam döviz ve altın, {brut_dip:tarih} günü {brut_dip} milyar dolar oldu. Bu, son iki yılın en düşük düzeyiydi. Rezerv o günden bu yana toparlanıyor ve {brut_son:tarih} itibarıyla {brut_son} milyar dolar. Swap dahil net rezerv ise {net_bas:tarih} günü {net_bas} milyar dolardı, {net_son:tarih} itibarıyla {net_son} milyar dolar oldu."
+  },
+  {
+   "tip": "h",
+   "metin": "Artışı ne taşıyor?"
+  },
+  {
+   "tip": "p",
+   "metin": "Aynı günlerde TCMB'nin bankalarla yaptığı **alım yönlü swaplar** hızla büyüdü. Bu işlemde TCMB bankadan döviz ya da altın alır, karşılığında TL verir. Vade geldiğinde işlem tersine döner. Yani gelen döviz TCMB'nin malı değil, ödünçtür ve brüt rezervi geçici olarak artırır. {alim_bas:tarih} günü hiç alım yönlü swap yoktu. Stok {alim_guncel:tarih} itibarıyla {alim_guncel} milyar dolara ulaştı."
+  },
+  {
+   "tip": "p",
+   "metin": "Bu yüzden rezervi swaplardan arındırılmış hâliyle de izlemek gerekir. Burada kamunun TCMB'deki döviz mevduatının da düşüldüğü tanımı kullanıyoruz. Bu tanıma göre swap hariç net rezerv {sh_bas:tarih} günü {sh_bas} milyar dolardı. {sh_dip:tarih} günü {sh_dip} milyar dolarla iki yılın en düşük düzeyini gördü. {sh_son:tarih} itibarıyla rakam {sh_son} milyar dolar."
+  },
+  {
+   "tip": "p",
+   "metin": "Tablo şöyle özetlenebilir: {net_bas:tarih} ile {net_son:tarih} arasında swap dahil net rezerv {net_d:mutlak} milyar dolar {net_d:yon}. Swap hariç net rezerv ise aynı dönemde {sh_d:mutlak} milyar dolar {sh_d:yon}. Bu iki ölçü arasındaki fark yalnız swaplardan oluşuyor. Dolayısıyla net rezervdeki iyileşme swap işlemlerinden geliyor. Swaplar dışarıda bırakıldığında rezerv bu dönemde zayıfladı."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Net rezerv yükseldi, swap hariç rakam eksiye indi",
+   "aciklama": "Milyar ABD doları · günlük · swap hariç net rezerv: kamu döviz mevduatı düşülmüş tanım",
+   "cizim": "cizgi",
+   "bas": "2026-09-01",
+   "seriler": [
+    {
+     "seri": "rezerv_net",
+     "ad": "Net rezerv (swap dahil)"
+    },
+    {
+     "seri": "rezerv_swap_haric",
+     "ad": "Swap hariç net rezerv"
+    },
+    {
+     "seri": "tcmb_swap_alim",
+     "ad": "Alım yönlü swap stoku"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "alim_bas",
+     "ad": "Alım yönlü swap öncesi"
+    },
+    {
+     "olgu": "sh_dip",
+     "ad": "Swap hariç dip"
+    }
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "Piyasa bültenlerinde kamu döviz mevduatı düşülmeden hesaplanan ikinci bir tanım da kullanılıyor. Bu tanımla swap hariç net rezerv {shp_son:tarih} itibarıyla {shp_son} milyar dolar. Düzeyi farklı olsa da bu rakam da eksiyle artının sınırında duruyor."
+  },
+  {
+   "tip": "h",
+   "metin": "Neden önemli?"
+  },
+  {
+   "tip": "p",
+   "metin": "Swapla gelen döviz rezervi bugün güçlü gösterir, ama vadede geri ödenir. Swaplar yenilenmezse brüt rezervin bu kısmı geri gider. TCMB'nin kendi dövizini görmek için swap hariç rakam bu yüzden daha açıklayıcı. Şunu da unutmamak gerekir: rezervdeki değişim yalnız döviz alım satımını yansıtmaz. Altın fiyatındaki değerleme ve swap hareketleri de rakamı oynatır."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Brüt rezerv iki yılın dibinden döndü",
+   "aciklama": "Milyar ABD doları · günlük · altın dahil",
+   "cizim": "cizgi",
+   "bas": "2026-06-01",
+   "seriler": [
+    {
+     "seri": "rezerv_brut",
+     "ad": "Brüt rezerv"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "brut_dip",
+     "ad": "İki yılın en düşüğü"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Bundan sonra neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "TCMB Perşembe günü haftalık rezerv verisini yayımlayacak. Aynı gün Kasım ayına ait uluslararası rezervler ve döviz likiditesi tablosu da açıklanacak. Bu tablo, önümüzdeki aylarda vadesi gelecek döviz yükümlülüklerini swaplar dahil gösteriyor. İzlenecek üç şey var: alım yönlü swap stokunun seyri, swap hariç net rezervin eksi bölgeden çıkıp çıkmadığı ve brüt rezervdeki değişimin ne kadarının swap kaynaklı olduğu."
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "TCMB Uluslararası Rezervler ve Döviz Likiditesi",
+   "url": "https://www.tcmb.gov.tr/"
+  },
+  {
+   "ad": "Ekordion TCMB Rezervleri (güncel grafikler)",
+   "url": "https://ekordion.com.tr/tcmb-rezervleri.html"
+  }
+ ]
+}
