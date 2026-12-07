@@ -32,13 +32,26 @@
   <main>
     <h1 class="page-title">İç Borç Stoku</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 27.11.2026 itibarıyla merkezi yönetim iç borç stoku yazılı değerle 10,14 trilyon TL; 151 kâğıt, ortalama kalan vade 2,44 yıl. Stokun %47,2'i sabit faizli TL, %36,2'i değişken faizli ve endeksli TL, %16,6'i altın ve döviz cinsi kâğıtlardan oluşuyor. En büyük iki kalem sabit kuponlu tahvil (%37,5) ve TLREF'e endeksli tahvil (%20,4). Stok 26.12.2025 tarihinden beri 1.878,5 milyar TL arttı; artışın 809,9 milyar TL'si TLREF'e endeksli tahvil kaleminden geldi. Önümüzdeki 12 ayda stokun %30,2'i itfa oluyor.</div>
+    <div class="info-box" id="ozet">📋 27.11.2026 itibarıyla merkezi yönetim iç borç stoku yazılı değerle 10,14 trilyon TL; 151 kâğıt, ortalama kalan vade 2,44 yıl. Stokun %47,2'i sabit faizli TL, %36,2'i değişken faizli ve endeksli TL, %16,6'i altın ve döviz cinsi kâğıtlardan oluşuyor. En büyük iki kalem sabit kuponlu tahvil (%37,5) ve TLREF'e endeksli tahvil (%20,4). Stok 26.12.2025 tarihinden beri 1.878,5 milyar TL arttı; artışın 809,9 milyar TL'si TLREF'e endeksli tahvil kaleminden geldi. Önümüzdeki 12 ayda stokun %30,2'i itfa oluyor. Sahiplik tarafında (27.11.2026, TCMB): yurt dışı yerleşiklerin payı %6,89, hanehalkının payı %7,65; 26.12.2025 tarihinde sırasıyla %8,72 ve %4,97 idi.</div>
     <div class="metrics" id="metrics"></div>
 
     <section class="chart-card">
       <h3>İç borç stokunda devlet tahvilleri ve payları</h3>
       <p class="cap" id="capTablo">Yazılı (nominal) değer, milyar TL</p>
       <div class="table-wrap" id="tTur"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Devlet tahvillerinde yabancı ve hanehalkı payı</h3>
+      <p class="cap">Toplam DİBS stoku içindeki pay, % · Yazılı değer · Haftalık</p>
+      <div class="range" id="range"></div>
+      <div id="chS"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Devlet tahvilleri kimin elinde?</h3>
+      <p class="cap" id="capKim">Yazılı değer, milyar TL</p>
+      <div class="table-wrap" id="tKim"></div>
     </section>
 
     <section class="chart-card">
@@ -71,7 +84,11 @@
       karşılığıyla yer alır. Tür toplamları, paylar ve vade bu listeden hesaplanır: kalan vade, tablo tarihinden itfaya kalan
       sürenin yazılı değerle ağırlıklı ortalamasıdır. Bakanlık dosyayı ayda bir yeniler; önceki yıllar için yıl sonu
       tabloları gösterilir. Gruplar — sabit faizli TL: kuponsuz, sabit kuponlu, TL kira sertifikası · değişken faizli ve
-      endeksli TL: TLREF, TLREFK, TÜFE, değişken faizli · altın ve döviz cinsi: altın, ABD doları ve avro kâğıtları.</footer>
+      endeksli TL: TLREF, TLREFK, TÜFE, değişken faizli · altın ve döviz cinsi: altın, ABD doları ve avro kâğıtları.
+      Sahiplik: TCMB haftalık Menkul Kıymet İstatistikleri (DİBS, yazılı değer). Pay, kesimin elindeki DİBS'in toplam DİBS stokuna
+      oranıdır; payda döviz ve altın cinsi kâğıtları da içerir. Yurt dışı yerleşikler, Türkiye'deki bankaların yurt dışı
+      şubelerini de kapsar. TCMB bu veriyi kâğıt türüne göre ayırmaz: yabancının hangi tür kâğıdı tuttuğu kamuya açık değildir.
+      Hazine ve TCMB toplamları arasındaki küçük fark iki kurumun kapsamından kaynaklanır.</footer>
   </main>
 
   <script src="assets/app.js?v=51"></script>
@@ -115,6 +132,40 @@
       h += '<tr class="sec"><td class="lbl">Toplam</td><td class="num">' + trNum(s.toplam, 1) + '</td><td class="num">%100</td><td class="num">' + trNum(s.vade, 2) +
         '</td><td class="num">%100</td>' + bos + '<td class="num">' + s.kagit + '</td></tr></tbody></table>';
       document.getElementById("tTur").innerHTML = h;
+
+      // ── Yabancı ve hanehalkı payı (haftalık) ──
+      const H = D.sahiplik;
+      let N = 9999;
+      function ciz() {
+        const t = tail(H.tarih, N), y = tail(H.yurtdisi, N), hh = tail(H.hanehalki, N);
+        draw("chS", [
+          { type: "scatter", mode: "lines", x: t, y: y, name: "Yurt dışı yerleşikler", line: { color: PAL.mor, width: 2.6 },
+            hovertemplate: "%{x|%d.%m.%Y}<br>%%{y:.2f}<extra>Yurt dışı yerleşikler</extra>" },
+          { type: "scatter", mode: "lines", x: t, y: hh, name: "Hanehalkı", line: { color: PAL.gri, width: 2.6 },
+            hovertemplate: "%{x|%d.%m.%Y}<br>%%{y:.2f}<extra>Hanehalkı</extra>" },
+        ], { height: 400, yaxis: { rangemode: "tozero" },
+             annotations: [[y, PAL.mor, hh], [hh, PAL.gri, y]].map(function (q) {      // alttaki etiket çizginin altına: üst üste binmesin
+               const son = q[0][q[0].length - 1], a = annLast(t[t.length - 1], son, "%" + trNum(son, 2), q[1]);
+               if (son < q[2][q[2].length - 1]) a.yshift = -14;
+               return a;
+             }) });
+      }
+      rangeCtl(document.getElementById("range"), [["1 Yıl", 53], ["3 Yıl", 157], ["Tümü", 9999]], 9999, n => { N = n; ciz(); });
+      ciz();
+
+      document.getElementById("capKim").textContent = "Yazılı değer · " + trT(H.son) + " · karşılaştırma: " + trT(H.ys) + " · Kaynak: TCMB";
+      let k = '<table class="heat" style="min-width:640px"><thead><tr><th style="text-align:left">Elinde tutan</th><th style="text-align:right">Stok (milyar TL)</th>' +
+        '<th style="text-align:right">Pay</th><th style="text-align:right">Pay (' + trT(H.ys) + ')</th><th style="text-align:right">Pay değişimi (puan)</th>' +
+        '<th style="text-align:right">Stok değişimi (milyar TL)</th></tr></thead><tbody>';
+      H.tablo.forEach(r => {
+        const dp = r.pay - r.pay_ys;
+        k += '<tr><td class="lbl">' + r.ad + (r.ad === "Yurt dışı yerleşikler" ? ' <span style="color:var(--muted)">(' + trNum(H.sube, 1) + ' milyar TL\'si Türk bankalarının yurt dışı şubeleri)</span>' : '') +
+          '</td><td class="num">' + trNum(r.stok, 1) + '</td><td class="num">%' + trNum(r.pay, 2) + '</td><td class="num">%' + trNum(r.pay_ys, 2) +
+          '</td><td class="num" style="color:' + (dp >= 0.05 ? C.green : dp <= -0.05 ? C.red : "inherit") + '">' + trNum(dp, 2, true) +
+          '</td><td class="num">' + trNum(r.stok - r.stok_ys, 1, true) + '</td></tr>';
+      });
+      k += '<tr class="sec"><td class="lbl">Toplam</td><td class="num">' + trNum(H.toplam, 1) + '</td><td class="num">%100</td><td class="num">%100</td><td></td><td></td></tr></tbody></table>';
+      document.getElementById("tKim").innerHTML = k;
 
       // ── Bileşim (yığılmış sütun, %) ──
       const Y = D.yillar;

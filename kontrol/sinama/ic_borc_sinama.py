@@ -149,5 +149,50 @@ sina(all(x["id"] in {v[0] for v in mod.TUR.values()} for x in s["turler"]), "son
 y25 = next(t for t in V["anlik"] if t["tarih"] == "2025-12-26")
 sina(abs(y25["toplam"] - 8257.822) < 0.01 and y25["kagit"] == 151, "2025 yıl sonu: 8.257,8 milyar TL, 151 kâğıt", f"{y25['toplam']} / {y25['kagit']}")
 
+print("\n■ O  sahiplik (TCMB haftalık): denetim")
+spec2 = importlib.util.spec_from_file_location("sahiplik_fetch", KOK / "ic borc" / "sahiplik_fetch.py")
+sah = importlib.util.module_from_spec(spec2)
+spec2.loader.exec_module(sah)
+
+
+def ham_kur(n=210, son=dt.date(2026, 11, 27)):
+    ham = {}
+    for i in range(n):
+        g = son - dt.timedelta(days=7 * (n - 1 - i))
+        k = {s: 1000.0 * (j + 1) for j, (s, _) in enumerate(sah.KESIM.values())}
+        k[sah.TOPLAM] = sum(k.values())
+        k[sah.EK["yurtdisi_sube"]] = 100.0
+        ham[g.isoformat()] = k
+    return ham
+
+
+def sah_red(ad, boz, parca, bugun=dt.date(2026, 12, 7), onceki=None, n=330):
+    ham = ham_kur(n)
+    boz(ham)
+    try:
+        sah.denetle(ham, bugun, onceki)
+        sina(False, ad, "kabul edildi")
+    except ValueError as e:
+        sina(parca in str(e), ad, str(e)[:160])
+
+
+P = sah.denetle(ham_kur(330), dt.date(2026, 12, 7))
+sina(len(P["tarih"]) == 330 and P["tarih"][-1] == "2026-11-27" and abs(P["toplam"][-1] - 78.0) < 1e-9 and abs(P["kesim"]["banka"][-1] - 1.0) < 1e-9, "olağan veri: 330 hafta, milyar TL'ye çevrilir", f"{len(P['tarih'])} {P['toplam'][-1]}")
+sina(set(P["kesim"]) == set(sah.KESIM) and set(P["ad"]) == set(sah.KESIM) and P["ek"]["yurtdisi_sube"][-1] == 0.1, "on iki kesim ve yurt dışı şubeler")
+son_t = "2026-11-27"
+sah_red("boş seri reddedilir (son hafta dâhil)", lambda h: h[son_t].update({sah.KESIM["hanehalki"][0]: None}), "boş seri")
+sah_red("kesimlerin toplamı tutmazsa reddedilir", lambda h: h[son_t].update({sah.TOPLAM: h[son_t][sah.TOPLAM] * 1.01}), "≠ toplam")
+sah_red("arada eksik haftalar reddedilir", lambda h: [h.pop(t) for t in sorted(h)[100:103]], "boşluk")
+sah_red("eski veri reddedilir (son hafta 35 günden eski)", lambda h: None, "son hafta", bugun=dt.date(2027, 1, 15))
+sah_red("geriye giden veri reddedilir", lambda h: None, "GERİYE GİDEN", onceki={"tarih": ["2026-12-04"]})
+sah_red("hafta sayısı azalamaz", lambda h: None, "hafta sayısı azaldı", onceki={"tarih": ["x"] * 340 + ["2026-11-27"]})
+sah_red("yarım seri (az hafta) reddedilir", lambda h: None, "yalnız 150 hafta", n=150)
+sah_red("şubeler yurt dışı toplamını aşamaz", lambda h: h[son_t].update({sah.EK["yurtdisi_sube"]: 9e9}), "alt kırılım")
+SV = json.loads((KOK / "ic borc" / "sahiplik.json").read_text(encoding="utf-8"))
+sina(len(SV["tarih"]) >= 325 and SV["tarih"][0] == "2020-09-11" and all(len(v) == len(SV["tarih"]) for v in SV["kesim"].values()), "depodaki sahiplik dosyası: 325+ hafta, 11.09.2020'den")
+i27 = SV["tarih"].index("2026-11-27")
+sina(abs(100 * SV["kesim"]["yurtdisi"][i27] / SV["toplam"][i27] - 6.89) < 0.01 and abs(100 * SV["kesim"]["hanehalki"][i27] / SV["toplam"][i27] - 7.65) < 0.01,
+     "27.11.2026: yurt dışı %6,89, hanehalkı %7,65")
+
 print("\nSONUÇ:", "hepsi geçti" if all(sonuc) else f"{sonuc.count(False)} DENETİM KALDI", f"({len(sonuc)} denetim)")
 sys.exit(0 if all(sonuc) else 1)

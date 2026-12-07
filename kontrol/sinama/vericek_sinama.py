@@ -105,7 +105,7 @@ sina(metin.count("güncellendi") == 1 and "Hazine İhale — çek güncellendi" 
 
 print("\n■ 6  gerçek liste")
 eksik = [yol for _, yol in vc.MODULLER if not (KOK / yol).exists()]
-sina(len(vc.MODULLER) == 20 and not eksik and len({a for a, _ in vc.MODULLER}) == 20, "20 modül, hepsinin betiği depoda, adlar yinelemesiz", str(eksik))
+sina(len(vc.MODULLER) == 21 and not eksik and len({a for a, _ in vc.MODULLER}) == 21, "21 modül, hepsinin betiği depoda, adlar yinelemesiz", str(eksik))
 sina(("Hazine Borçlanma Stratejisi", "hazine ihale /borclanma programi/program_cek.py") in vc.MODULLER,
      "aylık İç Borçlanma Stratejisi çekimi listede (06.12.2026: elle kopyalanırken iki baskı aylarca eksik kalmıştı)")
 import re      # noqa: E402

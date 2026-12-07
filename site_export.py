@@ -391,10 +391,23 @@ def build_ic_borc():
     seri = [{"id": k, "ad": adlar[k], "pay": [next((x["pay"] for x in t["turler"] if x["id"] == k), 0) for t in A],
              "stok": [next((x["stok"] for x in t["turler"] if x["id"] == k), 0) for t in A]} for k in kimlikler]
     tur_ad = {x["id"]: x["ad"] for x in son["turler"]}
+    # Kimin elinde? (TCMB haftalık; ic borc/sahiplik.json — sahiplik_fetch.py). Pay = kesim / toplam DİBS stoku, yazılı değer.
+    S = json.loads((BASE / "ic borc" / "sahiplik.json").read_text(encoding="utf-8"))
+    st, sT = S["tarih"], S["toplam"]
+    pay = lambda k: [round(100 * v / t, 3) for v, t in zip(S["kesim"][k], sT)]
+    yb = max(i for i, t in enumerate(st) if t[:4] < st[-1][:4])      # önceki yılın son haftası
+    kimde = sorted(({"ad": S["ad"][k], "stok": v[-1], "pay": round(100 * v[-1] / sT[-1], 2), "pay_ys": round(100 * v[yb] / sT[yb], 2),
+                     "stok_ys": v[yb]} for k, v in S["kesim"].items()), key=lambda x: -x["stok"])
+    yp, hp = pay("yurtdisi"), pay("hanehalki")
+    ozet += (f" Sahiplik tarafında ({tr(st[-1])}, TCMB): yurt dışı yerleşiklerin payı <b>%{ht(yp[-1], 2)}</b>, hanehalkının payı "
+             f"<b>%{ht(hp[-1], 2)}</b>; {tr(st[yb])} tarihinde sırasıyla %{ht(yp[yb], 2)} ve %{ht(hp[yb], 2)} idi.")
+    sahiplik = {"tarih": st, "yurtdisi": yp, "hanehalki": hp, "son": st[-1], "ys": st[yb], "toplam": sT[-1],
+                "sube": S["ek"]["yurtdisi_sube"][-1], "tablo": kimde}
     dump("ic_borc.json", {
         "updated": V.get("guncelleme") or mtime(fp), "ozet_html": ozet,
         "son": {"tarih": son["tarih"], "toplam": son["toplam"], "vade": son["vade"], "kagit": son["kagit"], "yil12": son["yil12"],
                 "ys_tarih": ys["tarih"], "ys_toplam": ys["toplam"], "ys_vade": ys["vade"], "ys_kagit": ys["kagit"], "ys_yil12": ys["yil12"]},
+        "sahiplik": sahiplik,
         "gruplar": [{"ad": ad, "pay": round(gpay(son, g), 2), "pay_ys": round(gpay(ys, g), 2)} for g, ad in GRUP if gpay(son, g) >= 0.05 or gpay(ys, g) >= 0.05],
         "tablo": tablo, "biten": biten,
         "yillar": {"tarih": [t["tarih"] for t in A], "toplam": [t["toplam"] for t in A], "vade": [t["vade"] for t in A],

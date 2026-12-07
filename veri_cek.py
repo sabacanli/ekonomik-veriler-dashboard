@@ -39,6 +39,7 @@ MODULLER = [
     ("Bütçe", "butce/butce_fetch.py"),
     ("Hazine Nakit", "hazine nakit/nakit_fetch.py"),
     ("İç Borç Stoku", "ic borc/ic_borc_fetch.py"),                                          # HMB DİBS listesi; aylık yenilenir
+    ("DİBS Sahipliği", "ic borc/sahiplik_fetch.py"),                                        # TCMB haftalık (EVDS): kimin elinde
     ("Hazine Borçlanma Stratejisi", "hazine ihale /borclanma programi/program_cek.py"),      # aylık; yeni baskı yoksa bir şey indirmez
     ("Hazine İhale — çek", "hazine ihale /hazine_ihale_cek.py"),
     ("Hazine İhale — analiz", "hazine ihale /hazine_analiz.py"),
