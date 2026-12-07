@@ -905,6 +905,20 @@ def build_hazine():
         "isin": [None if pd.isna(x) else str(x) for x in df[C_ISIN]],
         "ds": [int(x) for x in df["_ds"]],       # 1 = doğrudan satış (kira sertifikası)
     }
+    # İhale ayrıntısı (net, Bin TL): teklif → ihalede kabul + rekabetçi olmayan teklifler (kamu, piyasa yapıcı)
+    # + ihale sonrası satış = toplam satış. Kaynakta "-" yazan hücre boş sayılır.
+    AYRINTI = {"teklif_n": "Teklif Edilen Tutar / Net (Bin TL)", "kabul_n": "İhale Kabul Edilen Tutar / Net (Bin TL)",
+               "rotk": "Rek. Olmayan Teklif - Kamu / Net (Bin TL)", "rotpy": "Rek. Olmayan Teklif - Piyasa Yapıcı / Net (Bin TL)",
+               "iss": "İhale Sonrası Satış / Net (Bin TL)"}
+    ayr = {k: pd.to_numeric(df[c], errors="coerce") for k, c in AYRINTI.items()}
+    ih_m = ~df["_ds"].astype(bool)
+    parca = sum(ayr[k].fillna(0.0) for k in ("kabul_n", "rotk", "rotpy", "iss"))
+    sapan = ih_m & ((parca - df[C_NET]).abs() > 5)
+    if sapan.any():      # kalemler toplamı tutmuyorsa ayrıntı yanlış okunmuştur: paket yazılmaz, önceki sürüm durur
+        raise ValueError(f"Hazine ihale ayrıntısı: {int(sapan.sum())} ihalede kabul + ROT + ihale sonrası ≠ toplam satış "
+                         f"(ilk: {df.loc[sapan, C_VAL].iloc[0]:%d.%m.%Y})")
+    for k in AYRINTI:
+        ihaleler[k] = [None if d else v for d, v in zip(ihaleler["ds"], num(ayr[k]))]
 
     # Finansman programı (HMB İç Borçlanma Stratejisi) ile gerçekleşme eşlemesi
     program = _hazine_program(df, C_VAL, C_NET, L_t)

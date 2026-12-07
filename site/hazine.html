@@ -101,9 +101,18 @@
     </section>
 
     <section class="chart-card">
-      <h3>Son İhaleler</h3>
+      <h3>İhale Detayları</h3>
       <p class="cap" id="capTbl"></p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <select class="sel" id="tblAdet"><option value="30">Son 30 ihale</option><option value="100">Son 100 ihale</option><option value="0">Tümü</option></select>
+        <button class="btn kopya-btn" id="tblKopya" style="margin:0">📋 Panoya kopyala (Excel)</button>
+      </div>
       <div class="table-wrap" id="tbl"></div>
+      <p class="cap" style="margin-top:10px">Tutarlar net (Hazine'nin kasasına giren), milyon TL. <b>Teklif</b>: ihaleye gelen
+        talep · <b>Kabul</b>: ihalede karşılanan tutar · <b>Talep/Karşılama</b> = Teklif ÷ Kabul · <b>ROT</b>: rekabetçi olmayan
+        teklif (ihale öncesi, ortalama fiyattan) — kamu kurumlarına ve piyasa yapıcı bankalara satış · <b>İhale sonrası</b>:
+        piyasa yapıcılara ihaleden sonra yapılan satış · Kabul + ROT + İhale sonrası = Toplam satış. Doğrudan satışlarda
+        (kira sertifikası) ihale yapılmadığı için yalnız toplam vardır.</p>
     </section>
 
     <footer>Kaynak: HMB iç borçlanma ihale sonuçları (TL cinsi senetler) + HMB aylık "İç Borçlanma
@@ -317,29 +326,57 @@
           hovertemplate: "%{x}<br>%%{y:.1f}<extra></extra>",
         }], { height: 320, showlegend: false, yaxis: { title: "%" } });
 
-        // ── Son ihaleler tablosu ──
-        const son = [...idx].sort((a, b) => I.t[b].localeCompare(I.t[a])).slice(0, 30);
+        // ── İhale detayları tablosu ──
+        const adet = +document.getElementById("tblAdet").value;
+        const sirali = [...idx].sort((a, b) => I.t[b].localeCompare(I.t[a]));
+        const son = adet ? sirali.slice(0, adet) : sirali;
         document.getElementById("capTbl").textContent =
-          "Seçili filtredeki en yeni 30 ihale (toplam " + trNum(idx.length, 0) + " kayıt)";
+          "Seçili filtredeki " + (adet && idx.length > adet ? "en yeni " + adet + " kayıt" : "bütün kayıtlar") +
+          " (toplam " + trNum(idx.length, 0) + " kayıt) — teklif, karşılama ve rekabetçi olmayan teklifler (ROT)";
+        const mn = v => (v === null || v === undefined ? "—" : trNum(v / 1000, 0));
+        const TB = ["Valör", "Tür", "ISIN", "Vade", "Teklif", "Kabul (ihale)", "Talep / Karşılama", "ROT Kamu",
+                    "ROT Piyasa Yapıcı", "İhale Sonrası", "Toplam Satış", "Bileşik %"];
+        tblSatir = son.map(i => {
+          const ds = I.ds && I.ds[i];
+          const tk = I.teklif_n ? I.teklif_n[i] : null, kb = I.kabul_n ? I.kabul_n[i] : null;
+          return { i, ds, h: [
+            I.t[i].split("-").reverse().join("."), I.tur[i] + (ds ? " (doğrudan satış)" : ""), I.isin[i] || "—",
+            I.vg[i] === null ? "—" : trNum(I.vg[i] / 365, 1) + " yıl",
+            mn(tk), mn(kb), tk && kb ? trNum(tk / kb, 2) : "—",
+            mn(I.rotk ? I.rotk[i] : null), mn(I.rotpy ? I.rotpy[i] : null), mn(I.iss ? I.iss[i] : null),
+            mn(I.net[i]), I.faiz[i] === null ? "—" : trNum(I.faiz[i], 2)] };
+        });
         let h = '<table class="heat"><thead><tr>' +
-          '<th style="text-align:left">Valör</th><th style="text-align:left">Tür</th>' +
-          "<th>ISIN</th><th>Vade</th><th>Satış Net (mn TL)</th><th>Bileşik %</th>" +
-          "</tr></thead><tbody>";
-        for (const i of son) {
-          const tarih = I.t[i].split("-").reverse().join(".");
-          h += "<tr>" +
-            '<td class="lbl">' + tarih + "</td>" +
-            '<td class="lbl"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:' +
-              (RENK[I.tur[i]] || PAL.gri) + '"></span>' + I.tur[i] +
-              (I.ds && I.ds[i] ? ' <span style="font-size:10px;color:var(--muted)">doğrudan satış</span>' : "") + "</td>" +
-            "<td>" + (I.isin[i] || "—") + "</td>" +
-            '<td class="num">' + (I.vg[i] === null ? "—" : trNum(I.vg[i] / 365, 1) + " yıl") + "</td>" +
-            '<td class="num">' + (I.net[i] === null ? "—" : trNum(I.net[i] / 1000, 0)) + "</td>" +
-            '<td class="num">' + (I.faiz[i] === null ? "—" : trNum(I.faiz[i], 2)) + "</td>" +
-            "</tr>";
+          TB.map((b, k) => "<th" + (k < 2 ? ' style="text-align:left"' : "") + ">" + b + "</th>").join("") + "</tr></thead><tbody>";
+        for (const r of tblSatir) {
+          h += "<tr>" + r.h.map((v, k) =>
+            k === 1 ? '<td class="lbl"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:' +
+                (RENK[I.tur[r.i]] || PAL.gri) + '"></span>' + I.tur[r.i] +
+                (r.ds ? ' <span style="font-size:10px;color:var(--muted)">doğrudan satış</span>' : "") + "</td>"
+            : k === 0 ? '<td class="lbl">' + v + "</td>"
+            : k === 2 ? "<td>" + v + "</td>"
+            : '<td class="num"' + (k === 10 ? ' style="font-weight:700"' : "") + ">" + v + "</td>").join("") + "</tr>";
         }
         document.getElementById("tbl").innerHTML = h + "</tbody></table>";
+        tblBaslik = TB;
       }
+
+      let tblSatir = [], tblBaslik = [];
+      document.getElementById("tblAdet").onchange = () => render();
+      document.getElementById("tblKopya").onclick = async function () {
+        const td = "border:1px solid #B7BFCC;padding:3px 8px;color:#1A2233;font-family:Calibri,Arial,sans-serif;font-size:11pt";
+        const html = '<table style="border-collapse:collapse"><thead><tr>' +
+          tblBaslik.map((b, k) => '<th style="' + td + ";background:#F1F4F9;font-weight:700;text-align:" + (k < 3 ? "left" : "right") + '">' + b + "</th>").join("") +
+          "</tr></thead><tbody>" + tblSatir.map(r => "<tr>" + r.h.map((v, k) =>
+            '<td style="' + td + ";text-align:" + (k < 3 ? "left" : "right") + '">' + v + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+        const duz = [tblBaslik.join("\t")].concat(tblSatir.map(r => r.h.join("\t"))).join("\n");
+        try {
+          await navigator.clipboard.write([new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([duz], { type: "text/plain" }) })]);
+          this.textContent = "✓ Kopyalandı — Excel'e yapıştır";
+        } catch (e) { this.textContent = "Kopyalanamadı"; }
+        setTimeout(() => { this.textContent = "📋 Panoya kopyala (Excel)"; }, 3000);
+      };
 
       render();
 
