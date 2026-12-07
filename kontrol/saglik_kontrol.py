@@ -651,10 +651,10 @@ def kontrol_hazine(n):
 # HMB sunucusu bulut koşularına sık sık yanıt vermez, ihale dosyaları da ayda bir yenilenir: birkaç günlük kesinti
 # okuru etkilemez (verinin yerinde sayması ayrıca kontrol_hazine'de izlenir). Borçlanma stratejisi de ayda bir çıkar;
 # baskının tabloya girmemesi ayrıca veriden izlenir (program_bulgusu, ayın PROGRAM_PAY_GUN'ünden sonra).
-KOSU_SABIR_GUN = {"Hazine İhale — çek": 7, "Hazine İhale — analiz": 7, "Hazine İhale — ödeme": 7, "Hazine Borçlanma Stratejisi": 7}
+KOSU_SABIR_GUN = {"Hazine İhale — çek": 7, "Hazine İhale — analiz": 7, "Hazine İhale — ödeme": 7, "Hazine Borçlanma Stratejisi": 7, "İç Borç Stoku": 7}
 KOSU_SORUN_KOSU = 3
 PAKET_SAYFA = {"tcmb_stok": "Yabancı Menkul Kıymet Yatırımı", "dth": "Yabancı Para Hareketi", "enflasyon": "Enflasyon",
-               "butce": "Bütçe", "nakit": "Hazine Nakit", "rezerv": "TCMB Rezervleri", "kredi": "Kredi Faizleri",
+               "butce": "Bütçe", "nakit": "Hazine Nakit", "ic_borc": "İç Borç Stoku", "rezerv": "TCMB Rezervleri", "kredi": "Kredi Faizleri",
                "mevduat": "Mevduat Faizleri", "cari": "Cari Denge", "bddk": "BDDK Bankacılık", "hazine": "Hazine İhaleleri",
                "tcmb_alim": "TCMB Doğrudan Alım", "tcmb_faiz": "Para Politikası", "tahvil": "Tahvil Hesaplama",
                "piyasa_defter": "Piyasa Defteri", "carry": "Carry Trade Monitörü", "atolye": "Grafik Atölyesi",

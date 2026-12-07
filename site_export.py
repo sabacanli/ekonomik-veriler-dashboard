@@ -351,6 +351,59 @@ def build_nakit():
     })
 
 
+def build_ic_borc():
+    """site/data/ic_borc.json — İç Borç Stoku (ic-borc.html). Ham veri: ic borc/ic_borc.json (ic_borc_fetch.py; HMB "Merkezi
+    Yönetim İç Borç Stoku DİBS Listesi"). Tür tablosu, önceki yıl sonuyla karşılaştırma, yıllara göre bileşim, kâğıt listesi.
+    Tutarlar yazılı (nominal) değerdir; hesap fetch betiğinde yapılır, burada yalnız sunuma dizilir."""
+    fp = BASE / "ic borc" / "ic_borc.json"
+    V = json.loads(fp.read_text(encoding="utf-8"))
+    A = V["anlik"]
+    if len(A) < 2:
+        raise RuntimeError("ic_borc: karşılaştırma için en az iki tablo gerekir")
+    son = A[-1]
+    yil_sonlari = [t for t in A[:-1] if t["tarih"][:4] < son["tarih"][:4]]
+    if not yil_sonlari:
+        raise RuntimeError("ic_borc: önceki yıl sonu tablosu yok")
+    ys = yil_sonlari[-1]                                  # önceki yıl sonu
+    tr = lambda t: f"{t[8:10]}.{t[5:7]}.{t[:4]}"
+    ys_tur = {x["id"]: x for x in ys["turler"]}
+    GRUP = [("sabit", "Sabit faizli TL"), ("degisken", "Değişken faizli ve endeksli TL"), ("doviz", "Altın ve döviz cinsi"), ("diger", "Diğer")]
+    gpay = lambda t, g: sum(x["pay"] for x in t["turler"] if x["grup"] == g)
+    satirlar = sorted(son["turler"], key=lambda x: -x["stok"])
+    tablo = [{"id": x["id"], "ad": x["ad"], "grup": x["grup"], "stok": x["stok"], "pay": x["pay"], "vade": x["vade"], "kagit": x["kagit"],
+              "pay_ys": ys_tur.get(x["id"], {}).get("pay"), "stok_ys": ys_tur.get(x["id"], {}).get("stok")} for x in satirlar]
+    biten = [{"ad": x["ad"], "pay_ys": x["pay"], "stok_ys": x["stok"]} for x in ys["turler"] if x["id"] not in {y["id"] for y in son["turler"]}]
+    ilk2 = satirlar[:2]
+    artis = son["toplam"] - ys["toplam"]
+    buyuyen = max(tablo, key=lambda x: x["stok"] - (x["stok_ys"] or 0))
+    ozet = (f"<b>{tr(son['tarih'])}</b> itibarıyla merkezi yönetim iç borç stoku yazılı değerle <b>{ht(son['toplam'] / 1000, 2)} trilyon TL</b>; "
+            f"{son['kagit']} kâğıt, ortalama kalan vade <b>{ht(son['vade'], 2)} yıl</b>. Stokun <b>%{ht(gpay(son, 'sabit'))}</b>'i sabit faizli TL, "
+            f"%{ht(gpay(son, 'degisken'))}'i değişken faizli ve endeksli TL, %{ht(gpay(son, 'doviz'))}'i altın ve döviz cinsi kâğıtlardan oluşuyor. "
+            f"En büyük iki kalem {ilk2[0]['ad'].lower()} (%{ht(ilk2[0]['pay'])}) ve {ilk2[1]['ad']} (%{ht(ilk2[1]['pay'])}). "
+            f"Stok {tr(ys['tarih'])} tarihinden beri {ht(artis)} milyar TL arttı; artışın {ht(buyuyen['stok'] - (buyuyen['stok_ys'] or 0))} milyar TL'si "
+            f"{buyuyen['ad']} kaleminden geldi. Önümüzdeki 12 ayda stokun %{ht(son['yil12'])}'i itfa oluyor.")
+    # Yıllara göre bileşim: her tür bir seri (o yıl yoksa 0). Sıra: son tablodaki büyüklük, ardından yalnız geçmişte görülenler.
+    kimlikler, adlar = [], {}
+    for t in [son] + A[::-1]:
+        for x in sorted(t["turler"], key=lambda x: -x["stok"]):
+            if x["id"] not in adlar:
+                kimlikler.append(x["id"]); adlar[x["id"]] = x["ad"]
+    seri = [{"id": k, "ad": adlar[k], "pay": [next((x["pay"] for x in t["turler"] if x["id"] == k), 0) for t in A],
+             "stok": [next((x["stok"] for x in t["turler"] if x["id"] == k), 0) for t in A]} for k in kimlikler]
+    tur_ad = {x["id"]: x["ad"] for x in son["turler"]}
+    dump("ic_borc.json", {
+        "updated": V.get("guncelleme") or mtime(fp), "ozet_html": ozet,
+        "son": {"tarih": son["tarih"], "toplam": son["toplam"], "vade": son["vade"], "kagit": son["kagit"], "yil12": son["yil12"],
+                "ys_tarih": ys["tarih"], "ys_toplam": ys["toplam"], "ys_vade": ys["vade"], "ys_kagit": ys["kagit"], "ys_yil12": ys["yil12"]},
+        "gruplar": [{"ad": ad, "pay": round(gpay(son, g), 2), "pay_ys": round(gpay(ys, g), 2)} for g, ad in GRUP if gpay(son, g) >= 0.05 or gpay(ys, g) >= 0.05],
+        "tablo": tablo, "biten": biten,
+        "yillar": {"tarih": [t["tarih"] for t in A], "toplam": [t["toplam"] for t in A], "vade": [t["vade"] for t in A],
+                   "yil12": [t["yil12"] for t in A], "seri": seri},
+        "kagitlar": [{"isin": k["isin"], "tur": tur_ad.get(k["tur"], k["tur"]), "itfa": k["itfa"], "stok": k["stok"]}
+                     for k in sorted(V["kagitlar"], key=lambda k: (k["itfa"], k["isin"]))],
+    })
+
+
 def _rezerv_hesapla():
     """Rezerv modülünün ortak hesabı (rezerv sayfası + ana sayfa kartı). Birim: milyon USD.
     Günlük (analitik bilanço): brüt = A.1 Dış Varlıklar (ALTIN DAHİL — üstüne altın eklenmez);
@@ -2111,6 +2164,17 @@ def build_home():
             "görün; resim ya da Excel olarak indirin.", "atolye.html")
     except Exception as e:
         koru("atolye.html", e)
+    try:      # listenin SONUNA eklenir: home.json'daki sıra değişmesin (ana sayfa sırayı menüden okur)
+        ib = json.loads((DATA / "ic_borc.json").read_text(encoding="utf-8"))
+        bs, bt = ib["son"], ib["tablo"]
+        gp = {g["ad"]: g["pay"] for g in ib["gruplar"]}
+        add("🧾", "İç Borç Stoku",
+            f"{bs['tarih'][8:10]}.{bs['tarih'][5:7]}.{bs['tarih'][:4]} itibarıyla iç borç stoku yazılı değerle <b>{ht(bs['toplam'] / 1000, 2)} trilyon TL</b>, "
+            f"ortalama kalan vade <b>{ht(bs['vade'], 2)} yıl</b>. En büyük iki kalem {bt[0]['ad'].lower()} (<b>%{ht(bt[0]['pay'])}</b>) ve "
+            f"{bt[1]['ad']} (<b>%{ht(bt[1]['pay'])}</b>); altın ve döviz cinsi kâğıtların payı %{ht(gp.get('Altın ve döviz cinsi', 0))}. "
+            f"Önümüzdeki 12 ayda stokun %{ht(bs['yil12'])}'i itfa oluyor. Kâğıt türlerine göre stok, pay, vade ve tek tek kâğıt listesi.", "ic-borc.html")
+    except Exception as e:
+        koru("ic-borc.html", e)
     HOME_SORUN = dict(sorun)
     HOME_DENENEN = [c["link"] for c in cards if c.get("link")] + [l for l in sorun if all(c.get("link") != l for c in cards)]
     paket = {"updated": datetime.now().strftime("%d.%m.%Y %H:%M"), "cards": cards}
@@ -2122,7 +2186,7 @@ def build_home():
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
     sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
-                "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html",
+                "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html", "ic-borc.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
     bugun = datetime.now().strftime("%Y-%m-%d")
@@ -2145,7 +2209,7 @@ def ozet_gom():
             "enflasyon.html": "enflasyon.json", "net-rezerv.html": "rezerv.json",
             "cari.html": "cari.json", "kredi.html": "kredi.json",
             "mevduat.html": "mevduat.json", "butce.html": "butce.json",
-            "nakit.html": "nakit.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
+            "nakit.html": "nakit.json", "ic-borc.html": "ic_borc.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
             "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json",
             "carry-trade.html": "carry.json", "haftalik.html": "haftalik.json"}
@@ -2188,7 +2252,7 @@ def main():
     # üretilir. Koşu yine 1 ile biter; hangi paketin neden kaldığı kosu.json'a yazılır (bkz. _kosu_kaydet).
     paketler = [("banka_kar", build_banka_kar), ("duzenleme", build_duzenleme), ("tcmb_stok", build_tcmb_stok),
                 ("dth", build_dth), ("enflasyon", build_enflasyon),
-                ("butce", build_butce), ("nakit", build_nakit),
+                ("butce", build_butce), ("nakit", build_nakit), ("ic_borc", build_ic_borc),
                 ("rezerv", build_rezerv), ("kredi", build_kredi),
                 ("mevduat", build_mevduat), ("cari", build_cari),
                 ("bddk", build_bddk), ("hazine", build_hazine),

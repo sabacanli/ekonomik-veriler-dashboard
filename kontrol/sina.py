@@ -57,7 +57,7 @@ VERI_KLASOR = ("site/data/", "site/raporlar/", "analiz/yazilar/", "bddk aylik/ra
                "duzenleme/olaylar/", "tcmb haftalık stok/output/")
 VERI_DOSYA = {
     "site/sitemap.xml", "analiz/durum.json", "analiz/kullanim.json", "bddk aylik/gorunum.json", "bddk aylik/makro.json",
-    "carry/carry_veri.json", "carry/resmi.json", "duzenleme/dizin.json", "hazine ihale /urls.json",
+    "carry/carry_veri.json", "carry/resmi.json", "ic borc/ic_borc.json", "duzenleme/dizin.json", "hazine ihale /urls.json",
     "hazine ihale /borclanma programi/program.json", "tcmb dogrudan alım/resmi_referans.json",
     "banka kar/kap_uyeler.json", "banka kar/turev_ek.json", "haberler/abone_durum.json",
 }
@@ -77,7 +77,7 @@ EK_TAKIMLAR = [
 # Her takımın en az kaç denetim yapması gerektiği (sessizce küçülen takım da bir hatadır). Denetim eklenince yükseltilebilir.
 EN_AZ = {
     "alim": 124, "analitik": 28, "bddk_aylik": 29, "bddk_haftalik": 33, "bilesen": 32, "butce": 37, "cari": 32, "dth": 27,
-    "faiz": 59, "hazine": 12, "home": 29, "kontrol": 72, "kosu": 40, "kosucu": 50, "likidite": 27, "nakit": 38, "odeme": 15, "odemeler": 28,
+    "faiz": 59, "hazine": 12, "home": 29, "ic_borc": 34, "kontrol": 72, "kosu": 40, "kosucu": 50, "likidite": 27, "nakit": 38, "odeme": 15, "odemeler": 28,
     "paket": 36, "piyasa": 37, "rezerv": 35, "stok": 21, "strateji": 122, "takvim_duzenleme": 28, "takvim_sabit": 166, "veri_bolumu": 21,
     "vericek": 30, "haftalik": 1000, "akis": 62, "analiz": 65, "menu": 225,
 }

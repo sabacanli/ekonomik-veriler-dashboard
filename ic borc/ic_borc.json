@@ -1,0 +1,2543 @@
+{
+ "kaynak": "Merkezi_Yonetim_Ic_Borc_Stoku_DIBS_Listesi-19dce76b9b20960e.xlsx",
+ "anlik": [
+  {
+   "tarih": "2012-12-28",
+   "toplam": 394.073,
+   "vade": 2.727,
+   "kagit": 53,
+   "yil12": 34.4,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 51.222,
+     "pay": 12.998,
+     "vade": 0.367,
+     "kagit": 5
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 155.328,
+     "pay": 39.416,
+     "vade": 2.816,
+     "kagit": 16
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 76.309,
+     "pay": 19.364,
+     "vade": 4.918,
+     "kagit": 11
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 108.556,
+     "pay": 27.547,
+     "vade": 2.209,
+     "kagit": 15
+    },
+    {
+     "id": "gelir",
+     "ad": "Gelire endeksli senet",
+     "grup": "degisken",
+     "stok": 0.963,
+     "pay": 0.244,
+     "vade": 0.457,
+     "kagit": 3
+    },
+    {
+     "id": "ozel",
+     "ad": "Özel tertip — faiz ödemesiz",
+     "grup": "diger",
+     "stok": 0.07,
+     "pay": 0.018,
+     "vade": 3.457,
+     "kagit": 2
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 1.624,
+     "pay": 0.412,
+     "vade": 1.759,
+     "kagit": 1
+    }
+   ]
+  },
+  {
+   "tarih": "2013-12-27",
+   "toplam": 403.91,
+   "vade": 3.861,
+   "kagit": 54,
+   "yil12": 29.38,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 11.968,
+     "pay": 2.963,
+     "vade": 0.565,
+     "kagit": 4
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 195.932,
+     "pay": 48.509,
+     "vade": 3.666,
+     "kagit": 19
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 96.239,
+     "pay": 23.827,
+     "vade": 5.77,
+     "kagit": 13
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 94.651,
+     "pay": 23.434,
+     "vade": 2.883,
+     "kagit": 12
+    },
+    {
+     "id": "gelir",
+     "ad": "Gelire endeksli senet",
+     "grup": "degisken",
+     "stok": 0.109,
+     "pay": 0.027,
+     "vade": 0.148,
+     "kagit": 1
+    },
+    {
+     "id": "ozel",
+     "ad": "Özel tertip — faiz ödemesiz",
+     "grup": "diger",
+     "stok": 0.053,
+     "pay": 0.013,
+     "vade": 2.815,
+     "kagit": 2
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 4.957,
+     "pay": 1.227,
+     "vade": 1.202,
+     "kagit": 3
+    }
+   ]
+  },
+  {
+   "tarih": "2014-12-26",
+   "toplam": 415.924,
+   "vade": 4.519,
+   "kagit": 55,
+   "yil12": 15.88,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 13.021,
+     "pay": 3.131,
+     "vade": 0.617,
+     "kagit": 5
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 216.591,
+     "pay": 52.075,
+     "vade": 4.3,
+     "kagit": 21
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 100.88,
+     "pay": 24.254,
+     "vade": 6.018,
+     "kagit": 14
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 78.88,
+     "pay": 18.965,
+     "vade": 4.142,
+     "kagit": 9
+    },
+    {
+     "id": "ozel",
+     "ad": "Özel tertip — faiz ödemesiz",
+     "grup": "diger",
+     "stok": 0.048,
+     "pay": 0.012,
+     "vade": 1.958,
+     "kagit": 2
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 6.505,
+     "pay": 1.564,
+     "vade": 0.947,
+     "kagit": 4
+    }
+   ]
+  },
+  {
+   "tarih": "2015-12-25",
+   "toplam": 440.537,
+   "vade": 4.543,
+   "kagit": 53,
+   "yil12": 12.32,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 4.127,
+     "pay": 0.937,
+     "vade": 0.639,
+     "kagit": 4
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 246.069,
+     "pay": 55.857,
+     "vade": 4.308,
+     "kagit": 21
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 99.45,
+     "pay": 22.575,
+     "vade": 6.517,
+     "kagit": 13
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 84.281,
+     "pay": 19.131,
+     "vade": 3.37,
+     "kagit": 9
+    },
+    {
+     "id": "ozel",
+     "ad": "Özel tertip — faiz ödemesiz",
+     "grup": "diger",
+     "stok": 0.048,
+     "pay": 0.011,
+     "vade": 2.293,
+     "kagit": 2
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 6.563,
+     "pay": 1.49,
+     "vade": 0.956,
+     "kagit": 4
+    }
+   ]
+  },
+  {
+   "tarih": "2016-12-30",
+   "toplam": 469.033,
+   "vade": 4.267,
+   "kagit": 54,
+   "yil12": 12.06,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 4.753,
+     "pay": 1.013,
+     "vade": 0.601,
+     "kagit": 3
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 265.948,
+     "pay": 56.701,
+     "vade": 4.256,
+     "kagit": 21
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 105.751,
+     "pay": 22.547,
+     "vade": 5.866,
+     "kagit": 13
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 82.882,
+     "pay": 17.671,
+     "vade": 2.769,
+     "kagit": 8
+    },
+    {
+     "id": "ozel",
+     "ad": "Özel tertip — faiz ödemesiz",
+     "grup": "diger",
+     "stok": 0.046,
+     "pay": 0.01,
+     "vade": 1.26,
+     "kagit": 2
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 9.653,
+     "pay": 2.058,
+     "vade": 1.749,
+     "kagit": 7
+    }
+   ]
+  },
+  {
+   "tarih": "2017-12-29",
+   "toplam": 536.251,
+   "vade": 4.15,
+   "kagit": 67,
+   "yil12": 12.97,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 7.241,
+     "pay": 1.35,
+     "vade": 0.556,
+     "kagit": 3
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 333.01,
+     "pay": 62.1,
+     "vade": 4.098,
+     "kagit": 25
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 117.947,
+     "pay": 21.995,
+     "vade": 5.256,
+     "kagit": 14
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 67.094,
+     "pay": 12.512,
+     "vade": 3.211,
+     "kagit": 6
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 0.182,
+     "pay": 0.034,
+     "vade": 1.813,
+     "kagit": 4
+    },
+    {
+     "id": "ozel",
+     "ad": "Özel tertip — faiz ödemesiz",
+     "grup": "diger",
+     "stok": 0.046,
+     "pay": 0.009,
+     "vade": 0.539,
+     "kagit": 2
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 0.209,
+     "pay": 0.039,
+     "vade": 1.815,
+     "kagit": 4
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 10.522,
+     "pay": 1.962,
+     "vade": 1.951,
+     "kagit": 9
+    }
+   ]
+  },
+  {
+   "tarih": "2018-12-28",
+   "toplam": 588.314,
+   "vade": 3.831,
+   "kagit": 110,
+   "yil12": 13.59,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 13.597,
+     "pay": 2.311,
+     "vade": 0.523,
+     "kagit": 4
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 347.661,
+     "pay": 59.094,
+     "vade": 3.868,
+     "kagit": 26
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 133.324,
+     "pay": 22.662,
+     "vade": 4.784,
+     "kagit": 16
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 74.333,
+     "pay": 12.635,
+     "vade": 3.08,
+     "kagit": 7
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 0.523,
+     "pay": 0.089,
+     "vade": 1.305,
+     "kagit": 16
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 0.718,
+     "pay": 0.122,
+     "vade": 0.952,
+     "kagit": 6
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 0.522,
+     "pay": 0.089,
+     "vade": 0.997,
+     "kagit": 1
+    },
+    {
+     "id": "ozel",
+     "ad": "Özel tertip — faiz ödemesiz",
+     "grup": "diger",
+     "stok": 0.045,
+     "pay": 0.008,
+     "vade": 2.927,
+     "kagit": 2
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 0.696,
+     "pay": 0.118,
+     "vade": 1.363,
+     "kagit": 16
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 3.407,
+     "pay": 0.579,
+     "vade": 1.96,
+     "kagit": 6
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 13.488,
+     "pay": 2.293,
+     "vade": 1.872,
+     "kagit": 10
+    }
+   ]
+  },
+  {
+   "tarih": "2019-12-27",
+   "toplam": 768.401,
+   "vade": 2.991,
+   "kagit": 136,
+   "yil12": 24.36,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 56.06,
+     "pay": 7.296,
+     "vade": 0.549,
+     "kagit": 6
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 340.314,
+     "pay": 44.289,
+     "vade": 3.232,
+     "kagit": 24
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 154.661,
+     "pay": 20.128,
+     "vade": 4.139,
+     "kagit": 18
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 93.921,
+     "pay": 12.223,
+     "vade": 2.885,
+     "kagit": 8
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 5.107,
+     "pay": 0.665,
+     "vade": 1.065,
+     "kagit": 26
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 21.124,
+     "pay": 2.749,
+     "vade": 1.172,
+     "kagit": 3
+    },
+    {
+     "id": "diger_avro_ci_nsi_kuponsuz_sen",
+     "ad": "Avro ci̇nsi̇ kuponsuz senetler",
+     "grup": "diger",
+     "stok": 27.257,
+     "pay": 3.547,
+     "vade": 4.329,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 2.635,
+     "pay": 0.343,
+     "vade": 4.329,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.004,
+     "vade": 2.622,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 19.079,
+     "pay": 2.483,
+     "vade": 1.246,
+     "kagit": 27
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 15.758,
+     "pay": 2.051,
+     "vade": 0.794,
+     "kagit": 3
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 32.452,
+     "pay": 4.223,
+     "vade": 1.876,
+     "kagit": 18
+    }
+   ]
+  },
+  {
+   "tarih": "2020-12-25",
+   "toplam": 1081.627,
+   "vade": 2.803,
+   "kagit": 139,
+   "yil12": 28.25,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 38.122,
+     "pay": 3.524,
+     "vade": 0.427,
+     "kagit": 3
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 344.72,
+     "pay": 31.871,
+     "vade": 2.91,
+     "kagit": 24
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 224.265,
+     "pay": 20.734,
+     "vade": 4.483,
+     "kagit": 20
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 98.718,
+     "pay": 9.127,
+     "vade": 4.114,
+     "kagit": 8
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 43.685,
+     "pay": 4.039,
+     "vade": 2.792,
+     "kagit": 4
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 31.753,
+     "pay": 2.936,
+     "vade": 0.519,
+     "kagit": 18
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 88.097,
+     "pay": 8.145,
+     "vade": 1.815,
+     "kagit": 5
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 43.824,
+     "pay": 4.052,
+     "vade": 0.444,
+     "kagit": 4
+    },
+    {
+     "id": "diger_avro_ci_nsi_kuponsuz_sen",
+     "ad": "Avro ci̇nsi̇ kuponsuz senetler",
+     "grup": "diger",
+     "stok": 38.527,
+     "pay": 3.562,
+     "vade": 3.332,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 3.725,
+     "pay": 0.344,
+     "vade": 3.332,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.003,
+     "vade": 1.625,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 46.356,
+     "pay": 4.286,
+     "vade": 0.547,
+     "kagit": 19
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 12.324,
+     "pay": 1.139,
+     "vade": 0.188,
+     "kagit": 3
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 18.527,
+     "pay": 1.713,
+     "vade": 1.215,
+     "kagit": 4
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 48.953,
+     "pay": 4.526,
+     "vade": 1.875,
+     "kagit": 24
+    }
+   ]
+  },
+  {
+   "tarih": "2021-12-31",
+   "toplam": 1336.357,
+   "vade": 2.952,
+   "kagit": 115,
+   "yil12": 18.95,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 20.788,
+     "pay": 1.556,
+     "vade": 0.549,
+     "kagit": 3
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 393.014,
+     "pay": 29.409,
+     "vade": 3.085,
+     "kagit": 22
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 266.548,
+     "pay": 19.946,
+     "vade": 4.523,
+     "kagit": 19
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 111.633,
+     "pay": 8.354,
+     "vade": 4.26,
+     "kagit": 8
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 94.228,
+     "pay": 7.051,
+     "vade": 3.017,
+     "kagit": 8
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 58.41,
+     "pay": 4.371,
+     "vade": 1.628,
+     "kagit": 8
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 139.982,
+     "pay": 10.475,
+     "vade": 1.317,
+     "kagit": 4
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 26.43,
+     "pay": 1.978,
+     "vade": 2.26,
+     "kagit": 2
+    },
+    {
+     "id": "diger_avro_ci_nsi_kuponsuz_sen",
+     "ad": "Avro ci̇nsi̇ kuponsuz senetler",
+     "grup": "diger",
+     "stok": 60.858,
+     "pay": 4.554,
+     "vade": 2.315,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 5.884,
+     "pay": 0.44,
+     "vade": 2.315,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.002,
+     "vade": 0.608,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 69.287,
+     "pay": 5.185,
+     "vade": 1.878,
+     "kagit": 8
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 15.634,
+     "pay": 1.17,
+     "vade": 2.196,
+     "kagit": 2
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 23.83,
+     "pay": 1.783,
+     "vade": 0.715,
+     "kagit": 3
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 49.799,
+     "pay": 3.727,
+     "vade": 1.61,
+     "kagit": 25
+    }
+   ]
+  },
+  {
+   "tarih": "2022-12-30",
+   "toplam": 1926.169,
+   "vade": 3.545,
+   "kagit": 122,
+   "yil12": 20.07,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 33.593,
+     "pay": 1.744,
+     "vade": 0.271,
+     "kagit": 4
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 615.635,
+     "pay": 31.962,
+     "vade": 4.06,
+     "kagit": 22
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 356.135,
+     "pay": 18.489,
+     "vade": 5.724,
+     "kagit": 22
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 174.895,
+     "pay": 9.08,
+     "vade": 4.729,
+     "kagit": 8
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 96.802,
+     "pay": 5.026,
+     "vade": 2.408,
+     "kagit": 9
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 73.558,
+     "pay": 3.819,
+     "vade": 1.485,
+     "kagit": 8
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 175.039,
+     "pay": 9.087,
+     "vade": 0.764,
+     "kagit": 4
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 35.789,
+     "pay": 1.858,
+     "vade": 1.263,
+     "kagit": 2
+    },
+    {
+     "id": "diger_avro_ci_nsi_kuponsuz_sen",
+     "ad": "Avro ci̇nsi̇ kuponsuz senetler",
+     "grup": "diger",
+     "stok": 82.409,
+     "pay": 4.278,
+     "vade": 1.318,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 9.734,
+     "pay": 0.505,
+     "vade": 2.742,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.002,
+     "vade": 4.614,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 117.332,
+     "pay": 6.091,
+     "vade": 1.608,
+     "kagit": 8
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 21.17,
+     "pay": 1.099,
+     "vade": 1.199,
+     "kagit": 2
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 13.728,
+     "pay": 0.713,
+     "vade": 0.559,
+     "kagit": 2
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 120.317,
+     "pay": 6.246,
+     "vade": 4.78,
+     "kagit": 27
+    }
+   ]
+  },
+  {
+   "tarih": "2023-12-29",
+   "toplam": 3240.594,
+   "vade": 3.754,
+   "kagit": 122,
+   "yil12": 21.24,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 6.254,
+     "pay": 0.193,
+     "vade": 0.8,
+     "kagit": 1
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 1192.269,
+     "pay": 36.792,
+     "vade": 4.982,
+     "kagit": 22
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 430.524,
+     "pay": 13.285,
+     "vade": 5.454,
+     "kagit": 23
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 254.982,
+     "pay": 7.868,
+     "vade": 4.531,
+     "kagit": 9
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 305.8,
+     "pay": 9.437,
+     "vade": 3.274,
+     "kagit": 10
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 133.107,
+     "pay": 4.107,
+     "vade": 0.487,
+     "kagit": 8
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 231.181,
+     "pay": 7.134,
+     "vade": 1.401,
+     "kagit": 3
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 58.852,
+     "pay": 1.816,
+     "vade": 0.266,
+     "kagit": 2
+    },
+    {
+     "id": "diger_avro_ci_nsi_kuponsuz_sen",
+     "ad": "Avro ci̇nsi̇ kuponsuz senetler",
+     "grup": "diger",
+     "stok": 135.515,
+     "pay": 4.182,
+     "vade": 0.321,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 16.007,
+     "pay": 0.494,
+     "vade": 1.745,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.001,
+     "vade": 3.616,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 212.32,
+     "pay": 6.552,
+     "vade": 0.611,
+     "kagit": 8
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 34.813,
+     "pay": 1.074,
+     "vade": 0.201,
+     "kagit": 2
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 8.74,
+     "pay": 0.27,
+     "vade": 1.613,
+     "kagit": 2
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 220.196,
+     "pay": 6.795,
+     "vade": 4.949,
+     "kagit": 28
+    }
+   ]
+  },
+  {
+   "tarih": "2024-12-27",
+   "toplam": 5002.527,
+   "vade": 3.45,
+   "kagit": 133,
+   "yil12": 15.7,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 142.741,
+     "pay": 2.853,
+     "vade": 0.506,
+     "kagit": 2
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 2061.331,
+     "pay": 41.206,
+     "vade": 4.321,
+     "kagit": 22
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 540.685,
+     "pay": 10.808,
+     "vade": 4.582,
+     "kagit": 22
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 382.929,
+     "pay": 7.655,
+     "vade": 4.594,
+     "kagit": 9
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 687.841,
+     "pay": 13.75,
+     "vade": 3.067,
+     "kagit": 14
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 186.151,
+     "pay": 3.721,
+     "vade": 1.071,
+     "kagit": 8
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 295.67,
+     "pay": 5.91,
+     "vade": 0.656,
+     "kagit": 4
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 34.916,
+     "pay": 0.698,
+     "vade": 1.16,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 6.921,
+     "pay": 0.138,
+     "vade": 6.012,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.001,
+     "vade": 2.619,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 350.135,
+     "pay": 6.999,
+     "vade": 1.044,
+     "kagit": 8
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 8.87,
+     "pay": 0.177,
+     "vade": 1.255,
+     "kagit": 2
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 17.815,
+     "pay": 0.356,
+     "vade": 0.929,
+     "kagit": 3
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 286.49,
+     "pay": 5.727,
+     "vade": 3.715,
+     "kagit": 34
+    }
+   ]
+  },
+  {
+   "tarih": "2025-12-26",
+   "toplam": 8257.822,
+   "vade": 2.485,
+   "kagit": 151,
+   "yil12": 34.3,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 401.895,
+     "pay": 4.867,
+     "vade": 0.437,
+     "kagit": 2
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 3137.307,
+     "pay": 37.992,
+     "vade": 3.316,
+     "kagit": 27
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 658.088,
+     "pay": 7.969,
+     "vade": 3.784,
+     "kagit": 22
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 521.332,
+     "pay": 6.313,
+     "vade": 4.538,
+     "kagit": 9
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 1257.036,
+     "pay": 15.222,
+     "vade": 2.44,
+     "kagit": 18
+    },
+    {
+     "id": "tlrefk",
+     "ad": "TLREFK'ye endeksli kira sertifikası",
+     "grup": "degisken",
+     "stok": 151.275,
+     "pay": 1.832,
+     "vade": 1.77,
+     "kagit": 4
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 398.045,
+     "pay": 4.82,
+     "vade": 0.302,
+     "kagit": 8
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 509.507,
+     "pay": 6.17,
+     "vade": 0.613,
+     "kagit": 5
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 48.061,
+     "pay": 0.582,
+     "vade": 0.163,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 9.527,
+     "pay": 0.115,
+     "vade": 5.014,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.0,
+     "vade": 1.622,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 736.733,
+     "pay": 8.922,
+     "vade": 0.345,
+     "kagit": 8
+    },
+    {
+     "id": "eur_kira",
+     "ad": "Avro cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 12.209,
+     "pay": 0.148,
+     "vade": 0.258,
+     "kagit": 2
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 50.931,
+     "pay": 0.617,
+     "vade": 0.698,
+     "kagit": 5
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 365.842,
+     "pay": 4.43,
+     "vade": 2.65,
+     "kagit": 36
+    }
+   ]
+  },
+  {
+   "tarih": "2026-11-27",
+   "toplam": 10136.328,
+   "vade": 2.439,
+   "kagit": 151,
+   "yil12": 30.2,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 527.796,
+     "pay": 5.207,
+     "vade": 0.191,
+     "kagit": 3
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 3804.364,
+     "pay": 37.532,
+     "vade": 3.147,
+     "kagit": 26
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 729.977,
+     "pay": 7.202,
+     "vade": 3.102,
+     "kagit": 23
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 578.146,
+     "pay": 5.704,
+     "vade": 3.68,
+     "kagit": 9
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 2066.901,
+     "pay": 20.391,
+     "vade": 2.512,
+     "kagit": 16
+    },
+    {
+     "id": "tlrefk",
+     "ad": "TLREFK'ye endeksli kira sertifikası",
+     "grup": "degisken",
+     "stok": 290.544,
+     "pay": 2.866,
+     "vade": 1.236,
+     "kagit": 7
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 311.363,
+     "pay": 3.072,
+     "vade": 0.994,
+     "kagit": 8
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 719.413,
+     "pay": 7.097,
+     "vade": 0.928,
+     "kagit": 8
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 51.118,
+     "pay": 0.504,
+     "vade": 0.263,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 10.493,
+     "pay": 0.104,
+     "vade": 4.094,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.0,
+     "vade": 0.701,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 527.174,
+     "pay": 5.201,
+     "vade": 1.155,
+     "kagit": 8
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 66.367,
+     "pay": 0.655,
+     "vade": 0.78,
+     "kagit": 6
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 452.64,
+     "pay": 4.466,
+     "vade": 2.23,
+     "kagit": 33
+    }
+   ]
+  }
+ ],
+ "kagitlar": [
+  {
+   "isin": "TRT060127T10",
+   "tur": "bono",
+   "itfa": "2027-01-06",
+   "stok": 149.5423
+  },
+  {
+   "isin": "TRB170327T15",
+   "tur": "bono",
+   "itfa": "2027-03-17",
+   "stok": 71.0115
+  },
+  {
+   "isin": "TRB100227T13",
+   "tur": "bono",
+   "itfa": "2027-02-10",
+   "stok": 307.2423
+  },
+  {
+   "isin": "TRT240227T17",
+   "tur": "sabit",
+   "itfa": "2027-02-24",
+   "stok": 16.1084
+  },
+  {
+   "isin": "TRT110827T16",
+   "tur": "sabit",
+   "itfa": "2027-08-11",
+   "stok": 63.5535
+  },
+  {
+   "isin": "TRT080328T15",
+   "tur": "sabit",
+   "itfa": "2028-03-08",
+   "stok": 80.3703
+  },
+  {
+   "isin": "TRT131130T14",
+   "tur": "sabit",
+   "itfa": "2030-11-13",
+   "stok": 36.9901
+  },
+  {
+   "isin": "TRT280432T14",
+   "tur": "sabit",
+   "itfa": "2032-04-28",
+   "stok": 45.0604
+  },
+  {
+   "isin": "TRT090627T12",
+   "tur": "sabit",
+   "itfa": "2027-06-09",
+   "stok": 56.6502
+  },
+  {
+   "isin": "TRT150927T11",
+   "tur": "sabit",
+   "itfa": "2027-09-15",
+   "stok": 95.883
+  },
+  {
+   "isin": "TRT131032T13",
+   "tur": "sabit",
+   "itfa": "2032-10-13",
+   "stok": 138.3739
+  },
+  {
+   "isin": "TRT160228T16",
+   "tur": "sabit",
+   "itfa": "2028-02-16",
+   "stok": 83.1083
+  },
+  {
+   "isin": "TRT210329T17",
+   "tur": "sabit",
+   "itfa": "2029-03-21",
+   "stok": 55.85
+  },
+  {
+   "isin": "TRT190728T18",
+   "tur": "sabit",
+   "itfa": "2028-07-19",
+   "stok": 127.0162
+  },
+  {
+   "isin": "TRT130733T17",
+   "tur": "sabit",
+   "itfa": "2033-07-13",
+   "stok": 67.6146
+  },
+  {
+   "isin": "TRT051033T12",
+   "tur": "sabit",
+   "itfa": "2033-10-05",
+   "stok": 280.0562
+  },
+  {
+   "isin": "TRT081128T15",
+   "tur": "sabit",
+   "itfa": "2028-11-08",
+   "stok": 215.1662
+  },
+  {
+   "isin": "TRT120929T12",
+   "tur": "sabit",
+   "itfa": "2029-09-12",
+   "stok": 358.3826
+  },
+  {
+   "isin": "TRT270934T18",
+   "tur": "sabit",
+   "itfa": "2034-09-27",
+   "stok": 219.228
+  },
+  {
+   "isin": "TRT100227T13",
+   "tur": "sabit",
+   "itfa": "2027-02-10",
+   "stok": 197.168
+  },
+  {
+   "isin": "TRT050527T33",
+   "tur": "sabit",
+   "itfa": "2027-05-05",
+   "stok": 95.1857
+  },
+  {
+   "isin": "TRT140727T14",
+   "tur": "sabit",
+   "itfa": "2027-07-14",
+   "stok": 204.8161
+  },
+  {
+   "isin": "TRT100730T13",
+   "tur": "sabit",
+   "itfa": "2030-07-10",
+   "stok": 139.0576
+  },
+  {
+   "isin": "TRT050935T13",
+   "tur": "sabit",
+   "itfa": "2035-09-05",
+   "stok": 112.1628
+  },
+  {
+   "isin": "TRT021030T18",
+   "tur": "sabit",
+   "itfa": "2030-10-02",
+   "stok": 205.0417
+  },
+  {
+   "isin": "TRT131027T36",
+   "tur": "sabit",
+   "itfa": "2027-10-13",
+   "stok": 245.4119
+  },
+  {
+   "isin": "TRT150328T24",
+   "tur": "sabit",
+   "itfa": "2028-03-15",
+   "stok": 221.4991
+  },
+  {
+   "isin": "TRT160431T35",
+   "tur": "sabit",
+   "itfa": "2031-04-16",
+   "stok": 297.6048
+  },
+  {
+   "isin": "TRT130928T38",
+   "tur": "sabit",
+   "itfa": "2028-09-13",
+   "stok": 147.0044
+  },
+  {
+   "isin": "TRT070727T13",
+   "tur": "tufe",
+   "itfa": "2027-07-07",
+   "stok": 22.0669
+  },
+  {
+   "isin": "TRT120128T11",
+   "tur": "tufe",
+   "itfa": "2028-01-12",
+   "stok": 21.7522
+  },
+  {
+   "isin": "TRT280628T18",
+   "tur": "tufe",
+   "itfa": "2028-06-28",
+   "stok": 19.0442
+  },
+  {
+   "isin": "TRT080530T19",
+   "tur": "tufe",
+   "itfa": "2030-05-08",
+   "stok": 25.5989
+  },
+  {
+   "isin": "TRT280531T14",
+   "tur": "tufe",
+   "itfa": "2031-05-28",
+   "stok": 29.9899
+  },
+  {
+   "isin": "TRT110232T15",
+   "tur": "tufe",
+   "itfa": "2032-02-11",
+   "stok": 30.3127
+  },
+  {
+   "isin": "TRT230233T10",
+   "tur": "tufe",
+   "itfa": "2033-02-23",
+   "stok": 16.7
+  },
+  {
+   "isin": "TRT210235T10",
+   "tur": "tufe",
+   "itfa": "2035-02-21",
+   "stok": 16.7
+  },
+  {
+   "isin": "TRT180237T13",
+   "tur": "tufe",
+   "itfa": "2037-02-18",
+   "stok": 16.7
+  },
+  {
+   "isin": "TRT040832T18",
+   "tur": "tufe",
+   "itfa": "2032-08-04",
+   "stok": 15.6935
+  },
+  {
+   "isin": "TRT120133T14",
+   "tur": "tufe",
+   "itfa": "2033-01-12",
+   "stok": 16.5435
+  },
+  {
+   "isin": "TRT190728T34",
+   "tur": "tufe",
+   "itfa": "2028-07-19",
+   "stok": 49.2508
+  },
+  {
+   "isin": "TRT070933T13",
+   "tur": "tufe",
+   "itfa": "2033-09-07",
+   "stok": 16.1643
+  },
+  {
+   "isin": "TRT181028T14",
+   "tur": "tufe",
+   "itfa": "2028-10-18",
+   "stok": 36.9481
+  },
+  {
+   "isin": "TRT140229T17",
+   "tur": "tufe",
+   "itfa": "2029-02-14",
+   "stok": 28.1084
+  },
+  {
+   "isin": "TRT020529T18",
+   "tur": "tufe",
+   "itfa": "2029-05-02",
+   "stok": 40.2153
+  },
+  {
+   "isin": "TRT180827T19",
+   "tur": "tufe",
+   "itfa": "2027-08-18",
+   "stok": 60.2301
+  },
+  {
+   "isin": "TRT151227T16",
+   "tur": "tufe",
+   "itfa": "2027-12-15",
+   "stok": 67.6556
+  },
+  {
+   "isin": "TRT110429T18",
+   "tur": "tufe",
+   "itfa": "2029-04-11",
+   "stok": 55.469
+  },
+  {
+   "isin": "TRT130629T14",
+   "tur": "tufe",
+   "itfa": "2029-06-13",
+   "stok": 14.2008
+  },
+  {
+   "isin": "TRT110930T10",
+   "tur": "tufe",
+   "itfa": "2030-09-11",
+   "stok": 38.4961
+  },
+  {
+   "isin": "TRT080131T12",
+   "tur": "tufe",
+   "itfa": "2031-01-08",
+   "stok": 66.5119
+  },
+  {
+   "isin": "TRT080530T27",
+   "tur": "tufe",
+   "itfa": "2030-05-08",
+   "stok": 25.6245
+  },
+  {
+   "isin": "TRT050527T17",
+   "tur": "degisken",
+   "itfa": "2027-05-05",
+   "stok": 20.0092
+  },
+  {
+   "isin": "TRT171127T15",
+   "tur": "degisken",
+   "itfa": "2027-11-17",
+   "stok": 15.5595
+  },
+  {
+   "isin": "TRT130928T12",
+   "tur": "degisken",
+   "itfa": "2028-09-13",
+   "stok": 68.4318
+  },
+  {
+   "isin": "TRT031029T10",
+   "tur": "degisken",
+   "itfa": "2029-10-03",
+   "stok": 38.9855
+  },
+  {
+   "isin": "TRT050630T11",
+   "tur": "degisken",
+   "itfa": "2030-06-05",
+   "stok": 126.0626
+  },
+  {
+   "isin": "TRT160431T19",
+   "tur": "degisken",
+   "itfa": "2031-04-16",
+   "stok": 126.1551
+  },
+  {
+   "isin": "TRT100332T15",
+   "tur": "degisken",
+   "itfa": "2032-03-10",
+   "stok": 96.4846
+  },
+  {
+   "isin": "TRT110832T19",
+   "tur": "degisken",
+   "itfa": "2032-08-11",
+   "stok": 35.839
+  },
+  {
+   "isin": "TRT020130T19",
+   "tur": "degisken",
+   "itfa": "2030-01-02",
+   "stok": 50.6186
+  },
+  {
+   "isin": "TRT130127T11",
+   "tur": "tlref",
+   "itfa": "2027-01-13",
+   "stok": 2.2512
+  },
+  {
+   "isin": "TRT010328T12",
+   "tur": "tlref",
+   "itfa": "2028-03-01",
+   "stok": 51.4444
+  },
+  {
+   "isin": "TRT210427T18",
+   "tur": "tlref",
+   "itfa": "2027-04-21",
+   "stok": 55.85
+  },
+  {
+   "isin": "TRT211229T16",
+   "tur": "tlref",
+   "itfa": "2029-12-21",
+   "stok": 20.5
+  },
+  {
+   "isin": "TRT160627T13",
+   "tur": "tlref",
+   "itfa": "2027-06-16",
+   "stok": 69.7357
+  },
+  {
+   "isin": "TRT131027T10",
+   "tur": "tlref",
+   "itfa": "2027-10-13",
+   "stok": 49.7737
+  },
+  {
+   "isin": "TRT190128T14",
+   "tur": "tlref",
+   "itfa": "2028-01-19",
+   "stok": 73.9709
+  },
+  {
+   "isin": "TRT170528T12",
+   "tur": "tlref",
+   "itfa": "2028-05-17",
+   "stok": 129.8989
+  },
+  {
+   "isin": "TRT060928T11",
+   "tur": "tlref",
+   "itfa": "2028-09-06",
+   "stok": 115.2888
+  },
+  {
+   "isin": "TRT061228T16",
+   "tur": "tlref",
+   "itfa": "2028-12-06",
+   "stok": 156.163
+  },
+  {
+   "isin": "TRT070329T15",
+   "tur": "tlref",
+   "itfa": "2029-03-07",
+   "stok": 125.1913
+  },
+  {
+   "isin": "TRT130629T30",
+   "tur": "tlref",
+   "itfa": "2029-06-13",
+   "stok": 91.7955
+  },
+  {
+   "isin": "TRT040729T14",
+   "tur": "tlref",
+   "itfa": "2029-07-04",
+   "stok": 170.7631
+  },
+  {
+   "isin": "TRT090130T12",
+   "tur": "tlref",
+   "itfa": "2030-01-09",
+   "stok": 550.83
+  },
+  {
+   "isin": "TRT030730T12",
+   "tur": "tlref",
+   "itfa": "2030-07-03",
+   "stok": 261.1727
+  },
+  {
+   "isin": "TRT110930T36",
+   "tur": "tlref",
+   "itfa": "2030-09-11",
+   "stok": 142.2715
+  },
+  {
+   "isin": "TRD080927T34",
+   "tur": "tlrefk",
+   "itfa": "2027-09-08",
+   "stok": 80.0744
+  },
+  {
+   "isin": "TRD061027T33",
+   "tur": "tlrefk",
+   "itfa": "2027-10-06",
+   "stok": 38.373
+  },
+  {
+   "isin": "TRD171127T13",
+   "tur": "tlrefk",
+   "itfa": "2027-11-17",
+   "stok": 17.7829
+  },
+  {
+   "isin": "TRD151227T14",
+   "tur": "tlrefk",
+   "itfa": "2027-12-15",
+   "stok": 15.0451
+  },
+  {
+   "isin": "TRD160627T37",
+   "tur": "tlrefk",
+   "itfa": "2027-06-16",
+   "stok": 13.424
+  },
+  {
+   "isin": "TRD090828T17",
+   "tur": "tlrefk",
+   "itfa": "2028-08-09",
+   "stok": 66.5895
+  },
+  {
+   "isin": "TRD041028T26",
+   "tur": "tlrefk",
+   "itfa": "2028-10-04",
+   "stok": 59.2555
+  },
+  {
+   "isin": "TRT270127T15",
+   "tur": "altin",
+   "itfa": "2027-01-27",
+   "stok": 38.5847
+  },
+  {
+   "isin": "TRT180827T35",
+   "tur": "altin",
+   "itfa": "2027-08-18",
+   "stok": 93.1669
+  },
+  {
+   "isin": "TRT150328T16",
+   "tur": "altin",
+   "itfa": "2028-03-15",
+   "stok": 55.0096
+  },
+  {
+   "isin": "TRT120428T18",
+   "tur": "altin",
+   "itfa": "2028-04-12",
+   "stok": 39.9765
+  },
+  {
+   "isin": "TRT171127T31",
+   "tur": "altin",
+   "itfa": "2027-11-17",
+   "stok": 45.8731
+  },
+  {
+   "isin": "TRT090628T11",
+   "tur": "altin",
+   "itfa": "2028-06-09",
+   "stok": 11.4408
+  },
+  {
+   "isin": "TRT300628T14",
+   "tur": "altin",
+   "itfa": "2028-06-30",
+   "stok": 13.9415
+  },
+  {
+   "isin": "TRT041028T10",
+   "tur": "altin",
+   "itfa": "2028-10-04",
+   "stok": 13.3698
+  },
+  {
+   "isin": "TRT191127F19",
+   "tur": "usd",
+   "itfa": "2027-11-19",
+   "stok": 26.2318
+  },
+  {
+   "isin": "TRT030227F18",
+   "tur": "usd",
+   "itfa": "2027-02-03",
+   "stok": 69.6102
+  },
+  {
+   "isin": "TRT140427F13",
+   "tur": "usd",
+   "itfa": "2027-04-14",
+   "stok": 80.6483
+  },
+  {
+   "isin": "TRT100528F15",
+   "tur": "usd",
+   "itfa": "2028-05-10",
+   "stok": 31.1121
+  },
+  {
+   "isin": "TRT090627F18",
+   "tur": "usd",
+   "itfa": "2027-06-09",
+   "stok": 59.832
+  },
+  {
+   "isin": "TRT190728F14",
+   "tur": "usd",
+   "itfa": "2028-07-19",
+   "stok": 198.526
+  },
+  {
+   "isin": "TRT200827F11",
+   "tur": "usd",
+   "itfa": "2027-08-20",
+   "stok": 173.5922
+  },
+  {
+   "isin": "TRT061027F15",
+   "tur": "usd",
+   "itfa": "2027-10-06",
+   "stok": 79.8602
+  },
+  {
+   "isin": "TRT030327F17",
+   "tur": "eur",
+   "itfa": "2027-03-03",
+   "stok": 51.1176
+  },
+  {
+   "isin": "TRT250232F15",
+   "tur": "ozel_eur",
+   "itfa": "2032-02-25",
+   "stok": 4.933
+  },
+  {
+   "isin": "TRT211229F12",
+   "tur": "ozel_eur",
+   "itfa": "2029-12-21",
+   "stok": 5.5597
+  },
+  {
+   "isin": "TRT311209T18",
+   "tur": "ozel_tl",
+   "itfa": "2027-08-10",
+   "stok": 0.0327
+  },
+  {
+   "isin": "TRD270127T13",
+   "tur": "altin_kira",
+   "itfa": "2027-01-27",
+   "stok": 78.3129
+  },
+  {
+   "isin": "TRD180827T17",
+   "tur": "altin_kira",
+   "itfa": "2027-08-18",
+   "stok": 81.9571
+  },
+  {
+   "isin": "TRD150328T14",
+   "tur": "altin_kira",
+   "itfa": "2028-03-15",
+   "stok": 48.4258
+  },
+  {
+   "isin": "TRD120428T32",
+   "tur": "altin_kira",
+   "itfa": "2028-04-12",
+   "stok": 61.5992
+  },
+  {
+   "isin": "TRD171127T39",
+   "tur": "altin_kira",
+   "itfa": "2027-11-17",
+   "stok": 71.833
+  },
+  {
+   "isin": "TRD090628T19",
+   "tur": "altin_kira",
+   "itfa": "2028-06-09",
+   "stok": 50.7821
+  },
+  {
+   "isin": "TRD300628T12",
+   "tur": "altin_kira",
+   "itfa": "2028-06-30",
+   "stok": 30.9729
+  },
+  {
+   "isin": "TRD041028T18",
+   "tur": "altin_kira",
+   "itfa": "2028-10-04",
+   "stok": 103.291
+  },
+  {
+   "isin": "TRD191127F17",
+   "tur": "usd_kira",
+   "itfa": "2027-11-19",
+   "stok": 9.1397
+  },
+  {
+   "isin": "TRD030227F16",
+   "tur": "usd_kira",
+   "itfa": "2027-02-03",
+   "stok": 21.2998
+  },
+  {
+   "isin": "TRD100528F13",
+   "tur": "usd_kira",
+   "itfa": "2028-05-10",
+   "stok": 19.0708
+  },
+  {
+   "isin": "TRD090627F16",
+   "tur": "usd_kira",
+   "itfa": "2027-06-09",
+   "stok": 10.45
+  },
+  {
+   "isin": "TRD190728F12",
+   "tur": "usd_kira",
+   "itfa": "2028-07-19",
+   "stok": 1.0643
+  },
+  {
+   "isin": "TRD200827F19",
+   "tur": "usd_kira",
+   "itfa": "2027-08-20",
+   "stok": 5.3428
+  },
+  {
+   "isin": "TRD280531T12",
+   "tur": "kira_tl",
+   "itfa": "2031-05-28",
+   "stok": 0.9513
+  },
+  {
+   "isin": "TRD200127T10",
+   "tur": "kira_tl",
+   "itfa": "2027-01-20",
+   "stok": 11.1111
+  },
+  {
+   "isin": "TRD070432T17",
+   "tur": "kira_tl",
+   "itfa": "2032-04-07",
+   "stok": 8.644
+  },
+  {
+   "isin": "TRD230632T15",
+   "tur": "kira_tl",
+   "itfa": "2032-06-23",
+   "stok": 8.24
+  },
+  {
+   "isin": "TRD040832T16",
+   "tur": "kira_tl",
+   "itfa": "2032-08-04",
+   "stok": 10.2904
+  },
+  {
+   "isin": "TRD080927T18",
+   "tur": "kira_tl",
+   "itfa": "2027-09-08",
+   "stok": 19.7185
+  },
+  {
+   "isin": "TRD061027T17",
+   "tur": "kira_tl",
+   "itfa": "2027-10-06",
+   "stok": 11.484
+  },
+  {
+   "isin": "TRD271032T15",
+   "tur": "kira_tl",
+   "itfa": "2032-10-27",
+   "stok": 6.8924
+  },
+  {
+   "isin": "TRD190128T12",
+   "tur": "kira_tl",
+   "itfa": "2028-01-19",
+   "stok": 14.0087
+  },
+  {
+   "isin": "TRD160228T14",
+   "tur": "kira_tl",
+   "itfa": "2028-02-16",
+   "stok": 9.946
+  },
+  {
+   "isin": "TRD230233T18",
+   "tur": "kira_tl",
+   "itfa": "2033-02-23",
+   "stok": 5.413
+  },
+  {
+   "isin": "TRD140628T12",
+   "tur": "kira_tl",
+   "itfa": "2028-06-14",
+   "stok": 12.086
+  },
+  {
+   "isin": "TRD020828T14",
+   "tur": "kira_tl",
+   "itfa": "2028-08-02",
+   "stok": 27.148
+  },
+  {
+   "isin": "TRD070933T11",
+   "tur": "kira_tl",
+   "itfa": "2033-09-07",
+   "stok": 9.8984
+  },
+  {
+   "isin": "TRD111028T19",
+   "tur": "kira_tl",
+   "itfa": "2028-10-11",
+   "stok": 28.9272
+  },
+  {
+   "isin": "TRD081128T13",
+   "tur": "kira_tl",
+   "itfa": "2028-11-08",
+   "stok": 3.5669
+  },
+  {
+   "isin": "TRD061228T14",
+   "tur": "kira_tl",
+   "itfa": "2028-12-06",
+   "stok": 10.0
+  },
+  {
+   "isin": "TRD170129T13",
+   "tur": "kira_tl",
+   "itfa": "2029-01-17",
+   "stok": 5.8561
+  },
+  {
+   "isin": "TRD140229T15",
+   "tur": "kira_tl",
+   "itfa": "2029-02-14",
+   "stok": 3.5695
+  },
+  {
+   "isin": "TRD140329T14",
+   "tur": "kira_tl",
+   "itfa": "2029-03-14",
+   "stok": 3.5623
+  },
+  {
+   "isin": "TRD020627T17",
+   "tur": "kira_tl",
+   "itfa": "2027-06-02",
+   "stok": 14.22
+  },
+  {
+   "isin": "TRD161226T14",
+   "tur": "kira_tl",
+   "itfa": "2026-12-16",
+   "stok": 1.469
+  },
+  {
+   "isin": "TRD100227T11",
+   "tur": "kira_tl",
+   "itfa": "2027-02-10",
+   "stok": 7.2975
+  },
+  {
+   "isin": "TRD070427T14",
+   "tur": "kira_tl",
+   "itfa": "2027-04-07",
+   "stok": 22.0604
+  },
+  {
+   "isin": "TRD160627T11",
+   "tur": "kira_tl",
+   "itfa": "2027-06-16",
+   "stok": 15.1258
+  },
+  {
+   "isin": "TRD170730T14",
+   "tur": "kira_tl",
+   "itfa": "2030-07-17",
+   "stok": 23.7734
+  },
+  {
+   "isin": "TRD110827T14",
+   "tur": "kira_tl",
+   "itfa": "2027-08-11",
+   "stok": 13.9012
+  },
+  {
+   "isin": "TRD050128T18",
+   "tur": "kira_tl",
+   "itfa": "2028-01-05",
+   "stok": 18.9077
+  },
+  {
+   "isin": "TRD050231T12",
+   "tur": "kira_tl",
+   "itfa": "2031-02-05",
+   "stok": 29.8645
+  },
+  {
+   "isin": "TRD120428T16",
+   "tur": "kira_tl",
+   "itfa": "2028-04-12",
+   "stok": 24.1188
+  },
+  {
+   "isin": "TRD190728T16",
+   "tur": "kira_tl",
+   "itfa": "2028-07-19",
+   "stok": 19.8515
+  },
+  {
+   "isin": "TRD130928T10",
+   "tur": "kira_tl",
+   "itfa": "2028-09-13",
+   "stok": 32.2061
+  },
+  {
+   "isin": "TRD051131T11",
+   "tur": "kira_tl",
+   "itfa": "2031-11-05",
+   "stok": 18.5304
+  }
+ ],
+ "guncelleme": "07.12.2026 13:34"
+}

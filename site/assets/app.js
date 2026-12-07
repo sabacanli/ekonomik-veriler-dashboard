@@ -50,6 +50,7 @@ const NAV = [
   { group: "Kamu Maliyesi", items: [
     { href: "butce.html", label: "Bütçe Dengesi" },
     { href: "nakit.html", label: "Hazine Nakit Gerçekleşmeleri" },
+    { href: "ic-borc.html", label: "İç Borç Stoku" },
     { href: "hazine.html", label: "Hazine İhale Verileri" },
   ] },
   { group: "Banka Bilanço Analizi", items: [      // grup adını kullanıcı koydu

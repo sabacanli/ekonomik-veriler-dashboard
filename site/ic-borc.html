@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İç Borç Stoku — Kâğıt Türlerine Göre | Ekordion</title>
+  <meta name="description" content="İç borç stokunda devlet tahvilleri ve payları: sabit kuponlu, TLREF'li, TÜFE'ye endeksli, altın ve döviz cinsi kâğıtların stoku, payı, ortalama kalan vadesi — HMB DİBS listesinden.">
+  <link rel="canonical" href="https://ekordion.com.tr/ic-borc.html">
+  <meta property="og:title" content="İç Borç Stoku — Kâğıt Türlerine Göre | Ekordion">
+  <meta property="og:description" content="İç borç stokunda devlet tahvilleri ve payları: sabit kuponlu, TLREF'li, TÜFE'ye endeksli, altın ve döviz cinsi kâğıtların stoku, payı, ortalama kalan vadesi — HMB DİBS listesinden.">
+  <meta property="og:url" content="https://ekordion.com.tr/ic-borc.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=35">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">İç Borç Stoku</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 27.11.2026 itibarıyla merkezi yönetim iç borç stoku yazılı değerle 10,14 trilyon TL; 151 kâğıt, ortalama kalan vade 2,44 yıl. Stokun %47,2'i sabit faizli TL, %36,2'i değişken faizli ve endeksli TL, %16,6'i altın ve döviz cinsi kâğıtlardan oluşuyor. En büyük iki kalem sabit kuponlu tahvil (%37,5) ve TLREF'e endeksli tahvil (%20,4). Stok 26.12.2025 tarihinden beri 1.878,5 milyar TL arttı; artışın 809,9 milyar TL'si TLREF'e endeksli tahvil kaleminden geldi. Önümüzdeki 12 ayda stokun %30,2'i itfa oluyor.</div>
+    <div class="metrics" id="metrics"></div>
+
+    <section class="chart-card">
+      <h3>İç borç stokunda devlet tahvilleri ve payları</h3>
+      <p class="cap" id="capTablo">Yazılı (nominal) değer, milyar TL</p>
+      <div class="table-wrap" id="tTur"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Stokun bileşimi — yıllara göre</h3>
+      <p class="cap">Her kâğıt türünün iç borç stokundaki payı, % · Yıl sonları ve son tablo</p>
+      <div id="ch1"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Toplam stok ve ortalama kalan vade</h3>
+      <p class="cap">Stok: milyar TL, yazılı değer (sütun) · Kalan vade: yıl, yazılı değer ağırlıklı (çizgi, sağ eksen)</p>
+      <div id="ch2"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>İtfa takvimi — yıllara göre</h3>
+      <p class="cap" id="capItfa">Son tablodaki kâğıtların itfa yılına göre yazılı değeri, milyar TL</p>
+      <div id="ch3"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Kâğıt listesi</h3>
+      <p class="cap">Son tablodaki bütün kâğıtlar · İtfa tarihine göre sıralı · Yazılı değer, milyar TL</p>
+      <p style="margin:0 0 10px"><select class="sel" id="turSec" aria-label="Kâğıt türü"></select></p>
+      <div class="table-wrap" id="tKagit" style="max-height:520px;overflow-y:auto"></div>
+    </section>
+
+    <footer>Kaynak: Hazine ve Maliye Bakanlığı, Kamu Finansmanı İstatistikleri → Merkezi Yönetim İç Borç Stoku DİBS Listesi.
+      Tutarlar yazılı (nominal) değerdir, piyasa değeri değildir; döviz ve altın cinsi kâğıtlar Bakanlığın dosyasındaki TL
+      karşılığıyla yer alır. Tür toplamları, paylar ve vade bu listeden hesaplanır: kalan vade, tablo tarihinden itfaya kalan
+      sürenin yazılı değerle ağırlıklı ortalamasıdır. Bakanlık dosyayı ayda bir yeniler; önceki yıllar için yıl sonu
+      tabloları gösterilir. Gruplar — sabit faizli TL: kuponsuz, sabit kuponlu, TL kira sertifikası · değişken faizli ve
+      endeksli TL: TLREF, TLREFK, TÜFE, değişken faizli · altın ve döviz cinsi: altın, ABD doları ve avro kâğıtları.</footer>
+  </main>
+
+  <script src="assets/app.js?v=51"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/ic_borc.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const trT = t => t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4);
+      const s = D.son;
+      const g = Object.fromEntries(D.gruplar.map(x => [x.ad, x]));
+      const fark = (a, b, d, birim) => (b === null || b === undefined) ? null : trNum(a - b, d, true) + " " + birim;
+      const gm = ad => g[ad] ? ["%" + trNum(g[ad].pay, 1), fark(g[ad].pay, g[ad].pay_ys, 1, "puan · " + trT(s.ys_tarih) + "'e göre"), "flat"] : ["—", null, "flat"];
+      setMetrics([
+        ["Toplam stok (" + trT(s.tarih) + ")", trNum(s.toplam / 1000, 2) + " trilyon TL", trNum(s.toplam - s.ys_toplam, 1, true) + " milyar TL · " + trT(s.ys_tarih) + "'ten beri", "flat"],
+        ["Ortalama kalan vade", trNum(s.vade, 2) + " yıl", trT(s.ys_tarih) + ": " + trNum(s.ys_vade, 2) + " yıl", "flat"],
+        ["Sabit faizli TL"].concat(gm("Sabit faizli TL")),
+        ["Değişken ve endeksli TL"].concat(gm("Değişken faizli ve endeksli TL")),
+        ["Altın ve döviz cinsi"].concat(gm("Altın ve döviz cinsi")),
+        ["12 ayda itfa", "%" + trNum(s.yil12, 1), trT(s.ys_tarih) + ": %" + trNum(s.ys_yil12, 1), "flat"],
+      ]);
+
+      // ── Tür tablosu ──
+      document.getElementById("capTablo").textContent = "Yazılı (nominal) değer · " + trT(s.tarih) + " · karşılaştırma: " + trT(s.ys_tarih);
+      const bos = '<td class="num bos">—</td>';
+      let h = '<table class="heat"><thead><tr><th style="text-align:left">Ürün</th><th style="text-align:right">Stok (milyar TL)</th>' +
+        '<th style="text-align:right">Pay</th><th style="text-align:right">Ort. kalan vade (yıl)</th>' +
+        '<th style="text-align:right">Pay (' + trT(s.ys_tarih) + ')</th><th style="text-align:right">Pay değişimi (puan)</th>' +
+        '<th style="text-align:right">Kâğıt sayısı</th></tr></thead><tbody>';
+      D.tablo.forEach(r => {
+        const dp = (r.pay_ys === null || r.pay_ys === undefined) ? null : r.pay - r.pay_ys;
+        h += '<tr><td class="lbl">' + r.ad + '</td><td class="num">' + trNum(r.stok, 1) + '</td><td class="num">%' + trNum(r.pay, 1) + '</td>' +
+          (r.vade === null ? bos : '<td class="num">' + trNum(r.vade, 2) + '</td>') +
+          (dp === null ? bos + bos : '<td class="num">%' + trNum(r.pay_ys, 1) + '</td><td class="num" style="color:' + (dp >= 0.05 ? C.green : dp <= -0.05 ? C.red : "inherit") + '">' + trNum(dp, 1, true) + '</td>') +
+          '<td class="num">' + r.kagit + '</td></tr>';
+      });
+      (D.biten || []).forEach(r => {
+        h += '<tr><td class="lbl">' + r.ad + ' <span style="color:var(--muted)">(stokta kalmadı)</span></td>' + bos + bos + bos +
+          '<td class="num">%' + trNum(r.pay_ys, 1) + '</td><td class="num" style="color:' + C.red + '">' + trNum(-r.pay_ys, 1, true) + '</td><td class="num">0</td></tr>';
+      });
+      h += '<tr class="sec"><td class="lbl">Toplam</td><td class="num">' + trNum(s.toplam, 1) + '</td><td class="num">%100</td><td class="num">' + trNum(s.vade, 2) +
+        '</td><td class="num">%100</td>' + bos + '<td class="num">' + s.kagit + '</td></tr></tbody></table>';
+      document.getElementById("tTur").innerHTML = h;
+
+      // ── Bileşim (yığılmış sütun, %) ──
+      const Y = D.yillar;
+      const etiket = Y.tarih.map((t, i) => i === Y.tarih.length - 1 ? trT(t) : t.slice(0, 4));
+      const RENK = [PAL.mavi, PAL.kirmizi, PAL.mor, PAL.turuncu, PAL.yesil, PAL.cyan, PAL.sari, PAL.gri,
+                    "#7A5C99", "#3E8E9C", "#C46A4A", "#8FA35A", "#5B6779", "#B0789A", "#6E7FB8", "#A39274", "#4F6F52"];
+      draw("ch1", Y.seri.map((x, i) => ({
+        type: "bar", x: etiket, y: x.pay, name: x.ad, marker: { color: RENK[i % RENK.length] },
+        customdata: x.stok,
+        hovertemplate: "%{x}<br>%%{y:.1f} · %{customdata:,.1f} milyar TL<extra>" + x.ad + "</extra>",
+      })), { height: 520, barmode: "stack", xaxis: { type: "category" }, yaxis: { ticksuffix: "", range: [0, 100] },
+             legend: { orientation: "h", y: -0.08, yanchor: "top", traceorder: "normal" }, margin: { b: 170 } });
+
+      // ── Toplam stok + vade ──
+      draw("ch2", [
+        { type: "bar", x: etiket, y: Y.toplam, name: "Toplam stok (milyar TL)", marker: { color: C.toplam },
+          hovertemplate: "%{x}<br>%{y:,.1f} milyar TL<extra>Stok</extra>" },
+        { type: "scatter", mode: "lines+markers", x: etiket, y: Y.vade, name: "Ortalama kalan vade (yıl, sağ)", yaxis: "y2",
+          line: { color: C.red, width: 2.5 }, marker: { size: 6 },
+          hovertemplate: "%{x}<br>%{y:.2f} yıl<extra>Kalan vade</extra>" },
+      ], { height: 400, xaxis: { type: "category" },
+           yaxis2: { overlaying: "y", side: "right", showgrid: false, rangemode: "tozero" },
+           legend: { orientation: "h", y: -0.12, yanchor: "top" }, margin: { b: 90 } });
+
+      // ── İtfa takvimi (son tablo, yıllara ve gruba göre) ──
+      const turGrup = Object.fromEntries(D.tablo.map(r => [r.ad, r.grup]));
+      const GRUP = [["sabit", "Sabit faizli TL", PAL.mavi], ["degisken", "Değişken faizli ve endeksli TL", PAL.mor],
+                    ["doviz", "Altın ve döviz cinsi", PAL.turuncu], ["diger", "Diğer", PAL.gri]];
+      const yilSet = Array.from(new Set(D.kagitlar.map(k => k.itfa.slice(0, 4)))).sort();
+      document.getElementById("capItfa").textContent = trT(s.tarih) + " tablosundaki kâğıtların itfa yılına göre yazılı değeri, milyar TL";
+      draw("ch3", GRUP.map(gr => ({
+        type: "bar", x: yilSet, name: gr[1], marker: { color: gr[2] },
+        y: yilSet.map(y => D.kagitlar.filter(k => k.itfa.slice(0, 4) === y && (turGrup[k.tur] || "diger") === gr[0]).reduce((a, k) => a + k.stok, 0)),
+        hovertemplate: "%{x}<br>%{y:,.1f} milyar TL<extra>" + gr[1] + "</extra>",
+      })).filter(t => t.y.some(v => v > 0.05)), { height: 400, barmode: "stack", xaxis: { type: "category" }, legend: { orientation: "h", y: -0.12, yanchor: "top" }, margin: { b: 90 } });
+
+      // ── Kâğıt listesi ──
+      const turler = ["Tümü"].concat(D.tablo.map(r => r.ad));
+      function liste(tur) {
+        const ks = D.kagitlar.filter(k => tur === "Tümü" || k.tur === tur);
+        const top = ks.reduce((a, k) => a + k.stok, 0);
+        let t = '<table class="heat" style="min-width:560px"><thead><tr><th style="text-align:left">ISIN</th><th style="text-align:left">Tür</th>' +
+          '<th style="text-align:right">İtfa</th><th style="text-align:right">Stok (milyar TL)</th><th style="text-align:right">Stoktaki pay</th></tr></thead><tbody>';
+        ks.forEach(k => {
+          t += '<tr><td class="lbl" style="min-width:130px;font-family:\'IBM Plex Mono\',monospace">' + k.isin + '</td><td class="lbl">' + k.tur +
+            '</td><td class="num">' + trT(k.itfa) + '</td><td class="num">' + trNum(k.stok, 1) + '</td><td class="num">%' + trNum(100 * k.stok / s.toplam, 2) + '</td></tr>';
+        });
+        t += '<tr class="sec"><td class="lbl" colspan="2">' + ks.length + ' kâğıt</td><td></td><td class="num">' + trNum(top, 1) +
+          '</td><td class="num">%' + trNum(100 * top / s.toplam, 1) + '</td></tr></tbody></table>';
+        document.getElementById("tKagit").innerHTML = t;
+      }
+      const sec = document.getElementById("turSec");
+      sec.innerHTML = turler.map(t => "<option>" + t + "</option>").join("");
+      sec.onchange = () => liste(sec.value);
+      liste("Tümü");
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>
