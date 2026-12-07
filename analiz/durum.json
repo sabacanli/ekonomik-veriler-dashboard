@@ -126,6 +126,24 @@
    "onizleme": {
     "zaman": "04.12.2026 07:55"
    }
+  },
+  "2026-12-07-rezervdeki-toparlanmayi-swap-tasiyor": {
+   "yayin": {
+    "zaman": "07.12.2026 07:57",
+    "adet": 5,
+    "hata": 0,
+    "zamanlandi": "2026-12-07T12:00:00+03:00",
+    "kimlikler": [
+     "01a24edc-c272-7ce6-b7b8-579b3c08c6cf",
+     "01a24edc-c53f-74df-9ff7-7d031fe1a82e",
+     "01a24edc-c809-7d95-8c9a-5f75f34de1f9",
+     "01a24edc-cad0-7903-8223-3dd13244593b",
+     "01a24edc-cd99-74d6-b8bb-e5c2c70e2eb5"
+    ]
+   },
+   "onizleme": {
+    "zaman": "07.12.2026 07:57"
+   }
   }
  },
  "editor_sinama": [
