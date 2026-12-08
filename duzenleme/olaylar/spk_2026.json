@@ -1036,6 +1036,11 @@
    "id": "spk-basin-20261207-a4f8f4cc",
    "neden": "Daha önce yürürlüğe girmiş düzenlemelerin toplu özeti ve gelecek dönem çalışma planı; yeni bir karar, kural ya da parametre değişikliği içermiyor.",
    "otomatik": true
+  },
+  {
+   "id": "spk-basin-20261130-aa74fa38",
+   "neden": "bültende kimlik numaralarının maskelenmeden yayımlanma hatasına ilişkin açıklama; piyasayı bağlayan karar ya da düzenleme değil",
+   "otomatik": true
   }
  ]
 }
