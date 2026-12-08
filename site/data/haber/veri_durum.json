@@ -2,10 +2,10 @@
 "imza": {
 "enflasyon.html": "8818a2675829",
 "butce.html": "440373ed5a6b",
-"nakit.html": "5148ed5e4b58",
+"nakit.html": "dd9aecdb5e55",
 "dth.html": "107d989920d7",
 "carry-trade.html": "c4449252bf29",
-"net-rezerv.html": "e4681562d839",
+"net-rezerv.html": "aab35a5e0d04",
 "bankacilik.html": "c6170e360d57",
 "banka-kar.html": "edc8fa38190a",
 "banka-turev.html": "5cba5ce9768c",
@@ -16,9 +16,10 @@
 "hazine.html": "c9125edf3c8a",
 "tcmb-alim.html": "f257b4bd0ace",
 "tcmb-stok.html": "5cc48b0ca5a8",
-"tcmb-faiz.html": "d57afe87ebab",
-"duzenlemeler.html": "c8f81b65765f",
-"ppk-metin.html": "e1e1027804c2"
+"tcmb-faiz.html": "e1b2b68e1b67",
+"duzenlemeler.html": "54df1cf76cca",
+"ppk-metin.html": "e1e1027804c2",
+"ic-borc.html": "b126149e71fe"
 },
-"guncelleme": "07.12.2026 07:52"
+"guncelleme": "08.12.2026 07:52"
 }
