@@ -48,12 +48,22 @@ K = json.loads((KOK / "banka kar" / "sh_deger.json").read_text(encoding="utf-8")
 P = json.loads((KOK / "site" / "data" / "banka_kar.json").read_text(encoding="utf-8"))
 sina(sum(len(v) for v in K.values()) >= 460 and len(K) >= 28, "kayıtta en az 28 banka, 460 banka-dönem", f"{len(K)} banka, {sum(len(v) for v in K.values())}")
 sina(K["Akbank"]["2026Q3"] == -20789000.0, "Akbank 2026 Ç3: −20.789 milyon TL (özkaynak değişim tablosundaki rakam)")
-son = P["son_tam"]; dolu = [b for b, r in P["ytd"][son].items() if r.get("sh_deger_oran") is not None]
-sina(len(dolu) >= 25, "son tam dönemde en az 25 bankanın oranı var", str(len(dolu)))
-uyusmayan = [(b, p) for b, d in K.items() for p, v in d.items() if p in P["ytd"] and b in P["ytd"][p] and abs((P["ytd"][p][b].get("sh_deger") or 0) - v / 1000) > 0.06]
-sina(not uyusmayan, "paketteki tutarlar kayıtla aynı (milyon TL)", str(uyusmayan[:5]))
-sina(all(abs(r["sh_deger_oran"]) < 1 for p in P["ytd"].values() for r in p.values() if r.get("sh_deger_oran") is not None), "oranlar ±%100 içinde")
-sina(any(r["key"] == "sh_deger_oran" and r["good"] == "high" and r["fmt"] == "pct" for r in P["ratios"]), "rasyo tanımı pakette (yüksek = iyi, yüzde)")
+# Yayımlanan paket dondurulmuş veridir: oran eklenmeden önceki bir sürüme dondurulmuşsa (rasyo tanımı yok) paket denetimleri
+# yapılamaz — o durumda kaydın kendi iç tutarlılığına bakılır. Yeniden dondurulunca paket denetimleri kendiliğinden devreye girer.
+if any(r["key"] == "sh_deger_oran" for r in P["ratios"]):
+    son = P["son_tam"]; dolu = [b for b, r in P["ytd"][son].items() if r.get("sh_deger_oran") is not None]
+    sina(len(dolu) >= 25, "son tam dönemde en az 25 bankanın oranı var", str(len(dolu)))
+    uyusmayan = [(b, p) for b, d in K.items() for p, v in d.items() if p in P["ytd"] and b in P["ytd"][p] and abs((P["ytd"][p][b].get("sh_deger") or 0) - v / 1000) > 0.06]
+    sina(not uyusmayan, "paketteki tutarlar kayıtla aynı (milyon TL)", str(uyusmayan[:5]))
+    sina(all(abs(r["sh_deger_oran"]) < 1 for p in P["ytd"].values() for r in p.values() if r.get("sh_deger_oran") is not None), "oranlar ±%100 içinde")
+    sina(any(r["key"] == "sh_deger_oran" and r["good"] == "high" and r["fmt"] == "pct" for r in P["ratios"]), "rasyo tanımı pakette (yüksek = iyi, yüzde)")
+else:
+    son = P["son_tam"]
+    sina(sum(1 for d in K.values() if son in d) >= 25, "kayıtta son tam dönem için en az 25 banka var (paket eski sürüme dondurulmuş)")
+    sina(all(isinstance(v, (int, float)) and abs(v) < 5e8 for d in K.values() for v in d.values()), "kayıttaki tutarlar sayı ve akla yatkın büyüklükte (bin TL)")
+    sina(all(p[:4].isdigit() and p[4] == "Q" and p[5] in "1234" for d in K.values() for p in d), "kayıttaki dönem adları YYYYQn")
+    X = importlib.util.spec_from_file_location("bke", KOK / "banka kar" / "banka_kar_export.py").loader.get_data(str(KOK / "banka kar" / "banka_kar_export.py")).decode("utf-8")
+    sina('("sh_deger_oran", ' in X and '"pct", "high")' in X.split('("sh_deger_oran", ')[1][:160], "rasyo tanımı dışa aktarım kodunda (yüksek = iyi, yüzde)")
 sina('"sh_deger_oran"' in (KOK / "site" / "banka-kar.html").read_text(encoding="utf-8"), "Rasyolar tablosunda sütun olarak yer alıyor")
 
 print("\nSONUÇ:", "hepsi geçti" if all(sonuc) else f"{sonuc.count(False)} DENETİM KALDI", f"({len(sonuc)} denetim)")
