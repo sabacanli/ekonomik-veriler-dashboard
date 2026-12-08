@@ -141,6 +141,10 @@
       <button class="btn apko-btn" data-sec="secRasyo">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="secRasyo">🖼 Resim olarak kopyala</button>
       <div class="table-wrap"><table class="heat" id="tblRasyo"></table></div>
+      <p class="not" style="margin-top:8px"><b>SH Değ./SH Port.</b> = gerçeğe uygun değer farkı diğer kapsamlı gelire yansıtılan (eski adıyla satılmaya hazır)
+        finansal varlıkların özkaynakta birikmiş değerleme farkı ÷ aynı portföyün bilanço büyüklüğü. Eksi değer, portföyün o tarihte
+        satılması hâlinde gelir tablosuna geçecek gerçekleşmemiş zararı (artı değer kazancı) gösterir. Tutar vergi sonrasıdır ve
+        özkaynak değişim tablosundan okunur; bilançodaki 16.3–16.4 kalemleriyle tutmayan banka-dönem boş bırakılır.</p>
       <div class="ikili" style="margin-top:12px">
         <div><div class="ctl"><label>Sıralama rasyosu <select class="sel" id="selRank"></select></label></div><div id="chRank"></div></div>
         <div><div class="ctl"><label>X ekseni <select class="sel" id="selRx"></select></label><label>Y ekseni <select class="sel" id="selRy"></select></label></div><div id="chRxy"></div></div>
@@ -414,7 +418,7 @@
       }
 
       /* ---- Rasyolar ---- */
-      const RASYOLAR = ["roe", "roa", "nim", "nfg_fg", "ucret_opgelir", "per_opgelir", "maliyet_gelir", "kredi_mevduat", "yp_kredi", "yp_mevduat", "mdc_aktif", "kaldirac"];
+      const RASYOLAR = ["roe", "roa", "nim", "nfg_fg", "ucret_opgelir", "per_opgelir", "maliyet_gelir", "kredi_mevduat", "yp_kredi", "yp_mevduat", "mdc_aktif", "sh_deger_oran", "kaldirac"];
       const selRank = document.getElementById("selRank"), selRx = document.getElementById("selRx"), selRy = document.getElementById("selRy");
       secenekler(selRank, RASYOLAR.map(k => [k, LABEL(k)]), S.rank); secenekler(selRx, RASYOLAR.map(k => [k, LABEL(k)]), S.rx); secenekler(selRy, RASYOLAR.map(k => [k, LABEL(k)]), S.ry);
       selRank.onchange = () => { S.rank = selRank.value; rasyoAlt(); }; selRx.onchange = () => { S.rx = selRx.value; rasyoAlt(); }; selRy.onchange = () => { S.ry = selRy.value; rasyoAlt(); };

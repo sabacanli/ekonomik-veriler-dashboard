@@ -37,6 +37,7 @@ METRICS = [
     ("mevduat_tl", "Mevduat TL", "BS"), ("mevduat_yp", "Mevduat YP", "BS"), ("mevduat", "Mevduat Toplam", "BS"),
     ("mdc_tl", "MDC TL", "BS"), ("mdc_yp", "MDC YP", "BS"), ("mdc", "MDC Toplam", "BS"), ("ozkaynak", "Özkaynak", "BS"),
     ("alinan_kredi", "Alınan Krediler", "BS"), ("ihrac_mk", "İhraç Edilen MK", "BS"), ("nakit", "Nakit ve Benzerleri", "BS"),
+    ("sh_deger", "SH Birikmiş Değerleme Farkı", "BS"),      # özkaynak değişim tablosundan (ozkaynak_cek.py → sh_deger.json)
 ]
 FLOW = {k for k, _, s in METRICS if s == "IS"}
 RATIOS = [
@@ -48,6 +49,9 @@ RATIOS = [
     ("ucret_opgelir", "Komisyon / Op. Gelir", "Kom./Op.Gel.", "pct", "high"), ("per_opgelir", "Personel Gid. / Op. Gelir", "Pers./Op.Gel.", "pct", "low"),
     ("maliyet_gelir", "Maliyet / Gelir (Per.+Diğer Gid.)", "Maliyet/Gelir", "pct", "low"), ("kaldirac", "Kaldıraç (Aktif / Özkaynak)", "Kaldıraç", "x", None),
     ("op_gelir", "Op. Gelir (NFG+Kom.+Ticari)", "Op. Gelir", "mn", "high"),
+    # SH = gerçeğe uygun değer farkı diğer kapsamlı gelire yansıtılan finansal varlıklar (bilanço 1.3). Pay: özkaynakta birikmiş
+    # değerleme farkı (vergi sonrası). ratios() içinde değil, build() sonunda eklenir (payda MDC kırılımından gelir).
+    ("sh_deger_oran", "SH Değerleme Farkı / SH Portföyü (birikmiş, vergi sonrası)", "SH Değ./SH Port.", "pct", "high"),
 ]
 BANKS = {  # kanonik ad: (kısa ad, grup)
     "Ziraat": ("Ziraat", "Kamu"), "VakıfBank": ("Vakıf", "Kamu"), "Halkbank": ("Halk", "Kamu"),
@@ -398,6 +402,25 @@ def ozet_excel(ozet, path):
     return n
 
 
+def sh_deger_oku():
+    """{dönem: {banka: bin TL}} — sh_deger.json. Kaynak PDF arşivi bu makinedeyse önce yeni raporlar okunur (ozkaynak_cek);
+    okuma düşerse eldeki kayıtla devam edilir."""
+    try:
+        sys.path.insert(0, str(HERE)) if str(HERE) not in sys.path else None
+        import ozkaynak_cek
+        ozkaynak_cek.guncelle(sessiz=True)
+    except Exception as e:
+        print(f"  ~ özkaynak değişim tablosu okunamadı ({type(e).__name__}: {str(e)[:80]})")
+    yol = HERE / "sh_deger.json"
+    if not yol.exists():
+        return {}
+    out = {}
+    for b, d in json.loads(yol.read_text(encoding="utf-8")).get("deger", {}).items():
+        for p, v in d.items():
+            out.setdefault(p, {})[b] = v
+    return out
+
+
 def build(out=OUT):
     try:
         pdf_isle()
@@ -537,6 +560,21 @@ def build(out=OUT):
             + (f" (yıllık {ht(yoy, 1, True)}%, aynı banka seti)" if yoy is not None else "")
             + f"; medyan ROE %{ht((med('roe') or 0) * 100)}, ROA %{ht((med('roa') or 0) * 100, 2)}. En yüksek net kâr: "
             + ", ".join(f"{kisa(b)} {ht(cur[b]['net_kar'] / 1000)} mlr" for b in sirali) + ".")
+    # SH birikmiş değerleme farkı (özkaynak değişim tablosu) ve SH portföyüne oranı — stok olduğundan iki görünümde de aynı
+    n_sh = 0
+    for p_, bankalar_ in sh_deger_oku().items():
+        for b_, v_ in bankalar_.items():
+            sh_ = ((mdc.get(p_) or {}).get(b_) or {}).get("toplam", {}).get("sh")
+            payda = sum(x or 0 for x in sh_) if sh_ else None
+            for paket_ in (ytd, cey):
+                r_ = paket_.get(p_, {}).get(b_)
+                if r_ is None:
+                    continue
+                if paket_ is ytd:      # çeyreklik görünümde bilanço kalemi tutulmaz, yalnız oran
+                    r_["sh_deger"] = r1(v_ / 1000, 1)
+                r_["sh_deger_oran"] = r1(v_ / 1000 / payda, 4) if payda and payda > 0 else None
+            n_sh += 1
+    print(f"  SH değerleme farkı: {n_sh} banka-dönem")
     kayit = {
         "updated": dt.datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%d.%m.%Y %H:%M"),
         "veri_tarihi": dt.datetime.fromtimestamp(db.stat().st_mtime, ZoneInfo("Europe/Istanbul")).strftime("%d.%m.%Y %H:%M"),

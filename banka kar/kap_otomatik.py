@@ -31,7 +31,7 @@ import kap_cek
 
 KRITIK = ("Aktif toplamı = Pasif toplamı", "NFG = Faiz Geliri − Faiz Gideri", "Bilanço dönem kârı = GT net kâr")
 YAYIN_DOSYA = ["site/data/banka_kar.json", "site/data/banka_turev.json", "site/data/home.json", "site/data/banka-mdc-kirilimi.xlsx",
-               "site/data/banka-ozet-tablo.xlsx", "site/sitemap.xml", "site/banka-kar.html", "site/banka-turev.html"]
+               "site/data/banka-ozet-tablo.xlsx", "site/sitemap.xml", "site/banka-kar.html", "site/banka-turev.html", "banka kar/sh_deger.json"]
 
 
 def log(s):
