@@ -943,6 +943,27 @@
    ],
    "alinti": "pay satış bilgi formu formatında güncelleme yapılmış olup, ilgili madde kapsamında Kurulumuza yapılacak başvurularda güncellenmiş formatın esas alınması gerekmektedir",
    "otomatik": true
+  },
+  {
+   "id": "spk-bulten-2026-89",
+   "kaynak": [
+    "spk-bulten-2026-89"
+   ],
+   "tarih": "2026-12-08",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "fon",
+   "onem": 1,
+   "baslik": "Yatırımcı Tazmin Merkezi yıllık aidat katsayı ve tutarları 2027'den itibaren %50 artırıldı",
+   "ozet": "Yatırım kuruluşlarının Yatırımcı Tazmin Merkezi'ne ödediği yıllık aidatı belirleyen katsayı ve tutarlar yükseltildi; artış 2027 yılından itibaren geçerli olacak.",
+   "detay": [
+    "Yatırımcı Tazmin Merkezi Yönetmeliği'nin 21 inci maddesinin dördüncü, beşinci ve sekizinci fıkralarındaki katsayı ve tutarlar %50 oranında artırıldı.",
+    "Artış, aynı maddenin dokuzuncu fıkrası uyarınca yapıldı.",
+    "Yeni katsayı ve tutarlar 2027 yılından itibaren geçerli olacak; duyuruda yeni değerler ayrıca belirtilmedi.",
+    "Karar, Kurul Karar Organı'nın 08/12/2026 tarih ve 93/2182 sayılı kararıyla alındı."
+   ],
+   "alinti": "katsayı ve tutarların 2027 yılından itibaren geçerli olmak üzere aynı Yönetmeliğin 21 inci maddesinin dokuzuncu fıkrası uyarınca %50 oranında artırılmasına karar verilmiştir",
+   "otomatik": true
   }
  ],
  "elenen": [
