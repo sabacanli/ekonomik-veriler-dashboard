@@ -418,18 +418,35 @@
       const selRank = document.getElementById("selRank"), selRx = document.getElementById("selRx"), selRy = document.getElementById("selRy");
       secenekler(selRank, RASYOLAR.map(k => [k, LABEL(k)]), S.rank); secenekler(selRx, RASYOLAR.map(k => [k, LABEL(k)]), S.rx); secenekler(selRy, RASYOLAR.map(k => [k, LABEL(k)]), S.ry);
       selRank.onchange = () => { S.rank = selRank.value; rasyoAlt(); }; selRx.onchange = () => { S.rx = selRx.value; rasyoAlt(); }; selRy.onchange = () => { S.ry = selRy.value; rasyoAlt(); };
+      const RS = { k: null, yon: -1 };      // tablo sıralaması: k = null → aktif büyüklüğü; "_ad" → banka adı; yoksa rasyo anahtarı
       function rasyolar() {
         const p = S.donem, cur = banksIn(p, true).slice().sort((a, b) => (row(p, b).toplam_aktif || 0) - (row(p, a).toplam_aktif || 0));
-        document.getElementById("capRasyo").textContent = plabel(p) + " · bankalar aktif büyüklüğüne göre sıralı · hücre rengi sütun içindeki sırayı gösterir (yeşil = daha iyi; yönsüz rasyolar renksiz)";
+        let sirali = cur;
+        if (RS.k === "_ad") sirali = cur.slice().sort((a, b) => RS.yon * KISA(a).localeCompare(KISA(b), "tr"));
+        else if (RS.k) sirali = cur.slice().sort((a, b) => {
+          const x = num(row(p, a)[RS.k]), y = num(row(p, b)[RS.k]);
+          return x === null ? (y === null ? 0 : 1) : y === null ? -1 : RS.yon * (x - y);      // verisi olmayan hep sonda
+        });
+        const ok = k => RS.k === k ? (RS.yon < 0 ? " ▼" : " ▲") : "";
+        document.getElementById("capRasyo").textContent = plabel(p) + " · " +
+          (RS.k === "_ad" ? "banka adına göre sıralı" : RS.k ? LABEL(RS.k) + " sütununa göre sıralı (" + (RS.yon < 0 ? "büyükten küçüğe" : "küçükten büyüğe") + ")" : "bankalar aktif büyüklüğüne göre sıralı") +
+          " · sıralamak için sütun başlığına tıklayın · hücre rengi sütun içindeki sırayı gösterir (yeşil = daha iyi; yönsüz rasyolar renksiz)";
         const t = document.getElementById("tblRasyo");
-        t.innerHTML = "<tr><th>Banka</th>" + RASYOLAR.map(k => '<th title="' + esc(LABEL(k)) + '">' + esc(SHORT(k)) + "</th>").join("") + "</tr>" +
-          cur.map(b => '<tr><td class="lbl">' + esc(KISA(b)) + "</td>" + RASYOLAR.map(k => {
+        t.innerHTML = '<tr><th class="sortable" data-k="_ad" title="Banka adına göre sırala">Banka' + ok("_ad") + "</th>" + RASYOLAR.map(k => '<th class="sortable" data-k="' + k + '" title="' + esc(LABEL(k)) + ' — sıralamak için tıklayın">' + esc(SHORT(k)) + ok(k) + "</th>").join("") + "</tr>" +
+          sirali.map(b => '<tr><td class="lbl">' + esc(KISA(b)) + "</td>" + RASYOLAR.map(k => {
             const v = num(row(p, b)[k]); if (v === null) return '<td class="num bos">—</td>';
             const good = RAT[k].good; if (!good) return '<td class="num">' + fmtVal(k, v) + "</td>";
             const vals = cur.map(x => num(row(p, x)[k])).filter(x => x !== null).sort((a, b) => good === "low" ? a - b : b - a);
             const tt = vals.length < 2 ? 0.5 : 1 - vals.indexOf(v) / (vals.length - 1);
             return '<td class="num pct isi" style="background:' + isiRenk(tt) + '">' + fmtVal(k, v) + "</td>";
           }).join("") + "</tr>").join("");
+        t.querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
+          const k = th.dataset.k;
+          if (RS.k !== k) { RS.k = k; RS.yon = k === "_ad" ? 1 : -1; }      // ilk tık: rasyoda büyükten küçüğe, adda A→Z
+          else if (RS.yon === (k === "_ad" ? 1 : -1)) RS.yon = -RS.yon;      // ikinci tık: ters yön
+          else { RS.k = null; RS.yon = -1; }                                 // üçüncü tık: aktif büyüklüğü sırasına dön
+          rasyolar();
+        });
         rasyoAlt();
       }
       function rasyoAlt() {
