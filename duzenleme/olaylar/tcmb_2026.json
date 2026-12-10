@@ -456,6 +456,25 @@
     "TL mevduat zorunlu karşılıklarına ödenen faiz/telafi: TCMB ağırlıklı ortalama fonlama maliyetinin %86'sı → %90'ı."
    ],
    "alinti": "TCMB ağırlıklı ortalama fonlama maliyetinin yüzde 86’sı yerine yüzde 90’ı oranında faiz veya telafi ödemesi yapılmasına karar vermiştir"
+  },
+  {
+   "id": "tcmb-2026-53",
+   "kaynak": [
+    "tcmb-2026-53"
+   ],
+   "tarih": "2026-12-10",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "faiz",
+   "onem": 1,
+   "baslik": "Politika faizi %36'da sabit tutuldu",
+   "ozet": "PPK faizleri değiştirmedi; son dönem enflasyon gerçekleşmelerinin ana eğilimdeki gerilemeyi teyit ettiğini, jeopolitik gerilimlerin ise yukarı yönlü riskleri canlı tuttuğunu belirtti.",
+   "detay": [
+    "Bir hafta vadeli repo ihale faiz oranı %36, gecelik borç verme %39, gecelik borçlanma %34,5 düzeyinde bırakıldı.",
+    "Kurul, küresel finansal piyasalarda belirsizliğin arttığını ve risk iştahının zayıfladığını kaydetti; enflasyon üzerindeki yukarı yönlü risklere karşı ihtiyatlı duruşunu vurguladı.",
+    "Enflasyon görünümünde belirgin ve kalıcı bir bozulma olması durumunda para politikası duruşunun sıkılaştırılacağı yinelendi."
+   ],
+   "alinti": "politika faizi olan bir hafta vadeli repo ihale faiz oranının yüzde 36’da sabit tutulmasına karar vermiştir"
   }
  ],
  "elenen": [
