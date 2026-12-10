@@ -1,5 +1,20 @@
 {
- "cekim": {},
+ "cekim": {
+  "Düzenleme taraması — BDDK": {
+   "ilk": "11.12.2026 00:03",
+   "kosu": 1,
+   "neden": "liste sayfası okunamadı: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unabl",
+   "ortam": "bulut",
+   "son": "11.12.2026 00:03"
+  },
+  "Hazine Nakit": {
+   "ilk": "11.12.2026 00:02",
+   "kosu": 1,
+   "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30) — dosyalar YAZILMADI, önceki veri duruyor",
+   "ortam": "bulut",
+   "son": "11.12.2026 00:02"
+  }
+ },
  "kart": {},
  "paket": {}
 }
