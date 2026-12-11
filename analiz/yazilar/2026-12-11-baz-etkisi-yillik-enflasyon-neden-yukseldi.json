@@ -1,0 +1,277 @@
+{
+ "id": "2026-12-11-baz-etkisi-yillik-enflasyon-neden-yukseldi",
+ "tur": "hafta-sonu",
+ "tarih": "2026-12-11",
+ "baslik": "Baz etkisi: aylık artış yavaşlarken yıllık enflasyon neden yükseldi?",
+ "spot": "{a_kas26:ay} döneminde tüketici fiyatları yüzde {a_kas26} arttı; bir önceki ay bu oran yüzde {a_eki26} olmuştu. Buna karşın yıllık enflasyon yüzde {y_eki26} düzeyinden yüzde {y_kas26} düzeyine çıktı. Bu çelişki gibi görünen tablonun açıklaması baz etkisi. Yıllık oranı okurken yalnız yeni gelen aya değil, hesaptan çıkan aya da bakmak gerekiyor.",
+ "olgular": {
+  "a_kas26": {
+   "seri": "tufe_aylik",
+   "son": true,
+   "beklenen": 1.11,
+   "ondalik": 2
+  },
+  "a_eki26": {
+   "seri": "tufe_aylik",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 2.58,
+   "ondalik": 2
+  },
+  "a_kas25": {
+   "seri": "tufe_aylik",
+   "tarih": "2025-11-01",
+   "beklenen": 0.87,
+   "ondalik": 2
+  },
+  "a_eki25": {
+   "seri": "tufe_aylik",
+   "tarih": "2025-10-01",
+   "beklenen": 2.55,
+   "ondalik": 2
+  },
+  "a_eyl25": {
+   "seri": "tufe_aylik",
+   "tarih": "2025-09-01",
+   "beklenen": 3.23,
+   "ondalik": 2
+  },
+  "a_eyl26": {
+   "seri": "tufe_aylik",
+   "tarih": "2026-09-01",
+   "beklenen": 1.84,
+   "ondalik": 2
+  },
+  "a_agu26": {
+   "seri": "tufe_aylik",
+   "tarih": "2026-08-01",
+   "beklenen": 1.84,
+   "ondalik": 2
+  },
+  "a_ara25": {
+   "seri": "tufe_aylik",
+   "tarih": "2025-12-01",
+   "beklenen": 0.89,
+   "ondalik": 2
+  },
+  "a_oca26": {
+   "seri": "tufe_aylik",
+   "tarih": "2026-01-01",
+   "beklenen": 4.84,
+   "ondalik": 2
+  },
+  "a_dip": {
+   "seri": "tufe_aylik",
+   "en": "dusuk",
+   "bas": "2024-11-01",
+   "beklenen": 0.87,
+   "ondalik": 2
+  },
+  "y_kas26": {
+   "seri": "tufe_yillik",
+   "son": true,
+   "beklenen": 30.08,
+   "ondalik": 2
+  },
+  "y_eki26": {
+   "seri": "tufe_yillik",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 29.77,
+   "ondalik": 2
+  },
+  "y_eyl26": {
+   "seri": "tufe_yillik",
+   "tarih": "2026-09-01",
+   "beklenen": 29.73,
+   "ondalik": 2
+  },
+  "y_agu26": {
+   "seri": "tufe_yillik",
+   "tarih": "2026-08-01",
+   "beklenen": 31.51,
+   "ondalik": 2
+  },
+  "d_kas": {
+   "hesap": "y_kas26 - y_eki26",
+   "beklenen": 0.31,
+   "ondalik": 2
+  },
+  "d_eki": {
+   "hesap": "y_eki26 - y_eyl26",
+   "beklenen": 0.04,
+   "ondalik": 2
+  },
+  "d_eyl": {
+   "hesap": "y_eyl26 - y_agu26",
+   "beklenen": -1.78,
+   "ondalik": 2
+  },
+  "a_zirve25": {
+   "seri": "tufe_aylik",
+   "en": "yuksek",
+   "bas": "2025-01-01",
+   "bit": "2025-12-01",
+   "beklenen": 5.03,
+   "ondalik": 2
+  },
+  "a_zirve26": {
+   "seri": "tufe_aylik",
+   "en": "yuksek",
+   "bas": "2026-01-01",
+   "beklenen": 4.84,
+   "ondalik": 2
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Aynı ayın iki farklı rakamı"
+  },
+  {
+   "tip": "p",
+   "metin": "Enflasyon verisi her ay iki oranla açıklanır. **Aylık oran**, fiyatların bir önceki aya göre ne kadar arttığını gösterir. **Yıllık oran** ise fiyatların geçen yılın aynı ayına göre ne kadar arttığını gösterir. {a_kas26:ay} verisinde bu iki oran farklı yönlere baktı: aylık artış yüzde {a_eki26} düzeyinden yüzde {a_kas26} düzeyine indi, yıllık enflasyon ise {d_kas:mutlak} puan {d_kas:yon2} ve yüzde {y_kas26} oldu."
+  },
+  {
+   "tip": "p",
+   "metin": "İlk bakışta bu şaşırtıcı görünebilir: fiyatlar bir önceki aya göre daha yavaş artmışken yıllık oran nasıl yükselir? Yanıt, yıllık oranın nasıl hesaplandığında."
+  },
+  {
+   "tip": "h",
+   "metin": "Bir ay girer, bir ay çıkar"
+  },
+  {
+   "tip": "p",
+   "metin": "Yıllık enflasyon, son on iki ayın aylık artışlarının üst üste binmiş hâlidir. Her yeni veriyle bu on iki aylık pencere bir ay ileri kayar: yeni ayın artışı hesaba girer, bir yıl önceki aynı ayın artışı hesaptan çıkar. Aradaki on bir ay aynı kalır. Bu yüzden yıllık oranın yönünü tek bir karşılaştırma belirler: giren ayın artışı çıkan ayın artışından büyükse yıllık oran yükselir, küçükse geriler."
+  },
+  {
+   "tip": "p",
+   "metin": "Son veride hesaba giren ay yüzde {a_kas26} ile {a_kas26:ay}, hesaptan çıkan ay ise yüzde {a_kas25} ile {a_kas25:ay} oldu. Giren oran çıkan orandan büyük olduğu için yıllık enflasyon yükseldi. Hesaptan çıkan ayın düşük ya da yüksek olmasının yıllık orana yaptığı bu etkiye **baz etkisi** denir. {a_dip:ay} dönemindeki yüzde {a_dip} artış, son iki yılın en düşük aylık oranıydı. Yani yeni gelen ayın aşması gereken çıta alçaktı: aylık artış bir önceki aya göre yavaşlasa bile bu oranın üzerinde kaldı."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Aylık enflasyon: hesaba giren ay ve hesaptan çıkan ay",
+   "aciklama": "Yüzde · aylık · bir önceki aya göre değişim",
+   "cizim": "sutun",
+   "bas": "2024-11-01",
+   "seriler": [
+    {
+     "seri": "tufe_aylik",
+     "ad": "TÜFE aylık değişim"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "a_kas25",
+     "ad": "Hesaptan çıkan ay"
+    },
+    {
+     "olgu": "a_kas26",
+     "ad": "Hesaba giren ay"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Son üç ay aynı kuralı gösteriyor"
+  },
+  {
+   "tip": "p",
+   "metin": "Baz etkisi iki yönde de çalışır. {a_eyl26:ay} döneminde aylık artış yüzde {a_eyl26} oldu; bir önceki ayın oranı da yüzde {a_agu26} idi, yani aylık tempo değişmedi. Buna karşın yıllık enflasyon yüzde {y_agu26} düzeyinden yüzde {y_eyl26} düzeyine geriledi. Çünkü o ay hesaptan yüzde {a_eyl25} gibi yüksek bir oran çıktı. Bir sonraki ay giren ve çıkan oranlar birbirine çok yakındı; yıllık oran da neredeyse yerinde kaldı."
+  },
+  {
+   "tip": "tablo",
+   "baslik": "Giren ay, çıkan ay ve yıllık enflasyondaki değişim",
+   "aciklama": "Aylık oranlar yüzde; son sütun yıllık enflasyonun bir önceki aya göre değişimi, puan",
+   "sutunlar": [
+    "Veri ayı",
+    "Hesaptan çıkan ayın artışı",
+    "Hesaba giren ayın artışı",
+    "Yıllık orandaki değişim"
+   ],
+   "satirlar": [
+    [
+     "{a_eyl26:ay}",
+     "{a_eyl25}",
+     "{a_eyl26}",
+     "{d_eyl:+}"
+    ],
+    [
+     "{a_eki26:ay}",
+     "{a_eki25}",
+     "{a_eki26}",
+     "{d_eki:+}"
+    ],
+    [
+     "{a_kas26:ay}",
+     "{a_kas25}",
+     "{a_kas26}",
+     "{d_kas:+}"
+    ]
+   ],
+   "vurgu": 3
+  },
+  {
+   "tip": "p",
+   "metin": "Tablodaki üç satır aynı kuralı izliyor: giren oran çıkan orandan küçükken yıllık enflasyon geriledi, büyükken yükseldi. Değişimin büyüklüğü iki oranın farkına yakındır ama tam eşit değildir; çünkü oranlar toplanmaz, birbirinin üzerine biner."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Yıllık enflasyon",
+   "aciklama": "Yüzde · aylık · geçen yılın aynı ayına göre değişim",
+   "cizim": "cizgi",
+   "bas": "2025-06-01",
+   "seriler": [
+    {
+     "seri": "tufe_yillik",
+     "ad": "TÜFE yıllık değişim"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "y_eyl26",
+     "ad": "Yüksek oranın hesaptan çıktığı ay"
+    },
+    {
+     "olgu": "y_kas26",
+     "ad": "Son veri"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Hangi orana bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "İki oran farklı sorulara yanıt verir. Yıllık oran, fiyatların bir yıl öncesine göre nerede olduğunu söyler; ama içinde bir yıl önceki ayların izi vardır. Aylık oran daha günceldir, fakat mevsimsel etkilerden arındırılmamıştır: bazı aylar her yıl yüksek, bazı aylar düşük gelebilir. Örneğin geçen yılın da bu yılın şimdiye kadarki aylarının da en yüksek aylık artışı ocak ayında görüldü: {a_zirve25:ay} döneminde yüzde {a_zirve25}, {a_zirve26:ay} döneminde yüzde {a_zirve26}. Bu yüzden tek bir ayın aylık oranından da, yıllık orandaki tek bir aylık hareketten de tek başına eğilim çıkarmak yanıltıcı olabilir. Yıllık oran değiştiğinde önce şunu sormak yararlıdır: hesaptan hangi ay çıktı?"
+  },
+  {
+   "tip": "h",
+   "metin": "Önümüzdeki iki veride hesaptan çıkacak aylar"
+  },
+  {
+   "tip": "p",
+   "metin": "Bir sonraki veride hesaptan çıkacak ay {a_ara25:ay}; o ayın aylık artışı yüzde {a_ara25} idi. Yeni ayın artışı bu oranın üzerinde kalırsa yıllık enflasyon yükselir, altında kalırsa geriler. Ondan sonraki veride ise hesaptan {a_oca26:ay} çıkacak; o ayın artışı yüzde {a_oca26} idi. Bunlar tahmin değil, hesabın işleyişidir: yıllık oranın yönünü yeni ayın artışı ile bir yıl önceki aynı ayın artışı arasındaki fark belirleyecek."
+  },
+  {
+   "tip": "kutu",
+   "baslik": "Akılda kalsın",
+   "maddeler": [
+    "Yıllık enflasyon on iki aylık bir penceredir: her veride bir ay girer, bir yıl önceki aynı ay çıkar.",
+    "Giren ayın artışı çıkan ayın artışından büyükse yıllık oran yükselir, küçükse geriler; buna baz etkisi denir.",
+    "Yıllık oranın yükselmesi, fiyatların o ay bir önceki aya göre daha hızlı arttığı anlamına gelmez."
+   ]
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TÜİK Tüketici Fiyat Endeksi",
+   "url": "https://data.tuik.gov.tr/"
+  },
+  {
+   "ad": "Ekordion TÜFE Enflasyon (güncel grafikler)",
+   "url": "https://ekordion.com.tr/enflasyon.html"
+  }
+ ]
+}
