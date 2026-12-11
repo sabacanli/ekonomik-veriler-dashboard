@@ -1,8 +1,8 @@
 # BDDK haftalık bülten — bulutta çekim ve yayın (11.12.2026; önceden yalnız yerel bilgisayarda launchd ile çalışıyordu,
 # bilgisayar kapalıyken hafta kaçıyordu).
 #
-# Akış: bddk_hafta.py --durum (beklenen hafta zaten yayındaysa hiçbir şey yapmadan çıkar) → "bddk haftalik/cek_tl.py" ve
-# cek_usd.py (Selenium, görünmez Chrome; BDDK "Gelişmiş" sayfasından Excel indirir) → bddk_hafta.py --hazir (iki dosya da
+# Akış: bddk_hafta.py --durum (beklenen hafta zaten yayındaysa hiçbir şey yapmadan çıkar) → "bddk haftalik/cek.py"
+# (tarayıcısız; BDDK "Gelişmiş" sayfasının rapor formunu gönderir — görünmez Chrome'u BDDK engelliyor) → bddk_hafta.py --hazir (iki dosya da
 # beklenen haftayı içeriyor mu) → bddk_yayinla.py (bddk_analiz.dogrula denetimi → bddk_data + site paketleri → commit + push)
 # → Pages yayını. BDDK haftayı henüz yayımlamamışsa koşu yeşil biter, bir sonraki tetik yeniden dener. Eksik ya da
 # denetimden geçmeyen dosyayla yayın yapılmaz.
@@ -58,7 +58,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     env:
       TZ: Europe/Istanbul          # dosya damgası ve "bugün" Türkiye saatine göre (bddk_hafta.py --hazir bugünün dosyasını arar)
-      BDDK_BASSIZ: "1"
     steps:
       - name: Kodu al
         uses: actions/checkout@v4
@@ -86,33 +85,22 @@ jobs:
 
       - name: Kütüphaneleri kur
         if: steps.durum.outputs.calis == 'true'
-        run: pip install --quiet pandas requests openpyxl xlrd lxml html5lib beautifulsoup4 matplotlib numpy pymupdf anthropic selenium
+        run: pip install --quiet pandas requests openpyxl xlrd lxml html5lib beautifulsoup4 matplotlib numpy pymupdf anthropic
 
-      # Her para birimi için en çok iki deneme, deneme başına 15 dakika. Başarı ölçütü: bugünün damgasını taşıyan dosya var.
+      # Tarayıcısız çekim: iki para birimi de okunup biçim denetiminden geçmeden dosya yazılmaz. En çok iki deneme.
       - name: TL ve USD dosyalarını çek
         if: steps.durum.outputs.calis == 'true'
         id: cek
         run: |
           mkdir -p "bddk veri çekme"
           export BDDK_INDIR="$PWD/bddk veri çekme"
-          BUGUN=$(date +%Y%m%d)
-          cek() {   # $1 = TL / USD, $2 = betik
-            for deneme in 1 2; do
-              KOD=0; timeout 900 python "$2" > "cek_$1.log" 2>&1 || KOD=$?
-              tail -40 "cek_$1.log"
-              echo "::notice::$1 deneme $deneme — $(grep -m1 'TANI:' "cek_$1.log" | cut -c1-600 || true)"
-              if ls "bddk veri çekme"/bddk_krediler_$1_${BUGUN}_*.xlsx >/dev/null 2>&1; then
-                echo "$1 çekildi (deneme $deneme)"; return 0
-              fi
-              HATA=$(grep -E "ERROR|WARNING" "cek_$1.log" | head -3 | cut -c1-240 | tr '\n' ' ' || true)
-              echo "::warning::$1 dosyası inmedi (deneme $deneme, çıkış $KOD) — $HATA"
-              pkill -f chromedriver 2>/dev/null || true
-              sleep 10
-            done
-            return 1
-          }
-          cek TL "bddk haftalik/cek_tl.py" || true
-          cek USD "bddk haftalik/cek_usd.py" || true
+          for deneme in 1 2; do
+            KOD=0; timeout 600 python "bddk haftalik/cek.py" > cek.log 2>&1 || KOD=$?
+            cat cek.log
+            if [ "$KOD" = "0" ]; then break; fi
+            echo "::warning::Çekim olmadı (deneme $deneme, çıkış $KOD) — $(grep -m1 'HATA' cek.log | cut -c1-400 || true)"
+            sleep 30
+          done
           if H=$(python bddk_hafta.py --hazir 2>&1); then
             echo "hazir=true" >> "$GITHUB_OUTPUT"
             echo "::notice::$H"
