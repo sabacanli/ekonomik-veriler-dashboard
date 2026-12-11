@@ -1,0 +1,184 @@
+# BDDK haftalık bülten — bulutta çekim ve yayın (11.12.2026; önceden yalnız yerel bilgisayarda launchd ile çalışıyordu,
+# bilgisayar kapalıyken hafta kaçıyordu).
+#
+# Akış: bddk_hafta.py --durum (beklenen hafta zaten yayındaysa hiçbir şey yapmadan çıkar) → "bddk haftalik/cek_tl.py" ve
+# cek_usd.py (Selenium, görünmez Chrome; BDDK "Gelişmiş" sayfasından Excel indirir) → bddk_hafta.py --hazir (iki dosya da
+# beklenen haftayı içeriyor mu) → bddk_yayinla.py (bddk_analiz.dogrula denetimi → bddk_data + site paketleri → commit + push)
+# → Pages yayını. BDDK haftayı henüz yayımlamamışsa koşu yeşil biter, bir sonraki tetik yeniden dener. Eksik ya da
+# denetimden geçmeyen dosyayla yayın yapılmaz.
+#
+# Tetikler: BDDK bülteni Perşembe akşamı ile Cuma öğleden sonrası arasında değişken saatte çıkar; GitHub'ın zamanlayıcısı da
+# bu depoda saatlerce gecikir. Bu yüzden çok sayıda ucuz deneme var: kendi zamanlaması (Perşembe–Pazartesi) + sabah bülteni
+# ve veri güncelleme koşuları bitince (workflow_run). Güncelse koşu yarım dakikada biter.
+#
+# Deneme koşusu: bu dosya ya da "bddk haftalik/" değişip gönderilince (push) çekim yapılır, dosyalar denetlenir, özet
+# "notice" olarak yazılır ama HİÇBİR ŞEY yayımlanmaz. Elle: Actions → Run workflow (zorla = güncel olsa da çek ve yayımla).
+#
+# Kendi kuyruğu: "pages" kuyruğunu kullanmaz (orada bekleyen bir koşu, yeni gelenle yer değiştirir; bu iş akışının sık
+# denemeleri veri güncellemesini düşürmesin). Sayfa yayını başka bir yayınla çakışırsa ikinci deneme var; o da olmazsa
+# dosyalar commit'lenmiştir, bir sonraki yayında görünür.
+name: BDDK Haftalık
+
+on:
+  schedule:
+    - cron: "40 14 * * 4"          # Perşembe 17:40 TR
+    - cron: "10 6,9,12,15 * * 5"   # Cuma 09:10, 12:10, 15:10, 18:10 TR
+    - cron: "30 7 * * 6"           # Cumartesi 10:30 TR
+    - cron: "30 6 * * 1"           # Pazartesi 09:30 TR
+  workflow_run:
+    workflows: ["Finans Gündemi (günlük)", "Veri Güncelleme (hafta içi her gün)"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/bddk-haftalik.yml"
+      - "bddk haftalik/**"
+  workflow_dispatch:
+    inputs:
+      zorla:
+        description: "Yayındaki hafta güncel olsa da yeniden çek ve yayımla"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: bddk-haftalik
+  cancel-in-progress: false
+
+jobs:
+  bddk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      TZ: Europe/Istanbul          # dosya damgası ve "bugün" Türkiye saatine göre (bddk_hafta.py --hazir bugünün dosyasını arar)
+      BDDK_BASSIZ: "1"
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Durum (beklenen hafta yayında mı?)
+        id: durum
+        run: |
+          pip install --quiet pandas openpyxl
+          D=$(python bddk_hafta.py --durum)
+          echo "$D"
+          KIP=yayin
+          if [ "${{ github.event_name }}" = "push" ]; then KIP=deneme; fi
+          CALIS=true
+          case "$D" in GUNCEL*) if [ "$KIP" = "yayin" ] && [ "${{ github.event.inputs.zorla }}" != "true" ]; then CALIS=false; fi;; esac
+          echo "calis=$CALIS" >> "$GITHUB_OUTPUT"
+          echo "kip=$KIP" >> "$GITHUB_OUTPUT"
+          echo "::notice::BDDK haftalık — $D · kip: $KIP · çekim: $CALIS"
+
+      - name: Kütüphaneleri kur
+        if: steps.durum.outputs.calis == 'true'
+        run: pip install --quiet pandas requests openpyxl xlrd lxml html5lib beautifulsoup4 matplotlib numpy pymupdf anthropic selenium
+
+      # Her para birimi için en çok iki deneme, deneme başına 15 dakika. Başarı ölçütü: bugünün damgasını taşıyan dosya var.
+      - name: TL ve USD dosyalarını çek
+        if: steps.durum.outputs.calis == 'true'
+        id: cek
+        run: |
+          mkdir -p "bddk veri çekme"
+          export BDDK_INDIR="$PWD/bddk veri çekme"
+          BUGUN=$(date +%Y%m%d)
+          cek() {   # $1 = TL / USD, $2 = betik
+            for deneme in 1 2; do
+              KOD=0; timeout 900 python "$2" > "cek_$1.log" 2>&1 || KOD=$?
+              tail -40 "cek_$1.log"
+              if ls "bddk veri çekme"/bddk_krediler_$1_${BUGUN}_*.xlsx >/dev/null 2>&1; then
+                echo "$1 çekildi (deneme $deneme)"; return 0
+              fi
+              HATA=$(grep -E "ERROR|WARNING" "cek_$1.log" | head -3 | cut -c1-240 | tr '\n' ' ' || true)
+              echo "::warning::$1 dosyası inmedi (deneme $deneme, çıkış $KOD) — $HATA"
+              pkill -f chromedriver 2>/dev/null || true
+              sleep 10
+            done
+            return 1
+          }
+          cek TL "bddk haftalik/cek_tl.py" || true
+          cek USD "bddk haftalik/cek_usd.py" || true
+          if H=$(python bddk_hafta.py --hazir 2>&1); then
+            echo "hazir=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$H"
+          else
+            echo "hazir=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Yayın atlandı — $H"
+            case "$H" in *"dosya yok"*) echo "inmedi=true" >> "$GITHUB_OUTPUT";; esac
+          fi
+
+      - name: Deneme — dosyaları denetle (yayın yok)
+        if: steps.durum.outputs.calis == 'true' && steps.durum.outputs.kip == 'deneme'
+        run: |
+          if O=$(python "bddk haftalik/parmak_izi.py" 2>&1); then
+            echo "::notice::Deneme çekimi denetimden geçti — $O"
+          else
+            echo "::error::Deneme çekimi denetimden geçemedi — $(echo "$O" | tail -2 | cut -c1-400 | tr '\n' ' ')"
+            exit 1
+          fi
+
+      # bddk_yayinla.py: denetle → git pull → bddk_data → site_export → commit + push (hepsi kendi içinde).
+      - name: Denetle ve yayımla
+        if: steps.durum.outputs.calis == 'true' && steps.durum.outputs.kip == 'yayin' && steps.cek.outputs.hazir == 'true'
+        id: yayin
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python bddk_yayinla.py
+
+      - name: Pages'i yapılandır
+        if: steps.yayin.outcome == 'success'
+        continue-on-error: true
+        uses: actions/configure-pages@v6
+
+      - name: Site klasörünü paketle
+        if: steps.yayin.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Paketin listelenmesini bekle
+        if: steps.yayin.outcome == 'success'
+        run: sleep 8
+
+      - name: Yayınla
+        if: steps.yayin.outcome == 'success'
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: İkinci deneme öncesi bekle
+        if: steps.yayin.outcome == 'success' && steps.deployment.outcome == 'failure'
+        run: sleep 40
+
+      - name: Yayınla (ikinci deneme)
+        if: steps.yayin.outcome == 'success' && steps.deployment.outcome == 'failure'
+        id: deployment2
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Sonuç
+        if: ${{ !cancelled() && steps.durum.outputs.calis == 'true' }}
+        run: |
+          if [ "${{ steps.cek.outputs.inmedi }}" = "true" ]; then
+            echo "::error::BDDK dosyası indirilemedi (site açılmadı ya da sayfa değişti) — yayındaki hafta duruyor; bir sonraki tetik yeniden dener."
+            exit 1
+          fi
+          if [ "${{ steps.yayin.outcome }}" = "success" ] && [ "${{ steps.deployment.outcome }}" = "failure" ] && [ "${{ steps.deployment2.outcome }}" != "success" ]; then
+            echo "::error::Site yayını iki denemede de başarısız oldu; veri commit'lendi, bir sonraki yayında görünür."
+            exit 1
+          fi
