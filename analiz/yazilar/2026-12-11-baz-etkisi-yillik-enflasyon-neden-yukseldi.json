@@ -185,27 +185,27 @@
    "aciklama": "Aylık oranlar yüzde; son sütun yıllık enflasyonun bir önceki aya göre değişimi, puan",
    "sutunlar": [
     "Veri ayı",
-    "Hesaptan çıkan ayın artışı",
-    "Hesaba giren ayın artışı",
+    "Hesaba giren ayın artışı (bu yıl)",
+    "Hesaptan çıkan ayın artışı (bir yıl önce)",
     "Yıllık orandaki değişim"
    ],
    "satirlar": [
     [
      "{a_eyl26:ay}",
-     "{a_eyl25}",
      "{a_eyl26}",
+     "{a_eyl25}",
      "{d_eyl:+}"
     ],
     [
      "{a_eki26:ay}",
-     "{a_eki25}",
      "{a_eki26}",
+     "{a_eki25}",
      "{d_eki:+}"
     ],
     [
      "{a_kas26:ay}",
-     "{a_kas25}",
      "{a_kas26}",
+     "{a_kas25}",
      "{d_kas:+}"
     ]
    ],
@@ -213,7 +213,7 @@
   },
   {
    "tip": "p",
-   "metin": "Tablodaki üç satır aynı kuralı izliyor: giren oran çıkan orandan küçükken yıllık enflasyon geriledi, büyükken yükseldi. Değişimin büyüklüğü iki oranın farkına yakındır ama tam eşit değildir; çünkü oranlar toplanmaz, birbirinin üzerine biner."
+   "metin": "Tablodaki üç satır aynı kuralı izliyor: giren oran çıkan orandan küçükken yıllık enflasyon geriledi, büyükken yükseldi. Değişimin büyüklüğü ise iki oranın farkıyla aynı değildir; belirgin biçimde daha büyük olabilir. Çünkü oranlar toplanmaz, birbirinin üzerine biner: giren ve çıkan ay arasındaki fark, yıllık oranın yüksek düzeyi nedeniyle büyüyerek yansır."
   },
   {
    "tip": "grafik",

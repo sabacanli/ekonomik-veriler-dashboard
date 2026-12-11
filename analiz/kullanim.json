@@ -68,5 +68,15 @@
   "cikti": 41292,
   "usd": 2.113,
   "sonuc": "uretilemedi"
+ },
+ {
+  "zaman": "11.12.2026 11:53",
+  "tur": "hafta-sonu",
+  "model": "claude-opus-5-5",
+  "cagri": 3,
+  "girdi": 129712,
+  "cikti": 9496,
+  "usd": 0.709,
+  "sonuc": "yayimlandi"
  }
 ]

@@ -76,20 +76,39 @@
    "girdi": 321762,
    "cikti": 41292,
    "usd": 2.113
+  },
+  {
+   "zaman": "11.12.2026 11:53",
+   "gun": "2026-12-11",
+   "tur": "hafta-sonu",
+   "kip": "yayin",
+   "sonuc": "yayimlandi",
+   "id": "2026-12-11-baz-etkisi-yillik-enflasyon-neden-yukseldi",
+   "baslik": "Baz etkisi: aylık artış yavaşlarken yıllık enflasyon neden yükseldi?",
+   "rakam": 19,
+   "yayin": "2026-12-11T16:00:00+03:00",
+   "model": "claude-opus-5-5",
+   "cagri": 3,
+   "girdi": 129712,
+   "cikti": 9496,
+   "usd": 0.709
   }
  ],
  "son": {
-  "zaman": "11.12.2026 07:56",
+  "zaman": "11.12.2026 11:53",
   "gun": "2026-12-11",
   "tur": "hafta-sonu",
   "kip": "yayin",
-  "sonuc": "uretilemedi",
-  "neden": "editör denetiminden geçemedi: \"KOBİ kredilerinde bu ayrım aynı aylara denk gelmiyor: bu kesimde büyüme Haziran 2026 sonuna kadar hızlanmayı sürdürdü, yavaşlama ondan sonra başladı.\" Seri geç | Spotta, \"Payda neden önemli?\" bölümünde ve \"Akılda kalsın\" kutusunda geçen \"sorunlu krediler toplam kredilerden hızlı arttığı sürece, kredi büyümesinin yavaşlam | \"Oran yabancı para krediler dahil tüm kredil",
+  "sonuc": "yayimlandi",
+  "id": "2026-12-11-baz-etkisi-yillik-enflasyon-neden-yukseldi",
+  "baslik": "Baz etkisi: aylık artış yavaşlarken yıllık enflasyon neden yükseldi?",
+  "rakam": 19,
+  "yayin": "2026-12-11T16:00:00+03:00",
   "model": "claude-opus-5-5",
-  "cagri": 7,
-  "girdi": 321762,
-  "cikti": 41292,
-  "usd": 2.113
+  "cagri": 3,
+  "girdi": 129712,
+  "cikti": 9496,
+  "usd": 0.709
  },
  "eposta": {
   "2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden": {
