@@ -88,6 +88,12 @@ class BDDKEnhancedScraper:
         self.driver.get(self.base_url)
         logger.info(f"Siteye gidildi: {self.base_url}")
         time.sleep(5)
+        try:      # tanı: sayfa gerçekten açıldı mı (bulutta engel / farklı sayfa gelirse günlükte görünsün)
+            govde = self.driver.find_element(By.TAG_NAME, "body").text
+            logger.info(f"TANI: başlık={self.driver.title!r} · kaynak {len(self.driver.page_source)} karakter · "
+                        f"adres={self.driver.current_url} · metin={' '.join(govde.split())[:260]!r}")
+        except Exception as e:
+            logger.info(f"TANI: sayfa okunamadı — {type(e).__name__}: {str(e)[:160]}")
         
     def select_menkul_kiymet_categories(self):
         """Menkul Kıymet Portföyü kategorilerini seç"""

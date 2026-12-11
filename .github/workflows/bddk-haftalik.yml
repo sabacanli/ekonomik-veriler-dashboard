@@ -100,6 +100,7 @@ jobs:
             for deneme in 1 2; do
               KOD=0; timeout 900 python "$2" > "cek_$1.log" 2>&1 || KOD=$?
               tail -40 "cek_$1.log"
+              echo "::notice::$1 deneme $deneme — $(grep -m1 'TANI:' "cek_$1.log" | cut -c1-600 || true)"
               if ls "bddk veri çekme"/bddk_krediler_$1_${BUGUN}_*.xlsx >/dev/null 2>&1; then
                 echo "$1 çekildi (deneme $deneme)"; return 0
               fi
