@@ -173,6 +173,26 @@
    "onizleme": {
     "zaman": "07.12.2026 07:57"
    }
+  },
+  "2026-12-11-baz-etkisi-yillik-enflasyon-neden-yukseldi": {
+   "yayin": {
+    "zaman": "11.12.2026 11:55",
+    "adet": 7,
+    "hata": 0,
+    "zamanlandi": "2026-12-11T16:00:00+03:00",
+    "kimlikler": [
+     "01a26450-9182-72c0-8048-47c51e524688",
+     "01a26450-9441-71b9-bb6a-c2a113c124e8",
+     "01a26450-9704-7112-93fa-5d4b9ce63199",
+     "01a26450-99c0-78fa-8c9f-b8f4aa3e0a00",
+     "01a26450-9c83-77bc-8b88-4e616683df54",
+     "01a26450-9f50-7c45-9d13-3ba44704ba40",
+     "01a26450-a213-7db3-86ee-aadad93ff9f6"
+    ]
+   },
+   "onizleme": {
+    "zaman": "11.12.2026 11:55"
+   }
   }
  },
  "editor_sinama": [
