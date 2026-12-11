@@ -12,6 +12,9 @@
 //        50 4 * * *   (UTC; her gün 07:50 TR — günlük Finans Gündemi; koşu ~4 dk, bülten ~08:00'de düşer)
 //        0 16 * * SUN (UTC; Pazar 19:00 TR — haftalık "Haftaya Bakış": geçen hafta + gelecek hafta)
 //        Not: Cloudflare gün alanında 0'ı kabul etmez; Pazar için SUN (veya 1) yazılır.
+//        35 11 * * MON-FRI (UTC; hafta içi 14:35 TR — ÖĞLEDEN SONRA VERİ GÜNCELLEMESİ, 11.12.2026'da eklendi: TCMB'nin 14:00 faiz
+//                      kararı ve 14:30 haftalık yayınları aynı gün siteye girsin; GitHub'ın kendi zamanlaması saatlerce gecikiyor.
+//                      veri-guncelle.yml bitince BDDK Haftalık da kendiliğinden dener.) Bu tetik aynı GITHUB_TOKEN ile çalışır.
 //
 // Günlük bülten hafta içi (TR saatiyle Pzt–Cum) tüm listeye gönderilir; hafta sonu yalnız site güncellenir.
 // Haftalık bülten Pazar akşamı tüm listeye gönderilir.
@@ -37,6 +40,22 @@ export default {
 
 async function tetikle(env, cron) {
   const tr = new Date(Date.now() + 3 * 3600 * 1000);            // Türkiye saati (UTC+3, yaz saati yok)
+  // Hafta içi 13:00–16:59 TR arasındaki tetik veri güncellemesidir (cron dizesine değil saate göre tanınır).
+  if (tr.getUTCDay() >= 1 && tr.getUTCDay() <= 5 && tr.getUTCHours() >= 13 && tr.getUTCHours() <= 16) {
+    const v = await fetch(DISPATCH_URL.replace("gundem.yml", "veri-guncelle.yml"), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "ekordion-gundem-tetik",
+      },
+      body: JSON.stringify({ ref: "main" }),
+    });
+    if (!v.ok) throw new Error(`GitHub workflow_dispatch (veri-guncelle) başarısız: HTTP ${v.status}`);
+    console.log(`veri-guncelle.yml tetiklendi (cron: ${cron})`);
+    return;
+  }
   const trGun = tr.getUTCDay();                                  // 0 = Pazar … 6 = Cumartesi
   const haftalik = trGun === 0 && tr.getUTCHours() >= 17;        // Pazar 17:00 sonrası → Haftaya Bakış
   const bulten = haftalik ? "evet" : (trGun >= 1 && trGun <= 5 ? "evet" : "hayir");

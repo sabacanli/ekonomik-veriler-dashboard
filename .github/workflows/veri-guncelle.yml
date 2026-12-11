@@ -25,6 +25,13 @@ on:
     - cron: "17 5 * * 1-5"    # Pzt–Cum 05:17 UTC = 08:17 TR
     - cron: "45 11 * * 1-5"   # Pzt–Cum 11:45 UTC = 14:45 TR
     - cron: "30 9 * * 0,6"    # Cmt–Paz 09:30 UTC = 12:30 TR (hafta sonu duyuruları için)
+  # Dakik sabah koşusu (11.12.2026): sabah bülteni (Cloudflare tetiği, 07:50 TR) bitince veri de güncellenir; GitHub'ın kendi
+  # zamanlaması saatlerce geciktiği için güvenilir tek sabah tetiği budur. Bültenin gecikmiş yedek koşusu da burayı tetikler
+  # (zararsız: yeni veri yoksa commit üretmez). Öğleden sonra için dakik tetik Cloudflare'den gelir (cloudflare/gundem-tetik.js,
+  # 14:35 TR → workflow_dispatch) — o tetik kurulana kadar öğleden sonra koşusu yukarıdaki gecikmeli zamanlamaya bağlıdır.
+  workflow_run:
+    workflows: ["Finans Gündemi (günlük)"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +56,8 @@ jobs:
     steps:
       - name: Kodu al
         uses: actions/checkout@v4
+        with:
+          ref: main      # workflow_run koşusu varsayılan olarak tetikleyen koşunun commit'ini alır; bültenin az önce gönderdiği güncel uç gerekir
 
       - name: Python kur
         uses: actions/setup-python@v5
