@@ -1,0 +1,118 @@
+# Sabah kontrolü — bulutta (11.12.2026). Önceden yalnız yerel bilgisayardaki Claude zamanlanmış görevi
+# ("ekordion-sabah-kontrol", 09:43) çalıştırıyordu; bilgisayar kapalıyken kontrol de yapılmıyordu.
+#
+# kontrol/saglik_kontrol.py --bulut --eposta: otomasyonlar çalıştı mı, site güncel mi, veri eksik mi diye bakar (yalnız okur).
+# Sorun bulursa site sahibine (BULTEN_ALICILAR'daki ilk adres) TEK e-posta gönderir ve koşu kırmızı biter; sorun yoksa
+# e-posta gitmez. Yerel bilgisayara ait denetimler (çalışma kopyası, launchd, KAP günlüğü) bulutta atlanır.
+#
+# Tetik: GitHub'ın zamanlayıcısı bu depoda saatlerce geciktiği için asıl tetik, sabah bülteninden (Cloudflare, 07:50) sonra
+# çalışan "Analiz yazısı" koşusunun bitmesidir (her gün çalışır; analiz günü değilse hemen çıkar). Kontrol 08:30'u bekler
+# (bültenin gönderildiği o saatte kesinleşir). Yedek: 09:43 zamanlaması — bülten zinciri hiç başlamadıysa sorunu o yakalar.
+# Aynı gün başarılı bir kontrol koşusu varsa ikinci koşu hiçbir şey yapmadan çıkar.
+#
+# Secret'lar: RESEND_API_KEY, BULTEN_ALICILAR (adres ASLA yazdırılmaz) · Variable: BULTEN_GONDEREN
+name: Sabah Kontrolü
+
+on:
+  workflow_run:
+    workflows: ["Analiz yazısı (Pazartesi / Cuma)"]
+    types: [completed]
+  schedule:
+    - cron: "43 6 * * 1-5"    # Pzt–Cum 09:43 TR (yedek)
+  workflow_dispatch:
+  push:                       # bu dosya değişip gönderilince bir kez çalışır (deneme; gerçek kontrol yapar)
+    branches: [main]
+    paths: [".github/workflows/kontrol.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sabah-kontrol
+  cancel-in-progress: false
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Europe/Istanbul
+    steps:
+      - name: Bugün kontrol yapılacak mı?
+        id: gun
+        env:
+          OLAY: ${{ github.event_name }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import datetime as dt, json, os, sys, urllib.request
+          n = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
+          olay = os.environ.get("OLAY")
+          calis, neden = "true", ""
+          if olay not in ("workflow_dispatch", "push"):
+              if n.weekday() > 4:
+                  calis, neden = "false", "hafta sonu"
+              elif olay == "workflow_run" and not (dt.time(7, 30) <= n.time() <= dt.time(13, 0)):
+                  calis, neden = "false", "sabah bülteni zinciri dışında tetiklendi (gece koşusu)"
+              else:
+                  try:
+                      q = urllib.request.Request("https://api.github.com/repos/${{ github.repository }}/actions/workflows/kontrol.yml/runs?per_page=20",
+                                                 headers={"User-Agent": "ekordion-kontrol", "Authorization": "Bearer ${{ github.token }}"})
+                      for r in json.load(urllib.request.urlopen(q, timeout=30))["workflow_runs"]:
+                          t = dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).astimezone(n.tzinfo)
+                          if t.date() == n.date() and r["status"] == "completed" and r["conclusion"] in ("success", "failure") and r["id"] != ${{ github.run_id }}:
+                              # o koşu gerçekten denetim yaptıysa (süresi bir dakikadan uzunsa) bugün yeniden bakılmaz
+                              s = dt.datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00")) - dt.datetime.fromisoformat(r["run_started_at"].replace("Z", "+00:00"))
+                              if s.total_seconds() > 60:
+                                  calis, neden = "false", "bugün zaten kontrol yapıldı"
+                                  break
+                  except Exception as e:
+                      print(f"önceki koşular okunamadı ({type(e).__name__}) — kontrol yapılacak", file=sys.stderr)
+          bekle = 0
+          if calis == "true" and olay == "workflow_run":
+              hedef = n.replace(hour=8, minute=30, second=0, microsecond=0)
+              bekle = max(0, int((hedef - n).total_seconds()))
+          print(f"calis={calis}\nbekle={bekle}")
+          print(f"kontrol: {calis} {neden} · bekleme {bekle} sn", file=sys.stderr)
+          PY
+
+      - name: 08:30'u bekle (bülten koşusu kesinleşsin)
+        if: steps.gun.outputs.calis == 'true' && steps.gun.outputs.bekle != '0'
+        run: sleep ${{ steps.gun.outputs.bekle }}
+
+      - name: Kodu al
+        if: steps.gun.outputs.calis == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 400
+
+      - name: Python kur
+        if: steps.gun.outputs.calis == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Kütüphaneleri kur
+        if: steps.gun.outputs.calis == 'true'
+        run: pip install --quiet requests pandas openpyxl
+
+      # Çıkış kodu 1 = sorun var: e-posta gönderilmiştir, koşu kırmızı biter.
+      - name: Sağlık kontrolü
+        if: steps.gun.outputs.calis == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
+        run: |
+          KOD=0
+          python kontrol/saglik_kontrol.py --bulut --eposta > rapor.txt 2>&1 || KOD=$?
+          cat rapor.txt
+          SONUC=$(grep -E "^SONUÇ" rapor.txt | tail -1 || true)
+          if [ "$KOD" = "0" ]; then
+            echo "::notice::Sabah kontrolü — ${SONUC:-sonuç satırı yok}"
+          else
+            echo "::error::Sabah kontrolü — ${SONUC:-betik hata verdi} · $(grep -E '^ ✗' rapor.txt | head -3 | cut -c1-200 | tr '\n' ' ' || true)"
+            exit 1
+          fi

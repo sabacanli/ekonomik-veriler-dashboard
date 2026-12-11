@@ -37,6 +37,8 @@ Kullanım:
   python3 kontrol/saglik_kontrol.py --geri 168   # pencereyi elle ver (saat) — ör. son bir haftayı yeniden tara
   python3 kontrol/saglik_kontrol.py --json       # makinece okunur çıktı
   python3 kontrol/saglik_kontrol.py --bildir     # sorun varsa masaüstü bildirimi de göster (sabah kontrolcüsü böyle çağırır)
+  python3 kontrol/saglik_kontrol.py --bulut --eposta   # bulutta (kontrol.yml): yerel denetimler (depo, launchd, KAP günlüğü)
+                                                 # atlanır, durum kaydı yazılmaz; sorun varsa site sahibine e-posta gider
 Çıkış kodu: 0 = sorun yok (uyarı olabilir) · 1 = sorun var.
 """
 import argparse
@@ -65,9 +67,11 @@ KAP_AYLARI = (2, 5, 8, 11)            # banka_kap_otomatik.sh yalnız bu aylarda
 VERI_AKISI = ("Veri Güncelleme", "Haftalık Veri Güncelleme")   # 24.11.2026'da adı ve takvimi değişti (hafta içi her gün)
 YAYINLAYANLAR = ("Site Yayınla", "Finans Gündemi", "Bankacılık Monitörü") + VERI_AKISI
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+KONTROL_AKISI = "Sabah Kontrolü"                             # .github/workflows/kontrol.yml (bu betiğin bulut koşusu)
 SINAMA_AKISI, SINAMA_DOSYA = "Sınama", "sinama.yml"      # .github/workflows/sinama.yml → python kontrol/sina.py
 SINAMA_SESSIZ_GUN = 9                                      # haftalık koşu + GitHub zamanlayıcı gecikmesi payı
 
+BULUT = False   # --bulut: GitHub Actions'ta çalışıyor (yerel günlükler, launchd ve çalışma kopyası yok)
 bulgular = []   # {"duzey": "sorun" | "uyari" | "bilgi", "baslik": …, "ayrinti": …, "oneri": …}
 
 
@@ -87,6 +91,8 @@ def al(url, zaman=30):
     ek = ("&" if "?" in url else "?") + f"x={int(time.time() * 1000)}" if url.startswith(SITE) else ""
     istek = urllib.request.Request(url + ek, headers={"User-Agent": "ekordion-kontrol", "Accept": "application/vnd.github+json",
                                                       "Cache-Control": "no-cache"})
+    if url.startswith(API) and os.environ.get("GITHUB_TOKEN"):      # bulutta: koşunun kendi (salt okuma) yetkisi; anahtarsız saatlik sınır
+        istek.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])      # GitHub sunucularında ortak ve hızla dolar
     with urllib.request.urlopen(istek, timeout=zaman) as r:
         return r.read().decode("utf-8")
 
@@ -216,6 +222,8 @@ def kontrol_github(t0, n):
             continue   # 1a'da raporlandı
         if x["name"] == SINAMA_AKISI:
             continue   # kontrol_sinama raporlar (pencereye değil, son duruma bakar)
+        if x["name"] == KONTROL_AKISI:
+            continue   # buluttaki kontrolcünün kendisi: sorun bulduğunda kırmızı biter; kendi koşusunu yeniden sorun saymasın
         sonra_duzeldi = any(t > x["_t"] for t in basarili_yayin) if x["name"].startswith(YAYINLAYANLAR) else False
         ad_son, iletiler = adimlar(x["id"]) if sayac < 4 else ({}, [])
         sayac += 1
@@ -234,7 +242,7 @@ def kontrol_github(t0, n):
     # artık çalışan koşuyu iptal etmiyor, ama sırada BEKLEYEN koşunun yerini yeni gelen alabilir (GitHub kuralı).
     # Site Yayınla'nın kendi iptalleri olağandır (ardından gelen gönderim aynı işi yapar); bülten koşuları 1a'da raporlanır.
     for x in sorted(kosular, key=lambda k: k["_t"]):
-        if x["_t"] < t0 or x["conclusion"] != "cancelled" or x["name"].startswith("Site Yayınla"):
+        if x["_t"] < t0 or x["conclusion"] != "cancelled" or x["name"].startswith("Site Yayınla") or x["name"] == KONTROL_AKISI:
             continue
         if x["name"].startswith("Finans Gündemi") and x["event"] == "workflow_dispatch":
             continue
@@ -1145,6 +1153,42 @@ def bildir(metin):
         pass
 
 
+def eposta_bildir(sorun, uyari, n):
+    """Buluttaki kontrolcünün bildirimi: sorunları site sahibine (BULTEN_ALICILAR'daki İLK adres) e-postayla yollar.
+    Adres hiçbir yere yazdırılmaz. Günde bir e-posta: aynı güne ikinci istek Resend'de yinelenen sayılıp atlanır."""
+    anahtar = os.environ.get("RESEND_API_KEY", "").strip()
+    sys.path.insert(0, str(REPO / "haberler"))
+    import aboneler as AB
+    liste = AB.sabit_liste()
+    if not anahtar or not liste:
+        print("e-posta gönderilemedi: RESEND_API_KEY ya da alıcı listesi tanımlı değil")
+        return False
+    import html as H
+    satir = lambda b: (f"<li style='margin:0 0 10px'><b>{H.escape(b['baslik'])}</b>"
+                       + (f"<br><span style='color:#444'>{H.escape(b['ayrinti'])}</span>" if b["ayrinti"] else "")
+                       + (f"<br><span style='color:#666'>Öneri: {H.escape(b['oneri'])}</span>" if b["oneri"] else "") + "</li>")
+    govde = (f"<div style='font-family:Arial,sans-serif;font-size:15px;color:#1E3148;max-width:640px'>"
+             f"<p>ekordion sabah kontrolü · {n:%d.%m.%Y %H:%M}</p><p><b>{len(sorun)} sorun bulundu.</b></p><ul>{''.join(satir(b) for b in sorun)}</ul>"
+             + (f"<p>Uyarılar ({len(uyari)}):</p><ul>{''.join(satir(b) for b in uyari)}</ul>" if uyari else "")
+             + "<p style='color:#666;font-size:13px'>Bu e-posta buluttaki otomatik kontrolden gelir; yalnız sorun olduğunda gönderilir.</p></div>")
+    duz = "\n".join(["ekordion sabah kontrolü — %d sorun" % len(sorun)] + ["- " + b["baslik"] + (" — " + b["ayrinti"] if b["ayrinti"] else "") for b in sorun]
+                    + (["", "Uyarılar:"] + ["- " + b["baslik"] for b in uyari] if uyari else []))
+    yuk = {"from": os.environ.get("BULTEN_GONDEREN", "").strip() or "Ekordion Gündem <bulten@ekordion.com.tr>", "to": [liste[0]],
+           "subject": f"ekordion kontrol: {len(sorun)} sorun — {sorun[0]['baslik'][:70]}", "html": govde, "text": duz}
+    istek = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(yuk).encode("utf-8"), method="POST",
+                                   headers={"Authorization": f"Bearer {anahtar}", "Content-Type": "application/json",
+                                            "User-Agent": "ekordion-kontrol", "Idempotency-Key": f"kontrol-{n:%Y%m%d}"})
+    try:
+        with urllib.request.urlopen(istek, timeout=30) as r:
+            print(f"sorun bildirimi e-postası gönderildi (HTTP {r.status})")
+            return True
+    except urllib.error.HTTPError as e:
+        print(f"e-posta gönderilemedi: HTTP {e.code}" + (" (bugün zaten gönderilmiş)" if e.code == 409 else ""))
+    except Exception as e:
+        print(f"e-posta gönderilemedi: {type(e).__name__}")
+    return False
+
+
 # ───────────────────────────── çalıştır ─────────────────────────────
 def main():
     ap = argparse.ArgumentParser()
@@ -1153,7 +1197,11 @@ def main():
     ap.add_argument("--kuru", action="store_true", help="durum kaydını ilerletme")
     ap.add_argument("--geri", type=float, help="pencere (saat); verilmezse son kontrolden bugüne")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--bulut", action="store_true", help="bulutta çalışıyor: yerel denetimleri atla, durum kaydını yazma")
+    ap.add_argument("--eposta", action="store_true", help="sorun varsa site sahibine e-posta gönder")
     a = ap.parse_args()
+    global BULUT
+    BULUT = a.bulut
     if a.bildirim_deneme:
         bildir("Bildirim denemesi — bir şey yapmanız gerekmiyor."); print("deneme penceresi açıldı"); return
     n = simdi()
@@ -1172,6 +1220,8 @@ def main():
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
                   ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+        if a.bulut and ad in ("depo", "launchd", "KAP"):      # yerel bilgisayara ait denetimler
+            continue
         try:
             f()
         except Exception as e:   # bir denetimin çökmesi diğerlerini durdurmasın; kendisi de bir bulgudur
@@ -1180,13 +1230,15 @@ def main():
     sorun = [b for b in bulgular if b["duzey"] == "sorun"]
     uyari = [b for b in bulgular if b["duzey"] == "uyari"]
     bilgi = [b for b in bulgular if b["duzey"] == "bilgi"]
-    if not a.kuru:
+    if not a.kuru and not a.bulut:
         DURUM.parent.mkdir(exist_ok=True)
         DURUM.write_text(json.dumps({"son_kontrol": n.isoformat(timespec="seconds"), "sorun": len(sorun), "uyari": len(uyari),
                                      "basliklar": [b["baslik"] for b in sorun + uyari]}, ensure_ascii=False, indent=1), encoding="utf-8")
     if a.bildir and sorun:
         bildir(f"{len(sorun)} sorun: {sorun[0]['baslik'][:120]}" + (" (+%d)" % (len(sorun) - 1) if len(sorun) > 1 else "")
                + " — Claude'da 'Sabah kontrolü' oturumuna bakın.")
+    if a.eposta and sorun:
+        eposta_bildir(sorun, uyari, n)
     if a.json:
         print(json.dumps({"zaman": n.isoformat(timespec="seconds"), "pencere_baslangic": t0.isoformat(timespec="seconds"),
                           "sonuc": "SORUN VAR" if sorun else "YOLUNDA", "bulgular": bulgular}, ensure_ascii=False, indent=1))
