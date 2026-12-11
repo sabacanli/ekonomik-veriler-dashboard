@@ -55,6 +55,11 @@ SPK = "https://spk.gov.tr"
 
 
 # ───────────────────────────── yardımcılar ─────────────────────────────
+# BDDK sunucusu ara sertifikasını göndermiyor; doğrulama için certifi + ara sertifikalar paketi kullanılır (bkz.
+# "bddk aylik/fetch_bddk.py"). 10–11.12.2026: BDDK yeni ara sertifikaya geçince varsayılan doğrulama buluttaki taramayı düşürdü.
+import ssl      # noqa: E402
+_BDDK_PAKET = Path(__file__).resolve().parent.parent / "bddk aylik" / "bddk_ca_bundle.pem"
+_BDDK_SSL = ssl.create_default_context(cafile=str(_BDDK_PAKET)) if _BDDK_PAKET.exists() else None
 def al(url, deneme=3, zaman=60):
     """URL → bayt. Türkçe karakterli yolları kaçışlar; geçici hatalarda yeniden dener."""
     u = urllib.parse.quote(url, safe=":/?&=%#+,;@()!*'~")
@@ -62,7 +67,7 @@ def al(url, deneme=3, zaman=60):
     for i in range(deneme):
         try:
             req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept-Language": "tr-TR,tr;q=0.9"})
-            return urllib.request.urlopen(req, timeout=zaman).read()
+            return urllib.request.urlopen(req, timeout=zaman, context=_BDDK_SSL if u.startswith(BDDK) else None).read()
         except Exception as e:      # noqa: BLE001 — ağ hatasının türü önemli değil, yeniden denenir
             son = e
             time.sleep(2 + 3 * i)
