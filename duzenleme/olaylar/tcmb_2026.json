@@ -521,6 +521,11 @@
   {
    "id": "tcmb-2026-46",
    "neden": "veri hizmeti (EVDS-MCP) duyurusu"
+  },
+  {
+   "id": "tcmb-2026-54",
+   "neden": "öğrenci makale yarışması duyurusu; düzenleyici karar içermiyor",
+   "otomatik": true
   }
  ]
 }
