@@ -1,0 +1,351 @@
+{
+ "id": "2026-12-14-takipteki-kredi-orani-kart-ve-kobide-yukseliyor",
+ "tur": "haftanin-analizi",
+ "tarih": "2026-12-14",
+ "baslik": "Takipteki kredi oranı iki yılın zirvesinde; yük kartta ve KOBİ'de",
+ "spot": "Bankacılık sektöründe takipteki kredi oranı {npl_son:ay} döneminde yüzde {npl_zirve} ile son iki yılın en yüksek düzeyine çıktı. Artış en çok kredi kartı, tüketici ve KOBİ kredilerinde. Kredi büyümesindeki yavaşlama yoluyla payda etkisi de rol oynamış olabilir; ancak veri bu etkiyi ayrıştırmıyor.",
+ "olgular": {
+  "npl_son": {
+   "seri": "banka_npl",
+   "son": true,
+   "beklenen": 3.24,
+   "ondalik": 2
+  },
+  "npl_onceki": {
+   "seri": "banka_npl",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 3.06,
+   "ondalik": 2
+  },
+  "npl_yil": {
+   "seri": "banka_npl",
+   "tarih": "2025-10-01",
+   "beklenen": 2.39,
+   "ondalik": 2
+  },
+  "npl_2yil": {
+   "seri": "banka_npl",
+   "tarih": "2024-10-01",
+   "beklenen": 1.77,
+   "ondalik": 2
+  },
+  "npl_zirve": {
+   "seri": "banka_npl",
+   "en": "yuksek",
+   "bas": "2024-10-01",
+   "beklenen": 3.24,
+   "ondalik": 2
+  },
+  "npl_d_ay": {
+   "hesap": "npl_son - npl_onceki",
+   "beklenen": 0.18,
+   "ondalik": 2
+  },
+  "npl_d_yil": {
+   "hesap": "npl_son - npl_yil",
+   "beklenen": 0.85,
+   "ondalik": 2
+  },
+  "kk_son": {
+   "seri": "banka_nplKK",
+   "son": true,
+   "beklenen": 5.71,
+   "ondalik": 2
+  },
+  "kk_onceki": {
+   "seri": "banka_nplKK",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 5.33,
+   "ondalik": 2
+  },
+  "kk_yil": {
+   "seri": "banka_nplKK",
+   "tarih": "2025-10-01",
+   "beklenen": 4.19,
+   "ondalik": 2
+  },
+  "kk_d_yil": {
+   "hesap": "kk_son - kk_yil",
+   "beklenen": 1.52,
+   "ondalik": 2
+  },
+  "tuk_son": {
+   "seri": "banka_nplTuk",
+   "son": true,
+   "beklenen": 5.4,
+   "ondalik": 2
+  },
+  "tuk_onceki": {
+   "seri": "banka_nplTuk",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 5.09,
+   "ondalik": 2
+  },
+  "tuk_yil": {
+   "seri": "banka_nplTuk",
+   "tarih": "2025-10-01",
+   "beklenen": 3.99,
+   "ondalik": 2
+  },
+  "tuk_d_yil": {
+   "hesap": "tuk_son - tuk_yil",
+   "beklenen": 1.41,
+   "ondalik": 2
+  },
+  "kobi_son": {
+   "seri": "banka_nplKobi",
+   "son": true,
+   "beklenen": 4.26,
+   "ondalik": 2
+  },
+  "kobi_onceki": {
+   "seri": "banka_nplKobi",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 3.99,
+   "ondalik": 2
+  },
+  "kobi_yil": {
+   "seri": "banka_nplKobi",
+   "tarih": "2025-10-01",
+   "beklenen": 3.0,
+   "ondalik": 2
+  },
+  "kobi_d_yil": {
+   "hesap": "kobi_son - kobi_yil",
+   "beklenen": 1.26,
+   "ondalik": 2
+  },
+  "tic_son": {
+   "seri": "banka_nplTic",
+   "son": true,
+   "beklenen": 1.61,
+   "ondalik": 2
+  },
+  "tic_onceki": {
+   "seri": "banka_nplTic",
+   "son": true,
+   "onceki": 1,
+   "beklenen": 1.54,
+   "ondalik": 2
+  },
+  "tic_yil": {
+   "seri": "banka_nplTic",
+   "tarih": "2025-10-01",
+   "beklenen": 1.27,
+   "ondalik": 2
+  },
+  "tic_d_yil": {
+   "hesap": "tic_son - tic_yil",
+   "beklenen": 0.34,
+   "ondalik": 2
+  },
+  "tp_son": {
+   "seri": "banka_g_canliTP",
+   "son": true,
+   "beklenen": 38.12
+  },
+  "tp_zirve": {
+   "seri": "banka_g_canliTP",
+   "en": "yuksek",
+   "bas": "2024-10-01",
+   "beklenen": 45.3
+  },
+  "tukkk_son": {
+   "seri": "banka_g_tukKK",
+   "son": true,
+   "beklenen": 34.22
+  },
+  "tukkk_zirve": {
+   "seri": "banka_g_tukKK",
+   "en": "yuksek",
+   "bas": "2024-10-01",
+   "beklenen": 48.81
+  },
+  "cor_zirve": {
+   "seri": "banka_cor",
+   "en": "yuksek",
+   "bas": "2024-10-01",
+   "beklenen": 2.81,
+   "ondalik": 2
+  },
+  "kt_son": {
+   "seri": "kredi_buyume_tuketici",
+   "son": true,
+   "beklenen": 20.31
+  },
+  "kt_dip": {
+   "seri": "kredi_buyume_tuketici",
+   "en": "dusuk",
+   "bas": "2025-01-01",
+   "beklenen": 12.21
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Ne oldu?"
+  },
+  {
+   "tip": "p",
+   "metin": "Takipteki kredi, geri ödemesi uzun süre gecikmiş ve bankanın sorunlu saydığı kredidir. Takipteki kredi oranı, bu kredilerin toplam kredilere bölünmesiyle bulunur. Bankacılık sektöründe bu oran {npl_son:ay} döneminde yüzde {npl_zirve} oldu. Bu, son iki yılın en yüksek düzeyi. Oran bir ayda {npl_d_ay} puan {npl_d_ay:yon2}. Bir yıl önce yüzde {npl_yil}, iki yıl önce yüzde {npl_2yil} idi."
+  },
+  {
+   "tip": "h",
+   "metin": "Yük nerede?"
+  },
+  {
+   "tip": "p",
+   "metin": "Bozulma bireysel kredilerde ve küçük işletmelerde yoğunlaşıyor. Kredi kartlarında oran yüzde {kk_son}, tüketici kredilerinde yüzde {tuk_son}, KOBİ kredilerinde yüzde {kobi_son}. Üçünde de oran bir yılda bir puandan fazla arttı: kartta {kk_d_yil}, tüketicide {tuk_d_yil}, KOBİ'de {kobi_d_yil} puan."
+  },
+  {
+   "tip": "p",
+   "metin": "KOBİ dışındaki ticari ve kurumsal kredilerde oran yüzde {tic_son} ile düşük kalıyor. Ancak bu kalemde de yön aynı: oran bir yılda {tic_d_yil} puan {tic_d_yil:yon2}."
+  },
+  {
+   "tip": "tablo",
+   "baslik": "Kredi türüne göre takipteki kredi oranı",
+   "aciklama": "% · aylık · son: {npl_son:ay} · BDDK",
+   "sutunlar": [
+    "Kredi türü",
+    "Bir yıl önce",
+    "Önceki ay",
+    "Son",
+    "Bir yılda fark (puan)"
+   ],
+   "vurgu": 4,
+   "satirlar": [
+    [
+     "Toplam",
+     "{npl_yil}",
+     "{npl_onceki}",
+     "{npl_son}",
+     "{npl_d_yil}"
+    ],
+    [
+     "Kredi kartı",
+     "{kk_yil}",
+     "{kk_onceki}",
+     "{kk_son}",
+     "{kk_d_yil}"
+    ],
+    [
+     "Tüketici",
+     "{tuk_yil}",
+     "{tuk_onceki}",
+     "{tuk_son}",
+     "{tuk_d_yil}"
+    ],
+    [
+     "KOBİ",
+     "{kobi_yil}",
+     "{kobi_onceki}",
+     "{kobi_son}",
+     "{kobi_d_yil}"
+    ],
+    [
+     "Ticari / kurumsal",
+     "{tic_yil}",
+     "{tic_onceki}",
+     "{tic_son}",
+     "{tic_d_yil}"
+    ]
+   ]
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Kartta oran hızla tırmanırken ticari kredide düşük kalıyor",
+   "aciklama": "% · aylık · BDDK",
+   "cizim": "cizgi",
+   "bas": "2024-09-01",
+   "seriler": [
+    {
+     "seri": "banka_npl",
+     "ad": "Toplam"
+    },
+    {
+     "seri": "banka_nplKK",
+     "ad": "Kredi kartı"
+    },
+    {
+     "seri": "banka_nplTic",
+     "ad": "Ticari / kurumsal"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "npl_zirve",
+     "ad": "Son iki yılın zirvesi"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Paydanın rolü"
+  },
+  {
+   "tip": "p",
+   "metin": "Oranın bir payı, bir de paydası var. Kredi stoku hızla büyürken takipteki tutar artsa bile oran yavaş yükselir. Büyüme yavaşlayınca aynı takipteki tutar oranı daha çok yukarı iter. TL kredilerin yıllık büyümesi {tp_zirve:ay} döneminde yüzde {tp_zirve} ile zirve yapmıştı, {tp_son:ay} döneminde yüzde {tp_son} oldu. Tüketici kredisi ve kartlarda yavaşlama daha keskin: yüzde {tukkk_zirve} düzeyinden yüzde {tukkk_son} düzeyine. Bu büyüme serisi yalnız TL kredileri kapsıyor; toplam takipteki kredi oranının paydasında döviz krediler de var. Bu yüzden seri paydanın tamamını göstermez."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Kredi büyümesi yavaşlıyor",
+   "aciklama": "Yıllık % · aylık · BDDK",
+   "cizim": "cizgi",
+   "bas": "2024-09-01",
+   "seriler": [
+    {
+     "seri": "banka_g_canliTP",
+     "ad": "TL krediler"
+    },
+    {
+     "seri": "banka_g_tukKK",
+     "ad": "Tüketici + kart"
+    },
+    {
+     "seri": "banka_g_kobi",
+     "ad": "KOBİ"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "tp_zirve",
+     "ad": "TL kredi büyümesinin zirvesi"
+    }
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "Bu veri, artışın ne kadarının yeni sorunlu kredilerden, ne kadarının yavaşlayan paydadan geldiğini ayırmaz. Bankaların takipteki alacaklarını satması ya da aktiften silmesi de oranı düşürür; bu etkiler de oranın içinde. Bankaların sorunlu krediler için ayırdığı karşılıkların kredilere oranı olan risk maliyeti de yüzde {cor_zirve} ile son iki yılın en yüksek düzeyinde."
+  },
+  {
+   "tip": "h",
+   "metin": "Bundan sonra neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "Kasım dönemine ait aylık BDDK verisi, yükselişin sürüp sürmediğini gösterecek. Haftalık veride tüketici kredilerinde bir canlanma görülüyor. Buradaki ölçü, yaklaşık son üç aydaki büyümenin yıllığa çevrilmiş hâli; yukarıdaki yıllık büyüme oranlarıyla aynı ölçü değil, doğrudan karşılaştırılmamalı. Bu oran {kt_dip:tarih} haftasında yüzde {kt_dip} ile en düşük düzeyini görmüştü. {kt_son:tarih} haftasında yüzde {kt_son} oldu. Tüketici kredilerinde payda yeniden hızlanırsa bu kalemdeki oran üzerindeki baskı hafifleyebilir. Ancak bu, takipteki tutarın kendisi hakkında bir şey söylemez. Bu hafta yayımlanacak haftalık BDDK verisi, bu eğilimin sürüp sürmediğini gösterecek ilk veri olacak."
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "BDDK Aylık Bülten",
+   "url": "https://www.bddk.org.tr/BultenAylik"
+  },
+  {
+   "ad": "BDDK Haftalık Bülten",
+   "url": "https://www.bddk.org.tr/BultenHaftalik"
+  },
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "Ekordion Bankacılık Monitörü",
+   "url": "https://ekordion.com.tr/bankacilik-monitoru.html"
+  }
+ ]
+}
