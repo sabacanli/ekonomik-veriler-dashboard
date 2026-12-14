@@ -209,6 +209,26 @@
    "onizleme": {
     "zaman": "11.12.2026 11:55"
    }
+  },
+  "2026-12-14-takipteki-kredi-orani-kart-ve-kobide-yukseliyor": {
+   "yayin": {
+    "zaman": "14.12.2026 07:58",
+    "adet": 7,
+    "hata": 0,
+    "zamanlandi": "2026-12-14T12:00:00+03:00",
+    "kimlikler": [
+     "01a272ea-62ff-7ed9-b31f-57c048436e2e",
+     "01a272ea-65e7-7f14-aad4-cee02099bb69",
+     "01a272ea-68e1-758a-96fc-257522736873",
+     "01a272ea-6bc7-71ba-b36d-14b34b593107",
+     "01a272ea-6eb9-7b5a-b873-134b3bb4715c",
+     "01a272ea-719a-7c40-b110-8007d4a329ab",
+     "01a272ea-7488-7a56-9ad9-bb187ca146eb"
+    ]
+   },
+   "onizleme": {
+    "zaman": "14.12.2026 07:58"
+   }
   }
  },
  "editor_sinama": [
