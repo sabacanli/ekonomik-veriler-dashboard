@@ -16,6 +16,13 @@
     "adet": 1,
     "hata": 0,
     "zamanlandi": null
+   },
+   "yayin": {
+    "zaman": "16.12.2026 00:00",
+    "adet": 0,
+    "hata": 0,
+    "zamanlandi": null,
+    "not": "listeye açılmadan önce işlenen sayı — listeye gönderilmedi"
    }
   }
  }
