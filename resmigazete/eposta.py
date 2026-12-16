@@ -54,6 +54,12 @@ def bekleyen(durum, kip, an):
     return out
 
 
+def duyuru_al(paketler):
+    """ayar.json → "duyuru": {"kimlik": "<sayı>", "metin": "…"} — yalnız o sayının e-postasının başında gösterilen tek seferlik not."""
+    d = ayar().get("duyuru") or {}
+    return str(d.get("metin") or "").strip() if d.get("kimlik") in {p["kimlik"] for p in paketler} else ""
+
+
 def sayi_adi(p):
     return f"{RG.tarih_yazi(p['tarih'])} · Sayı {p['sayi']}" + (f" ({p['mukerrer']})" if p.get("mukerrer") else "")
 
@@ -87,6 +93,10 @@ def html_yap(paketler, bicim):
     if bicim == "deneme":
         P.append('<div style="background:#FFF4E0;border:1px solid #FFCF87;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5;color:#7A4B00;margin-bottom:16px;">'
                  '<b>Deneme gönderimi.</b> Bu e-posta yalnız size geldi; liste henüz almadı.</div>')
+    duyuru = duyuru_al(paketler)
+    if duyuru:
+        P.append('<div style="background:#EEF3FA;border:1px solid #C9D7EA;border-radius:8px;padding:11px 14px;font-size:14px;line-height:1.55;color:#1C3044;margin-bottom:16px;">'
+                 + e(duyuru) + "</div>")
     for p in paketler:
         P.append(f'<div style="font-size:12.5px;font-weight:700;color:#55627A;letter-spacing:.3px;text-transform:uppercase;margin:6px 0 10px;">'
                  f'<a href="{e(p["url"])}" style="color:#55627A;text-decoration:none;">{e(sayi_adi(p))}</a> · {p["toplam"]} karardan {len(p["kararlar"])}\'i ilgili</div>')
@@ -130,7 +140,7 @@ def html_yap(paketler, bicim):
 
 
 def metin_yap(paketler):
-    P = ["Ekordion · Resmî Gazete Takibi", ""]
+    P = ["Ekordion · Resmî Gazete Takibi", ""] + ([duyuru_al(paketler), ""] if duyuru_al(paketler) else [])
     for p in paketler:
         P += [sayi_adi(p).upper(), ""]
         for k in p["kararlar"]:
