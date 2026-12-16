@@ -1,0 +1,21 @@
+{
+ "kosular": [
+  {
+   "zaman": "16.12.2026 12:26",
+   "sonuc": "1 sayı",
+   "usd": 0.312,
+   "modeller": {
+    "claude-haiku-5-5": {
+     "cagri": 6,
+     "girdi": 13998,
+     "cikti": 1892
+    },
+    "claude-opus-5-5": {
+     "cagri": 6,
+     "girdi": 28824,
+     "cikti": 8661
+    }
+   }
+  }
+ ]
+}
