@@ -8,5 +8,15 @@
    "ozetli": 5
   }
  },
- "son_bakis": "16.12.2026 12:26"
+ "son_bakis": "16.12.2026 12:26",
+ "eposta": {
+  "2026-12-16": {
+   "deneme": {
+    "zaman": "16.12.2026 12:26",
+    "adet": 1,
+    "hata": 0,
+    "zamanlandi": null
+   }
+  }
+ }
 }
