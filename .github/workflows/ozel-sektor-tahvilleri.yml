@@ -1,0 +1,100 @@
+# Özel Sektör Tahvilleri — KAP ihraç bildirimlerinden vadesi gelmemiş özel sektör tahvil/bono listesi (kullanıcı isteği, 16.12.2026).
+# Her akşam: ost/ost_cek.py son taranan günden bugüne KAP bildirimlerini okur, yeni ihraçları deftere (ost/ost.json) ekler,
+# vadesi gelenleri listeden düşürür, site paketini (site/data/ost.json) yazar; site yeniden yayımlanır.
+# Yapay zekâ kullanılmaz, gizli değer gerekmez (KAP verisi herkese açık) — ek ücret yok.
+# GitHub zamanlayıcısı gecikebildiği için üç tetik var (19:30, 21:30, 23:40 TR); koşular idempotenttir (yeni bildirim yoksa commit yok).
+# Düğmesiz elle başlatma: ost/tetik.txt'ye dokunup göndermek.
+name: Özel Sektör Tahvilleri
+
+on:
+  schedule:
+    - cron: "30 16 * * *"     # 19:30 TR
+    - cron: "30 18 * * *"     # 21:30 TR
+    - cron: "40 20 * * *"     # 23:40 TR
+  push:
+    branches: [main]
+    paths: ["ost/tetik.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ozel-sektor-tahvilleri
+  cancel-in-progress: false
+
+jobs:
+  ost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Kütüphaneleri kur
+        run: pip install --quiet requests
+
+      - name: KAP'a erişim
+        run: python ost/ost_cek.py --yokla
+
+      # Defter (ost/ost.json) depoda yokken tarama yapılmaz: geçmiş taraması yerelde bir kez yapılıp gönderilir.
+      - name: Yeni ihraçları çek
+        if: hashFiles('ost/ost.json') != ''
+        timeout-minutes: 20
+        run: python ost/ost_cek.py
+
+      - name: Değişiklikleri commit + push
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ost/ost.json site/data/ost.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."; echo "site=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Özel sektör tahvilleri ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pages'i yapılandır
+        if: steps.commit.outputs.site == 'true'
+        continue-on-error: true
+        uses: actions/configure-pages@v6
+
+      - name: Site klasörünü paketle
+        if: steps.commit.outputs.site == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Paketin listelenmesini bekle
+        if: steps.commit.outputs.site == 'true'
+        run: sleep 8
+
+      - name: Yayınla
+        if: steps.commit.outputs.site == 'true'
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: İkinci deneme öncesi bekle
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 40
+
+      - name: Yayınla (ikinci deneme)
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
