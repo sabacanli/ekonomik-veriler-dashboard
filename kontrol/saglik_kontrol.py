@@ -1136,7 +1136,7 @@ def rg_bulgulari(ayar, durum, kullanim, n):
                     "Bulut koşusu yeni sayıyı işleyemedi. Bu oturumda 'Resmî Gazete takibine bak' denebilir."))
     olagan = sorted(k for k in islenen if "M" not in k)
     son = olagan[-1] if olagan else None
-    esik = (n.date() - dt.timedelta(days=1 if n.hour >= 9 else 2)).isoformat()
+    esik = (n.date() - dt.timedelta(days=0 if n.hour >= 9 else 1)).isoformat()      # yoklama 23:00–03:00: sabah bugünün sayısı işlenmiş olmalı
     if n.date().isoformat() > bas and (son is None or son < esik) and not durum.get("sorun"):
         out.append(("uyari", "Resmî Gazete'nin son sayıları işlenmemiş", f"son işlenen sayı: {son or 'yok'}",
                     "Gece koşuları çalışmamış ya da resmigazete.gov.tr'ye buluttan ulaşılamıyor. Actions → Resmî Gazete Takibi → Run workflow ile elle başlatılabilir."))

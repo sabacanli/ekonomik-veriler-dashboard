@@ -7,7 +7,8 @@
 # resmigazete/eposta.py e-postayı gönderir: sayı 01:00'den önce işlendiyse Resend'de 01:00'e ZAMANLANIR, sonra işlendiyse hemen gider.
 #
 # Tetik: Resmî Gazete ertesi günün sayısını gece yarısına doğru yayımlar (saat değişken). GitHub'ın zamanlayıcısı bu depoda
-# gecikebildiği için tek bir saate güvenilmez: 20:10–09:50 arası 20 dakikada bir denenir. Koşular idempotenttir — ilk adım
+# gecikebildiği için tek bir saate güvenilmez: 23:00–03:00 arası yarım saatte bir denenir (kullanıcı kararı, 16.12.2026;
+# önce 20:10–09:50 arası 20 dakikada birdi). O gece yakalanamayan sayı ertesi gece 23:00'te işlenir. Koşular idempotenttir — ilk adım
 # (yalnız iki adres yoklar) yeni sayı ve bekleyen e-posta yoksa birkaç saniyede çıkar. Sayı 01:00'den sonra yakalanırsa
 # e-posta o an gider (01:00'i kaçırmış olur; sabah kontrolcüsü gecikmeyi söyler).
 #
@@ -19,8 +20,8 @@ name: Resmî Gazete Takibi
 
 on:
   schedule:
-    - cron: "10,30,50 17-23 * * *"    # 20:10–02:50 TR
-    - cron: "10,30,50 0-6 * * *"      # 03:10–09:50 TR
+    - cron: "0,30 20-23 * * *"        # 23:00–02:30 TR
+    - cron: "0 0 * * *"               # 03:00 TR
   push:
     branches: [main]
     paths: ["resmigazete/ayar.json"]
