@@ -964,6 +964,67 @@
    ],
    "alinti": "katsayı ve tutarların 2027 yılından itibaren geçerli olmak üzere aynı Yönetmeliğin 21 inci maddesinin dokuzuncu fıkrası uyarınca %50 oranında artırılmasına karar verilmiştir",
    "otomatik": true
+  },
+  {
+   "id": "spk-bulten-2026-91",
+   "kaynak": [
+    "spk-bulten-2026-91"
+   ],
+   "tarih": "2026-12-15",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "fon",
+   "onem": 2,
+   "baslik": "Serbest özel fonlar %10 ve %20 ihraççı payı sınırlamasına dahil edildi; katılma payı birleştirme esasları belirlendi",
+   "ozet": "Yatırım Fonlarına İlişkin Rehber'in (4.3.) ve (6.3.) maddeleri değiştirildi. Serbest özel fonlar yatırım sınırlamalarından muaf kalmakla birlikte ihraççı sermayesi ve oy hakkına ilişkin sınırlamaların kapsamına alındı.",
+   "detay": [
+    "Bir serbest özel fon, hiçbir ihraççının sermayesinin ya da tüm oy haklarının %10'undan fazlasına sahip olamayacak.",
+    "Aynı yöneticinin yönetimindeki tek bir kurucuya ait tüm fonlar toplu olarak, hiçbir ihraççının sermayesinin ya da tüm oy haklarının %20'sinden fazlasına sahip olamayacak; serbest özel fonlar da bu sınırlamaya dahil edildi.",
+    "Rehber'in (6.3.) maddesinde yatırım fonu katılma payı birleştirme esasları belirlendi.",
+    "Değişiklik Kurul Karar Organı'nın 15.12.2026 tarih ve 95/2222 sayılı kararıyla yapıldı."
+   ],
+   "alinti": "bir serbest özel fonun hiçbir ihraççının sermayesinin ya da tüm oy haklarının %10’undan fazlasına sahip olamayacağı",
+   "otomatik": true
+  },
+  {
+   "id": "spk-bulten-2026-91-b",
+   "kaynak": [
+    "spk-bulten-2026-91"
+   ],
+   "tarih": "2026-12-15",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "fon",
+   "onem": 2,
+   "baslik": "Döviz serbest fonu yatırımcıları için 26.10.2026 tarihli Kurul kararının uygulanması 31.12.2027'ye ertelendi",
+   "ozet": "26.10.2026 tarihinde unvanında \"döviz\" ibaresi bulunan serbest fonlarda katılma payı sahibi olan yatırımcılar için 75/1899 sayılı kararın uygulanması ertelendi; erteleme süresince bu fonlardaki alımlarda 18.12.2025 tarihli karar uygulanacak.",
+   "detay": [
+    "26.10.2026 tarih ve 75/1899 sayılı Kurul Kararı'nın uygulanması, kapsamdaki yatırımcılar için 31.12.2027 tarihine kadar (bu tarih dahil) ertelendi.",
+    "Kapsam: 26.10.2026 tarihinde unvanında \"döviz\" ibaresi bulunan serbest fonlarda katılma payı sahibi olan yatırımcılar.",
+    "Erteleme süresince, bu fon türündeki katılma payı alım işlemleriyle sınırlı olarak 18.12.2025 tarih ve 65/2354 sayılı karar uygulanacak.",
+    "i-SPK.37.10 sayılı İlke Kararı 15.12.2026 tarih ve 95/2222 sayılı kararla değiştirildi."
+   ],
+   "alinti": "26.10.2026 tarih ve 75/1899 sayılı Kurul Kararı'nın uygulanmasının 31.12.2027 tarihine kadar (bu tarih dahil olmak üzere) ertelenmesine",
+   "otomatik": true
+  },
+  {
+   "id": "spk-bulten-2026-91-c",
+   "kaynak": [
+    "spk-bulten-2026-91"
+   ],
+   "tarih": "2026-12-15",
+   "yururluk": "2026-12-15",
+   "kurum": "SPK",
+   "konu": "fon",
+   "onem": 2,
+   "baslik": "Serbest özel fonlarda nitelikli yatırımcı asgari yatırım tutarı 2.600.000.000 TL olarak güncellendi",
+   "ozet": "Serbest özel fonların katılma paylarının tahsisli satılacağı nitelikli yatırımcıların fona yönlendireceği asgari tutar güncellendi; 15.12.2026 itibarıyla yapılan başvurulara uygulanacak.",
+   "detay": [
+    "Yatırım Fonlarına İlişkin Rehber'in (1.3./C) maddesindeki asgari yatırım tutarı 2.600.000.000 TL olarak güncellendi; önceki tutar duyuruda belirtilmedi.",
+    "Uygulama 15.12.2026 tarihi itibarıyla yapılan başvurulardan başlıyor."
+   ],
+   "alinti": "fona yönlendirilecek asgari yatırım tutarının 2.600.000.000 TL olarak güncellenmesine karar verilmiştir",
+   "otomatik": true
   }
  ],
  "elenen": [
