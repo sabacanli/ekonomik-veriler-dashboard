@@ -28,6 +28,7 @@ const NAV = [
   { href: "piyasa-defteri.html", label: "Piyasa Defteri" },
   { href: "analiz.html", label: "Analiz Yazıları" },
   { href: "duzenlemeler.html", label: "Düzenleme Çizelgesi" },
+  { href: "resmi-gazete.html", label: "Resmî Gazete Takibi" },
 
   { head: "VERİLER" },
   { group: "TCMB ve Para Politikası", items: [

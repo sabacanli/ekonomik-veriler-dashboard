@@ -1,0 +1,187 @@
+# Resmî Gazete Takibi — her günün Resmî Gazete'sinden finans ve bankacılıkla ilgili kararlar. Kullanıcı kararları (16.12.2026):
+# ayrı e-posta, gece 01:00'de, YALNIZ ilgili karar olan günlerde; sitede "Resmî Gazete Takibi" sayfası; Claude API ile (ücretli, onaylı).
+#
+# Akış: resmigazete/rg.py yeni sayıyı bulur → fihristten ilgili kararları seçer → her kararın atıf yaptığı kanun/düzenleme
+# maddelerini mevzuat.gov.tr'den okur → Claude özetler (numaralar yerine açık ad ve maddenin ne dediği) → özetteki her sayı
+# kaynak metinle karşılaştırılır (geçmeyen özet yayımlanmaz) → site/data/resmi-gazete/… yazılır → site yayımlanır →
+# resmigazete/eposta.py e-postayı gönderir: sayı 01:00'den önce işlendiyse Resend'de 01:00'e ZAMANLANIR, sonra işlendiyse hemen gider.
+#
+# Tetik: Resmî Gazete ertesi günün sayısını gece yarısına doğru yayımlar (saat değişken). GitHub'ın zamanlayıcısı bu depoda
+# gecikebildiği için tek bir saate güvenilmez: 20:10–09:50 arası 20 dakikada bir denenir. Koşular idempotenttir — ilk adım
+# (yalnız iki adres yoklar) yeni sayı ve bekleyen e-posta yoksa birkaç saniyede çıkar. Sayı 01:00'den sonra yakalanırsa
+# e-posta o an gider (01:00'i kaçırmış olur; sabah kontrolcüsü gecikmeyi söyler).
+#
+# Kip (resmigazete/ayar.json): "deneme" = e-posta yalnız listenin ilk alıcısına (site sahibine) · "yayin" = tüm listeye.
+# Secret'lar: ANTHROPIC_API_KEY, RESEND_API_KEY, BULTEN_ALICILAR (adresler ASLA yazdırılmaz), ABONE_ANAHTARI, BULTEN_YANIT
+# Variable'lar: RG_MODEL (varsayılan claude-opus-5-5), RG_ELEME_MODEL (varsayılan claude-haiku-5-5), BULTEN_GONDEREN
+# Maliyet: her koşunun belirteç sayısı ve yaklaşık tutarı resmigazete/kullanim.json'a yazılır; tek koşunun tavanı 1,5 USD.
+name: Resmî Gazete Takibi
+
+on:
+  schedule:
+    - cron: "10,30,50 17-23 * * *"    # 20:10–02:50 TR
+    - cron: "10,30,50 0-6 * * *"      # 03:10–09:50 TR
+  push:
+    branches: [main]
+    paths: ["resmigazete/ayar.json"]
+  workflow_dispatch:
+    inputs:
+      tarih:
+        description: "Boş = yayımlanmış yeni sayılar · YYYY-AA-GG = o günün sayısını (yeniden) işle"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: resmi-gazete
+  cancel-in-progress: false
+
+jobs:
+  rg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Yeni sayı var mı?
+        id: bak
+        env:
+          TARIH: ${{ github.event.inputs.tarih }}
+        run: |
+          if [[ "$TARIH" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(M[1-5])?$ ]]; then
+            echo "calis=true" >> "$GITHUB_OUTPUT"; echo "arg=--tarih $TARIH --yeniden" >> "$GITHUB_OUTPUT"
+          else
+            python3 resmigazete/rg.py --bak >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Erişim uyarısı
+        if: steps.bak.outputs.erisim == 'yok'
+        run: echo "::warning::resmigazete.gov.tr'ye bu koşuda ulaşılamadı."
+
+      - name: Python kur
+        if: steps.bak.outputs.calis == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Kütüphaneleri kur
+        if: steps.bak.outputs.calis == 'true'
+        run: pip install --quiet requests anthropic pymupdf
+
+      - name: Sayıyı işle
+        if: steps.bak.outputs.calis == 'true'
+        id: isle
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RG_MODEL: ${{ vars.RG_MODEL || 'claude-opus-5-5' }}
+          RG_ELEME_MODEL: ${{ vars.RG_ELEME_MODEL || 'claude-haiku-5-5' }}
+        run: python resmigazete/rg.py ${{ steps.bak.outputs.arg }}
+
+      - name: Değişiklikleri commit + push
+        if: steps.bak.outputs.calis == 'true'
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resmigazete site/data/resmi-gazete site/data/resmi-gazete.json 2>/dev/null || git add resmigazete
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok — commit atlanıyor."
+            echo "site=false" >> "$GITHUB_OUTPUT"
+          else
+            if git diff --cached --quiet -- site; then echo "site=false" >> "$GITHUB_OUTPUT"; else echo "site=true" >> "$GITHUB_OUTPUT"; fi
+            git commit -m "Resmî Gazete takibi ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
+
+      - name: Pages'i yapılandır
+        if: steps.commit.outputs.site == 'true'
+        continue-on-error: true
+        uses: actions/configure-pages@v6
+
+      - name: Site klasörünü paketle
+        if: steps.commit.outputs.site == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Paketin listelenmesini bekle
+        if: steps.commit.outputs.site == 'true'
+        run: sleep 8
+
+      - name: Yayınla
+        if: steps.commit.outputs.site == 'true'
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: İkinci deneme öncesi bekle
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 40
+
+      - name: Yayınla (ikinci deneme)
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        id: deployment2
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Sayfanın sitede görünmesini bekle
+        if: ${{ !cancelled() && steps.commit.outputs.site == 'true' }}
+        run: |
+          DOSYA=$(ls -t site/data/resmi-gazete/*.json 2>/dev/null | head -1)
+          if [ -z "$DOSYA" ]; then exit 0; fi
+          AD=$(basename "$DOSYA")
+          for i in $(seq 1 14); do
+            if curl -sf -o /dev/null "https://ekordion.com.tr/data/resmi-gazete/$AD?z=$RANDOM"; then echo "Sitede: $AD"; exit 0; fi
+            sleep 15
+          done
+          echo "::warning::Sayı henüz sitede görünmüyor ($AD) — bir sonraki site yayınında görünecek; e-posta yine de gönderiliyor/zamanlanıyor."
+
+      # Site yayınından SONRA: e-postadaki "sitede aç" bağlantısı yayımlanmış olur. İlgili karar yoksa e-posta gitmez.
+      - name: E-postayı gönder / zamanla
+        if: ${{ !cancelled() && steps.bak.outputs.calis == 'true' }}
+        id: eposta
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          ABONE_ANAHTARI: ${{ secrets.ABONE_ANAHTARI }}
+          BULTEN_YANIT: ${{ secrets.BULTEN_YANIT }}
+          BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
+        run: python resmigazete/eposta.py
+
+      - name: Gönderim kaydını işle
+        if: ${{ !cancelled() && steps.bak.outputs.calis == 'true' }}
+        run: |
+          git add resmigazete/durum.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Gönderim kaydında değişiklik yok."
+          else
+            git commit -m "Resmî Gazete e-postası kaydı ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
+
+      - name: Sonuç
+        if: ${{ !cancelled() && steps.bak.outputs.calis == 'true' }}
+        run: |
+          if [ "${{ steps.isle.outcome }}" = "failure" ]; then
+            echo "::error::Resmî Gazete sayısı bu koşuda işlenemedi (neden: resmigazete/durum.json → sorun). Sonraki koşu yeniden dener."
+            exit 1
+          fi
+          if [ "${{ steps.eposta.outcome }}" = "failure" ]; then
+            echo "::error::Resmî Gazete e-postası gönderilemedi; sonraki koşu yeniden dener."
+            exit 1
+          fi

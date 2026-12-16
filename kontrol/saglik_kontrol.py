@@ -1123,6 +1123,71 @@ def kontrol_analiz(n):
         pass
 
 
+def rg_bulgulari(ayar, durum, kullanim, n):
+    """Resmî Gazete Takibi (16.12.2026) → [(düzey, başlık, ayrıntı, öneri)]. Saf işlev (sınaması: kontrol/sinama/rg_sinama.py).
+    Bulut koşusu (resmi-gazete.yml) gece yeni sayıyı işler; ilgili karar varsa e-posta 01:00'de gider. Sessiz arıza yolları:
+    (1) sayı hiç işlenmiyor (siteye erişim, API anahtarı) · (2) özet denetimden geçmiyor · (3) e-posta gitmiyor ya da geç gidiyor
+    · (4) harcama beklenenin üstünde (kullanıcıya söylenen tahmin ayda 3–6 USD)."""
+    out = []
+    islenen = durum.get("islenen", {})
+    bas = ayar.get("baslangic", "")
+    if durum.get("sorun"):
+        out.append(("sorun", "Resmî Gazete takibi çalışmıyor", f"{durum['sorun'].get('zaman', '')} — {str(durum['sorun'].get('ne', ''))[:200]}",
+                    "Bulut koşusu yeni sayıyı işleyemedi. Bu oturumda 'Resmî Gazete takibine bak' denebilir."))
+    olagan = sorted(k for k in islenen if "M" not in k)
+    son = olagan[-1] if olagan else None
+    esik = (n.date() - dt.timedelta(days=1 if n.hour >= 9 else 2)).isoformat()
+    if n.date().isoformat() > bas and (son is None or son < esik) and not durum.get("sorun"):
+        out.append(("uyari", "Resmî Gazete'nin son sayıları işlenmemiş", f"son işlenen sayı: {son or 'yok'}",
+                    "Gece koşuları çalışmamış ya da resmigazete.gov.tr'ye buluttan ulaşılamıyor. Actions → Resmî Gazete Takibi → Run workflow ile elle başlatılabilir."))
+    kip = ayar.get("kip", "deneme")
+    for k in sorted(islenen)[-4:]:
+        v = islenen[k]
+        if (n.date() - dt.date.fromisoformat(k[:10])).days > 2:
+            continue
+        if v.get("adet", 0) > v.get("ozetli", 0):
+            out.append(("uyari", f"Resmî Gazete {k}: {v['adet'] - v.get('ozetli', 0)} kararın özeti çıkarılamadı",
+                        "Özet otomatik denetimden geçmedi ya da metin okunamadı; sayfada ve e-postada yalnız resmî başlığı var.", ""))
+        if not v.get("adet"):
+            continue
+        e = durum.get("eposta", {}).get(k, {}).get(kip)
+        if not e:
+            out.append(("uyari", f"Resmî Gazete {k} e-postası gönderilmemiş ({v['adet']} ilgili karar var)", f"kip: {kip}",
+                        "Sonraki koşu yeniden dener; 3 günden eski sayının e-postası gönderilmez."))
+        elif kip == "yayin" and not e.get("zamanlandi"):
+            try:
+                z = dt.datetime.strptime(e["zaman"], "%d.%m.%Y %H:%M")
+                hedef = dt.datetime.combine(dt.date.fromisoformat(k[:10]), dt.time(1, 0))
+                if "M" not in k and z > hedef + dt.timedelta(minutes=20):
+                    out.append(("bilgi", f"Resmî Gazete {k} e-postası 01:00 yerine {z:%H:%M}'de gitti",
+                                "Sayı 01:00'den sonra yakalandı (GitHub zamanlayıcısı gecikti ya da gazete geç yayımlandı).", ""))
+            except Exception:
+                pass
+    ay = 0.0
+    for kosu in kullanim.get("kosular", []):
+        try:
+            if (n.replace(tzinfo=None) - dt.datetime.strptime(kosu["zaman"], "%d.%m.%Y %H:%M")).days < 30:
+                ay += float(kosu.get("usd") or 0)
+        except Exception:
+            pass
+    if ay > 8:
+        out.append(("uyari", f"Resmî Gazete takibinin son 30 günlük Claude harcaması yaklaşık {ay:.1f} USD",
+                    "Kullanıcıya söylenen tahmin ayda 3–6 USD idi.", "Kullanıcıya bildir; istenirse RG_MODEL değişkeni daha ucuz modele çevrilebilir."))
+    return out
+
+
+def kontrol_rg(n):
+    def depodan(yol):
+        r = git("show", f"origin/main:{yol}")
+        return r.stdout if r.returncode == 0 else None
+    ham = depodan("resmigazete/ayar.json")
+    if ham is None:
+        return                                    # özellik henüz yayımlanmamış
+    for b in rg_bulgulari(json.loads(ham), json.loads(depodan("resmigazete/durum.json") or "{}"),
+                          json.loads(depodan("resmigazete/kullanim.json") or "{}"), n):
+        ekle(*b)
+
+
 def bilgi_banka():
     try:
         D = json.loads((REPO / "site" / "data" / "banka_kar.json").read_text(encoding="utf-8"))
@@ -1219,7 +1284,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         if a.bulut and ad in ("depo", "launchd", "KAP"):      # yerel bilgisayara ait denetimler
             continue
         try:

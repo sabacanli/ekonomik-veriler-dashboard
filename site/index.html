@@ -106,7 +106,7 @@
     </footer>
   </main>
 
-  <script src="assets/app.js?v=51"></script>
+  <script src="assets/app.js?v=52"></script>
   <script>
     // Gündem kartı: akışlardan gelen metin yalnız textContent ile yazılır
     getJSON("data/haber/index.json").then(G => {
@@ -170,11 +170,21 @@
       } catch (e) { return null; }
     };
 
+    // Resmî Gazete Takibi kartı da data/home.json'da DEĞİLDİR (aynı neden: bülten onu "yeni veri" sanmasın); dizinden (data/resmi-gazete.json) kurulur.
+    const rgKarti = R => {
+      try {
+        const ozet = (R && typeof R.ozet_html === "string" ? R.ozet_html : "").replace(/<(?!\/?b>)[^>]*>?/g, "").trim();
+        if (!ozet) return null;
+        return { icon: "📜", title: "Resmî Gazete Takibi", link: "resmi-gazete.html",
+          html: ozet + " Atıf yapılan kanun ve düzenleme maddeleri numarayla değil, ne dedikleriyle anlatılır." };
+      } catch (e) { return null; }
+    };
+
     (async () => {
       const yer = ad => document.querySelector('[data-bolum="' + ad + '"]');
-      let D, A, H;
+      let D, A, H, R;
       try {
-        [D, A, H] = await Promise.all([getJSON("data/home.json"), getJSON("data/analiz.json").catch(() => null), getJSON("data/haftalik.json").catch(() => null)]);
+        [D, A, H, R] = await Promise.all([getJSON("data/home.json"), getJSON("data/analiz.json").catch(() => null), getJSON("data/haftalik.json").catch(() => null), getJSON("data/resmi-gazete.json").catch(() => null)]);
       } catch (e) {
         yer("VERİLER").innerHTML = '<div class="cards"><div class="card"><div class="d">Veri yüklenemedi: ' + e.message + "</div></div></div>";
         return;
@@ -190,7 +200,7 @@
       };
       const izgara = k => k.length ? '<div class="cards">' + k.map(kartHtml).join("") + "</div>" : "";
       const kalan = D.cards.slice();                       // henüz yerleştirilmemiş kartlar
-      [analizKarti(A), haftalikKarti(H)].forEach(k => {      // yerleri menü sırasından gelir (aşağıda), listenin sonunda durmaları önemsiz
+      [analizKarti(A), haftalikKarti(H), rgKarti(R)].forEach(k => {      // yerleri menü sırasından gelir (aşağıda), listenin sonunda durmaları önemsiz
         if (k && !kalan.some(c => c.link === k.link)) kalan.push(k);
       });
       const al = href => {                                   // o sayfanın kart(lar)ını listeden çeker

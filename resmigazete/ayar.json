@@ -1,0 +1,5 @@
+{
+ "aciklama": "Resmî Gazete Takibi ayarları. kip: 'deneme' = e-posta yalnız listenin ilk alıcısına (site sahibine) hemen gider · 'yayin' = e-posta tüm listeye gider; sayı gece 01:00'den önce işlendiyse Resend'de 01:00'e zamanlanır, sonra işlendiyse hemen gider. Yalnız finans/bankacılıkla ilgili karar olan günlerde e-posta gönderilir. Site sayfası (resmi-gazete.html) kipten bağımsız güncellenir. Bu dosya değişince iş akışı kendiliğinden çalışır.",
+ "kip": "deneme",
+ "baslangic": "2026-12-16"
+}
