@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Özel Sektör Tahvilleri — Vadesi Gelmemiş İhraçlar | Ekordion</title>
+  <meta name="description" content="Özel sektör tahvilleri, finansman bonoları ve kira sertifikaları: KAP'a bildirilen yurt içi ihraçlar; ihraççı geçmişi, ihraç faizleri, TLREF ve TLREFK ek getirileri. Her akşam güncellenir.">
+  <link rel="canonical" href="https://ekordion.com.tr/ozel-sektor-tahvilleri.html">
+  <meta property="og:title" content="Özel Sektör Tahvilleri — Vadesi Gelmemiş İhraçlar | Ekordion">
+  <meta property="og:description" content="Özel sektör tahvilleri, finansman bonoları ve kira sertifikaları: KAP'a bildirilen yurt içi ihraçlar; ihraççı geçmişi, ihraç faizleri, TLREF ve TLREFK ek getirileri. Her akşam güncellenir.">
+  <meta property="og:url" content="https://ekordion.com.tr/ozel-sektor-tahvilleri.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=35">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    .ost-sekme { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .ost-sekme .chip { font-size: 13.5px; padding: 7px 14px; }
+    .ost-suzgec { display: grid; grid-template-columns: 92px 1fr; gap: 9px 12px; align-items: start; margin: 4px 0 6px; }
+    .ost-suzgec .lbl { color: var(--muted); font-size: 12.5px; padding-top: 7px; }
+    .ost-suzgec .chips { margin-bottom: 0; }
+    .ost-ara, .ost-sec { width: 100%; max-width: 420px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
+               background: var(--panel); color: var(--text); font: inherit; font-size: 13.5px; }
+    .ost-sayac { color: var(--muted); font-size: 12.5px; margin: 8px 0 10px; }
+    .ost-t table { min-width: 1040px; }
+    .ost-t th { white-space: nowrap; } .ost-t th[data-s] { cursor: pointer; user-select: none; }
+    .ost-t th.sec::after { content: " ▾"; } .ost-t th.sec.art::after { content: " ▴"; }
+    .ost-t td { white-space: nowrap; } .ost-t td.ad { white-space: normal; min-width: 190px; }
+    .ost-t td.r, .ost-t th.r { text-align: right; } .ost-t td.l, .ost-t th.l { text-align: left; }
+    .ost-t a { color: var(--blue); text-decoration: none; }
+    .ost-t button.fir { background: none; border: none; color: inherit; font: inherit; padding: 0; cursor: pointer; text-align: left; }
+    .ost-t button.fir:hover { text-decoration: underline; }
+    .ost-t .yeni { font-size: 10.5px; font-weight: 700; color: #D40031; margin-left: 6px; }
+    .ost-t .yakin { color: #D40031; font-weight: 600; }
+    .ost-t .soluk { color: var(--muted); font-size: 12px; }
+    .ost-t .itfa td { color: var(--muted); }
+    .ost-daha { margin: 12px 0 0; }
+    .ost-daha button { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; color: var(--text); cursor: pointer; font: inherit; font-size: 13px; padding: 7px 14px; }
+    #tSpread table { min-width: 760px; } #tSpread td, #tSpread th { text-align: right; white-space: nowrap; } #tSpread td:first-child, #tSpread th:first-child { text-align: left; }
+    #tSpread th.grp { text-align: center; border-bottom: 1px solid var(--border); }
+    @media (max-width: 760px) { .ost-suzgec { grid-template-columns: 1fr; gap: 4px; } }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Özel Sektör Tahvilleri</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 KAP'a bildirilen yurt içi özel sektör tahvili, finansman bonosu ve kira sertifikası ihraçları; itfa tarihi gelen kıymet "İtfa olanlar" sekmesine geçer.</div>
+    <div class="metrics" id="metrics"></div>
+
+    <div class="ost-sekme" id="sekmeler" role="tablist">
+      <button type="button" class="chip active" data-s="guncel" role="tab">Güncel ihraçlar</button>
+      <button type="button" class="chip" data-s="itfa" role="tab">İtfa olanlar</button>
+      <button type="button" class="chip" data-s="firma" role="tab">İhraççı geçmişi</button>
+      <button type="button" class="chip" data-s="faiz" role="tab">Faiz ve spreadler</button>
+    </div>
+
+    <div id="s-guncel" class="ost-bolum">
+      <section class="chart-card">
+        <h3>İtfa takvimi</h3>
+        <p class="cap">Vadesi gelmemiş TL cinsi kıymetlerin vade ayına göre nominal tutarı, milyar TL</p>
+        <div id="chItfa"></div>
+      </section>
+      <section class="chart-card">
+        <h3>Vadesi gelmemiş ihraçlar</h3>
+        <p class="cap">Sütun başlığına tıklayınca sıralanır; ihraççı adına tıklayınca o firmanın bütün ihraçları açılır. Faiz: sabit ve iskontolu kıymetlerde yıllık basit oran; değişkenlerde gösterge + ek getiri.</p>
+        <div class="ost-suzgec">
+          <div class="lbl">Tür</div><div class="chips" id="fTur-guncel"></div>
+          <div class="lbl">Faiz</div><div class="chips" id="fFaiz-guncel"></div>
+          <div class="lbl">Ara</div><div><input class="ost-ara" id="ara-guncel" type="search" placeholder="ihraççı ya da ISIN…" autocomplete="off" aria-label="Listede ara"></div>
+        </div>
+        <div class="ost-sayac" id="sayac-guncel"></div>
+        <div class="table-wrap ost-t" id="t-guncel"></div>
+        <div class="ost-daha" id="daha-guncel"></div>
+      </section>
+    </div>
+
+    <div id="s-itfa" class="ost-bolum" hidden>
+      <section class="chart-card">
+        <h3>İtfa olan kıymetler</h3>
+        <p class="cap">Vade tarihi geçmiş ihraçlar — en son itfa olan üstte. Erken itfa ve geri alımlar izlenmez; kıymet vade gününde bu listeye geçer.</p>
+        <div class="ost-suzgec">
+          <div class="lbl">Tür</div><div class="chips" id="fTur-itfa"></div>
+          <div class="lbl">Faiz</div><div class="chips" id="fFaiz-itfa"></div>
+          <div class="lbl">Ara</div><div><input class="ost-ara" id="ara-itfa" type="search" placeholder="ihraççı ya da ISIN…" autocomplete="off" aria-label="İtfa olanlarda ara"></div>
+        </div>
+        <div class="ost-sayac" id="sayac-itfa"></div>
+        <div class="table-wrap ost-t" id="t-itfa"></div>
+        <div class="ost-daha" id="daha-itfa"></div>
+      </section>
+    </div>
+
+    <div id="s-firma" class="ost-bolum" hidden>
+      <section class="chart-card">
+        <h3>İhraççı geçmişi</h3>
+        <p class="cap">Bir firmanın KAP'a bildirdiği bütün ihraçları — vadesi gelmemiş ve itfa olmuş. Kira sertifikalarında firma, fon kullanıcısıdır (ihraççı varlık kiralama şirketi değil).</p>
+        <div class="ost-suzgec">
+          <div class="lbl">Firma</div><div><input class="ost-ara" id="firmaAra" list="firmaListe" placeholder="firma adı yazın ya da seçin…" autocomplete="off" aria-label="Firma seç"><datalist id="firmaListe"></datalist></div>
+        </div>
+        <div class="metrics" id="firmaMetrik" style="margin-top:14px"></div>
+        <div id="chFirma"></div>
+        <p class="cap" id="capFirma" style="margin-top:6px"></p>
+        <div class="table-wrap ost-t" id="t-firma"></div>
+      </section>
+      <section class="chart-card">
+        <h3>En çok ihraç yapanlar</h3>
+        <p class="cap">Son 12 ayda bildirilen TL cinsi ihraç tutarına göre ilk 25 firma — satıra tıklayınca geçmişi açılır</p>
+        <div class="table-wrap ost-t" id="t-sira"></div>
+      </section>
+    </div>
+
+    <div id="s-faiz" class="ost-bolum" hidden>
+      <section class="chart-card">
+        <h3>İhraç faizleri — sabit ve iskontolu kıymetler</h3>
+        <p class="cap">Her nokta bir ihraç: yıllık basit oran, % (TL cinsi). Çizgiler: aylık tutar ağırlıklı ortalama ve TLREF. Noktanın üzerine gelince ihraççı, tutar ve vade görünür.</p>
+        <div class="range" id="rangeFaiz"></div>
+        <div id="chFaiz"></div>
+      </section>
+      <section class="chart-card">
+        <h3>TLREF ve TLREFK'ya endeksli ihraçlarda ek getiri (spread)</h3>
+        <p class="cap">Her nokta bir ihraç: gösterge faizin üzerine verilen ek getiri, yüzde puan. Çizgiler aylık tutar ağırlıklı ortalama. TLREFK, katılım esaslı gösterge olup kira sertifikalarında kullanılır.</p>
+        <div id="chSpread"></div>
+      </section>
+      <section class="chart-card">
+        <h3>Aylara göre ek getiri</h3>
+        <p class="cap">İhracın KAP'a bildirildiği aya göre; ortalama tutar ağırlıklıdır, yüzde puan · tutar milyar TL</p>
+        <div class="table-wrap" id="tSpread"></div>
+      </section>
+      <section class="chart-card">
+        <h3>İhraççı türüne göre ek getiri — son 6 ay</h3>
+        <p class="cap">TLREF ve TLREFK'ya endeksli ihraçlar; tutar ağırlıklı ortalama ek getiri, yüzde puan</p>
+        <div class="table-wrap" id="tKesim"></div>
+      </section>
+    </div>
+
+    <footer>Kaynak: <a href="https://www.kap.org.tr" target="_blank" rel="noopener">Kamuyu Aydınlatma Platformu (KAP)</a> —
+      "Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim" (faiz içeren ve faizsiz) bildirimlerinden satışı tamamlanan yurt içi ihraçlar:
+      özel sektör tahvilleri, finansman bonoları ve kira sertifikaları. Yurt dışı ihraçlar (eurobond, MTN) kapsam dışıdır. Kayıtlar <span id="basT"></span>
+      tarihinden beri KAP'a bildirilen ihraçları içerir; daha önce ihraç edilmiş uzun vadeli kıymetler yer almayabilir. Vade tarihi gelen
+      kıymet "İtfa olanlar" sekmesine geçer; erken itfa ve geri alımlar izlenmez. Ek getiri, ihraç anında ilan edilen orandır (baz puan olarak bildirilenler yüzdeye çevrilmiştir); değişken faizli
+      kıymetlerde güncel kupon oranı için ihraççının KAP bildirimlerine bakınız. TLREF: BIST. Her akşam güncellenir. Yatırım tavsiyesi değildir.</footer>
+  </main>
+
+  <script src="assets/app.js?v=53"></script>
+  <script>
+    (async () => {
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s === null || s === undefined ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const kucuk = s => String(s || "").toLocaleLowerCase("tr");
+      const [D, F] = await Promise.all([getJSON("data/ost.json"), getJSON("data/tcmb_faiz.json").catch(() => null)]);
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const trT = t => t ? t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4) : "—";
+      $("basT").textContent = trT(D.bas);
+      const bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+      const gunFark = t => Math.round((new Date(t + "T00:00:00") - bugun) / 864e5);
+      const zengin = (k, itfa) => Object.assign({}, k, { itfa: itfa, kalan: gunFark(k.vade), yas: -gunFark(k.bildirim_tarihi || k.vade),
+        firma: (k.fon_kullanici || k.ihracci || "").trim(), t0: k.bildirim_tarihi || k.baslangic || k.vade });
+      const K = (D.kiymetler || []).map(k => zengin(k, false)), I = (D.itfa || []).map(k => zengin(k, true)), HEPSI = K.concat(I);
+      const faizSinif = k => /değişken/i.test(k.faiz_turu) || k.referans ? "Değişken" : /[iİ]skonto/i.test(k.faiz_turu) ? "İskontolu" : /sabit/i.test(k.faiz_turu) ? "Sabit" : "Diğer";
+      const faizYazi = k => {
+        const s = faizSinif(k);
+        if (s === "Değişken") return esc(k.referans || "Değişken") + (k.ek_getiri !== null && k.ek_getiri !== undefined ? " + %" + trNum(k.ek_getiri, 2) : "");
+        return (s === "Diğer" ? esc(k.faiz_turu || "—") : s) + (k.oran !== null && k.oran !== undefined ? " %" + trNum(k.oran, 2) : "");
+      };
+      const tutarYazi = k => k.tutar ? trNum(k.tutar / 1e6, k.tutar < 1e7 ? 1 : 0) + (k.para === "TRY" ? "" : " " + esc(k.para)) : "—";
+      const top = a => a.reduce((s, k) => s + (k.tutar || 0), 0);
+      const agOrt = (a, f) => { const t = top(a); return t ? a.reduce((s, k) => s + f(k) * (k.tutar || 0), 0) / t : null; };
+      const TL = K.filter(k => k.para === "TRY"), TLH = HEPSI.filter(k => k.para === "TRY");
+      const ref = k => (k.referans || "").toUpperCase().replace(/\s+/g, "");
+      const spreadli = k => (ref(k) === "TLREF" || ref(k) === "TLREFK") && k.ek_getiri !== null && k.ek_getiri !== undefined && k.ek_getiri > -5 && k.ek_getiri < 30;
+      const sabitli = k => faizSinif(k) !== "Değişken" && k.oran > 0 && k.oran < 150;
+      const son7 = TLH.filter(k => k.yas < 7 && k.yas >= 0), ay30 = TL.filter(k => k.kalan <= 30);
+      const s30 = TLH.filter(k => k.yas <= 30 && k.yas >= 0);
+      setMetrics([
+        ["Vadesi gelmemiş kıymet", String(K.length), new Set(K.map(k => k.firma)).size + " ihraççı · itfa olan " + I.length, "flat"],
+        ["Toplam nominal (TL cinsi)", trNum(top(TL) / 1e9, 1) + " milyar TL", "değişken faizli pay: %" + trNum(100 * top(TL.filter(k => faizSinif(k) === "Değişken")) / (top(TL) || 1), 0), "flat"],
+        ["Son 7 günde ihraç", trNum(top(son7) / 1e9, 1) + " milyar TL", son7.length + " kıymet", "flat"],
+        ["30 günde itfa", trNum(top(ay30) / 1e9, 1) + " milyar TL", ay30.length + " kıymet", "flat"],
+        ["Son 30 gün: sabit/iskontolu oran", s30.filter(sabitli).length ? "%" + trNum(agOrt(s30.filter(sabitli), k => k.oran), 2) : "—", s30.filter(sabitli).length + " ihraç · tutar ağırlıklı yıllık basit", "flat"],
+        ["Son 30 gün: TLREF ek getirisi", s30.filter(k => spreadli(k) && ref(k) === "TLREF").length ? "%" + trNum(agOrt(s30.filter(k => spreadli(k) && ref(k) === "TLREF"), k => k.ek_getiri), 2) : "—",
+          "TLREFK: " + (s30.filter(k => spreadli(k) && ref(k) === "TLREFK").length ? "%" + trNum(agOrt(s30.filter(k => spreadli(k) && ref(k) === "TLREFK"), k => k.ek_getiri), 2) : "—") + " · tutar ağırlıklı", "flat"],
+      ]);
+      const AYK = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+      const ayAd = ym => AYK[+ym.slice(5, 7) - 1] + " " + ym.slice(2, 4);
+      const turRenk = k => k.tur === "Kira Sertifikası" ? PAL.mor : /bono/i.test(k.tur) ? PAL.lacivert : PAL.kirmizi;
+      const TURLER3 = [["Finansman bonosu", k => /bono/i.test(k.tur), PAL.lacivert], ["Tahvil ve diğer", k => !/bono/i.test(k.tur) && k.tur !== "Kira Sertifikası", PAL.kirmizi], ["Kira sertifikası", k => k.tur === "Kira Sertifikası", PAL.mor]];
+
+      // ── Sekmeler ──
+      const cizildi = {};
+      const sekmeAc = (ad, itme) => {
+        document.querySelectorAll("#sekmeler .chip").forEach(b => b.classList.toggle("active", b.dataset.s === ad));
+        document.querySelectorAll(".ost-bolum").forEach(b => { b.hidden = b.id !== "s-" + ad; });
+        if (!cizildi[ad]) { cizildi[ad] = true; ({ guncel: cizGuncel, itfa: () => listeKur("itfa", I), firma: cizFirmaSekme, faiz: cizFaiz })[ad](); }
+        else window.dispatchEvent(new Event("resize"));
+        if (itme !== false) history.replaceState(null, "", "#" + ad + (ad === "firma" && seciliFirma ? "=" + encodeURIComponent(seciliFirma) : ""));
+      };
+      $("sekmeler").onclick = e => { const b = e.target.closest(".chip"); if (b) sekmeAc(b.dataset.s); };
+
+      // ── Listeler (güncel / itfa) ──
+      const SUTUN = itfa => [
+        ["bildirim_tarihi", "İhraç bild.", "l", k => k.t0], ["firma", "İhraççı", "l", k => kucuk(k.firma)], ["isin", "ISIN", "l", k => k.isin],
+        ["tur", "Tür", "l", k => k.tur], ["tutar", "Tutar (mn)", "r", k => (k.para === "TRY" ? 1 : 1e-6) * (k.tutar || 0)], ["vade", "Vade", "r", k => k.vade],
+        itfa ? ["gun", "Vade (gün)", "r", k => k.gun || 0] : ["kalan", "Kalan gün", "r", k => k.kalan],
+        ["faiz", "Faiz", "l", k => faizSinif(k) + String(1e6 + (faizSinif(k) === "Değişken" ? (k.ek_getiri || 0) : (k.oran || 0)) * 100).padStart(12, "0")],
+        ["kupon", "Kupon", "l", k => k.kupon_sayisi], ["derece", "Derecelendirme", "l", k => k.derece || "~"],
+      ];
+      const satir = (k, itfaSutun, durumlu) => "<tr" + (durumlu && k.itfa ? ' class="itfa"' : "") + ">" +
+        '<td class="l">' + trT(k.t0) + (!k.itfa && k.yas <= 7 && k.yas >= 0 ? '<span class="yeni">YENİ</span>' : "") + "</td>" +
+        (durumlu ? "" : '<td class="l ad"><button type="button" class="fir" data-f="' + esc(k.firma) + '">' + esc(k.firma) + "</button>" +
+          (k.fon_kullanici && kucuk(k.ihracci) !== kucuk(k.firma) ? '<div class="soluk">' + esc(k.ihracci) + "</div>" : "") + "</td>") +
+        '<td class="l">' + (k.bildirim ? '<a href="https://www.kap.org.tr/tr/Bildirim/' + encodeURIComponent(k.bildirim) + '" target="_blank" rel="noopener" title="KAP bildirimi">' + esc(k.isin) + "</a>" : esc(k.isin)) + "</td>" +
+        '<td class="l">' + esc(k.tur) + "</td>" +
+        '<td class="r">' + tutarYazi(k) + "</td>" +
+        '<td class="r">' + trT(k.vade) + "</td>" +
+        (durumlu ? '<td class="l">' + (k.itfa ? "İtfa oldu" : '<span class="' + (k.kalan <= 30 ? "yakin" : "") + '">' + k.kalan + " gün</span>") + "</td>"
+          : itfaSutun ? '<td class="r">' + (k.gun || "—") + "</td>" : '<td class="r' + (k.kalan <= 30 ? " yakin" : "") + '">' + k.kalan + "</td>") +
+        '<td class="l">' + faizYazi(k) + "</td>" +
+        '<td class="l">' + (k.kupon_sayisi ? k.kupon_sayisi + ' <span class="soluk">' + esc(k.kupon_sikligi || "") + "</span>" : '<span class="soluk">kuponsuz</span>') + "</td>" +
+        '<td class="l soluk" title="' + esc(k.derece) + '">' + esc((k.derece || "—").slice(0, 34)) + ((k.derece || "").length > 34 ? "…" : "") + "</td></tr>";
+      const firmaTikla = el => el.addEventListener("click", e => { const b = e.target.closest("button.fir"); if (b) { firmaSec(b.dataset.f); sekmeAc("firma"); window.scrollTo({ top: $("sekmeler").offsetTop - 10 }); } });
+      const listeKur = (ad, veri) => {
+        const itfa = ad === "itfa", S = SUTUN(itfa);
+        let sira = itfa ? "vade" : "bildirim_tarihi", artan = false, sorgu = "", goster = 150;
+        const fTur = new Set(), fFaiz = new Set();
+        const say = f => { const m = new Map(); veri.forEach(k => m.set(f(k), (m.get(f(k)) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+        const chipKur = (el, degerler, kume) => {
+          el.innerHTML = degerler.map(d => '<button type="button" class="chip" data-d="' + esc(d[0]) + '">' + esc(d[0]) + ' <span style="opacity:.6">' + d[1] + "</span></button>").join("");
+          el.onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const d = b.dataset.d; kume.has(d) ? kume.delete(d) : kume.add(d); b.classList.toggle("active", kume.has(d)); goster = 150; ciz(); };
+        };
+        chipKur($("fTur-" + ad), say(k => k.tur), fTur);
+        chipKur($("fFaiz-" + ad), say(faizSinif), fFaiz);
+        const ciz = () => {
+          const f = S.find(s => s[0] === sira)[3];
+          const L = veri.filter(k => (!fTur.size || fTur.has(k.tur)) && (!fFaiz.size || fFaiz.has(faizSinif(k))) &&
+            (!sorgu || kucuk(k.firma + " " + k.ihracci + " " + k.isin + " " + k.kod).includes(sorgu)))
+            .sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * (artan ? 1 : -1); });
+          $("t-" + ad).innerHTML = '<table class="heat"><thead><tr>' + S.map(s => '<th class="' + s[2] + (s[0] === sira ? " sec" + (artan ? " art" : "") : "") + '" data-s="' + s[0] + '">' + s[1] + "</th>").join("") +
+            "</tr></thead><tbody>" + L.slice(0, goster).map(k => satir(k, itfa, false)).join("") + "</tbody></table>";
+          $("sayac-" + ad).textContent = L.length + " kıymet · " + trNum(top(L.filter(k => k.para === "TRY")) / 1e9, 1) + " milyar TL" + (L.length < veri.length ? " (toplam " + veri.length + " içinde)" : "");
+          $("daha-" + ad).innerHTML = L.length > goster ? '<button type="button">Daha fazla göster (' + (L.length - goster) + ")</button>" : "";
+          const d = $("daha-" + ad).querySelector("button"); if (d) d.onclick = () => { goster += 300; ciz(); };
+          $("t-" + ad).querySelectorAll("th").forEach(th => th.onclick = () => { const s = th.dataset.s; if (s === sira) artan = !artan; else { sira = s; artan = ["firma", "isin", "tur", "kalan", "derece"].includes(s); } ciz(); });
+        };
+        firmaTikla($("t-" + ad));
+        ciz();
+        let zam;
+        $("ara-" + ad).addEventListener("input", e => { clearTimeout(zam); zam = setTimeout(() => { sorgu = kucuk(e.target.value.trim()); goster = 150; ciz(); }, 150); });
+      };
+
+      const cizGuncel = () => {
+        const kova = [], sinir = 24;
+        for (let i = 0; i < sinir; i++) { const d = new Date(bugun.getFullYear(), bugun.getMonth() + i, 1); kova.push({ ad: AYK[d.getMonth()] + " " + String(d.getFullYear()).slice(2), y: d.getFullYear(), a: d.getMonth(), v: [0, 0, 0], n: 0 }); }
+        const sonra = { ad: "Sonrası", v: [0, 0, 0], n: 0 };
+        TL.forEach(k => {
+          const y = +k.vade.slice(0, 4), a = +k.vade.slice(5, 7) - 1;
+          const b = kova.find(x => x.y === y && x.a === a) || sonra;
+          b.v[TURLER3.findIndex(t => t[1](k))] += (k.tutar || 0) / 1e9; b.n++;
+        });
+        let son = kova.length; while (son > 6 && !kova[son - 1].n) son--;
+        const cub = kova.slice(0, son).concat(sonra.n ? [sonra] : []);
+        draw("chItfa", TURLER3.map((t, i) => ({ type: "bar", name: t[0], x: cub.map(b => b.ad), y: cub.map(b => b.v[i]), marker: { color: t[2] }, hovertemplate: "%{x}: %{y:.1f} milyar TL<extra>" + t[0] + "</extra>" })),
+          { barmode: "stack", height: 340, xaxis: { type: "category" }, yaxis: { title: { text: "milyar TL" } }, legend: { orientation: "h", y: 1.12 } });
+        listeKur("guncel", K);
+      };
+
+      // ── İhraççı geçmişi ──
+      const FIRMALAR = (() => { const m = new Map(); HEPSI.forEach(k => { if (!m.has(k.firma)) m.set(k.firma, []); m.get(k.firma).push(k); }); return m; })();
+      let seciliFirma = "";
+      const firmaSec = ad => {
+        const hedef = FIRMALAR.has(ad) ? ad : [...FIRMALAR.keys()].find(f => kucuk(f) === kucuk(ad));
+        if (!hedef) return false;
+        seciliFirma = hedef; $("firmaAra").value = hedef;
+        if (cizildi.firma) cizFirma();
+        return true;
+      };
+      const cizFirma = () => {
+        const L = (FIRMALAR.get(seciliFirma) || []).slice().sort((a, b) => (a.t0 < b.t0 ? 1 : -1));
+        if (!L.length) { $("firmaMetrik").innerHTML = ""; $("chFirma").innerHTML = ""; $("t-firma").innerHTML = '<p class="cap">Yukarıdan bir firma seçin ya da aşağıdaki sıralamadan birine tıklayın.</p>'; $("capFirma").textContent = ""; return; }
+        const tl = L.filter(k => k.para === "TRY"), acik = tl.filter(k => !k.itfa);
+        const sp = tl.filter(spreadli).sort((a, b) => (a.t0 < b.t0 ? 1 : -1)), sb = tl.filter(sabitli).sort((a, b) => (a.t0 < b.t0 ? 1 : -1));
+        $("firmaMetrik").innerHTML = [
+          ["Toplam ihraç", L.length + " kıymet", trNum(top(tl) / 1e9, 2) + " milyar TL", ""],
+          ["Vadesi gelmemiş", acik.length + " kıymet", trNum(top(acik) / 1e9, 2) + " milyar TL", ""],
+          ["Son ihraç", trT(L[0].t0), esc(L[0].tur) + " · " + faizYazi(L[0]), ""],
+          ["Son ek getiri", sp.length ? esc(ref(sp[0])) + " + %" + trNum(sp[0].ek_getiri, 2) : "—", sp.length ? trT(sp[0].t0) : "değişken faizli ihraç yok", ""],
+          ["Son sabit/iskontolu oran", sb.length ? "%" + trNum(sb[0].oran, 2) : "—", sb.length ? trT(sb[0].t0) + " · " + (sb[0].gun || "?") + " gün" : "", ""],
+        ].map(r => '<div class="metric"><div class="lbl">' + r[0] + '</div><div class="val">' + r[1] + '</div><div class="dlt flat">' + r[2] + "</div></div>").join("");
+        const aylar = [...new Set(tl.map(k => k.t0.slice(0, 7)))].sort();
+        const tumAy = []; if (aylar.length) { let [y, a] = aylar[0].split("-").map(Number); const [y1, a1] = [bugun.getFullYear(), bugun.getMonth() + 1]; while (y < y1 || (y === y1 && a <= a1)) { tumAy.push(y + "-" + String(a).padStart(2, "0")); a++; if (a > 12) { a = 1; y++; } } }
+        const izler = TURLER3.map(t => ({ type: "bar", name: t[0], x: tumAy.map(ayAd), y: tumAy.map(m => top(tl.filter(k => k.t0.slice(0, 7) === m && t[1](k))) / 1e9), marker: { color: t[2] }, hovertemplate: "%{x}: %{y:.2f} milyar TL<extra>" + t[0] + "</extra>" })).filter(z => z.y.some(v => v > 0));
+        draw("chFirma", izler, { barmode: "stack", height: 300, xaxis: { type: "category" }, yaxis: { title: { text: "milyar TL" } }, legend: { orientation: "h", y: 1.14 }, showlegend: true });
+        $("capFirma").textContent = "Aylara göre ihraç tutarı (TL cinsi, milyar TL) ve ihraçların tamamı — en yeni üstte";
+        $("t-firma").innerHTML = '<table class="heat"><thead><tr><th class="l">İhraç bild.</th><th class="l">ISIN</th><th class="l">Tür</th><th class="r">Tutar (mn)</th><th class="r">Vade</th><th class="l">Durum</th><th class="l">Faiz</th><th class="l">Kupon</th><th class="l">Derecelendirme</th></tr></thead><tbody>' +
+          L.map(k => satir(k, false, true)).join("") + "</tbody></table>";
+      };
+      const cizFirmaSekme = () => {
+        const adlar = [...FIRMALAR.keys()].sort((a, b) => a.localeCompare(b, "tr"));
+        $("firmaListe").innerHTML = adlar.map(a => '<option value="' + esc(a) + '">').join("");
+        const dene = () => { if (firmaSec($("firmaAra").value.trim())) history.replaceState(null, "", "#firma=" + encodeURIComponent(seciliFirma)); };
+        $("firmaAra").addEventListener("change", dene); $("firmaAra").addEventListener("input", dene);
+        const yil = TLH.filter(k => k.yas <= 365 && k.yas >= 0);
+        const sira = [...new Set(yil.map(k => k.firma))].map(f => { const a = yil.filter(k => k.firma === f), hep = FIRMALAR.get(f).filter(k => k.para === "TRY" && !k.itfa), sp = a.filter(spreadli);
+          return { f: f, n: a.length, t: top(a), acik: top(hep), sp: sp.length ? agOrt(sp, k => k.ek_getiri) : null, r: sp.length ? ref(sp[0]) : "" }; }).sort((a, b) => b.t - a.t).slice(0, 25);
+        $("t-sira").innerHTML = '<table class="heat" style="min-width:680px"><thead><tr><th class="l">#</th><th class="l">Firma</th><th class="r">İhraç adedi</th><th class="r">İhraç tutarı (mlr TL)</th><th class="r">Vadesi gelmemiş (mlr TL)</th><th class="r">Ort. ek getiri</th></tr></thead><tbody>' +
+          sira.map((s, i) => '<tr><td class="l">' + (i + 1) + '</td><td class="l ad"><button type="button" class="fir" data-f="' + esc(s.f) + '">' + esc(s.f) + '</button></td><td class="r">' + s.n + '</td><td class="r">' + trNum(s.t / 1e9, 2) +
+            '</td><td class="r">' + trNum(s.acik / 1e9, 2) + '</td><td class="r">' + (s.sp === null ? "—" : "%" + trNum(s.sp, 2)) + "</td></tr>").join("") + "</tbody></table>";
+        $("t-sira").addEventListener("click", e => { const b = e.target.closest("button.fir"); if (b) { firmaSec(b.dataset.f); history.replaceState(null, "", "#firma=" + encodeURIComponent(seciliFirma)); window.scrollTo({ top: $("sekmeler").offsetTop - 10 }); } });
+        cizFirma();
+      };
+
+      // ── Faiz ve spreadler ──
+      const cizFaiz = () => {
+        const ipucu = k => esc(k.firma) + "<br>" + trT(k.t0) + " · " + esc(k.tur) + "<br>" + tutarYazi(k) + " mn TL · " + (k.gun || "?") + " gün · vade " + trT(k.vade);
+        const boyut = k => Math.max(5, Math.min(22, 4 + Math.sqrt((k.tutar || 0) / 1e8) * 2.2));
+        const aylik = (a, f) => { const m = new Map(); a.forEach(k => { const ay = k.t0.slice(0, 7); if (!m.has(ay)) m.set(ay, []); m.get(ay).push(k); });
+          return [...m.entries()].sort().map(([ay, l]) => ({ ay: ay, n: l.length, t: top(l), ort: agOrt(l, f), min: Math.min(...l.map(f)), max: Math.max(...l.map(f)) })); };
+        const SB = TLH.filter(sabitli), SP = TLH.filter(spreadli);
+        // 1) sabit / iskontolu oranlar
+        const izF = TURLER3.map(t => { const l = SB.filter(t[1]); return { type: "scatter", mode: "markers", name: t[0], x: l.map(k => k.t0), y: l.map(k => k.oran), text: l.map(ipucu),
+          marker: { color: t[2], size: l.map(boyut), opacity: .45, line: { width: 0 } }, hovertemplate: "%{text}<br><b>%%{y:.2f}</b><extra></extra>" }; }).filter(z => z.x.length);
+        const ao = aylik(SB, k => k.oran);
+        izF.push({ type: "scatter", mode: "lines+markers", name: "Aylık ağırlıklı ortalama", x: ao.map(a => a.ay + "-15"), y: ao.map(a => a.ort), line: { color: C.text || "#1A2233", width: 2.5 }, marker: { size: 5 },
+          hovertemplate: "%{x|%B %Y}: <b>%%{y:.2f}</b><extra>Aylık ortalama</extra>" });
+        const ilk = HEPSI.reduce((m, k) => (k.t0 < m ? k.t0 : m), "9999");
+        if (F && F.gunluk && F.gunluk.tarih && F.gunluk.tlref) {
+          const tx = [], ty = []; F.gunluk.tarih.forEach((t, i) => { if (t >= ilk && F.gunluk.tlref[i] !== null) { tx.push(t); ty.push(F.gunluk.tlref[i]); } });
+          izF.push({ type: "scatter", mode: "lines", name: "TLREF", x: tx, y: ty, line: { color: PAL.yesil || "#2E8B57", width: 1.8, dash: "dot" }, hovertemplate: "%{x|%d.%m.%Y}: %%{y:.2f}<extra>TLREF</extra>" });
+        }
+        const cizF = ay => { const bas = ay ? new Date(bugun.getFullYear(), bugun.getMonth() - ay, bugun.getDate()).toISOString().slice(0, 10) : null;
+          draw("chFaiz", izF, { height: 440, yaxis: { title: { text: "yıllık basit, %" } }, xaxis: Object.assign({ type: "date" }, bas ? { range: [bas, new Date(bugun.getTime() + 5 * 864e5).toISOString().slice(0, 10)] } : {}), legend: { orientation: "h", y: 1.1 }, hovermode: "closest" }); };
+        rangeCtl($("rangeFaiz"), [["6 ay", 6], ["1 yıl", 12], ["Tümü", 0]], 12, cizF);
+        cizF(12);
+        // 2) ek getiri saçılımı
+        const REF = [["TLREF", PAL.kirmizi], ["TLREFK", PAL.mor]];
+        const izS = [];
+        REF.forEach(([r, renk]) => { const l = SP.filter(k => ref(k) === r); if (!l.length) return;
+          izS.push({ type: "scatter", mode: "markers", name: r + " ihraçları", x: l.map(k => k.t0), y: l.map(k => k.ek_getiri), text: l.map(ipucu), marker: { color: renk, size: l.map(boyut), opacity: .4, line: { width: 0 } },
+            hovertemplate: "%{text}<br><b>" + r + " + %%{y:.2f}</b><extra></extra>" });
+          const a = aylik(l, k => k.ek_getiri);
+          izS.push({ type: "scatter", mode: "lines+markers", name: r + " aylık ortalama", x: a.map(x => x.ay + "-15"), y: a.map(x => x.ort), line: { color: renk, width: 2.5 }, marker: { size: 5 }, hovertemplate: "%{x|%B %Y}: <b>%%{y:.2f}</b><extra>" + r + " ortalama</extra>" });
+        });
+        draw("chSpread", izS, { height: 440, yaxis: { title: { text: "ek getiri, yüzde puan" }, rangemode: "tozero" }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.1 }, hovermode: "closest" });
+        // 3) aylık tablo
+        const A = Object.fromEntries(REF.map(([r]) => [r, Object.fromEntries(aylik(SP.filter(k => ref(k) === r), k => k.ek_getiri).map(a => [a.ay, a]))]));
+        const aylar = [...new Set(SP.map(k => k.t0.slice(0, 7)))].sort().reverse();
+        const hucre = a => a ? "<td>" + a.n + "</td><td>" + trNum(a.t / 1e9, 1) + "</td><td><b>" + trNum(a.ort, 2) + "</b></td><td>" + trNum(a.min, 2) + " – " + trNum(a.max, 2) + "</td>" : '<td>—</td><td>—</td><td>—</td><td>—</td>';
+        $("tSpread").innerHTML = '<table class="heat"><thead><tr><th rowspan="2">Ay</th><th class="grp" colspan="4">TLREF</th><th class="grp" colspan="4">TLREFK</th></tr><tr>' +
+          "<th>İhraç</th><th>Tutar</th><th>Ort. ek getiri</th><th>En düşük – en yüksek</th>".repeat(2) + "</tr></thead><tbody>" +
+          aylar.map(ay => "<tr><td>" + AYK[+ay.slice(5, 7) - 1] + " " + ay.slice(0, 4) + "</td>" + hucre(A.TLREF[ay]) + hucre(A.TLREFK[ay]) + "</tr>").join("") + "</tbody></table>";
+        // 4) ihraççı türüne göre (son 6 ay)
+        const kesim = k => { const f = kucuk(k.firma); return /katılım/.test(f) ? "Katılım bankaları" : /bank/.test(f) ? "Bankalar" : /faktoring/.test(f) ? "Faktoring" : /kiralama|leasing|filo/.test(f) ? "Finansal kiralama ve filo" : /finansman|tüketici finans/.test(f) ? "Finansman şirketleri" :
+          /menkul|yatırım/.test(f) ? "Aracı kurumlar ve yatırım şirketleri" : /varlık yönetim/.test(f) ? "Varlık yönetim" : "Reel sektör ve diğer"; };
+        const s6 = SP.filter(k => k.yas <= 183 && k.yas >= 0);
+        const gruplar = [...new Set(s6.map(kesim))].map(g => { const l = s6.filter(k => kesim(k) === g); const v = l.map(k => k.ek_getiri);
+          return { g: g, n: l.length, t: top(l), ort: agOrt(l, k => k.ek_getiri), min: Math.min(...v), max: Math.max(...v), gun: agOrt(l.filter(k => k.gun), k => k.gun) }; }).sort((a, b) => a.ort - b.ort);
+        $("tKesim").innerHTML = '<table class="heat" style="min-width:640px"><thead><tr><th style="text-align:left">İhraççı türü</th><th style="text-align:right">İhraç</th><th style="text-align:right">Tutar (mlr TL)</th><th style="text-align:right">Ort. ek getiri</th><th style="text-align:right">En düşük – en yüksek</th><th style="text-align:right">Ort. vade (gün)</th></tr></thead><tbody>' +
+          gruplar.map(g => '<tr><td style="text-align:left">' + g.g + '</td><td style="text-align:right">' + g.n + '</td><td style="text-align:right">' + trNum(g.t / 1e9, 1) + '</td><td style="text-align:right"><b>' + trNum(g.ort, 2) +
+            '</b></td><td style="text-align:right">' + trNum(g.min, 2) + " – " + trNum(g.max, 2) + '</td><td style="text-align:right">' + (g.gun ? trNum(g.gun, 0) : "—") + "</td></tr>").join("") + "</tbody></table>";
+      };
+
+      // ── Açılış: adres çubuğundaki sekme / firma ──
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (h.startsWith("firma=")) { firmaSec(h.slice(6)); sekmeAc("firma", false); }
+      else sekmeAc(["guncel", "itfa", "firma", "faiz"].includes(h) ? h : "guncel", false);
+    })();
+  </script>
+</body>
+</html>

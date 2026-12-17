@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yatırım Fonları — TEFAS Fon Getirileri, Büyüklükleri ve Karşılaştırma | Ekordion</title>
+  <meta name="description" content="TEFAS'taki yatırım fonları, emeklilik fonları ve borsa yatırım fonları: günlük getiriler, fon büyüklükleri, yatırımcı sayıları, para giriş çıkışları, tarihsel grafikler ve fon karşılaştırma.">
+  <link rel="canonical" href="https://ekordion.com.tr/fonlar.html">
+  <meta property="og:title" content="Yatırım Fonları — Getiri, Büyüklük ve Karşılaştırma | Ekordion">
+  <meta property="og:description" content="TEFAS fonlarının günlük getirileri, büyüklükleri, para giriş çıkışları ve tarihsel karşılaştırması.">
+  <meta property="og:url" content="https://ekordion.com.tr/fonlar.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=35">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    .fn-sekme { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .fn-sekme .chip { font-size: 13.5px; padding: 7px 14px; }
+    .fn-suz { display: grid; grid-template-columns: 92px 1fr; gap: 9px 12px; align-items: start; margin: 4px 0 6px; }
+    .fn-suz .lbl { color: var(--muted); font-size: 12.5px; padding-top: 7px; }
+    .fn-suz .chips { margin-bottom: 0; }
+    .fn-ara, .fn-sec { width: 100%; max-width: 460px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
+              background: var(--panel); color: var(--text); font: inherit; font-size: 13.5px; }
+    .fn-sec { max-width: 260px; }
+    .fn-sayac { color: var(--muted); font-size: 12.5px; margin: 8px 0 10px; }
+    .fn-t table { min-width: 1180px; }
+    .fn-t th { white-space: nowrap; text-align: right; } .fn-t th[data-s] { cursor: pointer; user-select: none; }
+    .fn-t th.sec::after { content: " ▾"; } .fn-t th.sec.art::after { content: " ▴"; }
+    .fn-t td { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    .fn-t td.l, .fn-t th.l { text-align: left; } .fn-t td.ad { white-space: normal; min-width: 230px; }
+    .fn-t .kod { font-weight: 700; } .fn-t .soluk { color: var(--muted); font-size: 12px; }
+    .fn-t button.lnk { background: none; border: none; color: inherit; font: inherit; padding: 0; cursor: pointer; text-align: left; }
+    .fn-t button.lnk:hover { text-decoration: underline; }
+    .fn-t button.ekle { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); cursor: pointer; font-size: 12px; padding: 1px 7px; }
+    .fn-t button.ekle.var { background: #D40031; border-color: #D40031; color: #fff; }
+    .arti { color: #2E7D5B; } .eksi { color: #C0392B; }
+    .fn-daha { margin: 12px 0 0; }
+    .fn-daha button, .fn-dugme { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; color: var(--text); cursor: pointer; font: inherit; font-size: 13px; padding: 7px 14px; }
+    .fn-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .fn-iki .fn-t table { min-width: 0; }
+    .fn-sepet { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+    .fn-sepet .et { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 13px; }
+    .fn-sepet .et i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .fn-sepet .et button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 4px; }
+    .fn-bas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 6px 0 2px; }
+    .fn-bas h2 { margin: 0; font-size: 20px; } .fn-bas span { color: var(--muted); font-size: 13px; }
+    @media (max-width: 860px) { .fn-suz { grid-template-columns: 1fr; gap: 4px; } .fn-iki { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Yatırım Fonları</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 TEFAS'taki yatırım fonları, emeklilik fonları ve borsa yatırım fonları: getiriler, büyüklükler, para giriş çıkışları.</div>
+    <div class="metrics" id="metrics"></div>
+
+    <div class="fn-sekme" id="sekmeler" role="tablist">
+      <button type="button" class="chip active" data-s="piyasa" role="tab">Piyasa görünümü</button>
+      <button type="button" class="chip" data-s="liste" role="tab">Bütün fonlar</button>
+      <button type="button" class="chip" data-s="fon" role="tab">Fon sayfası</button>
+      <button type="button" class="chip" data-s="karsilastir" role="tab">Karşılaştır <span id="sepetSay"></span></button>
+    </div>
+
+    <!-- ───────── Piyasa görünümü ───────── -->
+    <div id="s-piyasa" class="fn-bolum">
+      <section class="chart-card">
+        <h3>Fon büyüklüğünün gelişimi</h3>
+        <p class="cap">Ay sonu fon toplam değeri, türlere göre — milyar TL</p>
+        <div class="chips" id="pTip"></div>
+        <div id="chBuyukluk"></div>
+      </section>
+      <section class="chart-card">
+        <h3>Günlük net para girişi</h3>
+        <p class="cap" id="capAkis">Pay sayısındaki günlük değişim × fiyat; artı değer fona para girişi, eksi değer çıkış — milyar TL</p>
+        <div id="chAkis"></div>
+      </section>
+      <section class="chart-card">
+        <h3>Fon türlerine göre görünüm</h3>
+        <p class="cap">Getiriler büyüklük ağırlıklı ortalamadır (%); net giriş milyar TL. Tür adına tıklayınca o türün fonları listelenir.</p>
+        <div class="table-wrap fn-t" id="tTur"></div>
+      </section>
+      <section class="chart-card">
+        <h3>En çok para giren ve çıkan fonlar</h3>
+        <p class="cap">Büyüklüğü 100 milyon TL'nin, yatırımcısı 50'nin üzerindeki fonlar — milyar TL</p>
+        <div class="range" id="rangeAkis"></div>
+        <div class="fn-iki" style="margin-top:12px">
+          <div class="table-wrap fn-t" id="tGiris"></div>
+          <div class="table-wrap fn-t" id="tCikis"></div>
+        </div>
+      </section>
+      <section class="chart-card">
+        <h3>En çok kazandıranlar</h3>
+        <p class="cap">Büyüklüğü 100 milyon TL'nin, yatırımcısı 50'nin üzerindeki fonlar — getiri, %</p>
+        <div class="fn-iki">
+          <div class="table-wrap fn-t" id="tGetA1"></div>
+          <div class="table-wrap fn-t" id="tGetY1"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ───────── Bütün fonlar ───────── -->
+    <div id="s-liste" class="fn-bolum" hidden>
+      <section class="chart-card">
+        <h3>Bütün fonlar</h3>
+        <p class="cap" id="capListe">Sütun başlığına tıklayınca sıralanır; fon adına tıklayınca fon sayfası açılır, “+” ile karşılaştırmaya eklenir. Getiriler fiyat değişimidir (%).</p>
+        <div class="fn-suz">
+          <div class="lbl">Fon tipi</div><div class="chips" id="lTip"></div>
+          <div class="lbl">Tür</div><div><select class="fn-sec" id="lTur" aria-label="Fon türü"></select>
+            <label style="margin-left:14px;font-size:13px;color:var(--muted)"><input type="checkbox" id="lKucuk" checked> 10 milyon TL altındaki fonları gizle</label></div>
+          <div class="lbl">Ara</div><div><input class="fn-ara" id="lAra" type="search" placeholder="fon kodu ya da adı…" autocomplete="off" aria-label="Fon ara"></div>
+        </div>
+        <div class="fn-sayac" id="lSayac"></div>
+        <div class="table-wrap fn-t" id="tListe"></div>
+        <div class="fn-daha" id="lDaha"></div>
+      </section>
+    </div>
+
+    <!-- ───────── Fon sayfası ───────── -->
+    <div id="s-fon" class="fn-bolum" hidden>
+      <section class="chart-card">
+        <div class="fn-suz">
+          <div class="lbl">Fon</div><div><input class="fn-ara" id="fAra" list="fonListe" placeholder="fon kodu ya da adı yazın…" autocomplete="off" aria-label="Fon seç"><datalist id="fonListe"></datalist>
+            <button type="button" class="fn-dugme" id="fEkle" style="margin-left:8px" hidden>Karşılaştırmaya ekle</button></div>
+        </div>
+        <div class="fn-bas" id="fBas"></div>
+        <div class="metrics" id="fMetrik" style="margin-top:12px"></div>
+      </section>
+      <div id="fGovde" hidden>
+        <section class="chart-card">
+          <h3>Fiyat</h3>
+          <p class="cap" id="capFiyat">Fon pay fiyatı, TL</p>
+          <div class="range" id="rangeFon"></div>
+          <div id="chFiyat"></div>
+        </section>
+        <section class="chart-card">
+          <h3>Dönem getirileri</h3>
+          <p class="cap">Fonun fiyat değişimi ve aynı türdeki fonların büyüklük ağırlıklı ortalaması, %</p>
+          <div class="table-wrap fn-t" id="tDonem"></div>
+        </section>
+        <section class="chart-card">
+          <h3>Fon büyüklüğü ve yatırımcı sayısı</h3>
+          <p class="cap">Fon toplam değeri (milyar TL, sol) ve yatırımcı sayısı (sağ)</p>
+          <div id="chBoyut"></div>
+        </section>
+        <section class="chart-card">
+          <h3>Para girişi ve çıkışı</h3>
+          <p class="cap">Aylık net para girişi (pay sayısındaki değişim × fiyat), milyon TL — fon büyüklüğündeki artışın ne kadarının yeni paradan geldiğini gösterir</p>
+          <div id="chFonAkis"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ───────── Karşılaştır ───────── -->
+    <div id="s-karsilastir" class="fn-bolum" hidden>
+      <section class="chart-card">
+        <h3>Fon karşılaştırma</h3>
+        <p class="cap">En çok 8 fon. Bütün fonlar seçilen dönemin başında 100'e eşitlenir; çizgi ne kadar yukarıdaysa fon o kadar kazandırmıştır.</p>
+        <div class="fn-suz">
+          <div class="lbl">Fon ekle</div><div><input class="fn-ara" id="kAra" list="fonListe" placeholder="fon kodu ya da adı yazın…" autocomplete="off" aria-label="Karşılaştırmaya fon ekle">
+</div>
+          <div class="lbl">Ölçüt</div><div class="chips" id="kOlcut"></div>
+        </div>
+        <div class="fn-sepet" id="sepet"></div>
+        <div class="range" id="rangeK" style="margin-top:10px"></div>
+        <div id="chK"></div>
+      </section>
+      <section class="chart-card">
+        <h3>Dönem karşılaştırması</h3>
+        <p class="cap" id="capK">Seçilen dönemde getiri, oynaklık (günlük getirilerin yıllıklandırılmış standart sapması) ve en büyük düşüş (zirveden dibe)</p>
+        <div class="table-wrap fn-t" id="tK"></div>
+      </section>
+    </div>
+
+    <footer>Kaynak: <a href="https://www.tefas.gov.tr" target="_blank" rel="noopener">Türkiye Elektronik Fon Alım Satım Platformu (TEFAS)</a> —
+      yatırım fonları, emeklilik yatırım fonları ve borsa yatırım fonlarının günlük fiyat, fon toplam değeri, yatırımcı sayısı ve pay sayısı verileri.
+      Getiriler fon pay fiyatındaki değişimdir; stopaj, giriş-çıkış komisyonu ve vergi dikkate alınmaz. Net para girişi, pay sayısındaki günlük
+      değişimin o günün fiyatıyla çarpımıdır (tahmindir). Fon türü yatırım fonlarında TEFAS'ın şemsiye fon türü, emeklilik ve borsa yatırım fonlarında
+      fon unvanından okunan sınıftır. Karşılaştırma ölçütleri: TLREF (BIST; gecelik faizin bileşik getirisi), dolar (TCMB döviz alış kuru) ve BIST 100
+      (kapanış) — TCMB EVDS; altın ölçütü, TEFAS'taki altın borsa yatırım fonunun (ZGD) fiyatıdır. Arşiv <span id="ilkT"></span> tarihinden başlar. Geçmiş getiri gelecekteki getirinin göstergesi değildir.
+      Hafta içi her gün güncellenir. Yatırım tavsiyesi değildir.</footer>
+  </main>
+
+  <script src="assets/app.js?v=53"></script>
+  <script>
+    (async () => {
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s === null || s === undefined ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const kucuk = s => String(s || "").toLocaleLowerCase("tr");
+      const trT = t => t ? t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4) : "—";
+      const AYK = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+      const TIP = { YAT: "Yatırım fonları", EMK: "Emeklilik fonları", BYF: "Borsa yatırım fonları" };
+      const RENK = [PAL.kirmizi, PAL.lacivert, PAL.mor, PAL.yesil, PAL.turuncu, PAL.cyan, "#8E6BBF", "#6B7A90", "#C2617A", "#3F8FA8", "#A3A847", "#7D5A44"];
+      const yuzde = (v, n) => { if (v !== null && v !== undefined && Math.abs(v) < 0.5 * Math.pow(10, -(n === undefined ? 2 : n))) v = 0; return yuzde0(v, n); };
+      const yuzde0 = (v, n) => v === null || v === undefined ? '<span class="soluk">—</span>' : '<span class="' + (v > 0 ? "arti" : v < 0 ? "eksi" : "") + '">' + trNum(v, n === undefined ? 2 : n) + "</span>";
+      const yz = v => (v > 0 ? "+" : v < 0 ? "−" : "") + "%" + trNum(Math.abs(v), 2);          // işaret yüzde iminden önce: −%9,56
+      const mlr = (v, n) => v === null || v === undefined ? "—" : trNum(v / 1e9, n === undefined ? 2 : n);
+      const akisYazi = v => v === null || v === undefined ? '<span class="soluk">—</span>' : '<span class="' + (v > 0 ? "arti" : v < 0 ? "eksi" : "") + '">' + (v > 0 ? "+" : "") + trNum(v / 1e9, Math.abs(v) < 1e8 ? 3 : 2) + "</span>";
+      const buyukYazi = v => !v ? "—" : v >= 1e9 ? trNum(v / 1e9, 2) + " mlr" : trNum(v / 1e6, v < 1e7 ? 1 : 0) + " mn";
+
+      const D = await getJSON("data/fon.json");
+      setUpdated(D.updated); setOzet(D.ozet_html); $("ilkT").textContent = trT(D.ilk_gun);
+      const Y = D.tipler.YAT, E = D.tipler.EMK, B = D.tipler.BYF;
+      setMetrics([
+        ["Yatırım fonları", trNum(Y.buyukluk / 1e12, 2) + " trilyon TL", Y.fon + " fon · " + trNum(Y.yatirimci / 1e6, 1) + " mn yatırımcı hesabı", "flat"],
+        ["Emeklilik fonları", trNum(E.buyukluk / 1e12, 2) + " trilyon TL", E.fon + " fon", "flat"],
+        ["Borsa yatırım fonları", trNum(B.buyukluk / 1e9, 0) + " milyar TL", B.fon + " fon", "flat"],
+        ["Yatırım fonlarına net giriş — 1 hafta", (Y.akis_h1 > 0 ? "+" : "") + trNum(Y.akis_h1 / 1e9, 1) + " milyar TL", "1 ay: " + (Y.akis_a1 > 0 ? "+" : "") + trNum(Y.akis_a1 / 1e9, 1) + " milyar TL", Y.akis_h1 >= 0 ? "up" : "down"],
+        ["Emeklilik fonlarına net giriş — 1 hafta", (E.akis_h1 > 0 ? "+" : "") + trNum(E.akis_h1 / 1e9, 1) + " milyar TL", "1 ay: " + (E.akis_a1 > 0 ? "+" : "") + trNum(E.akis_a1 / 1e9, 1) + " milyar TL", E.akis_h1 >= 0 ? "up" : "down"],
+        ["Son veri günü", trT(D.son_gun), "TEFAS", "flat"],
+      ]);
+
+      // ── ortak: liste (tembel yüklenir) ──
+      let L = null, FON = new Map();
+      const listeYukle = async () => {
+        if (L) return L;
+        const j = await getJSON("data/fon/liste.json");
+        L = j.satir.map(r => { const o = {}; j.sutun.forEach((c, i) => { o[c] = r[i]; }); return o; });
+        L.forEach(s => FON.set(s.kod, s));
+        L.donem = j.donem;
+        $("fonListe").innerHTML = L.map(s => '<option value="' + esc(s.kod) + " — " + esc(s.ad) + '">').join("");
+        return L;
+      };
+      const kodCoz = v => { const k = String(v || "").split("—")[0].trim().toUpperCase(); if (FON.has(k)) return k;
+        const a = kucuk(v).trim(); if (!a) return null; const s = L.find(x => kucuk(x.ad) === a); return s ? s.kod : null; };
+      const fonCache = new Map();
+      const fonYukle = async kod => { if (!fonCache.has(kod)) { const j = await getJSON("data/fon/f/" + encodeURIComponent(kod) + ".json");
+          const t0 = new Date(j.t0 + "T00:00:00Z").getTime(); j.t = j.g.map(g => new Date(t0 + g * 864e5).toISOString().slice(0, 10)); fonCache.set(kod, j); } return fonCache.get(kod); };
+
+      // ── karşılaştırma sepeti ──
+      let sepet = []; try { sepet = JSON.parse(sessionStorage.getItem("fon-sepet") || "[]"); } catch (e) {}
+      const sepetYaz = () => { try { sessionStorage.setItem("fon-sepet", JSON.stringify(sepet)); } catch (e) {} $("sepetSay").textContent = sepet.length ? "(" + sepet.length + ")" : ""; };
+      const sepetEkle = kod => { if (sepet.includes(kod)) return true; if (sepet.length >= 8) { alert("En çok 8 fon karşılaştırılabilir."); return false; } sepet.push(kod); sepetYaz(); return true; };
+      const sepetCikar = kod => { sepet = sepet.filter(k => k !== kod); sepetYaz(); };
+      sepetYaz();
+
+      // ── sekmeler ──
+      const cizildi = {};
+      let aktif = "piyasa", seciliFon = "";
+      const adres = () => history.replaceState(null, "", "#" + aktif + (aktif === "fon" && seciliFon ? "=" + seciliFon : aktif === "karsilastir" && sepet.length ? "=" + sepet.join(",") : ""));
+      const sekmeAc = async (ad, itme) => {
+        aktif = ad;
+        document.querySelectorAll("#sekmeler .chip").forEach(b => b.classList.toggle("active", b.dataset.s === ad));
+        document.querySelectorAll(".fn-bolum").forEach(b => { b.hidden = b.id !== "s-" + ad; });
+        if (ad !== "piyasa") await listeYukle();
+        if (!cizildi[ad]) { cizildi[ad] = true; await ({ piyasa: cizPiyasa, liste: kurListe, fon: kurFon, karsilastir: kurK })[ad](); }
+        else { if (ad === "karsilastir") cizK(); if (ad === "liste" && listeCiz) listeCiz(); window.dispatchEvent(new Event("resize")); }
+        if (itme !== false) adres();
+      };
+      $("sekmeler").onclick = e => { const b = e.target.closest(".chip"); if (b) sekmeAc(b.dataset.s); };
+      const fonAc = async kod => { seciliFon = kod; await sekmeAc("fon"); await cizFon(); adres(); window.scrollTo({ top: $("sekmeler").offsetTop - 10 }); };
+      document.querySelector("main").addEventListener("click", e => {
+        const f = e.target.closest("button.lnk[data-kod]"); if (f) { fonAc(f.dataset.kod); return; }
+        const t = e.target.closest("button.lnk[data-tur]"); if (t) { listeSuz = { tip: t.dataset.tip, tur: t.dataset.tur }; sekmeAc("liste").then(() => { if (listeUygula) listeUygula(); }); window.scrollTo({ top: $("sekmeler").offsetTop - 10 }); return; }
+        const a = e.target.closest("button.ekle"); if (a) { const k = a.dataset.kod; if (sepet.includes(k)) sepetCikar(k); else sepetEkle(k); a.classList.toggle("var", sepet.includes(k)); a.textContent = sepet.includes(k) ? "✓" : "+"; }
+      });
+
+      // ───────── Piyasa görünümü ─────────
+      const fonHucre = s => '<td class="l ad"><button type="button" class="lnk" data-kod="' + esc(s.kod) + '"><span class="kod">' + esc(s.kod) + "</span> " + esc(s.ad.length > 58 ? s.ad.slice(0, 56) + "…" : s.ad) + '</button><div class="soluk">' + esc(s.tur) + "</div></td>";
+      const cizPiyasa = () => {
+        let tip = "YAT";
+        const ciz = () => {
+          const S = D.aylik.seri.filter(s => s.tip === tip).map(s => Object.assign({ son: s.b[s.b.length - 1] }, s)).sort((a, b) => b.son - a.son);
+          const bas = S.slice(0, 9), kalan = S.slice(9);
+          if (kalan.length) bas.push({ tur: "Diğer türler", b: D.aylik.ay.map((_, i) => kalan.reduce((t, s) => t + s.b[i], 0)) });
+          draw("chBuyukluk", bas.map((s, i) => ({ type: "bar", name: s.tur, x: D.aylik.ay.map(a => a + "-15"), y: s.b, marker: { color: RENK[i % RENK.length] }, hovertemplate: "%{x|%b %Y}: %{y:,.0f} mlr TL<extra>" + s.tur + "</extra>" })),
+            { barmode: "stack", height: 400, xaxis: { type: "date" }, yaxis: { title: { text: "milyar TL" } }, legend: { orientation: "h", y: 1.14 }, bargap: .12 });
+          const y = D.akis[tip], x = D.akis.gun;
+          const ort = y.map((_, i) => i < 4 ? null : (y[i] + y[i - 1] + y[i - 2] + y[i - 3] + y[i - 4]) / 5);
+          draw("chAkis", [{ type: "bar", name: "Günlük", x: x, y: y, marker: { color: y.map(v => v >= 0 ? PAL.yesil : PAL.kirmizi) }, hovertemplate: "%{x|%d.%m.%Y}: %{y:.2f} mlr TL<extra></extra>" },
+            { type: "scatter", mode: "lines", name: "5 günlük ortalama", x: x, y: ort, line: { color: PAL.lacivert, width: 2 }, hovertemplate: "%{y:.2f}<extra>5 günlük ort.</extra>" }],
+            { height: 320, xaxis: { type: "date" }, yaxis: { title: { text: "milyar TL" } }, legend: { orientation: "h", y: 1.12 } });
+          $("capAkis").textContent = TIP[tip] + " — pay sayısındaki günlük değişim × fiyat; artı değer para girişi, eksi değer çıkış. Milyar TL.";
+          const T = D.turler.filter(t => t.tip === tip);
+          $("tTur").innerHTML = '<table class="heat" style="min-width:900px"><thead><tr><th class="l">Tür</th><th>Fon</th><th>Büyüklük (mlr TL)</th><th>Pay</th><th>Yatırımcı</th><th>Net giriş 1H</th><th>Net giriş 1A</th><th>1 hafta</th><th>1 ay</th><th>3 ay</th><th>Yılbaşından</th><th>1 yıl</th></tr></thead><tbody>' +
+            T.map(t => '<tr><td class="l"><button type="button" class="lnk" data-tip="' + tip + '" data-tur="' + esc(t.tur) + '">' + esc(t.tur) + "</button></td><td>" + t.fon + "</td><td>" + mlr(t.buyukluk, 1) + "</td><td>%" + trNum(100 * t.buyukluk / (D.tipler[tip].buyukluk || 1), 1) +
+              "</td><td>" + (t.yatirimci ? trNum(t.yatirimci, 0) : "—") + "</td><td>" + akisYazi(t.akis_h1) + "</td><td>" + akisYazi(t.akis_a1) + "</td><td>" + yuzde(t.h1) + "</td><td>" + yuzde(t.a1) + "</td><td>" + yuzde(t.a3) + "</td><td>" + yuzde(t.yb) + "</td><td>" + yuzde(t.y1) + "</td></tr>").join("") + "</tbody></table>";
+        };
+        $("pTip").innerHTML = Object.keys(TIP).map(t => '<button type="button" class="chip' + (t === tip ? " active" : "") + '" data-t="' + t + '">' + TIP[t] + "</button>").join("");
+        $("pTip").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; tip = b.dataset.t; $("pTip").querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b)); ciz(); };
+        ciz();
+        const sira = (id, liste, baslik, alan, yaz) => { $(id).innerHTML = '<table class="heat"><thead><tr><th class="l">' + baslik + "</th><th>" + alan[1] + "</th><th>Büyüklük</th></tr></thead><tbody>" +
+          liste.map(s => "<tr>" + fonHucre(s) + "<td>" + yaz(s[alan[0]]) + "</td><td>" + buyukYazi(s.b) + "</td></tr>").join("") + "</tbody></table>"; };
+        const akisCiz = d => { sira("tGiris", D.sira["giris_" + d], "En çok para giren", ["akis_" + d, "Net giriş (mlr TL)"], akisYazi); sira("tCikis", D.sira["cikis_" + d], "En çok para çıkan", ["akis_" + d, "Net çıkış (mlr TL)"], akisYazi); };
+        rangeCtl($("rangeAkis"), [["1 hafta", 1], ["1 ay", 2]], 1, n => akisCiz(n === 1 ? "h1" : "a1")); akisCiz("h1");
+        sira("tGetA1", D.sira.getiri_a1, "Son 1 ay", ["a1", "Getiri %"], yuzde); sira("tGetY1", D.sira.getiri_y1, "Son 1 yıl", ["y1", "Getiri %"], yuzde);
+      };
+
+      // ───────── Bütün fonlar ─────────
+      let listeSuz = null, listeUygula = null, listeCiz = null;
+      const kurListe = () => {
+        const SUT = [["kod", "Fon", "l"], ["tur", "Tür", "l"], ["fiyat", "Fiyat"], ["g1", "1 gün"], ["h1", "1 hafta"], ["a1", "1 ay"], ["a3", "3 ay"], ["a6", "6 ay"], ["yb", "Yılbaşı"], ["y1", "1 yıl"], ["y3", "3 yıl"], ["y5", "5 yıl"],
+          ["b", "Büyüklük"], ["k", "Yatırımcı"], ["akis_a1", "Net giriş 1A"]];
+        let tip = new Set(["YAT"]), tur = "", sorgu = "", sira = "b", artan = false, goster = 100;
+        const turDoldur = () => { const m = new Map(); L.forEach(s => { if (!tip.size || tip.has(s.tip)) m.set(s.tur, (m.get(s.tur) || 0) + 1); });
+          $("lTur").innerHTML = '<option value="">Bütün türler</option>' + [...m.entries()].sort((a, b) => b[1] - a[1]).map(e => '<option value="' + esc(e[0]) + '"' + (e[0] === tur ? " selected" : "") + ">" + esc(e[0]) + " (" + e[1] + ")</option>").join(""); if (!m.has(tur)) tur = ""; };
+        const tipCiz = () => { $("lTip").innerHTML = Object.keys(TIP).map(t => '<button type="button" class="chip' + (tip.has(t) ? " active" : "") + '" data-t="' + t + '">' + TIP[t] + "</button>").join(""); };
+        const ciz = listeCiz = () => {
+          const gizle = $("lKucuk").checked && !sorgu;
+          const S = L.filter(s => (!tip.size || tip.has(s.tip)) && (!tur || s.tur === tur) && (!gizle || (s.b || 0) >= 1e7) && (!sorgu || kucuk(s.kod + " " + s.ad).includes(sorgu)))
+            .sort((a, b) => { const x = a[sira], y = b[sira]; if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1; return (x < y ? -1 : x > y ? 1 : 0) * (artan ? 1 : -1); });
+          $("tListe").innerHTML = '<table class="heat"><thead><tr><th></th>' + SUT.map(s => '<th class="' + (s[2] || "") + (s[0] === sira ? " sec" + (artan ? " art" : "") : "") + '" data-s="' + s[0] + '">' + s[1] + "</th>").join("") + "</tr></thead><tbody>" +
+            S.slice(0, goster).map(s => '<tr><td><button type="button" class="ekle' + (sepet.includes(s.kod) ? " var" : "") + '" data-kod="' + esc(s.kod) + '" title="Karşılaştırmaya ekle">' + (sepet.includes(s.kod) ? "✓" : "+") + "</button></td>" +
+              '<td class="l ad"><button type="button" class="lnk" data-kod="' + esc(s.kod) + '"><span class="kod">' + esc(s.kod) + "</span> " + esc(s.ad) + "</button></td>" + '<td class="l soluk">' + esc(s.tur) + "</td><td>" + trNum(s.fiyat, s.fiyat < 10 ? 4 : 2) + "</td>" +
+              ["g1", "h1", "a1", "a3", "a6", "yb", "y1", "y3", "y5"].map(c => "<td>" + yuzde(s[c]) + "</td>").join("") + "<td>" + buyukYazi(s.b) + "</td><td>" + (s.k ? trNum(s.k, 0) : "—") + "</td><td>" + akisYazi(s.akis_a1) + "</td></tr>").join("") + "</tbody></table>";
+          $("lSayac").textContent = S.length + " fon · toplam " + trNum(S.reduce((t, s) => t + (s.b || 0), 0) / 1e9, 0) + " milyar TL" + (gizle ? " · küçük fonlar gizli" : "");
+          $("lDaha").innerHTML = S.length > goster ? '<button type="button">Daha fazla göster (' + (S.length - goster) + ")</button>" : "";
+          const d = $("lDaha").querySelector("button"); if (d) d.onclick = () => { goster += 200; ciz(); };
+          $("tListe").querySelectorAll("th[data-s]").forEach(th => th.onclick = () => { const s = th.dataset.s; if (s === sira) artan = !artan; else { sira = s; artan = s === "kod" || s === "tur"; } ciz(); });
+        };
+        listeUygula = () => { if (listeSuz) { tip = new Set([listeSuz.tip]); tur = listeSuz.tur; listeSuz = null; goster = 100; tipCiz(); turDoldur(); ciz(); } };
+        $("lTip").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const t = b.dataset.t; tip.has(t) ? tip.delete(t) : tip.add(t); goster = 100; tipCiz(); turDoldur(); ciz(); };
+        $("lTur").onchange = e => { tur = e.target.value; goster = 100; ciz(); };
+        $("lKucuk").onchange = () => ciz();
+        let zam; $("lAra").addEventListener("input", e => { clearTimeout(zam); zam = setTimeout(() => { sorgu = kucuk(e.target.value.trim()); goster = 100; ciz(); }, 150); });
+        $("capListe").textContent += " Dönem başlangıçları: 1 hafta " + trT(L.donem.h1) + ", 1 ay " + trT(L.donem.a1) + ", yılbaşı " + trT(L.donem.yb) + ", 1 yıl " + trT(L.donem.y1) + ".";
+        tipCiz(); turDoldur();
+        if (listeSuz) listeUygula(); else ciz();
+      };
+
+      // ───────── Fon sayfası ─────────
+      const kurFon = () => {
+        const dene = () => { const k = kodCoz($("fAra").value); if (k && k !== seciliFon) { seciliFon = k; cizFon(); adres(); } };
+        $("fAra").addEventListener("change", dene); $("fAra").addEventListener("input", dene);
+        $("fEkle").onclick = () => { if (!seciliFon) return; if (sepet.includes(seciliFon)) sepetCikar(seciliFon); else sepetEkle(seciliFon); $("fEkle").textContent = sepet.includes(seciliFon) ? "✓ Karşılaştırmada" : "Karşılaştırmaya ekle"; };
+        return cizFon();
+      };
+      const cizFon = async () => {
+        if (!seciliFon || !FON.has(seciliFon)) { $("fBas").innerHTML = '<span>Yukarıdan bir fon seçin; ya da “Bütün fonlar” listesinden bir fon adına tıklayın.</span>'; $("fGovde").hidden = true; $("fMetrik").innerHTML = ""; $("fEkle").hidden = true; return; }
+        const s = FON.get(seciliFon), J = await fonYukle(seciliFon);
+        if (seciliFon !== s.kod) return;
+        $("fAra").value = ""; $("fEkle").hidden = false; $("fEkle").textContent = sepet.includes(s.kod) ? "✓ Karşılaştırmada" : "Karşılaştırmaya ekle";
+        $("fBas").innerHTML = "<h2>" + esc(s.kod) + " — " + esc(s.ad) + "</h2><span>" + TIP[s.tip].replace("fonları", "fonu") + " · " + esc(s.tur) + " · arşivde ilk gün " + trT(s.ilk) + "</span>";
+        const metrik = [["Fiyat", trNum(s.fiyat, s.fiyat < 10 ? 6 : 4) + " TL", trT(s.gun) + " · günlük " + (s.g1 === null ? "—" : yz(s.g1)), s.g1 > 0 ? "up" : s.g1 < 0 ? "down" : "flat"],
+          ["1 ay", s.a1 === null ? "—" : yz(s.a1), "1 hafta: " + (s.h1 === null ? "—" : yz(s.h1)), s.a1 > 0 ? "up" : s.a1 < 0 ? "down" : "flat"],
+          ["Yılbaşından beri", s.yb === null ? "—" : yz(s.yb), "1 yıl: " + (s.y1 === null ? "—" : yz(s.y1)), s.yb > 0 ? "up" : s.yb < 0 ? "down" : "flat"],
+          ["Fon büyüklüğü", buyukYazi(s.b) + " TL", "1 ayda net giriş: " + (s.akis_a1 === null ? "—" : (s.akis_a1 > 0 ? "+" : "") + trNum(s.akis_a1 / 1e6, 0) + " mn TL"), "flat"],
+          ["Yatırımcı sayısı", s.k ? trNum(s.k, 0) : "—", s.k_a1 === null ? "" : "1 ayda " + (s.k_a1 > 0 ? "+" : "") + trNum(s.k_a1, 0), s.k_a1 > 0 ? "up" : s.k_a1 < 0 ? "down" : "flat"]];
+        $("fMetrik").innerHTML = metrik.map(r => '<div class="metric"><div class="lbl">' + r[0] + '</div><div class="val">' + r[1] + '</div><div class="dlt ' + r[3] + '">' + r[2] + "</div></div>").join("");
+        $("fGovde").hidden = false;
+        const son = new Date(J.t[J.t.length - 1] + "T00:00:00Z");
+        const cizFiyat = ay => { const bas = ay ? new Date(Date.UTC(son.getUTCFullYear(), son.getUTCMonth() - ay, son.getUTCDate())).toISOString().slice(0, 10) : J.t[0];
+          const i0 = Math.max(0, J.t.findIndex(t => t >= bas)), x = J.t.slice(i0), y = J.f.slice(i0);
+          $("capFiyat").innerHTML = "Fon pay fiyatı, TL — seçilen dönemde değişim: <b>" + (y[0] ? yz((y[y.length - 1] / y[0] - 1) * 100) : "—") + "</b> (" + trT(x[0]) + " – " + trT(x[x.length - 1]) + ")";
+          draw("chFiyat", [{ type: "scatter", mode: "lines", name: s.kod, x: x, y: y, line: { color: PAL.kirmizi, width: 2 }, hovertemplate: "%{x|%d.%m.%Y}: %{y:.6f} TL<extra></extra>" }],
+            { height: 380, xaxis: { type: "date" }, yaxis: { title: { text: "TL" } }, showlegend: false }); };
+        rangeCtl($("rangeFon"), [["1 ay", 1], ["3 ay", 3], ["6 ay", 6], ["1 yıl", 12], ["3 yıl", 36], ["Tümü", 0]], 12, cizFiyat); cizFiyat(12);
+        const tur = D.turler.find(t => t.tip === s.tip && t.tur === s.tur) || {};
+        const DN = [["g1", "1 gün"], ["h1", "1 hafta"], ["a1", "1 ay"], ["a3", "3 ay"], ["a6", "6 ay"], ["yb", "Yılbaşından beri"], ["y1", "1 yıl"], ["y3", "3 yıl"], ["y5", "5 yıl"]];
+        const ayni = L.filter(x => x.tip === s.tip && x.tur === s.tur && (x.b || 0) >= 1e7);
+        const sirasi = c => { if (s[c] === null) return "—"; const v = ayni.filter(x => x[c] !== null).map(x => x[c]).sort((a, b) => b - a); const i = v.indexOf(s[c]); return i < 0 ? "—" : (i + 1) + " / " + v.length; };
+        $("tDonem").innerHTML = '<table class="heat" style="min-width:620px"><thead><tr><th class="l">Dönem</th><th>Başlangıç</th><th>' + esc(s.kod) + "</th><th>" + esc(s.tur) + " ortalaması</th><th>Fark (puan)</th><th>Türünde sıra</th></tr></thead><tbody>" +
+          DN.map(d => '<tr><td class="l">' + d[1] + "</td><td>" + trT(L.donem[d[0]]) + "</td><td><b>" + yuzde(s[d[0]]) + "</b></td><td>" + yuzde(tur[d[0]] === undefined ? null : tur[d[0]]) + "</td><td>" +
+            (s[d[0]] !== null && tur[d[0]] !== undefined && tur[d[0]] !== null ? yuzde(Math.round((s[d[0]] - tur[d[0]]) * 100) / 100) : '<span class="soluk">—</span>') + "</td><td>" + sirasi(d[0]) + "</td></tr>").join("") + "</tbody></table>";
+        draw("chBoyut", [{ type: "scatter", mode: "lines", name: "Fon büyüklüğü", x: J.t, y: J.b.map(v => v === null ? null : v / 1e9), line: { color: PAL.lacivert, width: 2 }, fill: "tozeroy", fillcolor: "rgba(28,48,68,.08)", hovertemplate: "%{x|%d.%m.%Y}: %{y:.3f} mlr TL<extra></extra>" },
+          { type: "scatter", mode: "lines", name: "Yatırımcı sayısı", x: J.t, y: J.k, yaxis: "y2", line: { color: PAL.kirmizi, width: 1.6 }, hovertemplate: "%{y:,.0f} yatırımcı<extra></extra>" }],
+          { height: 360, xaxis: { type: "date" }, yaxis: { title: { text: "milyar TL" }, rangemode: "tozero" }, yaxis2: { overlaying: "y", side: "right", showgrid: false, rangemode: "tozero" }, legend: { orientation: "h", y: 1.12 } });
+        const ay = new Map();
+        for (let i = 1; i < J.t.length; i++) { if (J.p[i] === null || J.p[i - 1] === null || J.g[i] - J.g[i - 1] > 5) continue; const m = J.t[i].slice(0, 7); ay.set(m, (ay.get(m) || 0) + (J.p[i] - J.p[i - 1]) * J.f[i]); }
+        const ax = [...ay.keys()].sort(), av = ax.map(m => ay.get(m) / 1e6);
+        draw("chFonAkis", [{ type: "bar", x: ax.map(m => m + "-15"), y: av, marker: { color: av.map(v => v >= 0 ? PAL.yesil : PAL.kirmizi) }, hovertemplate: "%{x|%b %Y}: %{y:,.0f} mn TL<extra></extra>" }],
+          { height: 300, xaxis: { type: "date" }, yaxis: { title: { text: "milyon TL" } }, showlegend: false, bargap: .15 });
+      };
+
+      // ───────── Karşılaştır ─────────
+      let kAy = 12, TLREF = null, OLC = null;
+      const OLCUT = [["TLREF", "TLREF"], ["USD", "Dolar"], ["BIST", "BIST 100"], ["ALTIN", "Altın"]], ALTIN_FON = "ZGD";
+      let olcutSec = new Set(); try { olcutSec = new Set(JSON.parse(sessionStorage.getItem("fon-olcut") || "[]")); } catch (e) {}
+      const kurK = () => {
+        const dene = () => { const k = kodCoz($("kAra").value); if (k) { $("kAra").value = ""; if (sepetEkle(k)) { cizK(); adres(); } } };
+        $("kAra").addEventListener("change", dene); $("kAra").addEventListener("input", dene);
+        const olcutCiz = () => { $("kOlcut").innerHTML = OLCUT.map(o => '<button type="button" class="chip' + (olcutSec.has(o[0]) ? " active" : "") + '" data-o="' + o[0] + '">' + o[1] + "</button>").join(""); };
+        $("kOlcut").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const o = b.dataset.o; olcutSec.has(o) ? olcutSec.delete(o) : olcutSec.add(o);
+          try { sessionStorage.setItem("fon-olcut", JSON.stringify([...olcutSec])); } catch (x) {} olcutCiz(); cizK(); };
+        olcutCiz();
+        $("sepet").addEventListener("click", e => { const b = e.target.closest("button[data-cik]"); if (b) { sepetCikar(b.dataset.cik); cizK(); adres(); } });
+        rangeCtl($("rangeK"), [["1 ay", 1], ["3 ay", 3], ["6 ay", 6], ["1 yıl", 12], ["3 yıl", 36], ["5 yıl", 60]], 12, n => { kAy = n; cizK(); });
+        return cizK();
+      };
+      const tlrefYukle = async () => { if (TLREF) return TLREF; const F = await getJSON("data/tcmb_faiz.json"); const t = [], e = []; let v = 100, once = null;
+        F.gunluk.tarih.forEach((g, i) => { const r = F.gunluk.tlref[i]; if (r === null || r === undefined) return; if (once) { const gun = Math.round((new Date(g) - new Date(once.g)) / 864e5); v *= 1 + once.r / 100 * gun / 365; } t.push(g); e.push(v); once = { g: g, r: r }; });
+        TLREF = { kod: "TLREF", ad: "TLREF (gecelik faizin bileşik getirisi)", olcut: true, t: t, f: e }; return TLREF; };
+      const olcutYukle = async o => {
+        if (o === "TLREF") return tlrefYukle();
+        if (o === "ALTIN") { const j = await fonYukle(ALTIN_FON); return { kod: "Altın", ad: "Altın — " + ALTIN_FON + " altın borsa yatırım fonunun fiyatı", olcut: true, t: j.t, f: j.f }; }
+        if (!OLC) OLC = await getJSON("data/fon_olcut.json");
+        const a = o === "USD" ? "usd" : "bist", t = [], f = []; OLC.gun.forEach((g, i) => { if (OLC[a][i] !== null) { t.push(g); f.push(OLC[a][i]); } });
+        return { kod: o === "USD" ? "Dolar" : "BIST 100", ad: o === "USD" ? "USD/TRY (TCMB döviz alış kuru)" : "BIST 100 endeksi (kapanış)", olcut: true, t: t, f: f }; };
+      const cizK = async () => {
+        sepet = sepet.filter(k => FON.has(k)); sepetYaz();
+        const seriler = await Promise.all(sepet.map(fonYukle));
+        for (const o of OLCUT) if (olcutSec.has(o[0])) { try { seriler.push(await olcutYukle(o[0])); } catch (e) {} }
+        $("sepet").innerHTML = seriler.map((j, i) => '<span class="et"><i style="background:' + RENK[i % RENK.length] + '"></i><b>' + esc(j.kod) + "</b> " + esc((j.ad || "").slice(0, 46)) + (j.olcut ? "" : ' <button type="button" data-cik="' + esc(j.kod) + '" title="Çıkar">×</button>') + "</span>").join("") ||
+          '<span style="color:var(--muted);font-size:13px">Henüz fon eklenmedi — yukarıdan fon kodu yazın ya da “Bütün fonlar” listesinde “+” düğmesine basın. Ölçütler (TLREF, dolar, BIST 100, altın) kesikli çizgiyle eklenir.</span>';
+        if (!seriler.length) { $("chK").innerHTML = ""; $("tK").innerHTML = ""; return; }
+        const sonG = seriler.filter(j => !j.olcut).map(j => j.t[j.t.length - 1]).sort().pop() || seriler[0].t[seriler[0].t.length - 1];
+        const sd = new Date(sonG + "T00:00:00Z"), hedef = new Date(Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth() - kAy, sd.getUTCDate())).toISOString().slice(0, 10);
+        // ortak başlangıç: hepsinin verisi olan ilk gün (hedeften önce olamaz)
+        const bas = seriler.map(j => j.t.find(t => t >= hedef) || j.t[j.t.length - 1]).sort().pop();
+        const satir = [], izler = seriler.map((j, i) => {
+          let i0 = j.t.findIndex(t => t >= bas); if (i0 < 0) i0 = j.t.length - 1; if (i0 > 0 && j.t[i0] > bas) i0--;
+          const x = j.t.slice(i0).filter(t => t <= sonG), y = j.f.slice(i0, i0 + x.length), e = y.map(v => v / y[0] * 100);
+          const gt = []; for (let n = 1; n < y.length; n++) if (y[n - 1] > 0) gt.push(y[n] / y[n - 1] - 1);
+          const ort = gt.reduce((a, b) => a + b, 0) / (gt.length || 1), sap = Math.sqrt(gt.reduce((a, b) => a + (b - ort) * (b - ort), 0) / (gt.length > 1 ? gt.length - 1 : 1)) * Math.sqrt(252) * 100;
+          let zirve = -Infinity, dusus = 0; e.forEach(v => { if (v > zirve) zirve = v; const d = v / zirve - 1; if (d < dusus) dusus = d; });
+          satir.push({ j: j, renk: RENK[i % RENK.length], getiri: (e[e.length - 1] / 100 - 1) * 100, sap: sap, dusus: dusus * 100, s: j.olcut ? null : FON.get(j.kod) });
+          return { type: "scatter", mode: "lines", name: j.kod, x: x, y: e, line: { color: RENK[i % RENK.length], width: j.olcut ? 1.8 : 2.2, dash: j.olcut ? "dot" : "solid" }, hovertemplate: "%{y:.1f}<extra>" + j.kod + "</extra>" }; });
+        draw("chK", izler, { height: 440, xaxis: { type: "date" }, yaxis: { title: { text: "başlangıç = 100" } }, legend: { orientation: "h", y: 1.1 }, hovermode: "x unified" });
+        $("capK").textContent = trT(bas) + " – " + trT(sonG) + " döneminde getiri, oynaklık (günlük getirilerin yıllıklandırılmış standart sapması) ve en büyük düşüş (zirveden dibe). Başlangıç, bütün fonların verisinin bulunduğu ilk gündür.";
+        $("tK").innerHTML = '<table class="heat" style="min-width:820px"><thead><tr><th class="l">Fon</th><th class="l">Tür</th><th>Dönem getirisi %</th><th>Oynaklık %</th><th>En büyük düşüş %</th><th>Büyüklük</th><th>Yatırımcı</th><th>Net giriş 1A (mlr)</th></tr></thead><tbody>' +
+          satir.slice().sort((a, b) => b.getiri - a.getiri).map(r => '<tr><td class="l ad"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + r.renk + ';margin-right:7px"></span>' +
+            (r.s ? '<button type="button" class="lnk" data-kod="' + esc(r.j.kod) + '"><span class="kod">' + esc(r.j.kod) + "</span> " + esc(r.j.ad) + "</button>" : "<b>" + esc(r.j.kod) + "</b> " + esc(r.j.ad)) + '</td><td class="l soluk">' + esc(r.s ? r.s.tur : "Gösterge") +
+            "</td><td><b>" + yuzde(r.getiri) + "</b></td><td>" + trNum(r.sap, 1) + "</td><td>" + yuzde(r.dusus, 1) + "</td><td>" + (r.s ? buyukYazi(r.s.b) : "—") + "</td><td>" + (r.s && r.s.k ? trNum(r.s.k, 0) : "—") + "</td><td>" + (r.s ? akisYazi(r.s.akis_a1) : "—") + "</td></tr>").join("") + "</tbody></table>";
+      };
+
+      window.addEventListener("hashchange", () => location.reload());      // elle değiştirilen/yapıştırılan adres
+      // ── açılış: adres çubuğu ──
+      const h = decodeURIComponent(location.hash.slice(1)), [sek, deger] = h.split("=");
+      if (sek === "fon" && deger) { seciliFon = deger.toUpperCase(); await sekmeAc("fon", false); }
+      else if (sek === "karsilastir") { if (deger) { sepet = deger.toUpperCase().split(",").filter(Boolean).slice(0, 8); sepetYaz(); } await sekmeAc("karsilastir", false); }
+      else await sekmeAc(["piyasa", "liste", "fon", "karsilastir"].includes(sek) ? sek : "piyasa", false);
+    })();
+  </script>
+</body>
+</html>

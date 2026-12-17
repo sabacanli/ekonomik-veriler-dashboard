@@ -49,3 +49,6 @@ cloudflare/abone/.wrangler/
 cloudflare/abone/node_modules/
 .dev.vars
 resmigazete/onizleme.html
+
+# Fon sayfası: yayın sırasında fon/fon_paketle.py üretir (her gün değişen büyük veri depoya girmez)
+site/data/fon/

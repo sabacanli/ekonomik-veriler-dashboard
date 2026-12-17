@@ -6,11 +6,12 @@ sekmesi; orada sakla; itfa tarihi gelince listeden otomatik sil." Yapay zekâ ku
 yapılandırılmış alanlarla gelir.
 
 Kaynak: KAP "Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faiz İçeren)" bildirimleri; yalnız
-Bildirim Konusu = "Satışın Tamamlanması" ve yurt içi ihraçlar alınır (yurt dışı eurobond/MTN, kira sertifikası, VDMK kapsam dışı).
+Bildirim Konusu = "Satışın Tamamlanması" ve yurt içi ihraçlar alınır; "(Faizsiz)" bildirimlerinden kira sertifikaları da alınır.
+Yurt dışı ihraçlar (eurobond/MTN) kapsam dışıdır. İtfa olan kıymet silinmez, "itfa" bölümüne taşınır.
 
 Akış: ya hep ya hiç — bir günün bildirim listesi ve ayrıntıları eksiksiz okunmadan o gün "tarandı" sayılmaz; dosya en sonda yazılır.
-  ost/ost.json            bütün kayıtlar (ISIN anahtarlı; vadesi geçenler "itfa" bölümüne taşınır, bir yıl saklanır) + son taranan gün
-  site/data/ost.json      sayfanın paketi: yalnız vadesi gelmemiş kıymetler + özet
+  ost/ost.json            bütün kayıtlar (ISIN anahtarlı; vadesi geçenler "itfa" bölümüne taşınır) + son taranan gün
+  site/data/ost.json      sayfanın paketi: vadesi gelmemiş kıymetler + itfa olanlar + özet
 
   python3 ost/ost_cek.py                 son taranan günden bugüne
   python3 ost/ost_cek.py --bas 2025-01-01 [--hizli]   geçmişi tara (--hizli: özeti açıkça kupon/itfa/onay olan bildirimlerin ayrıntısı okunmaz)
@@ -34,10 +35,11 @@ TR = dt.timezone(dt.timedelta(hours=3))
 API = "https://www.kap.org.tr/tr/api"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 BEKLE = float(os.environ.get("OST_BEKLE", "2.0"))      # KAP sık istekte HTTP 429 döndürür (geçmiş taramasında düşürülebilir)
-KONU = "Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faiz İçeren)"
+KONULAR = {"Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faiz İçeren)": "faizli",
+           "Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faizsiz)": "kira"}      # kira sertifikaları (kullanıcı isteği, 16.12.2026)
 PENCERE = 4                       # gün; liste ucu en çok 2000 kayıt döndürür (günde ~150 bildirim)
 LISTE_SINIR = 2000
-ATLA = re.compile(r"kupon|itfa|ödeme|odeme|faiz oran|getiri oran|tavan|başvuru|basvuru|derecelendirme|yurt ?dışı|yurtdışı|mtn", re.I)
+ATLA = re.compile(r"kupon|itfa|ödeme|odeme|faiz oran|getiri oran|kira oran|k[aâ]r pay|tavan|başvuru|basvuru|derecelendirme|yurt ?dışı|yurtdışı|mtn", re.I)
 TURLER = {"özel sektör tahvili": "Tahvil", "tahvil": "Tahvil", "finansman bonosu": "Finansman Bonosu", "bono": "Finansman Bonosu",
           "banka bonosu": "Finansman Bonosu", "yapılandırılmış borçlanma aracı": "Yapılandırılmış Borçlanma Aracı"}
 
@@ -93,7 +95,7 @@ def liste(bas, son):
         a, b = dt.date.fromisoformat(bas), dt.date.fromisoformat(son)
         orta = a + (b - a) // 2
         return liste(bas, orta.isoformat()) + liste((orta + dt.timedelta(days=1)).isoformat(), son)
-    return [x for x in r if (x.get("subject") or "").strip() == KONU]
+    return [x for x in r if (x.get("subject") or "").strip() in KONULAR]
 
 
 # ───────────────────────── bildirim gövdesi ─────────────────────────
@@ -171,8 +173,9 @@ def coz(ayrinti):
     vade = tarih(al("Vade Tarihi"))
     if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{10}", isin) or not vade:
         return None, f"ISIN ya da vade okunamadı ({isin or '—'} / {al('Vade Tarihi') or '—'})"
-    tur_ham = al("Türü")
-    tur = TURLER.get(tur_ham.lower().strip(), tur_ham.strip() or "Borçlanma Aracı")
+    tur_ham = al("Türü").strip()
+    kira = "kira sertifika" in (tur_ham + " " + al("İhraç Tavanı Kıymet Türü") + " " + (temel.get("title") or "")).lower() or "(Faizsiz)" in (temel.get("title") or "")
+    tur = "Kira Sertifikası" if kira else TURLER.get(tur_ham.lower(), tur_ham or "Borçlanma Aracı")
     # kupon planı: ilk hücresi sıra numarası, ikinci hücresi tarih olan satırlar; oran sütunları başlık satırından bulunur
     bas = next((h for h in S if h and h[0].startswith("Kupon Sıra No")), None)
     basit = None
@@ -187,12 +190,14 @@ def coz(ayrinti):
                 kuponlar.append(tarih(h[1]))
                 # plan satırında boş hücreler atıldığı için oran sütunu konumla değil, tarihlerden sonraki ilk sayılarla bulunur
                 sayilar = [sayi(x) for x in h[1:] if not tarih(x) and sayi(x) is not None]
-                if basit is None and len(sayilar) >= 2:          # dönemsel, yıllık basit, (yıllık bileşik)…
+                # dönemsel, yıllık basit, yıllık bileşik üçlüsü tam ise (dönemsel ≤ basit ≤ bileşik); iki sayı "dönemsel + ödeme tutarı" olabilir
+                if basit is None and len(sayilar) >= 3 and sayilar[0] <= sayilar[1] <= sayilar[2] < 500:
                     basit = sayilar[1]
-    faiz_turu = al("Faiz Oranı Türü").strip()
-    iskontolu = "iskonto" in (al("Kupon Ödeme Sıklığı") + " " + faiz_turu + " " + al("Kupon Sayısı")).lower() or al("Kupon Sayısı").strip() in ("0", "")
-    oran = sayi(al("Faiz Oranı - Yıllık Basit", "Faiz Oranı – Yıllık Basit")) if basit is None else basit
-    ref = al("Değişken Faiz Referansı").strip()
+    faiz_turu = al("Faiz Oranı Türü", "Kar Payı/Getiri Oranı Türü", "Kâr Payı/Getiri Oranı Türü").strip()
+    etiketli = next((sayi(v) for k_, v in A.items() if "Yıllık Basit" in k_ and sayi(v) is not None), None)      # iki hücreli satırdaki açık oran
+    iskontolu = "iskonto" in (al("Kupon Ödeme Sıklığı") + " " + faiz_turu + " " + al("Kupon Sayısı")).replace("İ", "i").lower() or al("Kupon Sayısı").strip() in ("0", "")
+    oran = etiketli if etiketli is not None else basit
+    ref = al("Değişken Faiz Referansı", "Değişken Getiri Referansı").strip().upper()
     ek = sayi(al("Ek Getiri"))
     rating = ""
     for i, h in enumerate(S):
@@ -201,13 +206,16 @@ def coz(ayrinti):
             break
     kayit = {
         "isin": isin, "ihracci": re.sub(r"\s+", " ", temel.get("companyTitle") or "").strip(), "kod": (temel.get("stockCode") or "").split(",")[0].strip(),
-        "tur": tur, "vade": vade, "baslangic": tarih(al("Vade Başlangıç Tarihi")), "gun": int(sayi(al("Vade (Gün Sayısı)")) or 0) or None,
+        "tur": tur, "alt_tur": tur_ham if kira else "", "fon_kullanici": re.sub(r"\s+", " ", al("Fon Kullanıcısı")).strip() if kira else "", "vade": vade, "baslangic": tarih(al("Vade Başlangıç Tarihi")), "gun": int(sayi(al("Vade (Gün Sayısı)")) or 0) or None,
         "tutar": sayi(al("Satışı Gerçekleştirilen Nominal Tutar")), "para": (al("Döviz Cinsi") or al("Para Birimi") or "TRY").strip().upper()[:3],
         "faiz_turu": faiz_turu or ("İskontolu" if iskontolu else ""), "referans": ref, "ek_getiri": ek, "oran": oran,
         "kupon_sayisi": int(sayi(al("Kupon Sayısı")) or 0), "kupon_sikligi": al("Kupon Ödeme Sıklığı").strip(), "ilk_kupon": kuponlar[0] if kuponlar else None,
         "satis": al("Satış Şekli").strip(), "fiyat": sayi(al("İhraç Fiyatı")), "derece": rating,
         "bildirim": temel.get("disclosureIndex"), "bildirim_tarihi": _yayin(temel.get("publishDate")),
     }
+    # İhraççı "vade başlangıç" alanına yanlışlıkla vade tarihini yazabiliyor: gün sayısından geri hesaplanır, o da yoksa boş bırakılır
+    if kayit["baslangic"] and kayit["baslangic"] >= vade:
+        kayit["baslangic"] = (dt.date.fromisoformat(vade) - dt.timedelta(days=kayit["gun"])).isoformat() if kayit["gun"] else None
     return kayit, ""
 
 
@@ -231,6 +239,14 @@ def denetle(k):
 
 
 # ───────────────────────── defter ve paket ─────────────────────────
+def yayin_kaydi(k):
+    """Sayfaya giden kayıt. Bazı ihraççılar ek getiriyi yüzde yerine baz puan yazar (KAP'ta "325" = %3,25; "100" = %1,00):
+    30'un üstündeki ek getiri baz puan sayılıp 100'e bölünür ve "ek_bp" ile işaretlenir. Defterdeki ham değer değişmez."""
+    if k.get("ek_getiri") is not None and k["ek_getiri"] >= 30:
+        return {**k, "ek_getiri": round(k["ek_getiri"] / 100, 4), "ek_bp": True}
+    return k
+
+
 def paket_kur(defter, bugun):
     """Vadesi gelenleri 'itfa' bölümüne taşır; site paketini döndürür."""
     acik, itfa = {}, dict(defter.get("itfa", {}))
@@ -239,20 +255,20 @@ def paket_kur(defter, bugun):
             itfa[isin] = k
         else:
             acik[isin] = k
-    sinir = (dt.date.fromisoformat(bugun) - dt.timedelta(days=365)).isoformat()
-    defter["kiymetler"], defter["itfa"] = acik, {i: k for i, k in itfa.items() if k["vade"] >= sinir}
-    L = sorted(acik.values(), key=lambda k: (k["bildirim_tarihi"] or "", k["bildirim"] or 0), reverse=True)
+    defter["kiymetler"], defter["itfa"] = acik, itfa           # itfa olanlar silinmez: sayfanın "İtfa olanlar" sekmesi ve ihraççı geçmişi (kullanıcı isteği)
+    L = sorted((yayin_kaydi(k) for k in acik.values()), key=lambda k: (k["bildirim_tarihi"] or "", k["bildirim"] or 0), reverse=True)
     try_toplam = sum(k["tutar"] or 0 for k in L if k["para"] == "TRY")
     hafta = (dt.date.fromisoformat(bugun) - dt.timedelta(days=7)).isoformat()
     yeni = [k for k in L if (k["bildirim_tarihi"] or "") > hafta]
     ay30 = (dt.date.fromisoformat(bugun) + dt.timedelta(days=30)).isoformat()
     yakin = [k for k in L if k["vade"] <= ay30]
-    ozet = (f"Vadesi gelmemiş <b>{len(L)}</b> özel sektör borçlanma aracı, <b>{len({k['ihracci'] for k in L})}</b> ihraççı; "
-            f"TL cinsi toplam nominal <b>{try_toplam / 1e9:,.1f} milyar TL</b>".replace(",", "X").replace(".", ",").replace("X", ".") + ". "
-            f"Son 7 günde <b>{len(yeni)}</b> yeni ihraç" + (f" ({sum(k['tutar'] or 0 for k in yeni if k['para'] == 'TRY') / 1e9:.1f} milyar TL)".replace(".", ",") if yeni else "")
+    mlr = lambda v: f"{v / 1e9:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")      # 1234.5 → "1.234,5"
+    ozet = (f"Vadesi gelmemiş <b>{len(L)}</b> özel sektör tahvili, bonosu ve kira sertifikası, <b>{len({k.get('fon_kullanici') or k['ihracci'] for k in L})}</b> ihraççı; "
+            f"TL cinsi toplam nominal <b>{mlr(try_toplam)} milyar TL</b>. Son 7 günde <b>{len(yeni)}</b> yeni ihraç"
+            + (f" ({mlr(sum(k['tutar'] or 0 for k in yeni if k['para'] == 'TRY'))} milyar TL)" if yeni else "")
             + f"; önümüzdeki 30 günde <b>{len(yakin)}</b> kıymet itfa oluyor.")
     return {"updated": simdi().strftime("%d.%m.%Y %H:%M"), "bas": defter.get("bas"), "son_gun": defter.get("son_gun"), "ozet_html": ozet,
-            "kiymetler": L, "itfa_sayisi": len(defter["itfa"])}
+            "kiymetler": L, "itfa": sorted((yayin_kaydi(k) for k in itfa.values()), key=lambda k: (k["vade"], k["bildirim"] or 0), reverse=True)}
 
 
 def main():
@@ -261,6 +277,7 @@ def main():
     ap.add_argument("--son", help="taramanın biteceği gün; verilmezse bugün")
     ap.add_argument("--hizli", action="store_true", help="geçmiş taraması: özeti açıkça kupon/itfa/onay olan bildirimlerin ayrıntısı okunmaz")
     ap.add_argument("--paket", action="store_true", help="ağa çıkma; yalnız paketi yeniden kur")
+    ap.add_argument("--yeniden-bak", dest="yeniden_bak", action="store_true", help="alınmayan bildirimleri yeniden dene (--paket ile)")
     ap.add_argument("--yokla", action="store_true", help="yalnız erişimi dene: bugünün bildirim listesini say, hiçbir şey yazma")
     a = ap.parse_args()
     bugun = simdi().date().isoformat()
@@ -286,12 +303,12 @@ def main():
                 k, neden = coz(istek(f"notification/attachment-detail/{no}"))
                 if k is None:
                     if neden.startswith("ISIN"):
-                        alinmayan.append({"bildirim": no, "ihracci": x.get("kapTitle"), "neden": neden})
+                        alinmayan.append({"bildirim": no, "ihracci": x.get("kapTitle"), "neden": neden, "tarih": (x.get("publishDate") or "")[:10]})
                     gorulen.add(no)
                     continue
                 sorun = denetle(k)
                 if sorun:
-                    alinmayan.append({"bildirim": no, "ihracci": k["ihracci"], "neden": "; ".join(sorun)})
+                    alinmayan.append({"bildirim": no, "ihracci": k["ihracci"], "neden": "; ".join(sorun), "tarih": (x.get("publishDate") or "")[:10]})
                 else:
                     eklenen[k["isin"]] = k
                 gorulen.add(no)
@@ -299,23 +316,39 @@ def main():
             for isin, k in eklenen.items():
                 if isin not in defter["kiymetler"] and isin not in defter.get("itfa", {}):
                     yeni += 1
+                onceki = defter["kiymetler"].get(isin) or defter.get("itfa", {}).get(isin) or {}
+                # eklendi: kaydın deftere girdiği akşam — sabah bülteni "dünkü ihraçlar"ı buna göre seçer (gece yarısından sonra
+                # biten koşu önceki akşama yazılır; geçmiş taramasında bildirim günü)
+                aksam = (simdi() - dt.timedelta(hours=6)).date().isoformat()
+                k["eklendi"] = onceki.get("eklendi") or (aksam if (k["bildirim_tarihi"] or "") >= (dt.date.fromisoformat(aksam) - dt.timedelta(days=4)).isoformat() else k["bildirim_tarihi"])
                 defter["kiymetler"][isin] = k               # aynı ISIN'e ikinci bildirim (düzeltme / ek satış): sonuncusu geçerli
-            defter["alinmayan"] = (defter.get("alinmayan", []) + alinmayan)[-60:]
+            defter["alinmayan"] = (defter.get("alinmayan", []) + alinmayan)[-3000:]
             defter["son_gun"] = u.isoformat()
             defter["bas"] = min(defter.get("bas") or bas, bas)
-            defter["gorulen"] = sorted(gorulen)[-4000:]
+            defter["gorulen"] = sorted(gorulen)[-6000:]
             paket_kur(defter, bugun)
             yaz(DEFTER, defter)
             print(f"  {g:%d.%m.%Y}–{u:%d.%m.%Y}: {len(L)} bildirim · {len(eklenen)} ihraç · alınmayan {len(alinmayan)}", flush=True)
             g = u + dt.timedelta(days=1)
         print(f"  tarama bitti: {yeni} yeni kıymet")
+    if a.yeniden_bak:                 # daha önce alınmayan bildirimleri (okuyucu düzeltildikten sonra) yeniden dene
+        kalan = []
+        for x in defter.get("alinmayan", []):
+            k, neden = coz(istek(f"notification/attachment-detail/{x['bildirim']}"))
+            if k is not None and not denetle(k):
+                hedef = "itfa" if k["vade"] <= bugun else "kiymetler"
+                defter.setdefault(hedef, {}).setdefault(k["isin"], k)
+            else:
+                kalan.append(x)
+        print(f"  yeniden bakıldı: {len(defter.get('alinmayan', [])) - len(kalan)} kayıt kurtarıldı, {len(kalan)} hâlâ alınmıyor")
+        defter["alinmayan"] = kalan
     paket = paket_kur(defter, bugun)
     if defter != oku(DEFTER, None):
         yaz(DEFTER, defter)
     eski = oku(PAKET, {})
     if {k: v for k, v in eski.items() if k != "updated"} != {k: v for k, v in paket.items() if k != "updated"}:      # yalnız saat damgası değişecekse dosyaya dokunma
         yaz(PAKET, paket, sik=True)
-    print(f"  paket: {len(paket['kiymetler'])} açık kıymet · itfa olan (son 1 yıl) {paket['itfa_sayisi']}")
+    print(f"  paket: {len(paket['kiymetler'])} açık kıymet · itfa olan {len(paket['itfa'])}")
     return 0
 
 

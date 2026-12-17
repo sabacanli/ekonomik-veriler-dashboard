@@ -1,0 +1,118 @@
+# Yatırım Fonları — TEFAS'tan fon fiyatı, büyüklüğü, yatırımcı ve pay sayısı (kullanıcı isteği, 16.12.2026).
+# Hafta içi günde bir kez (kullanıcı kararı, 16.12.2026): fon/fon_cek.py içinde bulunulan ayı TEFAS'tan yeniden okur, gün dosyalarını (fon/veri/…json.gz) yazar;
+# fon/fon_paketle.py özet dosyayı (site/data/fon.json) kurar; site yeniden yayımlanır. Sitenin okuduğu büyük dosyalar
+# (site/data/fon/) depoda tutulmaz — her yayın adımında arşivden kurulur.
+# Yapay zekâ ve gizli değer yok (TEFAS verisi herkese açık) — ek ücret yok. TEFAS en çok 5 yıl geriye veri verir: arşiv silinmez.
+# Düğmesiz elle başlatma: fon/tetik.txt'ye dokunup göndermek.
+name: Yatırım Fonları
+
+on:
+  schedule:
+    - cron: "10 10 * * 1-5"     # 13:10 TR — o günün fiyatları sabah açıklanır; her koşu bütün ayı yeniden okur (kaçan gün sonraki koşuda gelir)
+  push:
+    branches: [main]
+    paths: ["fon/tetik.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fon
+  cancel-in-progress: false
+
+jobs:
+  fon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Kütüphaneleri kur
+        run: pip install --quiet requests
+
+      - name: TEFAS'a erişim
+        run: python fon/fon_cek.py --yokla
+
+      # Arşiv depoda yokken çekim yapılmaz: 5 yıllık geçmiş yerelde bir kez taranıp gönderilir.
+      - name: Fon verisini çek
+        if: hashFiles('fon/durum.json') != ''
+        timeout-minutes: 20
+        run: python fon/fon_cek.py
+
+      # Karşılaştırma ölçütleri (dolar, BIST 100 — EVDS). Okunamazsa eski dosya kalır, fon verisi yine yayımlanır.
+      - name: Ölçüt serileri çek
+        if: hashFiles('fon/durum.json') != ''
+        continue-on-error: true
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+        run: python fon/olcut_cek.py
+
+      - name: Özeti kur
+        if: hashFiles('fon/durum.json') != ''
+        run: python fon/fon_paketle.py
+
+      - name: Değişiklikleri commit + push
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fon/veri fon/fonlar.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Yeni fon verisi yok."; echo "site=false" >> "$GITHUB_OUTPUT"
+            git checkout -- . 2>/dev/null || true
+          else
+            git add fon/durum.json site/data/fon.json site/data/fon_olcut.json
+            git commit -m "Fon verisi ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pages'i yapılandır
+        if: steps.commit.outputs.site == 'true'
+        continue-on-error: true
+        uses: actions/configure-pages@v6
+
+      # Fon sayfasının büyük dosyaları depoda tutulmaz; yayından hemen önce arşivden kurulur (fon/fon_paketle.py).
+      - name: Fon dosyalarını kur
+        if: steps.commit.outputs.site == 'true'
+        continue-on-error: true      # fon dosyaları kurulamazsa sitenin geri kalanı yine yayımlanır (sabah denetimi söyler)
+        run: python3 fon/fon_paketle.py --yayin
+
+      - name: Site klasörünü paketle
+        if: steps.commit.outputs.site == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Paketin listelenmesini bekle
+        if: steps.commit.outputs.site == 'true'
+        run: sleep 8
+
+      - name: Yayınla
+        if: steps.commit.outputs.site == 'true'
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: İkinci deneme öncesi bekle
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 40
+
+      - name: Yayınla (ikinci deneme)
+        if: steps.commit.outputs.site == 'true' && steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5

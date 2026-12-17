@@ -106,7 +106,7 @@
     </footer>
   </main>
 
-  <script src="assets/app.js?v=52"></script>
+  <script src="assets/app.js?v=53"></script>
   <script>
     // Gündem kartı: akışlardan gelen metin yalnız textContent ile yazılır
     getJSON("data/haber/index.json").then(G => {
@@ -180,11 +180,29 @@
       } catch (e) { return null; }
     };
 
+    // Özel Sektör Tahvilleri kartı da data/home.json'da DEĞİLDİR (her akşam değişir; bülten "yeni veri" sanmasın); data/ost.json özetinden kurulur.
+    const ostKarti = O => {
+      try {
+        const ozet = (O && typeof O.ozet_html === "string" ? O.ozet_html : "").replace(/<(?!\/?b>)[^>]*>?/g, "").trim();
+        if (!ozet) return null;
+        return { icon: "🏢", title: "Özel Sektör Tahvilleri", link: "ozel-sektor-tahvilleri.html", html: ozet + " Kaynak: KAP ihraç bildirimleri." };
+      } catch (e) { return null; }
+    };
+
+    // Yatırım Fonları kartı da data/home.json'da DEĞİLDİR (her gün değişir); data/fon.json özetinden kurulur.
+    const fonKarti = F => {
+      try {
+        const ozet = (F && typeof F.ozet_html === "string" ? F.ozet_html : "").replace(/<(?!\/?b>)[^>]*>?/g, "").trim();
+        if (!ozet) return null;
+        return { icon: "💼", title: "Yatırım Fonları", link: "fonlar.html", html: ozet + " Fon getirileri, büyüklükleri ve karşılaştırma. Kaynak: TEFAS." };
+      } catch (e) { return null; }
+    };
+
     (async () => {
       const yer = ad => document.querySelector('[data-bolum="' + ad + '"]');
-      let D, A, H, R;
+      let D, A, H, R, O, FN;
       try {
-        [D, A, H, R] = await Promise.all([getJSON("data/home.json"), getJSON("data/analiz.json").catch(() => null), getJSON("data/haftalik.json").catch(() => null), getJSON("data/resmi-gazete.json").catch(() => null)]);
+        [D, A, H, R, O, FN] = await Promise.all([getJSON("data/home.json"), getJSON("data/analiz.json").catch(() => null), getJSON("data/haftalik.json").catch(() => null), getJSON("data/resmi-gazete.json").catch(() => null), getJSON("data/ost.json").catch(() => null), getJSON("data/fon.json").catch(() => null)]);
       } catch (e) {
         yer("VERİLER").innerHTML = '<div class="cards"><div class="card"><div class="d">Veri yüklenemedi: ' + e.message + "</div></div></div>";
         return;
@@ -200,7 +218,7 @@
       };
       const izgara = k => k.length ? '<div class="cards">' + k.map(kartHtml).join("") + "</div>" : "";
       const kalan = D.cards.slice();                       // henüz yerleştirilmemiş kartlar
-      [analizKarti(A), haftalikKarti(H), rgKarti(R)].forEach(k => {      // yerleri menü sırasından gelir (aşağıda), listenin sonunda durmaları önemsiz
+      [analizKarti(A), haftalikKarti(H), rgKarti(R), ostKarti(O), fonKarti(FN)].forEach(k => {      // yerleri menü sırasından gelir (aşağıda), listenin sonunda durmaları önemsiz
         if (k && !kalan.some(c => c.link === k.link)) kalan.push(k);
       });
       const al = href => {                                   // o sayfanın kart(lar)ını listeden çeker

@@ -92,6 +92,52 @@ def tarih_yazi(gun):
     return f"{d.day} {AYLAR[d.month - 1]} {d.year} {GUNLER[d.weekday()]}"
 
 
+IHRAC_SINIR = 12        # bültende en çok bu kadar ihraç satırı; kalanı sitede
+
+
+def _ihrac_tutar(r):
+    if not r.get("tutar"):
+        return "—"
+    return trn(r["tutar"] / 1e6, 0 if r["tutar"] >= 1e7 else 1) + (" mn TL" if r.get("para") == "TRY" else " mn " + str(r.get("para")))
+
+
+def _ihrac_baslik(I):
+    return (f"{tarih_yazi(I['tarih'])} akşamı KAP'a bildirilen {I['adet']} ihraç"
+            + (f" · toplam {trn(I['toplam_tl'] / 1e9, 1)} milyar TL" if I.get("toplam_tl") else ""))
+
+
+def ihrac_html(I):
+    """Dünkü özel sektör tahvili / bono / kira sertifikası ihraçları (haber_topla.ihrac_bolumu)."""
+    P = ['<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">Dünkü Özel Sektör İhraçları</div>'
+         f'<div style="font-size:12.5px;color:#8A93A6;margin:0 0 6px;">{esc(_ihrac_baslik(I))}</div>'
+         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;">']
+    for r in I["satirlar"][:IHRAC_SINIR]:
+        vade = ".".join(reversed(r["vade"].split("-"))) if r.get("vade") else "—"
+        P.append(f'<tr><td style="padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;"><b>{esc(r["firma"])}</b>'
+                 f'<div style="color:#8A93A6;font-size:12px;">{esc(r["tur"])} · vade {vade}' + (f' ({r["gun"]} gün)' if r.get("gun") else "") + '</div></td>'
+                 f'<td align="right" style="padding:6px 0 6px 10px;border-bottom:1px solid #EEF1F6;color:#1A2233;white-space:nowrap;">{esc(_ihrac_tutar(r))}'
+                 f'<div style="color:#55627A;font-size:12px;">{esc(r["faiz"])}</div></td></tr>')
+    P.append("</table>")
+    kalan = I["adet"] - IHRAC_SINIR
+    P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">' + (f"+{kalan} ihraç daha — " if kalan > 0 else "")
+             + f'<a href="{KOK}ozel-sektor-tahvilleri.html" style="color:#B86E00;">Tüm ihraçlar ve geçmiş: Özel Sektör Tahvilleri</a> · Kaynak: KAP</div>')
+    return "".join(P)
+
+
+def ihrac_metin(S, I):
+    S.append("DÜNKÜ ÖZEL SEKTÖR İHRAÇLARI")
+    S.append("  " + _ihrac_baslik(I))
+    for r in I["satirlar"][:IHRAC_SINIR]:
+        S.append(f"  • {r['firma']} — {r['tur']}, {_ihrac_tutar(r)}, vade {'.'.join(reversed(r['vade'].split('-'))) if r.get('vade') else '—'}, {r['faiz']}")
+    if I["adet"] > IHRAC_SINIR:
+        S.append(f"  +{I['adet'] - IHRAC_SINIR} ihraç daha")
+    S += [f"    {KOK}ozel-sektor-tahvilleri.html", ""]
+
+
+def ihrac_gecerli(I):
+    return bool(I and isinstance(I.get("satirlar"), list) and I["satirlar"] and I.get("tarih") and all(r.get("firma") for r in I["satirlar"]))
+
+
 def html_yap(D):
     gun_yazi = tarih_yazi(D["tarih"])
     toplam = D["sayilar"]["secilen"]
@@ -152,6 +198,8 @@ def html_yap(D):
                 f'<a href="{KOK}{esc(v["link"])}" style="color:#1A2233;font-size:14.5px;font-weight:700;text-decoration:none;">'
                 f'{esc(v.get("ikon", ""))} {esc(v["baslik"])}</a>'
                 f'<div style="color:#55627A;font-size:13.5px;line-height:1.55;margin-top:3px;">{esc(v["ozet"])}</div></div>')
+    if ihrac_gecerli(D.get("ihraclar")):
+        P.append(ihrac_html(D["ihraclar"]))
     for k in D["kategoriler"]:
         P.append(f'<div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;'
                  f'color:#B86E00;border-bottom:2px solid #F1E3CC;padding:18px 0 6px;margin-bottom:4px;">'
@@ -219,6 +267,8 @@ def metin_yap(D):
             S.append(f"  • {v['baslik']}: {v['ozet']}")
             S.append(f"    {KOK}{v['link']}")
         S.append("")
+    if ihrac_gecerli(D.get("ihraclar")):
+        ihrac_metin(S, D["ihraclar"])
     for k in D["kategoriler"]:
         S.append(k["ad"].upper())
         for h in k["haberler"][:KATEGORI_BASINA]:

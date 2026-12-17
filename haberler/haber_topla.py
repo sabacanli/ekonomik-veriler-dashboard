@@ -548,6 +548,35 @@ def veri_bolumu(bulten, durum_dosyasi=None):
     return degisen
 
 
+OST_JSON = BASE / "site" / "data" / "ost.json"           # Özel Sektör Tahvilleri paketi (ost/ost_cek.py, her akşam)
+
+
+def ihrac_bolumu(gun, dosya=None):
+    """Dün akşamki KAP taramasında deftere giren özel sektör tahvili / bono / kira sertifikası ihraçları (kullanıcı isteği,
+    16.12.2026). Kayıtların 'eklendi' günü dün olanlar; tutara göre büyükten küçüğe. Paket okunamazsa ya da ihraç yoksa None."""
+    try:
+        P = json.loads((dosya or OST_JSON).read_text(encoding="utf-8"))
+        dun = (dt.date.fromisoformat(gun) - dt.timedelta(days=1)).isoformat()
+        L = [k for k in (P.get("kiymetler") or []) + (P.get("itfa") or []) if (k.get("eklendi") or k.get("bildirim_tarihi")) == dun]
+    except Exception:
+        return None
+    if not L:
+        return None
+
+    def faiz(k):
+        tr = lambda v: f"{v:.2f}".replace(".", ",")
+        if k.get("referans") or "değişken" in (k.get("faiz_turu") or "").lower():
+            return (k.get("referans") or "Değişken") + (f" + %{tr(k['ek_getiri'])}" if k.get("ek_getiri") is not None else "")
+        return ((k.get("faiz_turu") or "").strip() + (f" %{tr(k['oran'])}" if k.get("oran") is not None else "")).strip() or "—"
+
+    L.sort(key=lambda k: -(k.get("tutar") or 0) if k.get("para") == "TRY" else 0)
+    tl = [k for k in L if k.get("para") == "TRY"]
+    return {"tarih": dun, "adet": len(L), "toplam_tl": sum(k.get("tutar") or 0 for k in tl),
+            "satirlar": [{"firma": k.get("fon_kullanici") or k.get("ihracci") or "", "tur": k.get("tur") or "", "tutar": k.get("tutar"),
+                          "para": k.get("para") or "TRY", "vade": k.get("vade"), "gun": k.get("gun"), "faiz": faiz(k),
+                          "bildirim": k.get("bildirim")} for k in L]}
+
+
 def takvim_bolumu(simdi):
     """Bugünün olayları + haftanın kalanındaki önemli (önem ≥ 2) olaylar (Pazar'a kadar)."""
     try:
@@ -779,7 +808,9 @@ def main():
           f"piyasa: {'yok' if piyasa is None else str(len(piyasa['satirlar'])) + ' satır'}")
     dunya = dunya_bolumu(piyasa, simdi)
     print(f"  dünya piyasaları: {'yok' if dunya is None else str(len(dunya['satirlar'])) + ' endeks'}")
-    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa,
+    ihraclar = ihrac_bolumu(gun)
+    print(f"  dünkü özel sektör ihraçları: {'yok' if ihraclar is None else ihraclar['adet']}")
+    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "ihraclar": ihraclar,
                                                          "yabanci": yabanci, "yabanci_sayilar": yabanci_sayilar, "dunya": dunya})
     print(f"  {len(hepsi)} haber → {len(kumeler)} küme → {len(secim)} seçildi · mod: {mod}")
     print(f"Kaydedildi: site/data/haber/{gun}.json + index.json")

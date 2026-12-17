@@ -1,0 +1,118 @@
+"""Özel Sektör Tahvilleri: KAP bildirimi çözme, sayı/tarih okuma, itfa olanın listeden düşmesi, paket, sabah denetimi.
+Ağ yok: kayıtlar kontrol/sinama/veri/ost/ (16.12.2026'da KAP'tan alınan beş bildirim ayrıntısı).
+"""
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+from _ortak import KOK, KAYIT      # noqa: E402
+
+sys.path.insert(0, str(KOK / "ost"))
+sys.path.insert(0, str(KOK / "kontrol"))
+import ost_cek as O  # noqa: E402
+import saglik_kontrol as sk  # noqa: E402
+
+V = KAYIT / "ost"
+gecen = kalan = 0
+
+
+def bak(ad, kosul, ek=""):
+    global gecen, kalan
+    if kosul:
+        gecen += 1
+    else:
+        kalan += 1
+        print("  ✗", ad, "|", str(ek)[:300])
+
+
+def yukle(ad):
+    return json.loads((V / ad).read_text(encoding="utf-8"))
+
+
+# ───────────── 1) Bildirim çözme ─────────────
+k, _ = O.coz(yukle("tahvil_tlref_1712683.json"))
+bak("TLREF tahvil: temel alanlar", k and (k["isin"], k["vade"], k["baslangic"], k["tutar"], k["para"], k["tur"]) ==
+    ("TRSYKBKA2726", "2027-12-22", "2026-12-17", 10025000000.0, "TRY", "Tahvil"), k)
+bak("TLREF tahvil: faiz", k["faiz_turu"] == "Değişken" and k["referans"] == "TLREF" and k["ek_getiri"] == 0.5 and k["oran"] is None, k)
+bak("TLREF tahvil: kupon", k["kupon_sayisi"] == 4 and k["kupon_sikligi"] == "3 Ayda Bir" and k["ilk_kupon"] == "2027-03-18", k)
+bak("TLREF tahvil: ihraççı, derece, bildirim", k["ihracci"] == "YAPI VE KREDİ BANKASI A.Ş." and k["derece"].startswith("AA-(tur)") and "Fitch" in k["derece"]
+    and k["bildirim"] == 1712683 and k["bildirim_tarihi"] == "2026-12-16", k)
+bak("TLREF tahvil: denetimden geçer", O.denetle(k) == [])
+s, _ = O.coz(yukle("sabit_1704060.json"))
+bak("sabit tahvil: oran kupon planından", s and s["faiz_turu"] == "Sabit" and s["oran"] == 42.65 and s["tutar"] == 500000000.0 and s["vade"] == "2027-12-16", s)
+i, _ = O.coz(yukle("iskontolu_1706004.json"))
+bak("iskontolu bono", i and i["tur"] == "Finansman Bonosu" and i["faiz_turu"] == "İskontolu" and i["oran"] == 32.0 and i["kupon_sayisi"] == 0 and i["fiyat"] == 0.92611, i)
+bak("iskontolu bono: fiyat ↔ oran tutarlı", i and abs((1 / i["fiyat"] - 1) * 365 / i["gun"] * 100 - i["oran"]) < 0.05)
+kt, _ = O.coz(yukle("kira_tlrefk_1709092.json"))
+bak("kira sertifikası (TLREFK)", kt and (kt["tur"], kt["referans"], kt["ek_getiri"], kt["tutar"], kt["vade"], kt["fon_kullanici"]) ==
+    ("Kira Sertifikası", "TLREFK", 0.0, 2000000000.0, "2027-12-16", "VAKIF KATILIM BANKASI A.Ş.") and kt["ihracci"] == "VAKIF VARLIK KİRALAMA A.Ş." and kt["oran"] is None, kt)
+ksb, _ = O.coz(yukle("kira_sabit_1708515.json"))
+bak("kira sertifikası (sabit): oran etiketten, dönemsel oran değil", ksb and ksb["faiz_turu"] == "Sabit" and ksb["oran"] == 37.0 and ksb["kupon_sayisi"] == 1, ksb)
+bak("tahvilde fon kullanıcısı boş", k["fon_kullanici"] == "" and k["alt_tur"] == "")
+x, neden = O.coz(yukle("kupon_1712654.json"))
+bak("kupon ödeme bildirimi alınmaz", x is None and "tamamlanma" in neden, neden)
+x, neden = O.coz(yukle("yurtdisi_1712655.json"))
+bak("yurt dışı ihraç alınmaz", x is None, neden)
+
+# ───────────── 2) Sayı ve tarih ─────────────
+for ham, b in (("10.025.000.000", 10025000000.0), ("0,5", 0.5), ("1,000,000,000", 1e9), ("42,65", 42.65), ("1", 1.0), ("0.92611", 0.92611),
+               ("35.577.920", 35577920.0), ("1.250.000,50", 1250000.5), ("", None), ("Evet", None), ("%5,25", 5.25), ("500.000", 500000.0)):
+    bak(f"sayı: {ham!r}", O.sayi(ham) == b, O.sayi(ham))
+bak("tarih", O.tarih("22.12.2027") == "2027-12-22" and O.tarih("1/3/2027") == "2027-03-01" and O.tarih("31.02.2027") is None and O.tarih("") is None)
+bak("geçersiz kayıt yakalanır", O.denetle({**k, "tutar": None}) and O.denetle({**k, "vade": "2026-01-01"}) and O.denetle({**k, "ihracci": ""}))
+
+# ───────────── 3) İtfa olan listeden düşer ─────────────
+import os  # noqa: E402
+os.environ["OST_SIMDI"] = "2027-03-05T20:00:00+03:00"
+defter = {"kiymetler": {k["isin"]: k, s["isin"]: s, i["isin"]: i,
+                        "TRFESKI00001": {**i, "isin": "TRFESKI00001", "vade": "2025-06-01"}}, "itfa": {}, "son_gun": "2027-03-04", "bas": "2025-01-01"}
+P = O.paket_kur(defter, "2027-03-05")
+isinler = [x["isin"] for x in P["kiymetler"]]
+bak("vade günü gelen kıymet listeden çıkar", i["isin"] not in isinler and k["isin"] in isinler and s["isin"] in isinler, isinler)
+bak("itfa olan ayrı bölümde saklanır", i["isin"] in defter["itfa"] and i["isin"] not in defter["kiymetler"])
+bak("eski itfa da saklanır (silinmez)", "TRFESKI00001" in defter["itfa"] and "TRFESKI00001" not in defter["kiymetler"])
+bak("pakette itfa olanlar ayrı listede, en son itfa üstte", [x["isin"] for x in P["itfa"]] == [i["isin"], "TRFESKI00001"], [x["isin"] for x in P["itfa"]])
+P1 = O.paket_kur(json.loads(json.dumps({**defter, "kiymetler": {**defter["kiymetler"], i["isin"]: i}})), "2027-03-04")
+bak("vadeden bir gün önce hâlâ listede", i["isin"] in [x["isin"] for x in P1["kiymetler"]])
+bak("özet cümlesi", "<b>2</b> özel sektör tahvili, bonosu ve kira sertifikası" in P["ozet_html"] and "<b>2</b> ihraççı" in P["ozet_html"] and "10,5 milyar TL" in P["ozet_html"], P["ozet_html"])
+bak("özette yalnız <b>", not __import__("re").search(r"<(?!/?b>)", P["ozet_html"]))
+bak("sıra: en yeni bildirim üstte", P["kiymetler"][0]["isin"] == k["isin"])
+hatali, _ = O.coz(json.loads(json.dumps(yukle("sabit_1704060.json")).replace("01.12.2026", "16.12.2027")))
+bak("vade başlangıcı hatalı girilmişse gün sayısından düzeltilir", hatali and hatali["baslangic"] == "2026-12-01" and O.denetle(hatali) == [], hatali and hatali["baslangic"])
+bak("ön süzgeç: kupon/itfa/onay özetleri", all(O.ATLA.search(x) for x in ("TRS.. ISIN Kodlu tahvilin 2.kupon ödemesi", "Bono İhracının İtfası Hk.", "Yurtdışı Piyasalara Tahvil İhracı SPK Onayı"))
+    and not any(O.ATLA.search(x) for x in ("Nitelikli yatırımcılara borçlanma aracı ihracı", "TRFLDFK62716 ISIN Kodlu Bono İhracı", "Tahvil İhracının Tamamlanması")))
+
+bak("baz puan yazılmış ek getiri yüzdeye çevrilir (325 → 3,25), ham kayıt değişmez", O.yayin_kaydi({"ek_getiri": 325.0}) == {"ek_getiri": 3.25, "ek_bp": True}
+    and O.yayin_kaydi({"ek_getiri": 2.5}) == {"ek_getiri": 2.5} and O.yayin_kaydi({"ek_getiri": None}) == {"ek_getiri": None})
+
+# ───────────── 4) Sabah denetimi ─────────────
+n = dt.datetime(2026, 12, 18, 9, 43, tzinfo=sk.TR)
+iyi_d, iyi_p = {"son_gun": "2026-12-17", "alinmayan": []}, {"kiymetler": [{"isin": "A", "vade": "2026-12-18"}, {"isin": "B", "vade": "2027-01-01"}]}
+bak("sağlıklı durumda bulgu yok", sk.ost_bulgulari(iyi_d, iyi_p, n) == [], sk.ost_bulgulari(iyi_d, iyi_p, n))
+bak("güncellenmeyen liste bildirilir", any("güncellenmemiş" in b[1] for b in sk.ost_bulgulari({"son_gun": "2026-12-15"}, iyi_p, n)))
+bak("vadesi geçmiş kıymet bildirilir", any("vadesi geçmiş" in b[1] for b in sk.ost_bulgulari(iyi_d, {"kiymetler": [{"isin": "A", "vade": "2026-12-16"}]}, n)))
+bak("okunamayan bildirim bilgi olarak söylenir", any(b[0] == "bilgi" for b in sk.ost_bulgulari({**iyi_d, "alinmayan": [{"bildirim": 1, "ihracci": "X", "neden": "ISIN okunamadı", "tarih": "17.12.2026"}]}, iyi_p, n)))
+bak("geçmiş taramasında alınmayanlar her sabah yinelenmez", sk.ost_bulgulari({**iyi_d, "alinmayan": [{"bildirim": 1, "ihracci": "X", "neden": "…", "tarih": "03.02.2024"}]}, iyi_p, n) == [])
+
+# ───────────── 5) Sabah bülteni: dünkü ihraçlar ─────────────
+import tempfile  # noqa: E402
+sys.path.insert(0, str(KOK / "haberler"))
+import haber_topla as HT  # noqa: E402
+import bulten_gonder as BG  # noqa: E402
+pk = {"kiymetler": [{**k, "eklendi": "2026-12-16"}, {**kt, "eklendi": "2026-12-16"}, {**s, "eklendi": "2026-12-15"}, {**i}], "itfa": []}
+with tempfile.TemporaryDirectory() as td:
+    f = Path(td) / "ost.json"; f.write_text(json.dumps(pk), encoding="utf-8")
+    IH = HT.ihrac_bolumu("2026-12-17", f)
+    bos = HT.ihrac_bolumu("2026-12-25", f)
+    yok = HT.ihrac_bolumu("2026-12-17", Path(td) / "olmayan.json")
+bak("bülten: yalnız dün deftere girenler, büyükten küçüğe", IH and IH["adet"] == 2 and [r["tutar"] for r in IH["satirlar"]] == [10025000000.0, 2000000000.0] and IH["tarih"] == "2026-12-16", IH)
+bak("bülten: kira sertifikasında firma fon kullanıcısı, faiz yazısı", IH["satirlar"][1]["firma"] == "VAKIF KATILIM BANKASI A.Ş." and IH["satirlar"][1]["faiz"] == "TLREFK + %0,00" and IH["satirlar"][0]["faiz"] == "TLREF + %0,50", IH["satirlar"])
+bak("bülten: ihraç yoksa / paket yoksa bölüm çıkmaz", bos is None and yok is None)
+h = BG.ihrac_html(IH); m = []; BG.ihrac_metin(m, IH)
+bak("bülten HTML: başlık, tutar, bağlantı", "Dünkü Özel Sektör İhraçları" in h and "10.025 mn TL" in h and "ozel-sektor-tahvilleri.html" in h and "2 ihraç" in h and "12,0 milyar TL" in h, h[:300])
+bak("bülten metin", any("TLREF + %0,50" in x for x in m) and m[0] == "DÜNKÜ ÖZEL SEKTÖR İHRAÇLARI")
+bak("bülten: bozuk bölüm basılmaz", not BG.ihrac_gecerli(None) and not BG.ihrac_gecerli({"satirlar": []}) and BG.ihrac_gecerli(IH))
+
+print(f"\nSONUÇ: {'hepsi geçti' if not kalan else str(kalan) + ' DENETİM KALDI'} ({gecen + kalan} denetim)")
+sys.exit(1 if kalan else 0)

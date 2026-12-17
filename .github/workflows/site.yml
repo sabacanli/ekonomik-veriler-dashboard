@@ -45,6 +45,11 @@ jobs:
         with:
           enablement: true
 
+      # Fon sayfasının büyük dosyaları depoda tutulmaz; yayından hemen önce arşivden kurulur (fon/fon_paketle.py).
+      - name: Fon dosyalarını kur
+        continue-on-error: true      # fon dosyaları kurulamazsa sitenin geri kalanı yine yayımlanır (sabah denetimi söyler)
+        run: python3 fon/fon_paketle.py --yayin
+
       - name: Site klasörünü paketle
         uses: actions/upload-pages-artifact@v5
         with:
