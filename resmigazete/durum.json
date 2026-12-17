@@ -8,14 +8,14 @@
    "ozetli": 5
   },
   "2026-12-17": {
-   "zaman": "17.12.2026 04:17",
+   "zaman": "17.12.2026 09:30",
    "sayi": "33463",
    "toplam": 14,
    "adet": 1,
-   "ozetli": 0
+   "ozetli": 1
   }
  },
- "son_bakis": "17.12.2026 04:17",
+ "son_bakis": "17.12.2026 09:30",
  "eposta": {
   "2026-12-16": {
    "deneme": {
@@ -39,5 +39,9 @@
     "zamanlandi": null
    }
   }
+ },
+ "yeniden_yapilan": {
+  "kimlik": "2026-12-17",
+  "eposta": false
  }
 }

@@ -11,10 +11,22 @@
    "tur": "Tebliğler",
    "ad": "Reeskont ve Avans İşlemlerinde Uygulanacak Faiz Oranlarının Tespiti",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261217-4.pdf",
-   "durum": "okunamadi",
-   "not": "Karar metni okunamadı (taranmış görüntü ya da erişim sorunu); özet çıkarılmadı."
+   "goruntuden": true,
+   "kurum": "Türkiye Cumhuriyet Merkez Bankası",
+   "durum": "ozet",
+   "onem": 2,
+   "baslik": "Reeskont iskonto faiz oranı %36,75, avans faiz oranı %37,75 olarak belirlendi",
+   "ozet": "Türkiye Cumhuriyet Merkez Bankası (TCMB), vadesine en çok 3 ay kalan senetler karşılığında yapılacak reeskont işlemlerinde uygulanacak yıllık iskonto faiz oranını %36,75, avans işlemlerinde uygulanacak yıllık faiz oranını %37,75 olarak tespit etti. Oranlar 17 Aralık 2026'da, yayımı tarihinde yürürlüğe girdi.",
+   "detay": [
+    "Vadesine en çok 3 ay kalan senetler karşılığında yapılan reeskont işlemlerinde uygulanacak iskonto faiz oranı yıllık %36,75 olarak belirlendi.",
+    "Avans işlemlerinde uygulanacak faiz oranı yıllık %37,75 olarak belirlendi.",
+    "Belirlenen oranlar yayımı tarihinde yürürlüğe girdi."
+   ],
+   "yururluk": "yayımı tarihinde",
+   "atiflar": [],
+   "neden": "anahtar sözcük"
   }
  ],
  "elenen": 0,
- "uretim": "17.12.2026 04:17"
+ "uretim": "17.12.2026 09:30"
 }
