@@ -49,7 +49,8 @@ def bekleyen(durum, kip, an):
         if (an.date() - dt.date.fromisoformat(kimlik[:10])).days > EN_ESKI_GUN:
             continue
         p = RG.oku_json(RG.VERI / f"{kimlik}.json", None)
-        if p and p.get("kararlar"):
+        # Yalnız "metni okunamadı" notundan oluşan e-posta gönderilmez (17.12.2026'da öyle bir e-posta gitti): en az bir özet olmalı
+        if p and any(k.get("durum") == "ozet" for k in p.get("kararlar", [])):
             out.append(p)
     return out
 

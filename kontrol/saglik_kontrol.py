@@ -1148,7 +1148,7 @@ def rg_bulgulari(ayar, durum, kullanim, n):
         if v.get("adet", 0) > v.get("ozetli", 0):
             out.append(("uyari", f"Resmî Gazete {k}: {v['adet'] - v.get('ozetli', 0)} kararın özeti çıkarılamadı",
                         "Özet otomatik denetimden geçmedi ya da metin okunamadı; sayfada ve e-postada yalnız resmî başlığı var.", ""))
-        if not v.get("adet"):
+        if not v.get("ozetli", v.get("adet")):       # özeti olmayan sayının e-postası gönderilmez (17.12.2026)
             continue
         e = durum.get("eposta", {}).get(k, {}).get(kip)
         if not e:
@@ -1185,6 +1185,73 @@ def kontrol_rg(n):
         return                                    # özellik henüz yayımlanmamış
     for b in rg_bulgulari(json.loads(ham), json.loads(depodan("resmigazete/durum.json") or "{}"),
                           json.loads(depodan("resmigazete/kullanim.json") or "{}"), n):
+        ekle(*b)
+
+
+def ost_bulgulari(defter, paket, n):
+    """Özel Sektör Tahvilleri (16.12.2026) → [(düzey, başlık, ayrıntı, öneri)]. Saf işlev (sınaması: kontrol/sinama/ost_sinama.py).
+    Bulut koşusu her akşam KAP'tan yeni ihraçları çeker; vadesi gelen listeden düşer."""
+    out = []
+    son = defter.get("son_gun")
+    esik = (n.date() - dt.timedelta(days=1 if n.hour >= 9 else 2)).isoformat()
+    if not son or son < esik:
+        out.append(("uyari", "Özel Sektör Tahvilleri güncellenmemiş", f"son taranan gün: {son or 'yok'}",
+                    "Akşam koşusu çalışmamış ya da KAP'a ulaşılamamış. ost/tetik.txt'ye dokunup göndermek koşuyu başlatır."))
+    bugun = n.date().isoformat()
+    gecmis = [k["isin"] for k in paket.get("kiymetler", []) if k.get("vade", "9999") < bugun]
+    if gecmis:
+        out.append(("uyari", f"Özel Sektör Tahvilleri listesinde vadesi geçmiş {len(gecmis)} kıymet duruyor", ", ".join(gecmis[:5]),
+                    "İtfa olan kıymet akşam koşusunda düşer; koşu iki gündür çalışmıyor olabilir."))
+    son3 = {(n.date() - dt.timedelta(days=g)).strftime("%d.%m.%Y") for g in range(3)}          # yalnız son üç günün bildirimleri (geçmiş taramasındakiler değil)
+    yeni = [a for a in defter.get("alinmayan", []) if a.get("tarih") in son3]
+    if yeni:
+        out.append(("bilgi", f"Özel Sektör Tahvilleri: {len(yeni)} ihraç bildirimi okunamadığı için listeye alınmadı",
+                    "; ".join(f"{a.get('ihracci', '')[:30]} ({a['bildirim']}): {a.get('neden', '')[:50]}" for a in yeni[:3]), ""))
+    return out
+
+
+def kontrol_ost(n):
+    def depodan(yol):
+        r = git("show", f"origin/main:{yol}")
+        return r.stdout if r.returncode == 0 else None
+    ham = depodan("ost/ost.json")
+    if ham is None:
+        return                                    # özellik henüz yayımlanmamış
+    for b in ost_bulgulari(json.loads(ham), json.loads(depodan("site/data/ost.json") or "{}"), n):
+        ekle(*b)
+
+
+def fon_bulgulari(durum, canli_son_gun, n):
+    """Yatırım Fonları (16.12.2026) → [(düzey, başlık, ayrıntı, öneri)]. Saf işlev (sınaması: kontrol/sinama/fon_sinama.py).
+    durum: depodaki fon/durum.json; canli_son_gun: yayındaki data/fon/liste.json'un son veri günü (okunamadıysa None)."""
+    out = []
+    son = durum.get("son_gun")
+    beklenen = n.date() - dt.timedelta(days=1)                 # dünden bu yana en az bir işlem günü verisi gelmiş olmalı
+    while beklenen.weekday() >= 5:
+        beklenen -= dt.timedelta(days=1)
+    if n.weekday() < 5 and n.hour >= 13:
+        pass                                                   # öğleden sonra bugünün verisi de beklenebilir ama tatil günleri yüzünden zorlanmaz
+    if not son or son < (beklenen - dt.timedelta(days=1)).isoformat():
+        out.append(("uyari", "Yatırım Fonları verisi güncellenmemiş", f"son veri günü: {son or 'yok'} (beklenen en az {beklenen - dt.timedelta(days=1):%d.%m.%Y})",
+                    "Fon koşusu çalışmamış ya da TEFAS'a ulaşılamamış. fon/tetik.txt'ye dokunup göndermek koşuyu başlatır. "
+                    "TEFAS en çok 5 yıl geriye veri verir; uzun süren kesinti arşivde kalıcı boşluk bırakır."))
+    if canli_son_gun is None:
+        out.append(("uyari", "Yatırım Fonları sayfasının veri dosyaları yayında yok", "data/fon/liste.json okunamadı",
+                    "Bu dosyalar depoda tutulmaz, her yayında 'Fon dosyalarını kur' adımı üretir; adım bir iş akışında eksik ya da hatalı olabilir."))
+    elif son and canli_son_gun < son and n.hour >= 9:
+        out.append(("bilgi", "Yatırım Fonları: yayındaki fon dosyaları depodaki veriden eski", f"yayında {canli_son_gun}, depoda {son}", ""))
+    return out
+
+
+def kontrol_fon(n):
+    r = git("show", "origin/main:fon/durum.json")
+    if r.returncode != 0:
+        return                                    # özellik henüz yayımlanmamış
+    try:
+        canli = json.loads(al(SITE + "/data/fon/liste.json", 40)).get("son_gun")
+    except Exception:
+        canli = None
+    for b in fon_bulgulari(json.loads(r.stdout), canli, n):
         ekle(*b)
 
 
@@ -1284,7 +1351,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         if a.bulut and ad in ("depo", "launchd", "KAP"):      # yerel bilgisayara ait denetimler
             continue
         try:

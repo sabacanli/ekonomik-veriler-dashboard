@@ -142,5 +142,22 @@ kul = {"kosular": [{"zaman": f"{g:02d}.12.2026 00:10", "usd": 0.6} for g in rang
 bak("harcama eşiği", any("USD" in b[1] for b in sk.rg_bulgulari(ayar, tamam, kul, n)) and not any("USD" in b[1] for b in sk.rg_bulgulari(ayar, tamam, {"kosular": kul["kosular"][:5]}, n)))
 bak("başlangıç gününde 'işlenmemiş' denmez", sk.rg_bulgulari(ayar, {}, {}, dt.datetime(2026, 12, 16, 9, 43, tzinfo=sk.TR)) == [])
 
+# ── PDF metni okunmuyorsa (bozuk yazı tipi / taranmış) görüntüden okutulur; özetsiz sayının e-postası gitmez (17.12.2026) ──
+_pdf = (V / "bozuk_yazi_tipi_20261217-4.pdf").read_bytes()
+_t = rg.pdf_metin(_pdf)
+bak("bozuk yazı tipli PDF'in metni okunur sayılmaz", len(_t) > 50 and not rg.metin_okunur_mu(_t), repr(_t[:60]))
+bak("gerçek metin okunur sayılır", rg.metin_okunur_mu("Bankamızca, vadesine en çok 3 ay kalan senetler karşılığında yapılacak reeskont işlemlerinde uygulanacak iskonto faiz oranı yıllık yüzde 36,75, avans işlemlerinde uygulanacak faiz oranı ise yıllık yüzde 37,75 olarak tespit edilmiştir."))
+bak("boş / kısa metin okunur sayılmaz", not rg.metin_okunur_mu("") and not rg.metin_okunur_mu("TEBLİĞ"))
+_png, _n = rg.pdf_goruntuler(_pdf)
+bak("PDF sayfası görüntüye çevrilir", _n == 1 and len(_png) == 1 and _png[0][:4] == b"\x89PNG")
+import tempfile  # noqa: E402
+with tempfile.TemporaryDirectory() as _td:
+    _eski = rg.VERI; rg.VERI = pathlib.Path(_td)
+    (rg.VERI / "2026-12-17.json").write_text(json.dumps({"kimlik": "2026-12-17", "kararlar": [{"no": 4, "durum": "okunamadi"}]}), encoding="utf-8")
+    (rg.VERI / "2026-12-18.json").write_text(json.dumps({"kimlik": "2026-12-18", "kararlar": [{"no": 1, "durum": "okunamadi"}, {"no": 2, "durum": "ozet"}]}), encoding="utf-8")
+    _b = ep.bekleyen({"islenen": {"2026-12-17": {"adet": 1, "ozetli": 0}, "2026-12-18": {"adet": 2, "ozetli": 1}}}, "yayin", dt.datetime(2026, 12, 18, 1, 0, tzinfo=rg.TR))
+    rg.VERI = _eski
+bak("yalnız 'okunamadı' notundan oluşan sayının e-postası gönderilmez", [p["kimlik"] for p in _b] == ["2026-12-18"], [p["kimlik"] for p in _b])
+
 print(f"\nSONUÇ: {'hepsi geçti' if not kalan else str(kalan) + ' DENETİM KALDI'} ({gecen + kalan} denetim)")
 sys.exit(1 if kalan else 0)

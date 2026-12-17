@@ -158,6 +158,27 @@ def pdf_metin(ikili):
         return ""
 
 
+def metin_okunur_mu(t):
+    """PDF'ten çıkan metin gerçekten yazı mı? Resmî Gazete PDF'lerinin bir kısmı taranmış görüntüdür ya da yazı tipi eşlemesi
+    bozuktur (17.12.2026: TCMB reeskont tebliği 114 denetim karakteri olarak çıktı) — o zaman sayfa görüntüsü modele okutulur."""
+    t = t or ""
+    harf = sum(1 for c in t if c.isalpha())
+    return len(t) >= 120 and harf >= 0.55 * len(t.replace(" ", "").replace("\n", "") or "x") and bool(re.search(r"[a-zçğıöşü]{4,}", t))
+
+
+PDF_SAYFA = 6           # görüntüden okutulacak en çok sayfa
+
+
+def pdf_goruntuler(ikili, dpi=130):
+    """PDF'in ilk sayfaları → PNG baytları (model görüntüden okusun diye)."""
+    try:
+        import fitz
+        d = fitz.open(stream=ikili, filetype="pdf")
+        return [d[i].get_pixmap(dpi=dpi).tobytes("png") for i in range(min(len(d), PDF_SAYFA))], len(d)
+    except Exception:
+        return [], 0
+
+
 # ───────────────────────── fihrist ─────────────────────────
 class _Fihrist(HTMLParser):
     """Günlük fihrist sayfası: büyük harfli satırlar bölüm/tür başlığı, bağlantılar karar."""
@@ -424,6 +445,33 @@ class Model:
             return None, "yanıt JSON değil"
 
 
+OKU_SISTEM = ("Sana Resmî Gazete'de yayımlanmış bir kararın sayfa görüntüleri verilir. Görüntüdeki metni olduğu gibi, eksiksiz ve "
+              "değiştirmeden yazıya dök: hiçbir şey ekleme, özetleme, yorumlama; sayıları ve tarihleri görüntüdeki gibi yaz. Tablo varsa "
+              "satır satır, hücreleri ' | ' ile ayırarak yaz. Sayfa üstündeki gazete başlığını (tarih, 'Resmî Gazete', sayı) atla. "
+              "Okunamayan yer olursa [okunamadı] yaz. Yalnız metni döndür.")
+
+
+def goruntuden_oku(model, pngler):
+    """Sayfa görüntüleri → düz metin (model yazıya döker). Okunamazsa ''."""
+    import base64
+    if model.usd() >= USD_SINIR or not pngler:
+        return ""
+    icerik = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(p).decode()}} for p in pngler]
+    icerik.append({"type": "text", "text": "Bu sayfalardaki karar metnini yazıya dök."})
+    try:
+        r = model.c.messages.create(model=MODEL, max_tokens=8000, system=OKU_SISTEM, messages=[{"role": "user", "content": icerik}])
+    except Exception as e:
+        print(f"    ~ görüntüden okuma başarısız ({type(e).__name__})")
+        return ""
+    s_ = model.say.setdefault(MODEL, [0, 0, 0])
+    s_[0] += 1
+    s_[1] += (r.usage.input_tokens or 0)
+    s_[2] += (r.usage.output_tokens or 0)
+    if r.stop_reason in ("refusal", "max_tokens"):
+        return ""
+    return next((b.text for b in r.content if b.type == "text"), "").strip()
+
+
 ELEME_SEMA = {"type": "object", "additionalProperties": False, "required": ["ilgili"],
               "properties": {"ilgili": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["no", "neden"],
                                                                  "properties": {"no": {"type": "integer"}, "neden": {"type": "string"}}}}}}
@@ -552,12 +600,23 @@ def denetle(veri, karar_metni, atif_metinleri, karar):
 
 
 # ───────────────────────── bir sayıyı işle ─────────────────────────
-def karar_metni_al(k):
+def karar_metni_al(k, model=None):
+    """→ karar metni. PDF'in metni okunmuyorsa (taranmış / bozuk yazı tipi) ve model verilmişse sayfa görüntüsü modele okutulur;
+    o durumda k["goruntuden"] = True işaretlenir (paket kaydına da yazılır)."""
     kod, ikili = getir(k["url"], ikili=True)
     if kod != 200 or not ikili:
         return ""
     if k["url"].endswith(".pdf"):
-        return pdf_metin(ikili)
+        t = pdf_metin(ikili)
+        if metin_okunur_mu(t) or model is None:
+            return t if metin_okunur_mu(t) else ""
+        pngler, sayfa = pdf_goruntuler(ikili)
+        t = goruntuden_oku(model, pngler)
+        if t:
+            k["goruntuden"] = True
+            k["goruntu_sayfa"] = (len(pngler), sayfa)
+            print(f"    · {k['no']}: PDF metni okunmuyor — {len(pngler)}/{sayfa} sayfa görüntüden okundu ({len(t)} karakter)")
+        return t
     t = duz_metin(coz(ikili))
     return re.sub(r"^.*?Resmî Gazete\s*\|?\s*Sayı ?: ?\d+[^\n]*\n", "", t, count=1, flags=re.S) if "Sayı" in t[:600] else t
 
@@ -649,8 +708,10 @@ def sayi_isle(kimlik, fihrist, model, kuru=False):
         if i >= MAKS_KARAR:
             paket["kararlar"].append({**temel, "durum": "sinir", "not": "Bu sayıda çok sayıda ilgili karar var; bu kararın özeti çıkarılmadı."})
             continue
-        metin = karar_metni_al(k)
-        if len(metin) < 200:
+        metin = karar_metni_al(k, model)
+        if k.get("goruntuden"):
+            temel["goruntuden"] = True               # metin PDF görüntüsünden modelle okundu
+        if len(metin) < 120:
             paket["kararlar"].append({**temel, "durum": "okunamadi", "not": "Karar metni okunamadı (taranmış görüntü ya da erişim sorunu); özet çıkarılmadı."})
             print(f"    ~ {k['no']}: metin okunamadı")
             continue
@@ -756,7 +817,10 @@ def bak():
         except Exception:
             erisim = False
     kip = oku_json(DIZIN / "ayar.json", {}).get("kip", "deneme")
-    eposta = [k for k, v in islenen.items() if v.get("adet") and not durum.get("eposta", {}).get(k, {}).get(kip)
+    ayr = oku_json(DIZIN / "ayar.json", {})
+    if (ayr.get("yeniden") or {}).get("kimlik") and durum.get("yeniden_yapilan") != ayr.get("yeniden"):
+        var.append(ayr["yeniden"]["kimlik"] + " (yeniden)")
+    eposta = [k for k, v in islenen.items() if v.get("ozetli", v.get("adet")) and not durum.get("eposta", {}).get(k, {}).get(kip)
               and (an.date() - dt.date.fromisoformat(k[:10])).days <= 3]
     print(f"calis={'true' if var or eposta else 'false'}")
     print(f"erisim={'var' if erisim else 'yok'}")
@@ -776,7 +840,13 @@ def main():
     durum = oku_json(DURUM, {})
     islenen = durum.setdefault("islenen", {})
     liste = [a.tarih] if a.tarih else adaylar()
+    # ayar.json → "yeniden": {"kimlik": "2026-12-17", "eposta": false} — o sayı BİR KEZ yeniden işlenir (düğmesiz yeniden işleme;
+    # okuyucu düzeltildikten sonra). "eposta": true ise o sayının e-posta kaydı silinir ve e-posta yeniden gider.
+    yn = oku_json(DIZIN / "ayar.json", {}).get("yeniden") or {}
+    yn_kimlik = yn.get("kimlik") if not a.tarih and not a.kuru and yn.get("kimlik") and durum.get("yeniden_yapilan") != yn else None
     liste = [k for k in dict.fromkeys(liste) if a.yeniden or a.kuru or k not in islenen]
+    if yn_kimlik and yn_kimlik not in liste:
+        liste.append(yn_kimlik)
     anahtar = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
     model = None
     yeni = 0
@@ -811,6 +881,10 @@ def main():
                            "ozetli": sum(1 for k in paket["kararlar"] if k.get("durum") == "ozet")}
         durum.pop("sorun", None)
         yeni += 1
+        if kimlik == yn_kimlik:
+            durum["yeniden_yapilan"] = yn
+            if yn.get("eposta"):                                     # düzeltilmiş özet listeye yeniden gitsin (kullanıcı kararıyla)
+                durum.get("eposta", {}).pop(kimlik, None)
     if not a.kuru:
         if yeni:
             dizin_yaz()

@@ -20,8 +20,8 @@ name: Resmî Gazete Takibi
 
 on:
   schedule:
-    - cron: "0,30 20-23 * * *"        # 23:00–02:30 TR
-    - cron: "0 0 * * *"               # 03:00 TR
+    - cron: "7,37 20-23 * * *"       # 23:07–02:37 TR (tam saat başı GitHub zamanlayıcısının en çok geciktiği an: 17.12.2026 ilk koşu 04:17)
+    - cron: "7 0 * * *"               # 03:07 TR
   push:
     branches: [main]
     paths: ["resmigazete/ayar.json"]
@@ -111,6 +111,12 @@ jobs:
         if: steps.commit.outputs.site == 'true'
         continue-on-error: true
         uses: actions/configure-pages@v6
+
+      # Fon sayfasının büyük dosyaları depoda tutulmaz; yayından hemen önce arşivden kurulur (fon/fon_paketle.py).
+      - name: Fon dosyalarını kur
+        if: steps.commit.outputs.site == 'true'
+        continue-on-error: true      # fon dosyaları kurulamazsa sitenin geri kalanı yine yayımlanır (sabah denetimi söyler)
+        run: python3 fon/fon_paketle.py --yayin
 
       - name: Site klasörünü paketle
         if: steps.commit.outputs.site == 'true'

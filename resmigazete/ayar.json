@@ -5,5 +5,9 @@
  "duyuru": {
   "kimlik": "2026-12-16",
   "metin": "Ekordion'da yeni: Resmî Gazete Takibi. Resmî Gazete'de finans ve bankacılık sektörünü ilgilendiren bir karar yayımlandığında, o günün özeti bundan sonra gece 01:00'de e-posta kutunuzda olacak; ilgili karar olmayan günlerde e-posta gönderilmez. Atıf yapılan kanun ve düzenleme maddeleri numarayla bırakılmaz, ne dedikleri açıkça yazılır. İlk özet olarak bugünkü sayıyı gönderiyoruz."
+ },
+ "yeniden": {
+  "kimlik": "2026-12-17",
+  "eposta": false
  }
 }
