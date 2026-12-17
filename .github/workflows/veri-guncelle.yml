@@ -112,7 +112,9 @@ jobs:
             echo "Yeni veri yok — commit atlanıyor."
           else
             git commit -m "Otomatik veri güncelleme ($(date -u '+%d.%m.%Y %H:%M') UTC)"
-            git pull --rebase origin main || true
+            # Koşu sürerken depoya başka gönderim gelmiş olabilir (17.12.2026: aynı dakikadaki bir gönderimle çakışan koşu
+            # verisini gönderemedi). Çakışan üretilmiş veri dosyalarında bu koşunun taze çektiği sürüm geçerli olur (-X theirs).
+            git pull --rebase -X theirs origin main || git rebase --abort || true
             git push origin main
           fi
 
