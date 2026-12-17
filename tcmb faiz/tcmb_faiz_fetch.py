@@ -95,6 +95,28 @@ def fonlama_bilesimi(gun, gunluk):
     return f
 
 
+# BIST gecelik repo işlem hacmi (TL) — AOFO ile aynı EVDS grubu (bie_onrepofbap). Ek bilgi: çekilemezse sayfa satırı göstermez.
+REPO_HACIM = "TP.IHBAP"
+
+
+def repo_hacmi(gun, gunluk):
+    """İşlem hacmi (milyar TL). Denetim: pozitif, AOFO'nun dolu olduğu günlerin en az %97'sinde dolu, son gün AOFO'nun son günü."""
+    P = yil_yil([REPO_HACIM], {REPO_HACIM: "repo_hacim"}, gun)
+    h = pd.concat([p for p in P if not p.empty], ignore_index=True).sort_values("tarih").reset_index(drop=True)
+    if "repo_hacim" not in h:
+        raise ValueError("işlem hacmi serisi gelmedi")
+    h = h.dropna(subset=["repo_hacim"])
+    h["repo_hacim"] = h["repo_hacim"] / 1e9
+    if h.empty or (h["repo_hacim"] <= 0).any():
+        raise ValueError("işlem hacmi boş ya da sıfır/negatif değer içeriyor")
+    ao = gunluk.dropna(subset=["on_repo"])["tarih"]
+    if h["tarih"].isin(ao).sum() < 0.97 * len(ao):
+        raise ValueError(f"işlem hacmi eksik: {int(h['tarih'].isin(ao).sum())} gün (AOFO {len(ao)} gün)")
+    if h["tarih"].max() < ao.max():
+        raise ValueError(f"işlem hacmi geride: son gün {h['tarih'].max():%d.%m.%Y}, AOFO {ao.max():%d.%m.%Y}")
+    return h[["tarih", "repo_hacim"]]
+
+
 POLITIKA_GUNLUK = "TP.PY.P02.1H"
 AYLIK = {"TP.BISPOLFAIZ.TUR": "politika", "TP.ENFBEK.PKA12ENF": "bek_piyasa",
          "TP.ENFBEK.IYA12ENF": "bek_reel", "TP.ENFBEK.HBA12ENF": "bek_hane", "TP.RK.T1.Y": "redk"}
@@ -388,6 +410,12 @@ def main():
         print(f"  fonlama bileşimi: {len(bil)} gün · son gün fonlama {b['fon_toplam']:.0f} − sterilizasyon {b['ster_toplam']:.0f} milyar TL")
     except Exception as e:                       # bileşim ek bilgidir: çekilemezse ana seriler yine yazılır, sayfa bileşimi göstermez
         print(f"  ~ fonlama bileşimi alınamadı ({type(e).__name__}: {str(e)[:160]}) — bileşimsiz devam")
+    try:
+        hac = repo_hacmi(gun, gunluk)
+        gunluk = gunluk.merge(hac, on="tarih", how="left")
+        print(f"  gecelik repo işlem hacmi: {len(hac)} gün · son gün {hac['repo_hacim'].iloc[-1]:.0f} milyar TL")
+    except Exception as e:
+        print(f"  ~ işlem hacmi alınamadı ({type(e).__name__}: {str(e)[:160]}) — hacimsiz devam")
     gunluk["politika_g"] = politika_gunluk(gun, gunluk["tarih"], pol)      # dolu = günlük kaynak (site_export buna bakar)
     gunluk["politika"] = gunluk["politika_g"]
     print("  politika faizi kaynağı: günlük kotasyon")

@@ -293,5 +293,22 @@ sina(_bil(lambda f: f.__setitem__("ster_toplam", f["ster_toplam"] + 5000))[0] is
 sina("parçaları toplamı" in _bil(lambda f: (f.__setitem__("fon_repo", f["fon_repo"] - 9000)))[1], "parçalar toplamı tutmuyorsa reddedilir")
 sina("geride" in _bil(son=2)[1] or "eksik" in _bil(son=2)[1], "son günü eksik bileşim reddedilir", _bil(son=2)[1])
 
+# ── Gecelik repo işlem hacmi (17.12.2026) ──
+_glh = pd.DataFrame({"tarih": _gun, "on_repo": [38.99, 38.99, 38.99]})
+def _hac(deger, son=3):
+    h = pd.DataFrame({"tarih": _gun, "repo_hacim": deger}).iloc[:son].copy()
+    eski = mod.yil_yil
+    mod.yil_yil = lambda *a, **k: [h]
+    try:
+        return mod.repo_hacmi(dt.date(2026, 12, 17), _glh), ""
+    except ValueError as e:
+        return None, str(e)
+    finally:
+        mod.yil_yil = eski
+_h1 = _hac([1588403e6, 1530397e6, 1383114e6])[0]
+sina(_h1 is not None and round(float(_h1["repo_hacim"].iloc[-1]), 1) == 1383.1, "işlem hacmi milyar TL'ye çevrilir")
+sina(_hac([1588403e6, 1530397e6, 1383114e6], son=2)[0] is None, "son günü eksik işlem hacmi reddedilir")
+sina(_hac([1588403e6, -5.0, 1383114e6])[0] is None, "negatif işlem hacmi reddedilir")
+
 print("\nSONUÇ:", "hepsi geçti" if all(sonuc) else f"{sonuc.count(False)} DENETİM KALDI", f"({len(sonuc)} denetim)")
 sys.exit(0 if all(sonuc) else 1)

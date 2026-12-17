@@ -156,6 +156,7 @@
           tr("İhale (depo, haftalık)", m("ster_ihale")) + tr("Kotasyon (gecelik, alt bant)", m("ster_kot")) + tr("Likidite senedi", m("ster_lik")) +
           tr("Net fonlama", m("net_fonlama"), "sum", true) +
           tr("TCMB ağırlıklı ortalama fonlama maliyeti (AOFM)", y("aofm"), "", true) + tr("BIST gecelik repo faizi (AOFO)", y("on_repo"), "", true) +
+          (G.repo_hacim ? tr("BIST gecelik repo işlem hacmi", m("repo_hacim"), "", true) : "") +
           "</tbody></table>";
       }
       const CIZ = {
