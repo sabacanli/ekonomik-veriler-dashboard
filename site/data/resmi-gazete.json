@@ -1,7 +1,23 @@
 {
- "guncelleme": "17.12.2026 09:30",
- "ozet_html": "<b>17 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>1 karar</b> var. Öne çıkan: Reeskont iskonto faiz oranı %36,75, avans faiz oranı %37,75 olarak belirlendi.",
+ "guncelleme": "18.12.2026 02:35",
+ "ozet_html": "<b>18 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>5 karar</b> var. Öne çıkan: Kredi kartı faiz dilimleri genişletildi: alt sınır kırk bin, üst sınır iki yüz bin Türk lirasına yükseltildi.",
  "gunler": [
+  {
+   "kimlik": "2026-12-18",
+   "tarih": "2026-12-18",
+   "sayi": "33464",
+   "mukerrer": null,
+   "toplam": 13,
+   "adet": 5,
+   "basliklar": [
+    "Kredi kartı faiz dilimleri genişletildi: alt sınır kırk bin, üst sınır iki yüz bin Türk lirasına yükseltildi",
+    "Finansal tüketici ücret tavanları artık geçmiş yıl TÜFE ile değil, gelecek yılın enflasyon hedefi dikkate alınarak belirlenecek",
+    "Ticari müşteri ücret tavanları artık geçmiş yıl TÜFE ile değil, gelecek yılın enflasyon hedefi dikkate alınarak güncellenecek",
+    "Mevduat ve katılım fonu sigorta sınırı 1 Ocak 2027'den itibaren 1.200.000 TL'den 1.600.000 TL'ye yükseltildi",
+    "Taksiciler hasılatın %10'u üzerinden vergilendirme usulüne en fazla 3 yıl süreyle dahil edildi"
+   ],
+   "onem": 3
+  },
   {
    "kimlik": "2026-12-17",
    "tarih": "2026-12-17",
