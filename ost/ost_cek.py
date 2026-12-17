@@ -219,6 +219,100 @@ def coz(ayrinti):
     return kayit, ""
 
 
+# ───────────────────────── ödenmeyen kupon / anapara ─────────────────────────
+# KAP'ın aynı bildirim şablonunda "Bildirim Konusu" = "Anapara'nın Ödenememesi" / "Kupon'un Ödenememesi" / "Yeniden Yapılandırma"
+# seçenekleri ve "Ödeme Yapılamama Nedeni" alanı vardır; ödeme planı tablosunun son sütunu "Ödemesi Gerçekleştirildi mi?" (Evet/Hayır).
+# Kullanıcı isteği (17.12.2026): bunlar ayrı bir sekmede izlenir. Kayıt ISIN başınadır; aynı ISIN'in sonraki bildirimi tabloyu
+# günceller (sonradan ödenirse durum değişir).
+SORUN_OZET = re.compile(r"gerçekleşmeyen|gerçekleşmemiş|gerçekleştirileme|gerçekleşeme|yapılama|yapılmama|yapılmayan|ödeneme|ödenmeme|ödenmeyen"
+                        r"|temerr|ertele|yapılandır(?!ılmış)|vade uzat|konkordato|iflas", re.I)
+SORUN_KONU = re.compile(r"ödeneme|ödenmeme|yapılandırma", re.I)
+
+
+def odeme_tablosu(S):
+    """Tablo satırları → [{ne, tarih, tutar, odendi}] — yalnız 'Ödemesi Gerçekleştirildi mi?' sütunu Evet/Hayır olan plan satırları."""
+    out = []
+    for h in S:
+        if len(h) < 4 or h[-1].strip().lower() not in ("evet", "hayır"):
+            continue
+        anapara = h[0].lower().startswith("anapara")
+        if not (anapara or re.fullmatch(r"\d{1,3}", h[0])) or not tarih(h[1]):
+            continue
+        sayilar = [sayi(x) for x in h[2:-1] if not tarih(x) and sayi(x) is not None]
+        # Boş hücreler atıldığı için sütun konumu güvenilmez: ödeme tutarı son sayıdır (döviz kuru TL kıymette boştur), dönemsel oran ilk sayı.
+        # Ödenmeyen satıra bazı ihraççılar tutar yerine 0 yazar → None; sorun_isle anaparada nominali, kuponda oran × nominali kullanır.
+        out.append({"ne": "Anapara" if anapara else f"{h[0]}. kupon", "tarih": tarih(h[1]), "tutar": (sayilar[-1] or None) if sayilar else None,
+                    "oran": sayilar[0] if len(sayilar) >= 2 and 0 < sayilar[0] < 100 else None, "odendi": h[-1].strip().lower() == "evet"})
+    return out
+
+
+def sorun_coz(ayrinti):
+    """attachment-detail → {isin, …, sorun: bool, konu, neden, tablo} | None (ISIN okunamadı). Her bildirim için çalışır;
+    'sorun' yalnız ödenememe / yeniden yapılandırma bildiriminde True."""
+    d = ayrinti[0] if isinstance(ayrinti, list) else ayrinti
+    temel = d["disclosure"]["disclosureBasic"]
+    S = satirlar(d.get("disclosureBody"))
+    A = {}
+    for h in S:
+        if len(h) >= 2 and h[0].rstrip(" :") not in A:
+            A[h[0].rstrip(" :")] = h[1]
+    al = lambda ad: next((v for k, v in A.items() if k.lower().startswith(ad.lower())), "")
+    isin = re.sub(r"\s+", "", al("ISIN Kodu")).upper()
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{10}", isin):
+        return None
+    konu, neden = al("Bildirim Konusu").strip(), re.sub(r"\s+", " ", al("Ödeme Yapılamama Nedeni")).strip()
+    baslik = temel.get("title") or ""
+    kira = "(Faizsiz)" in baslik or "kira sertifika" in (al("Türü") + " " + al("İhraç Tavanı Kıymet Türü")).lower()
+    return {"isin": isin, "ihracci": re.sub(r"\s+", " ", temel.get("companyTitle") or "").strip(),
+            "firma": re.sub(r"\s+", " ", al("Fon Kullanıcısı")).strip() if kira else "",
+            "tur": "Kira Sertifikası" if kira else TURLER.get(al("Türü").strip().lower(), al("Türü").strip() or "Borçlanma Aracı"),
+            "vade": tarih(al("Vade Tarihi")), "para": (al("Döviz Cinsi") or al("Para Birimi") or "TRY").strip().upper()[:3],
+            "nominal": sayi(al("Satışı Gerçekleştirilen Nominal Tutar")),
+            "bildirim": temel.get("disclosureIndex"), "tarih": _yayin(temel.get("publishDate")),
+            "konu": konu, "neden": neden, "sorun": bool(neden) or bool(SORUN_KONU.search(konu)), "tablo": odeme_tablosu(S)}
+
+
+def sorun_isle(defter, b):
+    """Bir bildirimi (sorun_coz çıktısı) ISIN'in ödeme sorunu kaydına işler. Sorun bildirimi değilse ve ISIN izlenmiyorsa dokunmaz.
+    → True: kayıt değişti."""
+    if not b:
+        return False
+    nominal = b.get("nominal") or ((defter.get("kiymetler", {}).get(b["isin"]) or defter.get("itfa", {}).get(b["isin"]) or {}).get("tutar"))
+
+    def kalemler():
+        out = []
+        for r in b["tablo"]:
+            if r["odendi"] or r["tarih"] > (b["tarih"] or ""):
+                continue
+            k_ = {"ne": r["ne"], "tarih": r["tarih"], "tutar": r["tutar"]}
+            if k_["tutar"] is None and nominal:                    # tutar yazılmamış: anapara = nominal, kupon = dönemsel oran × nominal
+                t = nominal if r["ne"] == "Anapara" else (round(nominal * r["oran"] / 100, 2) if r.get("oran") else None)
+                if t:
+                    k_["tutar"], k_["tahmini"] = t, True
+            out.append(k_)
+        return out
+    D = defter.setdefault("sorun", {})
+    k = D.get(b["isin"])
+    if k is None:
+        if not b["sorun"]:
+            return False
+        k = D[b["isin"]] = {"isin": b["isin"], "olaylar": [], "acik": [], "son": 0}
+    for a in ("ihracci", "firma", "tur", "vade", "para", "nominal"):
+        if b.get(a) or a not in k:
+            k[a] = b.get(a)
+    if b["sorun"] and b["bildirim"] not in {o["bildirim"] for o in k["olaylar"]}:
+        k["olaylar"].append({"bildirim": b["bildirim"], "tarih": b["tarih"], "konu": b["konu"], "neden": b["neden"][:600],
+                             "kalemler": kalemler()})
+        k["olaylar"].sort(key=lambda o: o["bildirim"])
+    if b["bildirim"] >= k["son"]:                                   # en yeni bildirimin tablosu geçerli durumdur
+        k["son"], k["son_tarih"] = b["bildirim"], b["tarih"]
+        if b["tablo"]:
+            k["acik"] = kalemler()
+        k["yapilandirma"] = k.get("yapilandirma") or ("yapılandırma" in b["konu"].lower())
+    k["durum"] = "Ödenmedi" if k["acik"] else ("Yeniden yapılandırıldı" if k.get("yapilandirma") else "Sonradan ödendi")
+    return True
+
+
 def _yayin(s):
     m = re.match(r"(\d{4})\.(\d{2})\.(\d{2})", s or "")
     return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
@@ -247,6 +341,21 @@ def yayin_kaydi(k):
     return k
 
 
+def sorun_paketi(defter):
+    """Ödeme sorunu kayıtları → sayfa listesi (en yeni olay başta). Kıymetin türü / firması ihraç kaydından tamamlanır."""
+    out = []
+    for isin, k in (defter.get("sorun") or {}).items():
+        if not k.get("olaylar"):
+            continue
+        ihrac = defter.get("kiymetler", {}).get(isin) or defter.get("itfa", {}).get(isin) or {}
+        out.append({"isin": isin, "ihracci": k.get("ihracci") or ihrac.get("ihracci"), "firma": k.get("firma") or ihrac.get("fon_kullanici") or "",
+                    "tur": ihrac.get("tur") or k.get("tur"), "vade": k.get("vade") or ihrac.get("vade"), "para": k.get("para") or "TRY",
+                    "nominal": ihrac.get("tutar") or k.get("nominal"), "durum": k["durum"], "acik": k["acik"],
+                    "acik_tutar": sum(r["tutar"] or 0 for r in k["acik"]), "ilk": k["olaylar"][0]["tarih"], "son_olay": k["olaylar"][-1]["tarih"],
+                    "son_bildirim": k.get("son"), "son_tarih": k.get("son_tarih"), "olaylar": k["olaylar"]})
+    return sorted(out, key=lambda x: (x["son_olay"] or "", x["isin"]), reverse=True)
+
+
 def paket_kur(defter, bugun):
     """Vadesi gelenleri 'itfa' bölümüne taşır; site paketini döndürür."""
     acik, itfa = {}, dict(defter.get("itfa", {}))
@@ -268,7 +377,7 @@ def paket_kur(defter, bugun):
             + (f" ({mlr(sum(k['tutar'] or 0 for k in yeni if k['para'] == 'TRY'))} milyar TL)" if yeni else "")
             + f"; önümüzdeki 30 günde <b>{len(yakin)}</b> kıymet itfa oluyor.")
     return {"updated": simdi().strftime("%d.%m.%Y %H:%M"), "bas": defter.get("bas"), "son_gun": defter.get("son_gun"), "ozet_html": ozet,
-            "kiymetler": L, "itfa": sorted((yayin_kaydi(k) for k in itfa.values()), key=lambda k: (k["vade"], k["bildirim"] or 0), reverse=True)}
+            "sorun": sorun_paketi(defter), "kiymetler": L, "itfa": sorted((yayin_kaydi(k) for k in itfa.values()), key=lambda k: (k["vade"], k["bildirim"] or 0), reverse=True)}
 
 
 def main():
@@ -278,6 +387,7 @@ def main():
     ap.add_argument("--hizli", action="store_true", help="geçmiş taraması: özeti açıkça kupon/itfa/onay olan bildirimlerin ayrıntısı okunmaz")
     ap.add_argument("--paket", action="store_true", help="ağa çıkma; yalnız paketi yeniden kur")
     ap.add_argument("--yeniden-bak", dest="yeniden_bak", action="store_true", help="alınmayan bildirimleri yeniden dene (--paket ile)")
+    ap.add_argument("--bildirimler", help="JSON dosyası (bildirim numaraları): yalnız ödeme sorunu izlemesine işlenir (geçmişi doldurmak için)")
     ap.add_argument("--yokla", action="store_true", help="yalnız erişimi dene: bugünün bildirim listesini say, hiçbir şey yazma")
     a = ap.parse_args()
     bugun = simdi().date().isoformat()
@@ -298,9 +408,15 @@ def main():
             eklenen, alinmayan = {}, []
             for x in sorted(L, key=lambda x: x["disclosureIndex"]):
                 no = x["disclosureIndex"]
-                if no in gorulen or (a.hizli and ATLA.search(x.get("summary") or "")):
+                oz = x.get("summary") or ""
+                if no in gorulen or (a.hizli and ATLA.search(oz) and not SORUN_OZET.search(oz)):
                     continue
-                k, neden = coz(istek(f"notification/attachment-detail/{no}"))
+                det = istek(f"notification/attachment-detail/{no}")
+                try:
+                    sorun_isle(defter, sorun_coz(det))             # ödenmeyen kupon / anapara izlemesi (her bildirimde)
+                except Exception as e:
+                    print(f"    ~ {no}: ödeme durumu okunamadı ({type(e).__name__})")
+                k, neden = coz(det)
                 if k is None:
                     if neden.startswith("ISIN"):
                         alinmayan.append({"bildirim": no, "ihracci": x.get("kapTitle"), "neden": neden, "tarih": (x.get("publishDate") or "")[:10]})
@@ -331,6 +447,23 @@ def main():
             print(f"  {g:%d.%m.%Y}–{u:%d.%m.%Y}: {len(L)} bildirim · {len(eklenen)} ihraç · alınmayan {len(alinmayan)}", flush=True)
             g = u + dt.timedelta(days=1)
         print(f"  tarama bitti: {yeni} yeni kıymet")
+    if a.bildirimler:
+        nolar = sorted(json.loads(Path(a.bildirimler).read_text()))
+        islenen = set(defter.get("sorun_gorulen", []))
+        for i, no in enumerate(n for n in nolar if n not in islenen):
+            try:
+                sorun_isle(defter, sorun_coz(istek(f"notification/attachment-detail/{no}")))
+            except Exception as e:
+                print(f"    ~ {no}: okunamadı ({type(e).__name__}: {str(e)[:80]})", flush=True)
+                continue
+            islenen.add(no)
+            if i % 20 == 19:
+                defter["sorun_gorulen"] = sorted(islenen)
+                yaz(DEFTER, defter)
+                print(f"  {i + 1} bildirim işlendi · {len(defter.get('sorun', {}))} kıymet", flush=True)
+            time.sleep(BEKLE)
+        defter["sorun_gorulen"] = sorted(islenen)
+        print(f"  ödeme sorunu izlemesi: {len(defter.get('sorun', {}))} kıymet")
     if a.yeniden_bak:                 # daha önce alınmayan bildirimleri (okuyucu düzeltildikten sonra) yeniden dene
         kalan = []
         for x in defter.get("alinmayan", []):

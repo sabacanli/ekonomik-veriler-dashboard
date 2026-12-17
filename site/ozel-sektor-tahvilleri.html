@@ -26,6 +26,12 @@
   <style>
     .ost-sekme { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
     .ost-sekme .chip { font-size: 13.5px; padding: 7px 14px; }
+    .sorun-rozet { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .sorun-rozet.s-kirmizi { background: rgba(200, 30, 45, .12); color: var(--accent, #c81e2d); }
+    .sorun-rozet.s-yesil { background: rgba(30, 140, 80, .14); color: #1e8c50; }
+    .sorun-rozet.s-gri { background: rgba(120, 130, 150, .18); color: var(--text-muted, #667); }
+    .sorun-ayrinti td { background: var(--surface-2, rgba(120,130,150,.06)); white-space: normal !important; font-size: 13px; line-height: 1.5; }
+    .sorun-olay { padding: 6px 0; border-bottom: 1px dashed var(--border); max-width: min(680px, calc(100vw - 80px)); } .sorun-olay:last-child { border-bottom: 0; }
     .ost-suzgec { display: grid; grid-template-columns: 92px 1fr; gap: 9px 12px; align-items: start; margin: 4px 0 6px; }
     .ost-suzgec .lbl { color: var(--muted); font-size: 12.5px; padding-top: 7px; }
     .ost-suzgec .chips { margin-bottom: 0; }
@@ -65,6 +71,7 @@
     <div class="ost-sekme" id="sekmeler" role="tablist">
       <button type="button" class="chip active" data-s="guncel" role="tab">Güncel ihraçlar</button>
       <button type="button" class="chip" data-s="itfa" role="tab">İtfa olanlar</button>
+      <button type="button" class="chip" data-s="sorun" role="tab">Ödenmeyenler</button>
       <button type="button" class="chip" data-s="firma" role="tab">İhraççı geçmişi</button>
       <button type="button" class="chip" data-s="faiz" role="tab">Faiz ve spreadler</button>
     </div>
@@ -86,6 +93,24 @@
         <div class="ost-sayac" id="sayac-guncel"></div>
         <div class="table-wrap ost-t" id="t-guncel"></div>
         <div class="ost-daha" id="daha-guncel"></div>
+      </section>
+    </div>
+
+    <div id="s-sorun" class="ost-bolum" hidden>
+      <section class="chart-card">
+        <h3>Kupon ya da anapara ödemesi yapılmayan kıymetler</h3>
+        <p class="cap">İhraççının KAP'a "ödeme yapılamadı" ya da "yeniden yapılandırma" bildirimi verdiği kıymetler — en son bildirim üstte. Durum, kıymetin KAP'taki en son
+          bildirimindeki ödeme tablosundan okunur: vadesi geçmiş ve "ödenmedi" işaretli kalem varsa <b>Ödenmedi</b>; sonraki bildirimde ödendiyse <b>Sonradan ödendi</b>.
+          Satıra tıklayınca ihraççının açıkladığı neden ve ödenmeyen kalemler açılır.</p>
+        <div class="metrics" id="sorunKpi" style="margin:12px 0 16px"></div>
+        <div class="ost-suzgec">
+          <div class="lbl">Durum</div><div class="chips" id="fDurum-sorun"></div>
+          <div class="lbl">Ara</div><div><input class="ost-ara" id="ara-sorun" type="search" placeholder="firma ya da ISIN…" autocomplete="off" aria-label="Ödenmeyenlerde ara"></div>
+        </div>
+        <div class="ost-sayac" id="sayac-sorun"></div>
+        <div class="table-wrap ost-t" id="t-sorun"></div>
+        <p class="cap" style="margin-top:10px">Kapsam: KAP'ın bu bildirim türünü kullanmaya başladığı 2025 sonundan bugüne. İhraççının KAP'a hiç bildirmediği gecikmeler burada görünmez.
+          Varlığa dayalı menkul kıymetlerde ödeme, fon hesabındaki tahsilata bağlıdır; "ödenmedi" kaydı ihraççının değil fonun nakit akışını gösterir. İhraççının tutarı yazmadığı kalemlerde anapara ihraç tutarından, kupon dönemsel orandan hesaplanmıştır (≈).</p>
       </section>
     </div>
 
@@ -205,11 +230,62 @@
       const sekmeAc = (ad, itme) => {
         document.querySelectorAll("#sekmeler .chip").forEach(b => b.classList.toggle("active", b.dataset.s === ad));
         document.querySelectorAll(".ost-bolum").forEach(b => { b.hidden = b.id !== "s-" + ad; });
-        if (!cizildi[ad]) { cizildi[ad] = true; ({ guncel: cizGuncel, itfa: () => listeKur("itfa", I), firma: cizFirmaSekme, faiz: cizFaiz })[ad](); }
+        if (!cizildi[ad]) { cizildi[ad] = true; ({ guncel: cizGuncel, itfa: () => listeKur("itfa", I), sorun: cizSorun, firma: cizFirmaSekme, faiz: cizFaiz })[ad](); }
         else window.dispatchEvent(new Event("resize"));
         if (itme !== false) history.replaceState(null, "", "#" + ad + (ad === "firma" && seciliFirma ? "=" + encodeURIComponent(seciliFirma) : ""));
       };
       $("sekmeler").onclick = e => { const b = e.target.closest(".chip"); if (b) sekmeAc(b.dataset.s); };
+
+      // ── Ödenmeyenler (kullanıcı isteği, 17.12.2026) ──
+      const SORUN = (D.sorun || []).map(x => Object.assign({}, x, { ad: x.firma || x.ihracci || "" }));
+      const durumSinif = d => d === "Ödenmedi" ? "s-kirmizi" : d === "Sonradan ödendi" ? "s-yesil" : "s-gri";
+      const mn = v => v == null ? "—" : trNum(v / 1e6, v >= 1e8 ? 0 : 1);
+      let sorunDurum = "Hepsi", sorunAcik = null;
+      function cizSorun() {
+        const acik = SORUN.filter(x => x.durum === "Ödenmedi");
+        $("sorunKpi").innerHTML = [
+          ["Ödemesi yapılmayan kıymet", acik.length, new Set(acik.map(x => kucuk(x.ad))).size + " firma"],
+          ["Ödenmeyen tutar", trNum(acik.reduce((a, x) => a + (x.acik_tutar || 0), 0) / 1e9, 2) + " milyar TL", "vadesi geçmiş kupon + anapara"],
+          ["Sonradan ödenen", SORUN.filter(x => x.durum === "Sonradan ödendi").length, "gecikmeyle ödendi"],
+          ["Yeniden yapılandırılan", SORUN.filter(x => x.durum === "Yeniden yapılandırıldı").length, "vade / plan değişti"],
+        ].map(k => '<div class="metric"><div class="lbl">' + k[0] + '</div><div class="val">' + k[1] + '</div><div class="dlt flat">' + k[2] + "</div></div>").join("");
+        const DR = ["Hepsi", "Ödenmedi", "Sonradan ödendi", "Yeniden yapılandırıldı"];
+        const ciz = () => {
+          $("fDurum-sorun").innerHTML = DR.map(d => '<button type="button" class="chip' + (d === sorunDurum ? " active" : "") + '" data-d="' + d + '">' + d + "</button>").join("");
+          const q = kucuk($("ara-sorun").value.trim());
+          const L = SORUN.filter(x => (sorunDurum === "Hepsi" || x.durum === sorunDurum) && (!q || kucuk(x.ad + " " + x.ihracci + " " + x.isin).includes(q)));
+          $("sayac-sorun").textContent = L.length + " kıymet";
+          $("t-sorun").innerHTML = !L.length ? '<p class="cap">Kayıt yok.</p>' :
+            '<table class="heat"><thead><tr><th class="l">Son bildirim</th><th class="l">Firma</th><th class="l">ISIN</th><th class="l">Tür</th><th class="r">İhraç (mn)</th><th class="r">Vade</th><th class="l">Durum</th><th class="r">Ödenmeyen (mn)</th><th class="l">Ödenmeyen kalem</th></tr></thead><tbody>' +
+            L.map(x => {
+              const son = x.olaylar[x.olaylar.length - 1];
+              const ana = '<tr class="sorun-satir" data-i="' + esc(x.isin) + '" style="cursor:pointer">' +
+                '<td class="l">' + trT(x.son_olay) + "</td>" +
+                '<td class="l ad"><button type="button" class="fir" data-f="' + esc(x.ad) + '">' + esc(x.ad) + "</button>" + (x.firma && kucuk(x.ihracci) !== kucuk(x.firma) ? '<div class="soluk">' + esc(x.ihracci) + "</div>" : "") + "</td>" +
+                '<td class="l"><a href="https://www.kap.org.tr/tr/Bildirim/' + encodeURIComponent(son.bildirim) + '" target="_blank" rel="noopener" title="KAP bildirimi">' + esc(x.isin) + "</a></td>" +
+                '<td class="l">' + esc(x.tur || "") + "</td>" +
+                '<td class="r">' + mn(x.nominal) + "</td>" +
+                '<td class="r">' + trT(x.vade) + "</td>" +
+                '<td class="l"><span class="sorun-rozet ' + durumSinif(x.durum) + '">' + x.durum + "</span></td>" +
+                '<td class="r">' + (x.acik_tutar ? mn(x.acik_tutar) : "—") + "</td>" +
+                '<td class="l">' + (x.acik.length ? esc(x.acik.map(r => r.ne).join(", ")) : "—") + "</td></tr>";
+              if (sorunAcik !== x.isin) return ana;
+              return ana + '<tr class="sorun-ayrinti"><td colspan="9" class="l">' + x.olaylar.slice().reverse().map(o =>
+                '<div class="sorun-olay"><b>' + trT(o.tarih) + " · " + esc(o.konu || "") + '</b> <a href="https://www.kap.org.tr/tr/Bildirim/' + encodeURIComponent(o.bildirim) + '" target="_blank" rel="noopener">KAP bildirimi</a>' +
+                (o.kalemler && o.kalemler.length ? '<div class="soluk">Ödenmeyen: ' + o.kalemler.map(r => esc(r.ne) + " (" + trT(r.tarih) + ", " + (r.tahmini ? "≈ " : "") + mn(r.tutar) + " mn)").join(" · ") + "</div>" : "") +
+                (o.neden ? "<div>" + esc(o.neden) + "</div>" : "") + "</div>").join("") + "</td></tr>";
+            }).join("") + "</tbody></table>";
+        };
+        $("fDurum-sorun").onclick = e => { const b = e.target.closest(".chip"); if (b) { sorunDurum = b.dataset.d; ciz(); } };
+        $("ara-sorun").oninput = ciz;
+        $("t-sorun").onclick = e => {
+          if (e.target.closest("a")) return;
+          const f = e.target.closest("button.fir");
+          if (f) { firmaSec(f.dataset.f); sekmeAc("firma"); window.scrollTo({ top: $("sekmeler").offsetTop - 10 }); return; }
+          const tr = e.target.closest("tr.sorun-satir"); if (tr) { sorunAcik = sorunAcik === tr.dataset.i ? null : tr.dataset.i; ciz(); }
+        };
+        ciz();
+      }
 
       // ── Listeler (güncel / itfa) ──
       const SUTUN = itfa => [
@@ -376,7 +452,7 @@
       // ── Açılış: adres çubuğundaki sekme / firma ──
       const h = decodeURIComponent(location.hash.slice(1));
       if (h.startsWith("firma=")) { firmaSec(h.slice(6)); sekmeAc("firma", false); }
-      else sekmeAc(["guncel", "itfa", "firma", "faiz"].includes(h) ? h : "guncel", false);
+      else sekmeAc(["guncel", "itfa", "sorun", "firma", "faiz"].includes(h) ? h : "guncel", false);
     })();
   </script>
 </body>

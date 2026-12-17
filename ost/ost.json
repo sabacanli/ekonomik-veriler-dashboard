@@ -153921,5 +153921,4079 @@
  ],
  "son_gun": "2026-12-17",
  "bas": "2024-01-01",
- "alinmayan": []
+ "alinmayan": [],
+ "sorun": {
+  "TRFAKCKA2520": {
+   "isin": "TRFAKCKA2520",
+   "olaylar": [
+    {
+     "bildirim": 1527744,
+     "tarih": "2025-12-18",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "20.08.2025 tarihinde ihraç edilen TRFAKCKA2520 ISIN kodlu finansman bonosunun itfası, şirketimizin konkordato talepli davasını yürüten mahkemenin onay süreci tamamlanamadığından gerçekleşememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2025-12-18",
+       "tutar": 11506880.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2025-12-18",
+       "tutar": 70000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2025-12-18",
+     "tutar": 11506880.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2025-12-18",
+     "tutar": 70000000.0
+    }
+   ],
+   "son": 1527744,
+   "ihracci": "AKÇA KİMYEVİ MADDELER NAKLİYAT TİCARET VE SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2025-12-18",
+   "para": "TRY",
+   "nominal": 70000000.0,
+   "son_tarih": "2025-12-18",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFAKCKA2512": {
+   "isin": "TRFAKCKA2512",
+   "olaylar": [
+    {
+     "bildirim": 1530744,
+     "tarih": "2025-12-29",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "31.07.2025 tarihinde ihraç edilen TRFAKCKA2512 ISIN kodlu finansman bonosunun itfası, şirketimizin konkordato talepli davasını yürüten mahkemenin onay süreci tamamlanamadığından gerçekleşememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2025-12-29",
+       "tutar": 32889000.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2025-12-29",
+       "tutar": 150000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2025-12-29",
+     "tutar": 32889000.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2025-12-29",
+     "tutar": 150000000.0
+    }
+   ],
+   "son": 1530744,
+   "ihracci": "AKÇA KİMYEVİ MADDELER NAKLİYAT TİCARET VE SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2025-12-29",
+   "para": "TRY",
+   "nominal": 150000000.0,
+   "son_tarih": "2025-12-29",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFBORL12613": {
+   "isin": "TRFBORL12613",
+   "olaylar": [
+    {
+     "bildirim": 1538490,
+     "tarih": "2026-01-09",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-01-09",
+       "tutar": 46372800.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-01-09",
+       "tutar": 400000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1541053,
+     "tarih": "2026-01-12",
+     "konu": "Diğer",
+     "neden": "anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-01-09",
+       "tutar": 46372800.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-01-09",
+       "tutar": 400000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1557031,
+     "tarih": "2026-02-16",
+     "konu": "Yeniden Yapılandırma",
+     "neden": "",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1590082,
+     "tarih": "2026-04-09",
+     "konu": "Diğer",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-04-09",
+       "tutar": 94297600.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-04-09",
+       "tutar": 400000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-04-09",
+     "tutar": 94297600.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-04-09",
+     "tutar": 400000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1590082,
+   "ihracci": "BORLEASE OTOMOTİV A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-01-09",
+   "para": "TRY",
+   "nominal": 400000000.0,
+   "son_tarih": "2026-04-09",
+   "yapilandirma": true,
+   "durum": "Ödenmedi"
+  },
+  "TRFAKCK12617": {
+   "isin": "TRFAKCK12617",
+   "olaylar": [
+    {
+     "bildirim": 1538972,
+     "tarih": "2026-01-09",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRFAKCK125617 ISIN kodlu finansman bonosunun ana para ve kupon ödemesinin yetkili komiser heyetinin görüşü kapsamında ödenmeyeceğini bildiririz.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-01-09",
+       "tutar": 15062460.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-01-09",
+       "tutar": 70000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-01-09",
+     "tutar": 15062460.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-01-09",
+     "tutar": 70000000.0
+    }
+   ],
+   "son": 1538972,
+   "ihracci": "AKÇA KİMYEVİ MADDELER NAKLİYAT TİCARET VE SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-01-09",
+   "para": "TRY",
+   "nominal": 70000000.0,
+   "son_tarih": "2026-01-09",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFBORL72617": {
+   "isin": "TRFBORL72617",
+   "olaylar": [
+    {
+     "bildirim": 1542110,
+     "tarih": "2026-01-14",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-01-14",
+       "tutar": 17108550.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1557036,
+     "tarih": "2026-02-16",
+     "konu": "Yeniden Yapılandırma",
+     "neden": "",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1593048,
+     "tarih": "2026-04-14",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-04-14",
+       "tutar": 36366800.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1593514,
+     "tarih": "2026-04-15",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-04-14",
+       "tutar": 36366800.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1593698,
+     "tarih": "2026-04-15",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-04-14",
+       "tutar": 36366800.0
+      },
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-04-15",
+       "tutar": 16936950.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1632592,
+     "tarih": "2026-07-13",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 36366800.0
+      },
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 16936950.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1633333,
+     "tarih": "2026-07-14",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 36366800.0
+      },
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 16936950.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-07-14",
+       "tutar": 17370600.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-07-14",
+       "tutar": 150000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1634750,
+     "tarih": "2026-07-18",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 21395999.0
+      },
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 19031181.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-07-14",
+       "tutar": 17370600.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-07-14",
+       "tutar": 150000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1634981,
+     "tarih": "2026-07-20",
+     "konu": "Diğer",
+     "neden": "Mevcut Finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-07-20",
+       "tutar": 40128180.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-07-14",
+       "tutar": 17370600.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-07-20",
+     "tutar": 40128180.0
+    },
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-07-14",
+     "tutar": 17370600.0
+    }
+   ],
+   "son": 1634981,
+   "ihracci": "BORLEASE OTOMOTİV A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-07-14",
+   "para": "TRY",
+   "nominal": 150000000.0,
+   "son_tarih": "2026-07-20",
+   "yapilandirma": true,
+   "durum": "Ödenmedi"
+  },
+  "TRFBORL42610": {
+   "isin": "TRFBORL42610",
+   "olaylar": [
+    {
+     "bildirim": 1544527,
+     "tarih": "2026-01-19",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-01-19",
+       "tutar": 22736600.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1557033,
+     "tarih": "2026-02-16",
+     "konu": "Yeniden Yapılandırma",
+     "neden": "",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1595370,
+     "tarih": "2026-04-20",
+     "konu": "Diğer",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 47426400.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-04-20",
+       "tutar": 22649400.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-04-20",
+       "tutar": 200000000.0,
+       "tahmini": true
+      }
+     ]
+    },
+    {
+     "bildirim": 1669376,
+     "tarih": "2026-09-29",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Anapara ve Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-09-29",
+       "tutar": null
+      }
+     ]
+    },
+    {
+     "bildirim": 1669561,
+     "tarih": "2026-09-29",
+     "konu": "Diğer",
+     "neden": "Anapara ve Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-09-29",
+       "tutar": 100172099.99
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-09-29",
+       "tutar": null
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-09-29",
+       "tutar": 200000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-09-29",
+     "tutar": 100172099.99
+    },
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-09-29",
+     "tutar": null
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-09-29",
+     "tutar": 200000000.0
+    }
+   ],
+   "son": 1669561,
+   "ihracci": "BORLEASE OTOMOTİV A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-04-20",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-09-29",
+   "yapilandirma": true,
+   "durum": "Ödenmedi"
+  },
+  "TRFBORL12639": {
+   "isin": "TRFBORL12639",
+   "olaylar": [
+    {
+     "bildirim": 1547100,
+     "tarih": "2026-01-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-01-27",
+       "tutar": 91022000.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-01-27",
+       "tutar": 355000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1557032,
+     "tarih": "2026-02-16",
+     "konu": "Yeniden Yapılandırma",
+     "neden": "",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1597453,
+     "tarih": "2026-04-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-04-27",
+       "tutar": 100369959.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-04-27",
+       "tutar": 391462116.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-04-27",
+     "tutar": 100369959.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-04-27",
+     "tutar": 391462116.0
+    }
+   ],
+   "son": 1597453,
+   "ihracci": "BORLEASE OTOMOTİV A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-01-27",
+   "para": "TRY",
+   "nominal": 355000000.0,
+   "son_tarih": "2026-04-27",
+   "yapilandirma": true,
+   "durum": "Ödenmedi"
+  },
+  "TRFAKCK22616": {
+   "isin": "TRFAKCK22616",
+   "olaylar": [
+    {
+     "bildirim": 1552342,
+     "tarih": "2026-02-04",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRFAKCK22616 ISIN kodlu finansman bonosunun ana para ve kupon ödemesinin yetkili komiser heyetinin görüşü kapsamında ödenmeyeceğini bildiririz.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-02-04",
+       "tutar": 17835600.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-02-04",
+       "tutar": 100000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-02-04",
+     "tutar": 17835600.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-02-04",
+     "tutar": 100000000.0
+    }
+   ],
+   "son": 1552342,
+   "ihracci": "AKÇA KİMYEVİ MADDELER NAKLİYAT TİCARET VE SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-02-04",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-02-04",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRSBORL22714": {
+   "isin": "TRSBORL22714",
+   "olaylar": [
+    {
+     "bildirim": 1555770,
+     "tarih": "2026-02-11",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-02-11",
+       "tutar": 22400200.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1606548,
+     "tarih": "2026-05-13",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-02-11",
+       "tutar": 22400200.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1606742,
+     "tarih": "2026-05-13",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-02-11",
+       "tutar": 22400200.0
+      },
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-05-13",
+       "tutar": 23064400.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1616192,
+     "tarih": "2026-06-11",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-05-13",
+       "tutar": 23064400.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1616256,
+     "tarih": "2026-06-11",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-06-11",
+       "tutar": 56125000.0
+      },
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-05-13",
+       "tutar": 23064400.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1648340,
+     "tarih": "2026-08-12",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-06-11",
+       "tutar": 25868826.0
+      },
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-05-13",
+       "tutar": 23064400.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1648447,
+     "tarih": "2026-08-12",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-06-11",
+       "tutar": 25868826.0
+      },
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-05-13",
+       "tutar": 23064400.0
+      },
+      {
+       "ne": "6. kupon",
+       "tarih": "2026-08-12",
+       "tutar": 23426200.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1696819,
+     "tarih": "2026-11-11",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-06-11",
+       "tutar": 25868826.0
+      },
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-05-13",
+       "tutar": 23064400.0
+      },
+      {
+       "ne": "6. kupon",
+       "tarih": "2026-08-12",
+       "tutar": 23426200.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1696951,
+     "tarih": "2026-11-11",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-06-11",
+       "tutar": 25868826.0
+      },
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-05-13",
+       "tutar": 23064400.0
+      },
+      {
+       "ne": "6. kupon",
+       "tarih": "2026-08-12",
+       "tutar": 23426200.0
+      },
+      {
+       "ne": "7. kupon",
+       "tarih": "2026-11-11",
+       "tutar": 21810600.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-06-11",
+     "tutar": 25868826.0
+    },
+    {
+     "ne": "5. kupon",
+     "tarih": "2026-05-13",
+     "tutar": 23064400.0
+    },
+    {
+     "ne": "6. kupon",
+     "tarih": "2026-08-12",
+     "tutar": 23426200.0
+    },
+    {
+     "ne": "7. kupon",
+     "tarih": "2026-11-11",
+     "tutar": 21810600.0
+    }
+   ],
+   "son": 1696951,
+   "ihracci": "BORLEASE OTOMOTİV A.Ş.",
+   "firma": "",
+   "tur": "Tahvil",
+   "vade": "2027-02-10",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-11-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRSBORL82619": {
+   "isin": "TRSBORL82619",
+   "olaylar": [
+    {
+     "bildirim": 1558171,
+     "tarih": "2026-02-18",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-02-18",
+       "tutar": 22291600.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1608875,
+     "tarih": "2026-05-20",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-02-18",
+       "tutar": 22291600.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1608954,
+     "tarih": "2026-05-20",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-02-18",
+       "tutar": 22291600.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-05-20",
+       "tutar": 23201600.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1618566,
+     "tarih": "2026-06-18",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-06-18",
+       "tutar": 50772800.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-05-20",
+       "tutar": 23201600.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1618588,
+     "tarih": "2026-06-18",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-06-18",
+       "tutar": 50772800.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-05-20",
+       "tutar": 23201600.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1652426,
+     "tarih": "2026-08-19",
+     "konu": "Kupon Oranı Belirlenmesi",
+     "neden": "Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-06-18",
+       "tutar": 50772800.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-05-20",
+       "tutar": 23201600.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1652547,
+     "tarih": "2026-08-19",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-06-18",
+       "tutar": 50772800.0
+      },
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-05-20",
+       "tutar": 23201600.0
+      },
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-08-19",
+       "tutar": 23418400.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-08-19",
+       "tutar": 200000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-06-18",
+     "tutar": 50772800.0
+    },
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-05-20",
+     "tutar": 23201600.0
+    },
+    {
+     "ne": "5. kupon",
+     "tarih": "2026-08-19",
+     "tutar": 23418400.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-08-19",
+     "tutar": 200000000.0
+    }
+   ],
+   "son": 1652547,
+   "ihracci": "BORLEASE OTOMOTİV A.Ş.",
+   "firma": "",
+   "tur": "Tahvil",
+   "vade": "2026-08-19",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-08-19",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFAKCK32615": {
+   "isin": "TRFAKCK32615",
+   "olaylar": [
+    {
+     "bildirim": 1563851,
+     "tarih": "2026-03-02",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRFAKCK32615 ISIN kodlu finansman bonosunun ana para ve kupon ödemesinin yetkili komiser heyetinin görüşü kapsamında ödenmeyeceğini bildiririz.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-03-02",
+       "tutar": 5523300.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-03-02",
+       "tutar": 30000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-03-02",
+     "tutar": 5523300.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-03-02",
+     "tutar": 30000000.0
+    }
+   ],
+   "son": 1563851,
+   "ihracci": "AKÇA KİMYEVİ MADDELER NAKLİYAT TİCARET VE SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-03-02",
+   "para": "TRY",
+   "nominal": 30000000.0,
+   "son_tarih": "2026-03-02",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFBORL32611": {
+   "isin": "TRFBORL32611",
+   "olaylar": [
+    {
+     "bildirim": 1575504,
+     "tarih": "2026-03-25",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-03-25",
+       "tutar": 27887823.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-03-25",
+       "tutar": 250000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1687870,
+     "tarih": "2026-10-27",
+     "konu": "Diğer",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-10-27",
+       "tutar": 80311968.4
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 250000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1687988,
+     "tarih": "2026-10-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-10-27",
+       "tutar": 80311968.4
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 250000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-10-27",
+     "tutar": 80311968.4
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-27",
+     "tutar": 250000000.0
+    }
+   ],
+   "son": 1687988,
+   "ihracci": "BORLEASE OTOMOTİV A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-03-25",
+   "para": "TRY",
+   "nominal": 250000000.0,
+   "son_tarih": "2026-10-27",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFTRLC72614": {
+   "isin": "TRFTRLC72614",
+   "olaylar": [
+    {
+     "bildirim": 1634168,
+     "tarih": "2026-07-16",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Şirketimiz hakkında Ankara 3. Asliye Ticaret Mahkemesi tarafından verilen 02.06.2026 tarihli Konkordato Geçici Mühlet Kararı ve İcra İflas Kanunu hükümleri uyarınca, mühlet öncesi ihraç edilen borçlanma senetlerine yönelik yasal ödeme yasağı bulunması sebebiyle",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-07-16",
+       "tutar": 4635000.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-07-16",
+       "tutar": 30000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-07-16",
+     "tutar": 4635000.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-07-16",
+     "tutar": 30000000.0
+    }
+   ],
+   "son": 1634168,
+   "ihracci": "TURK İLAÇ VE SERUM SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-07-16",
+   "para": "TRY",
+   "nominal": 30000000.0,
+   "son_tarih": "2026-07-16",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDATAV72618": {
+   "isin": "TRDATAV72618",
+   "olaylar": [
+    {
+     "bildirim": 1636372,
+     "tarih": "2026-07-24",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "23.07.2026 tarihinde TRDATAV72618 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Fikret Petrol Ürünleri ve Pazarlama Sanayi ve Ticaret A.Ş.'nin ve bu sertifika ödemelerini garantör olan İlkin Lojistik ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-07-23",
+       "tutar": 22707015.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-07-23",
+       "tutar": 219000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-07-23",
+     "tutar": 22707015.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-07-23",
+     "tutar": 219000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1636372,
+   "ihracci": "ATA VARLIK KİRALAMA A.Ş.",
+   "firma": "FİKRET PETROL ÜRÜNLERİ PAZARLAMA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-07-23",
+   "para": "TRY",
+   "nominal": 219000000.0,
+   "son_tarih": "2026-07-24",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFTRLC82613": {
+   "isin": "TRFTRLC82613",
+   "olaylar": [
+    {
+     "bildirim": 1642222,
+     "tarih": "2026-08-03",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Şirketimiz hakkında Ankara 3. Asliye Ticaret Mahkemesi tarafından verilen 02.06.2026 tarihli Konkordato Geçici Mühlet Kararı ve İcra İflas Kanunu hükümleri uyarınca, mühlet öncesi ihraç edilen borçlanma senetlerine yönelik yasal ödeme yasağı bulunması sebebiyle",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-08-03",
+       "tutar": 141361605.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-08-03",
+       "tutar": 630000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-08-03",
+     "tutar": 141361605.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-08-03",
+     "tutar": 630000000.0
+    }
+   ],
+   "son": 1642222,
+   "ihracci": "TURK İLAÇ VE SERUM SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-08-03",
+   "para": "TRY",
+   "nominal": 630000000.0,
+   "son_tarih": "2026-08-03",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDATAV82617": {
+   "isin": "TRDATAV82617",
+   "olaylar": [
+    {
+     "bildirim": 1644444,
+     "tarih": "2026-08-06",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "06.08.2026 tarihinde TRDATAV82617 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Fikret Petrol Ürünleri ve Pazarlama Sanayi ve Ticaret A.Ş.'nin ve bu sertifika ödemelerine garantör olan İlkin Lojistik ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-08-06",
+       "tutar": 37264800.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-08-06",
+       "tutar": 300000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-08-06",
+     "tutar": 37264800.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-08-06",
+     "tutar": 300000000.0
+    }
+   ],
+   "son": 1644444,
+   "ihracci": "ATA VARLIK KİRALAMA A.Ş.",
+   "firma": "FİKRET PETROL ÜRÜNLERİ PAZARLAMA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-08-06",
+   "para": "TRY",
+   "nominal": 300000000.0,
+   "son_tarih": "2026-08-06",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDHDFV82623": {
+   "isin": "TRDHDFV82623",
+   "olaylar": [
+    {
+     "bildirim": 1650276,
+     "tarih": "2026-08-14",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "14.08.2026'da TRDHDFV82623 ISIN kodlu kira sertifikası ödemeleri,İnfinia Advanced Elektronik A.Ş. ile kefilleri Kadem Berker Yaşar ve İsmail Tugay Güzel'in yükümlülüklerini yerine getirememesi nedeniyle yapılamadı. Şirket ve kefiller konkordato geçici mühletindedir. Durum 13.07.2026'da KAP'ta açıklanmıştır. Yasal haklarımız saklıdır. Kamuoyuna duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-08-14",
+       "tutar": 15486300.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-08-14",
+       "tutar": 115486300.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1651085,
+     "tarih": "2026-08-17",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "14.08.2026'da TRDHDFV82623 ISIN kodlu kira sertifikası ödemeleri,İnfinia Advanced Elektronik A.Ş. ile kefilleri Kadem Berker Yaşar ve İsmail Tugay Güzel'in yükümlülüklerini yerine getirememesi nedeniyle yapılamadı. Şirket ve kefiller konkordato geçici mühletindedir. Durum 13.07.2026'da KAP'ta açıklanmıştır. Yasal haklarımız saklıdır. Kamuoyuna duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-08-14",
+       "tutar": 15486300.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-08-14",
+       "tutar": 100000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-08-14",
+     "tutar": 15486300.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-08-14",
+     "tutar": 100000000.0
+    }
+   ],
+   "son": 1651085,
+   "ihracci": "HEDEF VARLIK KİRALAMA A.Ş.",
+   "firma": "İNFİNİA ADVANCED ELEKTRONİK ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-08-14",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-08-17",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDKTSK82660": {
+   "isin": "TRDKTSK82660",
+   "olaylar": [
+    {
+     "bildirim": 1655861,
+     "tarih": "2026-08-28",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "28.08.2026 tarihinde TRDKTSK82660 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Alves Kablo Sanayi ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-08-28",
+       "tutar": 49684934.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-08-28",
+       "tutar": 260000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-08-28",
+     "tutar": 49684934.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-08-28",
+     "tutar": 260000000.0
+    }
+   ],
+   "son": 1655861,
+   "ihracci": "KT SUKUK VARLIK KİRALAMA A.Ş.",
+   "firma": "ALVES KABLO SANAYİ VE TİCARET A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-08-28",
+   "para": "TRY",
+   "nominal": 260000000.0,
+   "son_tarih": "2026-08-28",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDATAVA2613": {
+   "isin": "TRDATAVA2613",
+   "olaylar": [
+    {
+     "bildirim": 1661115,
+     "tarih": "2026-09-09",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "09.09.2026 tarihinde TRDATAVA2613 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken dönemsel getiri ödemeleri, Fikret Petrol Ürünleri ve Pazarlama Sanayi ve Ticaret A.Ş. nin ve bu sertifika ödemelerine garantör olan İlkin Lojistik ve Ticaret A.Ş. nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-09-09",
+       "tutar": 31601319.0,
+       "tahmini": true
+      }
+     ]
+    },
+    {
+     "bildirim": 1708874,
+     "tarih": "2026-12-08",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "08.12.2026 tarihinde TRDATAVA2613 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Fikret Petrol Ürünleri ve Pazarlama Sanayi ve Ticaret A.Ş.'nin ve bu sertifika ödemelerine garantör olan İlkin Lojistik ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-09-09",
+       "tutar": 31601319.0,
+       "tahmini": true
+      },
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-12-08",
+       "tutar": 31601319.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-08",
+       "tutar": 267000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-09-09",
+     "tutar": 31601319.0,
+     "tahmini": true
+    },
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-12-08",
+     "tutar": 31601319.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-08",
+     "tutar": 267000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1708874,
+   "ihracci": "ATA VARLIK KİRALAMA A.Ş.",
+   "firma": "FİKRET PETROL ÜRÜNLERİ PAZARLAMA SANAYİ VE TİCARET A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-12-08",
+   "para": "TRY",
+   "nominal": 267000000.0,
+   "son_tarih": "2026-12-08",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFALVS92610": {
+   "isin": "TRFALVS92610",
+   "olaylar": [
+    {
+     "bildirim": 1662043,
+     "tarih": "2026-09-11",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Şirketimizin Sermaye Piyasası Kurulu'nun onayı ile yurt içinde halka arz edilmeksizin ihraç etmiş olduğu 100.000.000 TL nominal değerli TRFALVS92610 ISIN kodlu özel sektör borçlanma aracına ilişkin 11.09.2026 tarihli itfa ve faizine ilişkin kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-09-11",
+       "tutar": 19130100.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-09-11",
+       "tutar": 100000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-09-11",
+     "tutar": 19130100.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-09-11",
+     "tutar": 100000000.0
+    }
+   ],
+   "son": 1662043,
+   "ihracci": "ALVES KABLO SANAYİ VE TİCARET A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-09-11",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-09-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDATAV92616": {
+   "isin": "TRDATAV92616",
+   "olaylar": [
+    {
+     "bildirim": 1666757,
+     "tarih": "2026-09-22",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "22.09.2026 tarihinde TRDATAV92616 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Fikret Petrol Ürünleri ve Pazarlama Sanayi ve Ticaret A.Ş.'nin ve bu sertifika ödemelerine garantör olan İlkin Lojistik ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-09-22",
+       "tutar": 67677000.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-09-22",
+       "tutar": 300000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-09-22",
+     "tutar": 67677000.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-09-22",
+     "tutar": 300000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1666757,
+   "ihracci": "ATA VARLIK KİRALAMA A.Ş.",
+   "firma": "FİKRET PETROL ÜRÜNLERİ PAZARLAMA SANAYİ VE TİCARET A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-09-22",
+   "para": "TRY",
+   "nominal": 300000000.0,
+   "son_tarih": "2026-09-22",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFTRLC92612": {
+   "isin": "TRFTRLC92612",
+   "olaylar": [
+    {
+     "bildirim": 1669029,
+     "tarih": "2026-09-28",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Şirketimiz hakkında Ankara 3. Asliye Ticaret Mahkemesi tarafından verilen 25.08.2026 tarihli Konkordato Geçici Mühlet Uzatma Ara Kararı ve İcra İflas Kanunu hükümleri uyarınca, mühlet öncesi ihraç edilen borçlanma senetlerine yönelik yasal ödeme yasağı bulunması sebebiyle",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-09-28",
+       "tutar": 78743649.6
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-09-28",
+       "tutar": 336000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-09-28",
+     "tutar": 78743649.6
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-09-28",
+     "tutar": 336000000.0
+    }
+   ],
+   "son": 1669029,
+   "ihracci": "TURK İLAÇ VE SERUM SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-09-28",
+   "para": "TRY",
+   "nominal": 336000000.0,
+   "son_tarih": "2026-09-28",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFADLVE2612": {
+   "isin": "TRFADLVE2612",
+   "olaylar": [
+    {
+     "bildirim": 1673663,
+     "tarih": "2026-10-06",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "06.10.2026 vadeli, TRFADLVE2612 ISIN kodlu borçlanma aracının kupon ve anapara ödemeleri, olağanüstü nedenler nedeniyle vadesinde gerçekleştirilememiştir. Alacaklı yatırımcılarla en kısa sürede iletişime geçilerek söz konusu ödemelerin gerçekleştirilmesi için gerekli çalışmalar yürütülmektedir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-06",
+       "tutar": 115890500.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-06",
+       "tutar": 500000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-10-06",
+     "tutar": 115890500.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-06",
+     "tutar": 500000000.0
+    }
+   ],
+   "son": 1673663,
+   "ihracci": "ADİL VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-10-06",
+   "para": "TRY",
+   "nominal": 500000000.0,
+   "son_tarih": "2026-10-06",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDHDFVE2615": {
+   "isin": "TRDHDFVE2615",
+   "olaylar": [
+    {
+     "bildirim": 1683039,
+     "tarih": "2026-10-16",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "16.10.2026' da TRDHDFVE2615 ISIN kodlu kira sertifikası ödemeleri, İnfinia Advanced Elektronik A.Ş. ile kefilleri Kadem Berker Yaşar ve İsmail Tugay Güzel' in yükümlülüklerini yerine getirememesi nedeniyle yapılamadı. Şirket ve kefiller Ankara 3.Asliye Ticaret Mahkemesi' nin 2026/555 E.sayılı dosyasında konkordato geçici mühletindedir. Durum 13.07.2026' da KAP' ta açıklanmıştır. Yasal haklarımız saklıdır. Kamuoyuna duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-16",
+       "tutar": 15975300.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-16",
+       "tutar": 100000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-10-16",
+     "tutar": 15975300.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-16",
+     "tutar": 100000000.0
+    }
+   ],
+   "son": 1683039,
+   "ihracci": "HEDEF VARLIK KİRALAMA A.Ş.",
+   "firma": "İNFİNİA ADVANCED ELEKTRONİK ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-10-16",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-10-16",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDNVKAE2639": {
+   "isin": "TRDNVKAE2639",
+   "olaylar": [
+    {
+     "bildirim": 1683370,
+     "tarih": "2026-10-16",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "16.10.2026 tarihinde TRDNVKAE2639 ISIN kodlu kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, fon kullanıcısı şirket WorqCompany Dış Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmelerden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-10-16",
+       "tutar": 22086400.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-16",
+       "tutar": 200000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [],
+   "son": 1684149,
+   "ihracci": "NUROL VARLIK KİRALAMA A.Ş.",
+   "firma": "WORQCOMPANY DIŞ TİCARET ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-10-16",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-10-19",
+   "yapilandirma": false,
+   "durum": "Sonradan ödendi"
+  },
+  "TRDKTSKE26A6": {
+   "isin": "TRDKTSKE26A6",
+   "olaylar": [
+    {
+     "bildirim": 1683957,
+     "tarih": "2026-10-19",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "19.10.2026 tarihinde TRDKTSKE26A6 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Alves Kablo Sanayi ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-19",
+       "tutar": 79430120.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-19",
+       "tutar": 400000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-10-19",
+     "tutar": 79430120.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-19",
+     "tutar": 400000000.0
+    }
+   ],
+   "son": 1683957,
+   "ihracci": "KT SUKUK VARLIK KİRALAMA A.Ş.",
+   "firma": "ALVES KABLO SANAYİ VE TİCARET A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-10-19",
+   "para": "TRY",
+   "nominal": 400000000.0,
+   "son_tarih": "2026-10-19",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFSRMDE2617": {
+   "isin": "TRFSRMDE2617",
+   "olaylar": [
+    {
+     "bildirim": 1686351,
+     "tarih": "2026-10-23",
+     "konu": "Diğer",
+     "neden": "Anapara ve Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-10-23",
+       "tutar": 21658400.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-23",
+       "tutar": 200000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-10-23",
+     "tutar": 21658400.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-23",
+     "tutar": 200000000.0
+    }
+   ],
+   "son": 1686351,
+   "ihracci": "ALNUS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-10-23",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-10-23",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDATAVE2619": {
+   "isin": "TRDATAVE2619",
+   "olaylar": [
+    {
+     "bildirim": 1686959,
+     "tarih": "2026-10-23",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "23.10.2026 tarihinde TRDATAVE2619 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Fikret Petrol Ürünleri ve Pazarlama Sanayi ve Ticaret A.Ş.'nin ve bu sertifika ödemelerine garantör olan İlkin Lojistik ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-23",
+       "tutar": 34905926.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-23",
+       "tutar": 209000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-10-23",
+     "tutar": 34905926.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-23",
+     "tutar": 209000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1686959,
+   "ihracci": "ATA VARLIK KİRALAMA A.Ş.",
+   "firma": "FİKRET PETROL ÜRÜNLERİ PAZARLAMA SANAYİ VE TİCARET A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-10-23",
+   "para": "TRY",
+   "nominal": 209000000.0,
+   "son_tarih": "2026-10-23",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDNVKAE2613": {
+   "isin": "TRDNVKAE2613",
+   "olaylar": [
+    {
+     "bildirim": 1687571,
+     "tarih": "2026-10-26",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "26.10.2026 tarihinde TRDNVKAE2613 ISIN kodlu kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, fon kullanıcısı şirket WorqCompany Dış Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmelerden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-10-26",
+       "tutar": 27118000.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 250000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-10-26",
+     "tutar": 27118000.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-26",
+     "tutar": 250000000.0
+    }
+   ],
+   "son": 1687571,
+   "ihracci": "NUROL VARLIK KİRALAMA A.Ş.",
+   "firma": "WORQCOMPANY DIŞ TİCARET ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-10-26",
+   "para": "TRY",
+   "nominal": 250000000.0,
+   "son_tarih": "2026-10-26",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMKTE2613": {
+   "isin": "TRPTMKTE2613",
+   "olaylar": [
+    {
+     "bildirim": 1687991,
+     "tarih": "2026-10-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTE2613 ISIN Kodlu menkul kıymetin ana para ve faiz itfa ödemeleri, kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-26",
+       "tutar": 24739700.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 100000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1689083,
+     "tarih": "2026-10-28",
+     "konu": "Kupon Ödemesi",
+     "neden": "TRPTMKTE2613 ISIN Kodlu menkul kıymetin ana para ödemesi için Fon portföyündeki mevcut bakiyenin yatırımcılara ödenmesi için talimatlar yetkili kuruluşa iletilmiştir.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 100000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1700261,
+     "tarih": "2026-11-19",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılacaktır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 100000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1700420,
+     "tarih": "2026-11-19",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 100000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-26",
+     "tutar": 100000000.0
+    }
+   ],
+   "son": 1700420,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-10-26",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-11-19",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMKTE2639": {
+   "isin": "TRPTMKTE2639",
+   "olaylar": [
+    {
+     "bildirim": 1687992,
+     "tarih": "2026-10-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTE2639 ISIN Kodlu menkul kıymetin ana para ve faiz itfa ödemeleri, kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-26",
+       "tutar": 38379564.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 172000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1689084,
+     "tarih": "2026-10-28",
+     "konu": "Kupon Ödemesi",
+     "neden": "TRPTMKTE2639 ISIN Kodlu menkul kıymetin anapara itfa ödemesinin gerçekleştirilmesi amacı ile Fon portföyündeki mevcut bakiyenin yatırımcılara ödenmesi için talimatlar yetkili kuruluşa iletilmiştir.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 172000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1700267,
+     "tarih": "2026-11-19",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılacaktır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 172000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1700418,
+     "tarih": "2026-11-19",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-26",
+       "tutar": 172000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-26",
+     "tutar": 172000000.0
+    }
+   ],
+   "son": 1700418,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-10-26",
+   "para": "TRY",
+   "nominal": 172000000.0,
+   "son_tarih": "2026-11-19",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMKTE2621": {
+   "isin": "TRPTMKTE2621",
+   "olaylar": [
+    {
+     "bildirim": 1688462,
+     "tarih": "2026-10-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTE2621 ISIN Kodlu menkul kıymetin ana para ve faiz itfa ödemeleri, kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-27",
+       "tutar": null
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 17690000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-10-27",
+     "tutar": null
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-27",
+     "tutar": 17690000.0
+    }
+   ],
+   "son": 1688462,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-10-27",
+   "para": "TRY",
+   "nominal": 17690000.0,
+   "son_tarih": "2026-10-27",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMKTE2647": {
+   "isin": "TRPTMKTE2647",
+   "olaylar": [
+    {
+     "bildirim": 1688463,
+     "tarih": "2026-10-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTE2647 ISIN Kodlu menkul kıymetin ana para ve faiz itfa ödemeleri, kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-27",
+       "tutar": 11820822.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 135000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1689086,
+     "tarih": "2026-10-28",
+     "konu": "Kupon Ödemesi",
+     "neden": "TRPTMKTE2647 ISIN Kodlu menkul kıymetin anapara itfa ödemesinin gerçekleştirilmesi amacı ile Fon portföyündeki mevcut bakiyenin yatırımcılara ödenmesi için talimatlar yetkili kuruluşa iletilmiştir.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 135000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1700271,
+     "tarih": "2026-11-19",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılacaktır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 135000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1700422,
+     "tarih": "2026-11-19",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 135000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1703320,
+     "tarih": "2026-11-27",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılacaktır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 135000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1703344,
+     "tarih": "2026-11-27",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 135000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1708367,
+     "tarih": "2026-12-08",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 135000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [],
+   "son": 1708517,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-10-27",
+   "para": "TRY",
+   "nominal": 135000000.0,
+   "son_tarih": "2026-12-08",
+   "yapilandirma": false,
+   "durum": "Sonradan ödendi"
+  },
+  "TRPTMT212733": {
+   "isin": "TRPTMT212733",
+   "olaylar": [
+    {
+     "bildirim": 1689686,
+     "tarih": "2026-10-30",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "30.10.2026 tarihinde (bugün) gerçekleşmesi beklenen TMKŞ Tera Bank İkinci Varlık Finansmanı Fonu'nun TRPTMT212733 ISIN Kodlu VDMK kupon ödemesine ilişkin nakit bakiyesinin Tera Yatırım Bankası A.Ş. nezdinde bulunması ve ilgili banka tarafından Takasbank'a bakiyenin aktarılamaması nedeniyle vadesinde yapılamamıştır",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-10-30",
+       "tutar": 146940471.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-10-30",
+     "tutar": 146940471.0
+    }
+   ],
+   "son": 1689686,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2027-01-28",
+   "para": "TRY",
+   "nominal": 1339500000.0,
+   "son_tarih": "2026-10-30",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFSRMDE2633": {
+   "isin": "TRFSRMDE2633",
+   "olaylar": [
+    {
+     "bildirim": 1689771,
+     "tarih": "2026-10-30",
+     "konu": "Diğer",
+     "neden": "Anapara ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-30",
+       "tutar": 50667287.67
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-30",
+       "tutar": 655800000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-10-30",
+     "tutar": 50667287.67
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-10-30",
+     "tutar": 655800000.0
+    }
+   ],
+   "son": 1689771,
+   "ihracci": "ALNUS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-10-30",
+   "para": "TRY",
+   "nominal": 655800000.0,
+   "son_tarih": "2026-10-30",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFSRMDK2619": {
+   "isin": "TRFSRMDK2619",
+   "olaylar": [
+    {
+     "bildirim": 1692523,
+     "tarih": "2026-11-04",
+     "konu": "Diğer",
+     "neden": "Anapara ve Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-11-04",
+       "tutar": 16022550.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-04",
+       "tutar": 150000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-11-04",
+     "tutar": 16022550.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-04",
+     "tutar": 150000000.0
+    }
+   ],
+   "son": 1692523,
+   "ihracci": "ALNUS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-11-04",
+   "para": "TRY",
+   "nominal": 150000000.0,
+   "son_tarih": "2026-11-04",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFAKADK2610": {
+   "isin": "TRFAKADK2610",
+   "olaylar": [
+    {
+     "bildirim": 1692576,
+     "tarih": "2026-11-04",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Şirketimizin SPK'nın onayı ile ihraç etmiş olduğu 115.000.000TL nominal değerli TRFAKADK2610 ISIN kodlu finansman bonosunun 04.11.2026 tarihli itfa ve faizine ilişkin kupon ödemesi,ülkemizdeki finansal gelişmeler ve olağandışı piyasa koşulları nedeniyle vadesinde gerçekleştirilememiştir.Şirketimiz,04.11.2026 tarihli itfa ve faizine ait kupon ödemesinin gerçekleştirilmesi amacıyla alternatif finansman kaynaklarının temini ve gerekli nakit akışının sağlanmasına yönelik çalışmalarını sürdürmektedir",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-11-04",
+       "tutar": 20742550.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-04",
+       "tutar": 115000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-11-04",
+     "tutar": 20742550.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-04",
+     "tutar": 115000000.0
+    }
+   ],
+   "son": 1692576,
+   "ihracci": "AKADEMİ ÇEVRE ENTEGRE ATIK YÖNETİMİ ENDÜSTRİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-11-04",
+   "para": "TRY",
+   "nominal": 115000000.0,
+   "son_tarih": "2026-11-04",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDKTSKK2646": {
+   "isin": "TRDKTSKK2646",
+   "olaylar": [
+    {
+     "bildirim": 1696508,
+     "tarih": "2026-11-10",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "10.11.2026 tarihinde TRDKTSKK2646 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Alves Kablo Sanayi ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-11-10",
+       "tutar": 85917800.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-10",
+       "tutar": 400000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-11-10",
+     "tutar": 85917800.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-10",
+     "tutar": 400000000.0
+    }
+   ],
+   "son": 1696508,
+   "ihracci": "KT SUKUK VARLIK KİRALAMA A.Ş.",
+   "firma": "ALVES KABLO SANAYİ VE TİCARET A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-11-10",
+   "para": "TRY",
+   "nominal": 400000000.0,
+   "son_tarih": "2026-11-10",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMF2K2612": {
+   "isin": "TRPTMF2K2612",
+   "olaylar": [
+    {
+     "bildirim": 1696594,
+     "tarih": "2026-11-10",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMF2K2612 ISIN Kodlu menkul kıymetin anapara ve kupon ödemeleri, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-11-10",
+       "tutar": 48200547.95
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-10",
+       "tutar": 216000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-11-10",
+     "tutar": 48200547.95
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-10",
+     "tutar": 216000000.0
+    }
+   ],
+   "son": 1696594,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-11-10",
+   "para": "TRY",
+   "nominal": 216000000.0,
+   "son_tarih": "2026-11-10",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFDVYS22713": {
+   "isin": "TRFDVYS22713",
+   "olaylar": [
+    {
+     "bildirim": 1696915,
+     "tarih": "2026-11-11",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 11.02.2026 tarihinde 300.000.000 TL tutarında ihracı yapılmış olan TRFDVYS22713 ISIN kodlu finansman bonosunun 11.11.2026 tarihli 3.kupon ödemesi mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-11-11",
+       "tutar": 31595400.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-11-11",
+     "tutar": 31595400.0
+    }
+   ],
+   "son": 1696915,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2027-02-10",
+   "para": "TRY",
+   "nominal": 300000000.0,
+   "son_tarih": "2026-11-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRSDVYS22815": {
+   "isin": "TRSDVYS22815",
+   "olaylar": [
+    {
+     "bildirim": 1696916,
+     "tarih": "2026-11-11",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 11.02.2026 tarihinde 100.000.000 TL tutarında ihracı yapılmış olan TRSDVYS22815 ISIN kodlu tahvilin 11.11.2026 tarihli 3.kupon ödemesi mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-11-11",
+       "tutar": 10905800.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-11-11",
+     "tutar": 10905800.0
+    }
+   ],
+   "son": 1696916,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Tahvil",
+   "vade": "2028-02-09",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-11-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDNVKAK2631": {
+   "isin": "TRDNVKAK2631",
+   "olaylar": [
+    {
+     "bildirim": 1697210,
+     "tarih": "2026-11-11",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "11.11.2026 tarihinde TRDNVKAK2631 ISIN kodlu kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, fon kullanıcısı şirket WorqCompany Dış Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmelerden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-11-11",
+       "tutar": 16017900.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-11",
+       "tutar": 150000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-11-11",
+     "tutar": 16017900.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-11",
+     "tutar": 150000000.0
+    }
+   ],
+   "son": 1697210,
+   "ihracci": "NUROL VARLIK KİRALAMA A.Ş.",
+   "firma": "WORQCOMPANY DIŞ TİCARET ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-11-11",
+   "para": "TRY",
+   "nominal": 150000000.0,
+   "son_tarih": "2026-11-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRSDVYS52713": {
+   "isin": "TRSDVYS52713",
+   "olaylar": [
+    {
+     "bildirim": 1697621,
+     "tarih": "2026-11-12",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 16.05.2024 tarihinde 50.000.000 TL tutarında ihracı yapılmış olan TRSDVYS52713 ISIN kodlu tahvilin 12.11.2026 tarihli 10.kupon ödemesi mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "10. kupon",
+       "tarih": "2026-11-12",
+       "tutar": 5446349.95
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "10. kupon",
+     "tarih": "2026-11-12",
+     "tutar": 5446349.95
+    }
+   ],
+   "son": 1697621,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Tahvil",
+   "vade": "2027-05-13",
+   "para": "TRY",
+   "nominal": 50000000.0,
+   "son_tarih": "2026-11-12",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRSDVYS82710": {
+   "isin": "TRSDVYS82710",
+   "olaylar": [
+    {
+     "bildirim": 1697624,
+     "tarih": "2026-11-12",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 14.08.2025 tarihinde 174.000.000 TL tutarında ihracı yapılmış olan TRSDVYS82710 ISIN kodlu tahvilin 12.11.2026 tarihli 5.kupon ödemesi mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-11-12",
+       "tutar": 18844896.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "5. kupon",
+     "tarih": "2026-11-12",
+     "tutar": 18844896.0
+    }
+   ],
+   "son": 1697624,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Tahvil",
+   "vade": "2027-08-12",
+   "para": "TRY",
+   "nominal": 174000000.0,
+   "son_tarih": "2026-11-12",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFBLLYK2610": {
+   "isin": "TRFBLLYK2610",
+   "olaylar": [
+    {
+     "bildirim": 1698053,
+     "tarih": "2026-11-13",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Sermaye Piyasası Kurulu'nun fon tasfiyesine dair 17.09.2026 tarihli kararları ile başlayan süreç sonrasında Sermaye Piyasası Kurulu'nun 20.10.2026 tarihli ve 73/1875 sayılı kararı ile faaliyetleri 21.10.2026 tarihinde geçici olarak durdurulan Şirketimizin 22 Mayıs 2026 tarihinde ihraç etmiş olduğu 982.000.000 TL nominal değerli TRFBLLYK2610 ISIN kodlu finansman bonosunun anapara ve kupon ödemesi/itfası gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-11-13",
+       "tutar": 201276612.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-13",
+       "tutar": 982000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-11-13",
+     "tutar": 201276612.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-13",
+     "tutar": 982000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1698053,
+   "ihracci": "BULLS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-11-13",
+   "para": "TRY",
+   "nominal": 982000000.0,
+   "son_tarih": "2026-11-13",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDATAVK2611": {
+   "isin": "TRDATAVK2611",
+   "olaylar": [
+    {
+     "bildirim": 1699243,
+     "tarih": "2026-11-17",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "17.11.2026 tarihinde TRDATAVK2611 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Fikret Petrol Ürünleri ve Pazarlama Sanayi ve Ticaret A.Ş.'nin ve bu sertifika ödemelerine garantör olan İlkin Lojistik ve Ticaret A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-11-17",
+       "tutar": 53023712.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-17",
+       "tutar": 224000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-11-17",
+     "tutar": 53023712.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-17",
+     "tutar": 224000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1699243,
+   "ihracci": "ATA VARLIK KİRALAMA A.Ş.",
+   "firma": "FİKRET PETROL ÜRÜNLERİ PAZARLAMA SANAYİ VE TİCARET A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-11-17",
+   "para": "TRY",
+   "nominal": 224000000.0,
+   "son_tarih": "2026-11-17",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFKYTRK2631": {
+   "isin": "TRFKYTRK2631",
+   "olaylar": [
+    {
+     "bildirim": 1701364,
+     "tarih": "2026-11-23",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz hakkında Ankara Batı 1.Asliye Ticaret Mahkemesi tarafından verilen 10.11.2026 tarihli karar ile geçici mühlet verilmiş olup, söz konusu finansman bonosunun ihracı geçici mühletten önce olmasından dolayı ödeme gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-11-23",
+       "tutar": 14078844.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-23",
+       "tutar": 134000000.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-11-23",
+     "tutar": 14078844.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-23",
+     "tutar": 134000000.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1701364,
+   "ihracci": "KAYATUR FİLO KİRALAMA A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-11-23",
+   "para": "TRY",
+   "nominal": 134000000.0,
+   "son_tarih": "2026-11-23",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMF2K2620": {
+   "isin": "TRPTMF2K2620",
+   "olaylar": [
+    {
+     "bildirim": 1701537,
+     "tarih": "2026-11-23",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMF2K2620 ISIN Kodlu menkul kıymetin kupon ödemesi yapılmış olup, anapara ödemesi ise fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-23",
+       "tutar": 100000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-23",
+     "tutar": 100000000.0
+    }
+   ],
+   "son": 1701537,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-11-23",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-11-23",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMT2K2613": {
+   "isin": "TRPTMT2K2613",
+   "olaylar": [
+    {
+     "bildirim": 1701540,
+     "tarih": "2026-11-23",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMT2K2613 ISIN Kodlu VDMK anapara ödemesi fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1701898,
+     "tarih": "2026-11-24",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılacaktır.",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1701973,
+     "tarih": "2026-11-24",
+     "konu": "Taksitli İtfa",
+     "neden": "Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": []
+    }
+   ],
+   "acik": [],
+   "son": 1701973,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-11-23",
+   "para": "TRY",
+   "nominal": 500000000.0,
+   "son_tarih": "2026-11-24",
+   "yapilandirma": false,
+   "durum": "Sonradan ödendi"
+  },
+  "TRPTMKTK2615": {
+   "isin": "TRPTMKTK2615",
+   "olaylar": [
+    {
+     "bildirim": 1703348,
+     "tarih": "2026-11-27",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTK2615 ISIN Kodlu menkul kıymetin anapara ve faiz itfa ödemeleri,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-11-27",
+       "tutar": 8733699.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-27",
+       "tutar": 70000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1705236,
+     "tarih": "2026-12-02",
+     "konu": "Diğer",
+     "neden": "TRPTMKTK2615 ISIN Kodlu menkul kıymetin anapara ve faiz itfa ödemeleri,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-11-27",
+       "tutar": 8733699.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-27",
+       "tutar": 70000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1708752,
+     "tarih": "2026-12-08",
+     "konu": "Kupon Ödemesi",
+     "neden": "TRPTMKTK2615 ISIN Kodlu menkul kıymetin anapara ödemesi,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-27",
+       "tutar": 70000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1712221,
+     "tarih": "2026-12-16",
+     "konu": "Taksitli İtfa",
+     "neden": "27.11.2026 tarihinde TRPTMKTK2615 ISIN Kodlu menkul kıymetin anapara ödemesi,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılacaktır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-27",
+       "tutar": 70000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1712455,
+     "tarih": "2026-12-16",
+     "konu": "Taksitli İtfa",
+     "neden": "27.11.2026 tarihinde TRPTMKTK2615 ISIN Kodlu menkul kıymetin anapara ödemesi,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-27",
+       "tutar": 70000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "Anapara",
+     "tarih": "2026-11-27",
+     "tutar": 70000000.0
+    }
+   ],
+   "son": 1712455,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-11-27",
+   "para": "TRY",
+   "nominal": 70000000.0,
+   "son_tarih": "2026-12-16",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFSRMDA2611": {
+   "isin": "TRFSRMDA2611",
+   "olaylar": [
+    {
+     "bildirim": 1704877,
+     "tarih": "2026-12-01",
+     "konu": "Diğer",
+     "neden": "Anapara ve Kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-12-01",
+       "tutar": 21432800.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-01",
+       "tutar": 200000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-12-01",
+     "tutar": 21432800.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-01",
+     "tutar": 200000000.0
+    }
+   ],
+   "son": 1704877,
+   "ihracci": "ALNUS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-12-01",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-12-01",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMF2A2614": {
+   "isin": "TRPTMF2A2614",
+   "olaylar": [
+    {
+     "bildirim": 1705240,
+     "tarih": "2026-12-02",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMF2A2614 ISIN Kodlu menkul kıymetin kupon ödemesi yapılmış olup; anapara ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-02",
+       "tutar": 70000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1709095,
+     "tarih": "2026-12-09",
+     "konu": "Diğer",
+     "neden": "TRPTMF2A2614 ISIN Kodlu menkul kıymetin kupon ödemesi yapılmış olup; anapara ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-02",
+       "tutar": 70000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-02",
+     "tutar": 70000000.0
+    }
+   ],
+   "son": 1709095,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-12-02",
+   "para": "TRY",
+   "nominal": 70000000.0,
+   "son_tarih": "2026-12-09",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMF2A2622": {
+   "isin": "TRPTMF2A2622",
+   "olaylar": [
+    {
+     "bildirim": 1705241,
+     "tarih": "2026-12-02",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMF2A2622 ISIN Kodlu menkul kıymetin kupon ödemesi yapılmış olup; anapara ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-02",
+       "tutar": 81500000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1709178,
+     "tarih": "2026-12-09",
+     "konu": "Diğer",
+     "neden": "TRPTMF2A2622 ISIN Kodlu menkul kıymetin kupon ödemesi yapılmış olup; anapara ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-02",
+       "tutar": 81500000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-02",
+     "tutar": 81500000.0
+    }
+   ],
+   "son": 1709178,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-12-02",
+   "para": "TRY",
+   "nominal": 81500000.0,
+   "son_tarih": "2026-12-09",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFSRMDA2637": {
+   "isin": "TRFSRMDA2637",
+   "olaylar": [
+    {
+     "bildirim": 1705561,
+     "tarih": "2026-12-02",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-02",
+       "tutar": 8035092.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-02",
+       "tutar": 52000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-02",
+     "tutar": 8035092.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-02",
+     "tutar": 52000000.0
+    }
+   ],
+   "son": 1705561,
+   "ihracci": "ALNUS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-12-02",
+   "para": "TRY",
+   "nominal": 52000000.0,
+   "son_tarih": "2026-12-02",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFSUMFA2614": {
+   "isin": "TRFSUMFA2614",
+   "olaylar": [
+    {
+     "bildirim": 1706689,
+     "tarih": "2026-12-04",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Kupon ve Anapara ödemesi, likitide sıkışıklığı nedeniyle ödenememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-12-04",
+       "tutar": 9605520.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-04",
+       "tutar": 90000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1706899,
+     "tarih": "2026-12-04",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Portföy Yönetim Şirketleri ile uzatım konusu görüşülmektedir.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-04",
+       "tutar": 90000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1707607,
+     "tarih": "2026-12-07",
+     "konu": "Yeniden Yapılandırma",
+     "neden": "",
+     "kalemler": []
+    }
+   ],
+   "acik": [],
+   "son": 1707607,
+   "ihracci": "SÜMER FAKTORİNG A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2028-12-04",
+   "para": "TRY",
+   "nominal": 90000000.0,
+   "son_tarih": "2026-12-07",
+   "yapilandirma": true,
+   "durum": "Yeniden yapılandırıldı"
+  },
+  "TRFSUMF32714": {
+   "isin": "TRFSUMF32714",
+   "olaylar": [
+    {
+     "bildirim": 1706690,
+     "tarih": "2026-12-04",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Kupon ödemesi, likitide sıkışıklığı nedeniyle ödenememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-12-04",
+       "tutar": 10485800.0
+      }
+     ]
+    }
+   ],
+   "acik": [],
+   "son": 1706892,
+   "ihracci": "SÜMER FAKTORİNG A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2027-03-05",
+   "para": "TRY",
+   "nominal": 100000000.0,
+   "son_tarih": "2026-12-04",
+   "yapilandirma": false,
+   "durum": "Sonradan ödendi"
+  },
+  "TR0SRMD01PJ2": {
+   "isin": "TR0SRMD01PJ2",
+   "olaylar": [
+    {
+     "bildirim": 1707901,
+     "tarih": "2026-12-07",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1708709,
+     "tarih": "2026-12-08",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": []
+    },
+    {
+     "bildirim": 1709330,
+     "tarih": "2026-12-09",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": []
+    }
+   ],
+   "acik": [],
+   "son": 1709330,
+   "ihracci": "ALNUS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Yapılandırılmış Borçlanma Aracı",
+   "vade": "2026-12-07",
+   "para": "TRY",
+   "nominal": 118939000.0,
+   "son_tarih": "2026-12-09",
+   "yapilandirma": false,
+   "durum": "Sonradan ödendi"
+  },
+  "TRFDVYS32712": {
+   "isin": "TRFDVYS32712",
+   "olaylar": [
+    {
+     "bildirim": 1709439,
+     "tarih": "2026-12-09",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 11.03.2026 tarihinde 184.000.000 TL tutarında ihracı yapılmış olan TRFDVYS32712 ISIN kodlu finansman bonosunun 09.12.2026 tarihli 3.kupon ödemesi mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-12-09",
+       "tutar": 19236280.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-12-09",
+     "tutar": 19236280.0
+    }
+   ],
+   "son": 1709439,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2027-03-05",
+   "para": "TRY",
+   "nominal": 184000000.0,
+   "son_tarih": "2026-12-09",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFDVYS62719": {
+   "isin": "TRFDVYS62719",
+   "olaylar": [
+    {
+     "bildirim": 1709441,
+     "tarih": "2026-12-09",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 10.06.2026 tarihinde 300.000.000 TL tutarında ihracı yapılmış olan TRFDVYS62719 ISIN kodlu bononun 09.12.2026 tarihli 2.kupon ödemesi mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-12-09",
+       "tutar": 32298300.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-12-09",
+     "tutar": 32298300.0
+    }
+   ],
+   "son": 1709441,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2027-06-09",
+   "para": "TRY",
+   "nominal": 300000000.0,
+   "son_tarih": "2026-12-09",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRSDVYS32814": {
+   "isin": "TRSDVYS32814",
+   "olaylar": [
+    {
+     "bildirim": 1709443,
+     "tarih": "2026-12-09",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 11.03.2026 tarihinde 220.000.000 TL tutarında ihracı yapılmış olan TRSDVYS32814 ISIN kodlu tahvilin 09.12.2026 tarihli 3.kupon ödemesi mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-12-09",
+       "tutar": 23822700.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-12-09",
+     "tutar": 23822700.0
+    }
+   ],
+   "son": 1709443,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Tahvil",
+   "vade": "2028-03-08",
+   "para": "TRY",
+   "nominal": 220000000.0,
+   "son_tarih": "2026-12-09",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDNVKAA2617": {
+   "isin": "TRDNVKAA2617",
+   "olaylar": [
+    {
+     "bildirim": 1709446,
+     "tarih": "2026-12-09",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "WorqCompany Dış Ticaret A.Ş.'nin fon kullanıcısı olarak yer aldığı TRDNVKAA2617 ISIN kodlu kira sertifikasına ilişkin 09.12.2026 tarihinde yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, fon kullanıcısı şirketin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmelerden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "4. kupon",
+       "tarih": "2026-12-09",
+       "tutar": 21369800.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-09",
+       "tutar": 200000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "4. kupon",
+     "tarih": "2026-12-09",
+     "tutar": 21369800.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-09",
+     "tutar": 200000000.0
+    }
+   ],
+   "son": 1709446,
+   "ihracci": "NUROL VARLIK KİRALAMA A.Ş.",
+   "firma": "WORQCOMPANY DIŞ TİCARET ANONİM ŞİRKETİ",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-12-09",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-12-09",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFBLLYA2646": {
+   "isin": "TRFBLLYA2646",
+   "olaylar": [
+    {
+     "bildirim": 1709802,
+     "tarih": "2026-12-10",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Sermaye Piyasası Kurulu'nun fon tasfiyesine dair 17.09.2026 tarihli kararları ile başlayan süreç sonrasında Sermaye Piyasası Kurulu'nun 20.10.2026 tarihli ve 73/1875 sayılı kararı ile faaliyetleri 21.10.2026 tarihinde geçici olarak durdurulan Şirketimizin 13 Ağustos 2026 tarihinde ihraç etmiş olduğu 710.000.000 TL nominal değerli TRFBLLYA2646 ISIN kodlu finansman bonosunun anapara ve kupon ödemesi/itfası gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-10",
+       "tutar": 97684640.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-10",
+       "tutar": 710000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-10",
+     "tutar": 97684640.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-10",
+     "tutar": 710000000.0
+    }
+   ],
+   "son": 1709802,
+   "ihracci": "BULLS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-12-10",
+   "para": "TRY",
+   "nominal": 710000000.0,
+   "son_tarih": "2026-12-10",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRSDVYS92719": {
+   "isin": "TRSDVYS92719",
+   "olaylar": [
+    {
+     "bildirim": 1710436,
+     "tarih": "2026-12-11",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından 12.09.2025 tarihinde 165.000.000 TL tutarında ihracı yapılmış olan TRSDVYS92719 ISIN kodlu tahvilin 11.12.2026 tarihli 5.kupon ödemesi mevcut finansal koşullar sebebiyle gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-12-11",
+       "tutar": 17785185.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "5. kupon",
+     "tarih": "2026-12-11",
+     "tutar": 17785185.0
+    }
+   ],
+   "son": 1710436,
+   "ihracci": "DÜNYA VARLIK YÖNETİM A.Ş.",
+   "firma": "",
+   "tur": "Tahvil",
+   "vade": "2027-09-10",
+   "para": "TRY",
+   "nominal": 165000000.0,
+   "son_tarih": "2026-12-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDDGERA2617": {
+   "isin": "TRDDGERA2617",
+   "olaylar": [
+    {
+     "bildirim": 1710597,
+     "tarih": "2026-12-11",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "11.12.2026 tarihinde TRDDGERA2617 ISIN numaralı kira sertifikasına ilişkin yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, Tarfin Tarım A.Ş.'nin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmeden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-11",
+       "tutar": 86318000.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-11",
+       "tutar": 400000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-11",
+     "tutar": 86318000.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-11",
+     "tutar": 400000000.0
+    }
+   ],
+   "son": 1710597,
+   "ihracci": "DEĞER VARLIK KİRALAMA A.Ş.",
+   "firma": "TARFİN TARIM A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-12-11",
+   "para": "TRY",
+   "nominal": 400000000.0,
+   "son_tarih": "2026-12-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMF232711": {
+   "isin": "TRPTMF232711",
+   "olaylar": [
+    {
+     "bildirim": 1710692,
+     "tarih": "2026-12-11",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "TMKŞ Fair Finansman İkinci Varlık Finansmanı Fonu (TRPTMF232711) Kupon ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-12-11",
+       "tutar": 55395637.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-12-11",
+     "tutar": 55395637.0
+    }
+   ],
+   "son": 1710692,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2027-03-05",
+   "para": "TRY",
+   "nominal": 523000000.0,
+   "son_tarih": "2026-12-11",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFKYTR62728": {
+   "isin": "TRFKYTR62728",
+   "olaylar": [
+    {
+     "bildirim": 1711241,
+     "tarih": "2026-12-14",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz hakkında Ankara Batı 1.Asliye Ticaret Mahkemesi tarafından verilen 10.11.2026 tarihli karar ile geçici mühlet verilmiş olup, söz konusu finansman bonosunun ihracı geçici mühletten önce olmasından dolayı ödeme gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-12-14",
+       "tutar": 31832100.0,
+       "tahmini": true
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-12-14",
+     "tutar": 31832100.0,
+     "tahmini": true
+    }
+   ],
+   "son": 1711241,
+   "ihracci": "KAYATUR FİLO KİRALAMA A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2027-06-14",
+   "para": "TRY",
+   "nominal": 300000000.0,
+   "son_tarih": "2026-12-14",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFSRMDA2629": {
+   "isin": "TRFSRMDA2629",
+   "olaylar": [
+    {
+     "bildirim": 1711869,
+     "tarih": "2026-12-15",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Anapara ve kupon ödemesi, mevcut finansal koşullar nedeniyle vadesinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "2. kupon",
+       "tarih": "2026-12-15",
+       "tutar": 68173240.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-15",
+       "tutar": 631000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "2. kupon",
+     "tarih": "2026-12-15",
+     "tutar": 68173240.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-15",
+     "tutar": 631000000.0
+    }
+   ],
+   "son": 1711869,
+   "ihracci": "ALNUS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-12-15",
+   "para": "TRY",
+   "nominal": 631000000.0,
+   "son_tarih": "2026-12-15",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRDNVKAA2633": {
+   "isin": "TRDNVKAA2633",
+   "olaylar": [
+    {
+     "bildirim": 1712643,
+     "tarih": "2026-12-16",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "HST Tarım A.Ş.'nin fon kullanıcısı olarak yer aldığı TRDNVKAA2633 ISIN kodlu kira sertifikasına ilişkin 16.12.2026 tarihinde yatırımcılara yapılması gereken itfa ve dönemsel getiri ödemeleri, fon kullanıcısı şirketin ödeme yükümlülüklerini yasal süresi içinde yerine getirmemesi sebebiyle gerçekleştirilememiştir. Bu hususa ilişkin olarak mevzuattan ve sözleşmelerden doğan haklarımız saklıdır. Kamuoyuna saygıyla duyurulur.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-16",
+       "tutar": 45501400.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-16",
+       "tutar": 200000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-16",
+     "tutar": 45501400.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-16",
+     "tutar": 200000000.0
+    }
+   ],
+   "son": 1712643,
+   "ihracci": "NUROL VARLIK KİRALAMA A.Ş.",
+   "firma": "HST TARIM A.Ş.",
+   "tur": "Kira Sertifikası",
+   "vade": "2026-12-16",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-12-16",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  }
+ },
+ "sorun_gorulen": [
+  1527744,
+  1530744,
+  1538490,
+  1538972,
+  1541053,
+  1541692,
+  1542110,
+  1544393,
+  1544527,
+  1547100,
+  1552342,
+  1555401,
+  1555770,
+  1557031,
+  1557032,
+  1557033,
+  1557036,
+  1558027,
+  1558171,
+  1563851,
+  1575224,
+  1575504,
+  1590037,
+  1590082,
+  1592824,
+  1593048,
+  1593514,
+  1593698,
+  1595131,
+  1595370,
+  1597418,
+  1597453,
+  1606548,
+  1606742,
+  1608875,
+  1608954,
+  1616192,
+  1616256,
+  1618566,
+  1618588,
+  1632592,
+  1633333,
+  1634168,
+  1634750,
+  1634900,
+  1634959,
+  1634981,
+  1635229,
+  1635333,
+  1635708,
+  1635887,
+  1635917,
+  1636372,
+  1640977,
+  1642222,
+  1643841,
+  1644444,
+  1647750,
+  1648340,
+  1648447,
+  1650276,
+  1651085,
+  1652426,
+  1652547,
+  1655353,
+  1655613,
+  1655861,
+  1657991,
+  1657993,
+  1659491,
+  1659492,
+  1660824,
+  1661115,
+  1662043,
+  1662230,
+  1662247,
+  1662348,
+  1666429,
+  1666528,
+  1666529,
+  1666757,
+  1667004,
+  1667970,
+  1668075,
+  1669029,
+  1669091,
+  1669140,
+  1669202,
+  1669264,
+  1669376,
+  1669561,
+  1669626,
+  1669681,
+  1669752,
+  1669766,
+  1669769,
+  1669862,
+  1670205,
+  1670433,
+  1670823,
+  1670824,
+  1672990,
+  1673663,
+  1674256,
+  1682580,
+  1682581,
+  1682583,
+  1682596,
+  1682597,
+  1682598,
+  1682599,
+  1682600,
+  1682601,
+  1682652,
+  1683039,
+  1683196,
+  1683243,
+  1683370,
+  1683553,
+  1683739,
+  1683957,
+  1683987,
+  1684149,
+  1684454,
+  1685017,
+  1685117,
+  1685138,
+  1685182,
+  1685578,
+  1685671,
+  1686351,
+  1686806,
+  1686959,
+  1687090,
+  1687251,
+  1687412,
+  1687469,
+  1687511,
+  1687571,
+  1687737,
+  1687773,
+  1687870,
+  1687908,
+  1687988,
+  1687991,
+  1687992,
+  1688056,
+  1688462,
+  1688463,
+  1689023,
+  1689083,
+  1689084,
+  1689086,
+  1689385,
+  1689501,
+  1689504,
+  1689686,
+  1689771,
+  1691295,
+  1691391,
+  1692277,
+  1692297,
+  1692523,
+  1692576,
+  1693124,
+  1693144,
+  1693160,
+  1693164,
+  1693649,
+  1693698,
+  1693753,
+  1694441,
+  1694447,
+  1694449,
+  1694451,
+  1694454,
+  1694457,
+  1695202,
+  1696487,
+  1696497,
+  1696508,
+  1696521,
+  1696594,
+  1696819,
+  1696870,
+  1696875,
+  1696886,
+  1696915,
+  1696916,
+  1696918,
+  1696919,
+  1696951,
+  1697063,
+  1697073,
+  1697210,
+  1697542,
+  1697621,
+  1697624,
+  1697715,
+  1697846,
+  1697853,
+  1697914,
+  1697924,
+  1697955,
+  1697956,
+  1698053,
+  1698068,
+  1698466,
+  1699243,
+  1699275,
+  1699511,
+  1699868,
+  1700261,
+  1700267,
+  1700271,
+  1700418,
+  1700420,
+  1700422,
+  1701028,
+  1701098,
+  1701210,
+  1701364,
+  1701537,
+  1701540,
+  1701898,
+  1701973,
+  1702611,
+  1702930,
+  1702947,
+  1702948,
+  1703003,
+  1703320,
+  1703344,
+  1703348,
+  1703826,
+  1703840,
+  1703865,
+  1704464,
+  1704877,
+  1705236,
+  1705240,
+  1705241,
+  1705561,
+  1706016,
+  1706197,
+  1706200,
+  1706463,
+  1706689,
+  1706690,
+  1706698,
+  1706761,
+  1706816,
+  1706857,
+  1706892,
+  1706899,
+  1707607,
+  1707901,
+  1708092,
+  1708367,
+  1708517,
+  1708650,
+  1708696,
+  1708709,
+  1708741,
+  1708752,
+  1708759,
+  1708760,
+  1708761,
+  1708816,
+  1708828,
+  1708874,
+  1709082,
+  1709085,
+  1709088,
+  1709090,
+  1709095,
+  1709174,
+  1709178,
+  1709330,
+  1709439,
+  1709441,
+  1709443,
+  1709446,
+  1709490,
+  1709802,
+  1709987,
+  1710162,
+  1710436,
+  1710533,
+  1710597,
+  1710615,
+  1710692,
+  1710812,
+  1710948,
+  1711241,
+  1711265,
+  1711622,
+  1711671,
+  1711722,
+  1711744,
+  1711869,
+  1712012,
+  1712221,
+  1712329,
+  1712338,
+  1712455,
+  1712502,
+  1712643,
+  1712983
+ ]
 }

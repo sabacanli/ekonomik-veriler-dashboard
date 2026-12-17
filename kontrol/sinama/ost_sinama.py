@@ -86,6 +86,39 @@ bak("ön süzgeç: kupon/itfa/onay özetleri", all(O.ATLA.search(x) for x in ("T
 bak("baz puan yazılmış ek getiri yüzdeye çevrilir (325 → 3,25), ham kayıt değişmez", O.yayin_kaydi({"ek_getiri": 325.0}) == {"ek_getiri": 3.25, "ek_bp": True}
     and O.yayin_kaydi({"ek_getiri": 2.5}) == {"ek_getiri": 2.5} and O.yayin_kaydi({"ek_getiri": None}) == {"ek_getiri": None})
 
+# ───────────── 3b) Ödenmeyen kupon / anapara (17.12.2026) ─────────────
+h = O.sorun_coz(yukle("odenmedi_kira_1712643.json"))
+bak("ödenmedi (kira): sorun bildirimi, firma = fon kullanıcısı", h and h["sorun"] and h["isin"] == "TRDNVKAA2633" and h["firma"] == "HST TARIM A.Ş." and h["tur"] == "Kira Sertifikası", h)
+bak("ödenmedi (kira): tablo — kupon ve anapara ödenmemiş, tutarlar", [(r["ne"], r["tarih"], r["tutar"], r["odendi"]) for r in h["tablo"]] ==
+    [("1. kupon", "2026-12-16", 45501400.0, False), ("Anapara", "2026-12-16", 200000000.0, False)], h["tablo"])
+dS = {"kiymetler": {}, "itfa": {}}
+bak("ödenmedi: deftere işlenir", O.sorun_isle(dS, h) and dS["sorun"]["TRDNVKAA2633"]["durum"] == "Ödenmedi" and len(dS["sorun"]["TRDNVKAA2633"]["acik"]) == 2)
+bak("ödenmedi: aynı bildirim iki kez sayılmaz", O.sorun_isle(dS, h) and len(dS["sorun"]["TRDNVKAA2633"]["olaylar"]) == 1)
+odendi = json.loads(json.dumps(h)); odendi.update(bildirim=h["bildirim"] + 50, tarih="2026-12-20", sorun=False, konu="İtfa", neden="")
+for r in odendi["tablo"]:
+    r["odendi"] = True
+bak("sonraki bildirimde ödendiyse durum 'Sonradan ödendi'", O.sorun_isle(dS, odendi) and dS["sorun"]["TRDNVKAA2633"]["durum"] == "Sonradan ödendi" and dS["sorun"]["TRDNVKAA2633"]["acik"] == [])
+eski = json.loads(json.dumps(h)); eski.update(bildirim=h["bildirim"] - 50, tarih="2026-12-01", sorun=False, konu="Kupon Oranı Belirlenmesi", neden="")
+bak("daha eski bildirim durumu geri almaz", O.sorun_isle(dS, eski) and dS["sorun"]["TRDNVKAA2633"]["durum"] == "Sonradan ödendi")
+bak("izlenmeyen ISIN'in olağan bildirimi kayıt açmaz", not O.sorun_isle({"kiymetler": {}, "itfa": {}}, odendi))
+t0 = O.sorun_coz(yukle("odenmedi_tutarsiz_1698053.json"))
+dT = {"kiymetler": {}, "itfa": {}}
+O.sorun_isle(dT, t0)
+kal = {r["ne"]: r for r in dT["sorun"][t0["isin"]]["acik"]}
+bak("tutar 0 yazılmışsa anapara nominalden, kupon oran × nominalden (tahmini işaretli)", kal["Anapara"]["tutar"] == 982000000.0 and kal["Anapara"].get("tahmini")
+    and abs(kal["1. kupon"]["tutar"] - 982000000.0 * 20.4966 / 100) < 1 and kal["1. kupon"].get("tahmini"), kal)
+y = O.sorun_coz(yukle("yapilandirma_1707607.json"))
+dY = {"kiymetler": {}, "itfa": {}}
+O.sorun_isle(dY, O.sorun_coz(yukle("odenmedi_1706689.json")))
+bak("ödenmedi (bono): anapara açık", dY["sorun"]["TRFSUMFA2614"]["durum"] == "Ödenmedi" and any(r["ne"] == "Anapara" for r in dY["sorun"]["TRFSUMFA2614"]["acik"]), dY["sorun"]["TRFSUMFA2614"]["acik"])
+O.sorun_isle(dY, y)
+bak("yeniden yapılandırma: durum değişir, iki olay", dY["sorun"]["TRFSUMFA2614"]["durum"] == "Yeniden yapılandırıldı" and len(dY["sorun"]["TRFSUMFA2614"]["olaylar"]) == 2)
+bak("olağan ihraç bildirimi sorun sayılmaz", O.sorun_coz(yukle("tahvil_tlref_1712683.json"))["sorun"] is False)
+pS = O.sorun_paketi({**dS, "sorun": {**dS["sorun"], **dT["sorun"], **dY["sorun"]}})
+bak("paket: en yeni olay başta, açık tutar toplamı", [x["isin"] for x in pS][0] == "TRDNVKAA2633" and next(x for x in pS if x["isin"] == t0["isin"])["acik_tutar"] > 982000000, [x["isin"] for x in pS])
+bak("geçmiş taraması ödeme sorunu özetini atlamaz", O.ATLA.search("Kupon ödemesinin yapılamaması hk.") and O.SORUN_OZET.search("Kupon ödemesinin yapılamaması hk.")
+    and not O.SORUN_OZET.search("3. Kupon Ödemesi Hk.") and not O.SORUN_OZET.search("Yapılandırılmış Borçlanma Aracı İhracı"))
+
 # ───────────── 4) Sabah denetimi ─────────────
 n = dt.datetime(2026, 12, 18, 9, 43, tzinfo=sk.TR)
 iyi_d, iyi_p = {"son_gun": "2026-12-17", "alinmayan": []}, {"kiymetler": [{"isin": "A", "vade": "2026-12-18"}, {"isin": "B", "vade": "2027-01-01"}]}
