@@ -196,8 +196,19 @@ def main():
     print("Hazine Nakit Gerçekleşmeleri çekiliyor (HMB)...")
     url = discover_url()
     print(f"  URL: {url.rsplit('/', 1)[-1]}")
-    r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
-    r.raise_for_status()
+    # HMB dosya sunucusu (ms.hmb.gov.tr) bulut koşusuna zaman zaman geç yanıt veriyor (16–17.12.2026: üç koşu üst üste zaman aşımı):
+    # tek denemede bırakma, artan bekleme ile üç kez dene.
+    import time
+    for deneme in range(3):
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=(20, 120))
+            r.raise_for_status()
+            break
+        except (requests.Timeout, requests.ConnectionError) as e:
+            if deneme == 2:
+                raise
+            print(f"  ~ HMB yanıt vermedi ({type(e).__name__}) — {30 * (deneme + 1)} sn sonra yeniden denenecek")
+            time.sleep(30 * (deneme + 1))
     content = r.content
 
     out = ayristir(content)                     # tutarsızsa hata verir; buraya kadar hiçbir dosya yazılmadı
