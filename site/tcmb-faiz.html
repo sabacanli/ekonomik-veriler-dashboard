@@ -45,11 +45,13 @@
     </section>
 
     <section class="chart-card" id="sec2">
-      <h3>TCMB Net Fonlaması</h3>
-      <p class="cap">Milyar TL · İş günü — APİ fonlaması eksi sterilizasyon; negatif değer piyasadan likidite çekildiğini (sterilizasyon) gösterir</p>
+      <h3>TCMB Net Fonlamasının Bileşimi ve AOFM</h3>
+      <p class="cap">Milyar TL · İş günü — sıfırın üstü TCMB'nin piyasaya verdiği fonlama (haftalık ihale, BIST gecelik repo ve kotasyon), altı piyasadan çektiği
+        likidite (depo ihalesi, gecelik depo, likidite senedi). Çizgi net fonlama (fonlama − sterilizasyon); sağ eksen AOFM (%).</p>
       <button class="btn apko-btn" data-sec="sec2">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec2">🖼 Resim olarak kopyala</button>
       <div id="ch2"></div>
+      <div class="table-wrap" id="tFon" style="margin-top:14px"></div>
     </section>
 
     <section class="chart-card" id="sec3">
@@ -137,10 +139,52 @@
         ], { height: 420, margin: { l: 54, r: 74, t: 26, b: 44 } }, TEMA.sec1)
           .then(gd => { annGuncelle(gd); gd.on("plotly_restyle", () => annGuncelle(gd)); return gd; });
       }
+      // Son beş iş gününün fonlama tablosu (milyar TL)
+      function fonTablo() {
+        const n = G.tarih.length, I = [];
+        for (let i = n - 1; i >= 0 && I.length < 5; i--) if (G.fon_toplam[i] !== null && G.net_fonlama[i] !== null) I.unshift(i);
+        const tr = (ad, f, sinif, bas) => "<tr" + (sinif ? ' class="' + sinif + '"' : "") + '><td style="text-align:left' + (bas ? ";font-weight:600" : ";padding-left:22px") + '">' + ad + "</td>" +
+          I.map(i => { const v = f(i); return '<td style="text-align:right' + (bas ? ";font-weight:600" : "") + '">' + (v === null || v === undefined ? "—" : v) + "</td>"; }).join("") + "</tr>";
+        const m = k => i => G[k][i] === null ? null : trNum(G[k][i], 1), y = k => i => G[k][i] === null ? null : "%" + trNum(G[k][i], 2);
+        document.getElementById("tFon").innerHTML = '<table class="heat" style="min-width:620px"><thead><tr><th style="text-align:left">Milyar TL</th>' +
+          I.map(i => '<th style="text-align:right">' + G.tarih[i].slice(8, 10) + "." + G.tarih[i].slice(5, 7) + "." + G.tarih[i].slice(0, 4) + "</th>").join("") + "</tr></thead><tbody>" +
+          tr("Toplam fonlama", m("fon_toplam"), "", true) +
+          tr("İhale (haftalık, politika faizi)", m("fon_ihale")) +
+          tr("BIST gecelik repo, kotasyon repo, piyasa yapıcı repo", m("fon_repo")) +
+          tr("TL depo", m("fon_depo")) + tr("GLP depo, GLP repo", m("fon_glp")) +
+          tr("Toplam sterilizasyon", m("ster_toplam"), "", true) +
+          tr("İhale (depo, haftalık)", m("ster_ihale")) + tr("Kotasyon (gecelik, alt bant)", m("ster_kot")) + tr("Likidite senedi", m("ster_lik")) +
+          tr("Net fonlama", m("net_fonlama"), "sum", true) +
+          tr("TCMB ağırlıklı ortalama fonlama maliyeti (AOFM)", y("aofm"), "", true) + tr("BIST gecelik repo faizi (AOFO)", y("on_repo"), "", true) +
+          "</tbody></table>";
+      }
       const CIZ = {
         sec1: faizler,
         sec2: () => {
           const t = tail(G.tarih, N), y = tail(G.net_fonlama, N);
+          if (G.fon_toplam) {                       // bileşim verisi varsa: yığılmış çubuklar + net çizgisi + AOFM (sağ eksen)
+            const eksi = a => tail(a, N).map(v => v === null ? null : -v);
+            const cubuk = (ad, yy, renk) => ({ type: "bar", x: t, y: yy, name: ad, marker: { color: renk },
+              hovertemplate: "%{x|%d.%m.%Y}<br>" + ad + ": %{y:,.0f} milyar TL<extra></extra>" });
+            const kot = tail(G.fon_depo, N).map((v, i) => (v || 0) + (tail(G.fon_glp, N)[i] || 0));
+            const izler = [
+              cubuk("Haftalık ihale (fonlama)", tail(G.fon_ihale, N), C.toplam),
+              cubuk("BIST gecelik repo, kotasyon", tail(G.fon_repo, N), C.kesin),
+              ...(kot.some(v => v > 0.05) ? [cubuk("TL depo, GLP", kot, C.dolayli)] : []),
+              cubuk("Depo ihalesi (sterilizasyon)", eksi(G.ster_ihale), C.red),
+              cubuk("Gecelik depo (alt bant)", eksi(G.ster_kot), PAL.sari),
+              ...(tail(G.ster_lik, N).some(v => v > 0.05) ? [cubuk("Likidite senedi", eksi(G.ster_lik), C.ost)] : []),
+              { type: "scatter", mode: "lines", x: t, y: y, name: "Net fonlama", line: { color: C.green, width: 2.4 },
+                hovertemplate: "%{x|%d.%m.%Y}<br>Net: %{y:,.0f} milyar TL<extra></extra>" },
+              { type: "scatter", mode: "lines", x: t, y: tail(G.aofm, N), name: "AOFM (sağ eksen)", yaxis: "y2", line: { color: C.altin, width: 2, shape: "hv" },
+                hovertemplate: "%{x|%d.%m.%Y}<br>AOFM: %%{y:.2f}<extra></extra>" },
+            ];
+            fonTablo();
+            return draw("ch2", izler, { height: 460, barmode: "relative", bargap: 0, margin: { l: 58, r: 58, t: 26, b: 96 },
+              yaxis: { title: { text: "milyar TL" } },
+              yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", tickfont: { color: C.altin } },
+              legend: { orientation: "h", y: -0.16, yanchor: "top" } }, TEMA.sec2);
+          }
           return draw("ch2", [{ type: "bar", x: t, y: y,
             marker: { color: y.map(v => (v !== null && v < 0) ? C.red : C.toplam) },
             hovertemplate: "%{x|%d.%m.%Y}<br>%{y:,.0f} milyar TL<extra></extra>" }],

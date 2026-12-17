@@ -53,6 +53,48 @@ GUNLUK = {"TP.BISTTLREF.ORAN": "tlref", "TP.APIFON4": "aofm", "TP.AOFOBAP": "on_
 # (TP.BISPOLFAIZ.TUR) ~1 ay gecikmeli yayımlanır: 22.10.2026 indirimi (%37 → %36) sitede 24.11.2026'ya
 # kadar görünmemişti. 24.11.2026'da 2022'den beri 58 ayın sonu karşılaştırıldı, hepsi BIS ile aynı.
 # 05.12.2026 ölçümü: kotasyon günlük tablonun 1238 gününün HEPSİNDE var (taşıma gerekmiyor).
+# Net fonlamanın bileşimi (17.12.2026, kullanıcı isteği) — EVDS "bie_apifon" grubu, milyon TL. Net = fonlama − sterilizasyon.
+# Ana günlük tablodan AYRI çekilir ve ayrı denetlenir: likidite senedi serisi 14.03.2025'te başlar (öncesi boş), bu yüzden
+# denetle_gunluk'un "art arda boş gün" kuralına sokulamaz. Bileşim çekilemezse ana seriler yine yazılır; sayfa bileşimi göstermez.
+FONLAMA = {"TP.APIFON1.TOP": "fon_toplam", "TP.APIFON1.IHA": "fon_ihale", "TP.APIFON1.KOT.A": "fon_repo", "TP.APIFON1.KOT.B": "fon_depo",
+           "TP.APIFON1.KOT.C": "fon_glp", "TP.APIFON2.TOP": "ster_toplam", "TP.APIFON2.IHA": "ster_ihale", "TP.APIFON2.KOT": "ster_kot",
+           "TP.APIFON2.LIK": "ster_lik"}
+FON_PARCA = ["fon_ihale", "fon_repo", "fon_depo", "fon_glp"]
+STER_PARCA = ["ster_ihale", "ster_kot", "ster_lik"]
+
+
+def fonlama_bilesimi(gun, gunluk):
+    """Bileşim tablosu (milyar TL), günlük tablonun günlerine hizalı. Denetim: parçalar toplamı tutar, fonlama − sterilizasyon = net
+    fonlama (TP.APIFON3) ve son gün ana tablonun son günüyle aynı. Tutmazsa ValueError."""
+    P = yil_yil(list(FONLAMA), FONLAMA, gun)
+    f = pd.concat([p for p in P if not p.empty], ignore_index=True).sort_values("tarih").reset_index(drop=True)
+    for k in FONLAMA.values():
+        if k not in f:
+            raise ValueError(f"fonlama bileşimi: {k} serisi gelmedi")
+        f[k] = f[k] / 1000.0
+    dolu = f.dropna(subset=["fon_toplam", "ster_toplam"])
+    if dolu.empty:
+        raise ValueError("fonlama bileşimi boş")
+    f = f[f["tarih"].isin(dolu["tarih"])].copy()
+    f[FON_PARCA + STER_PARCA] = f[FON_PARCA + STER_PARCA].fillna(0.0)           # seri başlamadan önceki günler: o araç yok
+    m = gunluk[["tarih", "net_fonlama"]].merge(f, on="tarih", how="inner")
+    if len(m) < 0.97 * gunluk["net_fonlama"].notna().sum():
+        raise ValueError(f"fonlama bileşimi eksik: {len(m)} gün (net fonlama {int(gunluk['net_fonlama'].notna().sum())} gün)")
+    fark = (m["fon_toplam"] - m["ster_toplam"] - m["net_fonlama"]).abs()
+    if fark.max() > 0.5:
+        i = fark.idxmax()
+        raise ValueError(f"fonlama − sterilizasyon ≠ net fonlama ({m.loc[i, 'tarih']:%d.%m.%Y}: fark {fark[i]:.1f} milyar TL)")
+    for ad, top, parca in (("fonlama", "fon_toplam", FON_PARCA), ("sterilizasyon", "ster_toplam", STER_PARCA)):
+        fark = (m[parca].sum(axis=1) - m[top]).abs()
+        if fark.max() > 0.5:
+            i = fark.idxmax()
+            raise ValueError(f"{ad} parçaları toplamı tutmuyor ({m.loc[i, 'tarih']:%d.%m.%Y}: fark {fark[i]:.1f} milyar TL)")
+    son_net = gunluk.dropna(subset=["net_fonlama"])["tarih"].max()
+    if f["tarih"].max() < son_net:
+        raise ValueError(f"fonlama bileşimi geride: son gün {f['tarih'].max():%d.%m.%Y}, net fonlama {son_net:%d.%m.%Y}")
+    return f
+
+
 POLITIKA_GUNLUK = "TP.PY.P02.1H"
 AYLIK = {"TP.BISPOLFAIZ.TUR": "politika", "TP.ENFBEK.PKA12ENF": "bek_piyasa",
          "TP.ENFBEK.IYA12ENF": "bek_reel", "TP.ENFBEK.HBA12ENF": "bek_hane", "TP.RK.T1.Y": "redk"}
@@ -339,6 +381,13 @@ def main():
     denetle_aylik(aylik, gun)
     # politika faizi: günlük kotasyon; BIS aylık serisi yalnız doğrulamada kullanılır (yedek değil)
     pol = aylik[["tarih", "politika"]].dropna().set_index("tarih")["politika"]
+    try:
+        bil = fonlama_bilesimi(gun, gunluk)
+        gunluk = gunluk.merge(bil, on="tarih", how="left")
+        b = bil.iloc[-1]
+        print(f"  fonlama bileşimi: {len(bil)} gün · son gün fonlama {b['fon_toplam']:.0f} − sterilizasyon {b['ster_toplam']:.0f} milyar TL")
+    except Exception as e:                       # bileşim ek bilgidir: çekilemezse ana seriler yine yazılır, sayfa bileşimi göstermez
+        print(f"  ~ fonlama bileşimi alınamadı ({type(e).__name__}: {str(e)[:160]}) — bileşimsiz devam")
     gunluk["politika_g"] = politika_gunluk(gun, gunluk["tarih"], pol)      # dolu = günlük kaynak (site_export buna bakar)
     gunluk["politika"] = gunluk["politika_g"]
     print("  politika faizi kaynağı: günlük kotasyon")

@@ -268,5 +268,30 @@ def ag_(y):
     sil(y, AK, "TP_BISPOLFAIZ_TUR", bicim="%Y-%m")
 red("AG BIS aylık serisi hiç gelmiyor (kotasyon doğrulanamaz)", "politika serisi hiç gelmedi", boz=ag_)
 
+# ── Net fonlamanın bileşimi (17.12.2026): parçalar toplamı ve fonlama − sterilizasyon = net denetimi ──
+print("\n■ FB  fonlama bileşimi")
+_gun = pd.to_datetime(["2026-12-14", "2026-12-15", "2026-12-16"])
+_gl = pd.DataFrame({"tarih": _gun, "net_fonlama": [-170.9342, -354.3275, -540.4723]})
+def _bil(degis=None, son=3):
+    f = pd.DataFrame({"tarih": _gun, "fon_toplam": [436469.0, 382119.0, 186361.0], "fon_ihale": [0.0, 0.0, 0.0], "fon_repo": [436469.0, 382119.0, 186361.0],
+                      "fon_depo": [0.0, 0.0, 0.0], "fon_glp": [None, None, None], "ster_toplam": [607403.2, 736446.6, 726833.3],
+                      "ster_ihale": [606725.0, 735844.0, 725887.0], "ster_kot": [678.2, 602.6, 946.3], "ster_lik": [0.0, 0.0, 0.0]}).iloc[:son].copy()
+    if degis:
+        degis(f)
+    eski = mod.yil_yil
+    mod.yil_yil = lambda *a, **k: [f]
+    try:
+        return mod.fonlama_bilesimi(dt.date(2026, 12, 17), _gl), ""
+    except ValueError as e:
+        return None, str(e)
+    finally:
+        mod.yil_yil = eski
+_b, _h = _bil()
+sina(_b is not None and round(float(_b["fon_repo"].iloc[-1]), 1) == 186.4 and round(float(_b["ster_ihale"].iloc[-1]), 1) == 725.9 and float(_b["fon_glp"].iloc[-1]) == 0.0,
+     "bileşim milyar TL'ye çevrilir, boş araç 0 sayılır", _h)
+sina(_bil(lambda f: f.__setitem__("ster_toplam", f["ster_toplam"] + 5000))[0] is None, "fonlama − sterilizasyon ≠ net ise reddedilir")
+sina("parçaları toplamı" in _bil(lambda f: (f.__setitem__("fon_repo", f["fon_repo"] - 9000)))[1], "parçalar toplamı tutmuyorsa reddedilir")
+sina("geride" in _bil(son=2)[1] or "eksik" in _bil(son=2)[1], "son günü eksik bileşim reddedilir", _bil(son=2)[1])
+
 print("\nSONUÇ:", "hepsi geçti" if all(sonuc) else f"{sonuc.count(False)} DENETİM KALDI", f"({len(sonuc)} denetim)")
 sys.exit(0 if all(sonuc) else 1)

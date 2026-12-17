@@ -1253,7 +1253,11 @@ def build_tcmb_faiz():
                 "redk": redk, "redk_ay": f"{AY[redk_t.month]} {redk_t.year}"},
         "gunluk": {"tarih": [t.strftime("%Y-%m-%d") for t in g2["tarih"]],
                    **{k: col(g2, k, 2) for k in ["politika", "aofm", "tlref", "on_repo"]},
-                   "net_fonlama": col(g2, "net_fonlama", 1)},
+                   "net_fonlama": col(g2, "net_fonlama", 1),
+                   # net fonlamanın bileşimi (milyar TL) — sütunlar dosyada yoksa (bileşim çekilememişse) sayfa yalnız neti gösterir
+                   **({k: col(g2, k, 1) for k in ["fon_toplam", "fon_ihale", "fon_repo", "fon_depo", "fon_glp",
+                                                 "ster_toplam", "ster_ihale", "ster_kot", "ster_lik"]}
+                      if "fon_toplam" in g2 and g2["fon_toplam"].notna().any() else {})},
         "aylik": {"tarih": [t.strftime("%Y-%m-%d") for t in a2["tarih"]],
                   **{k: col(a2, k, 2) for k in ["bek_piyasa", "bek_reel", "bek_hane", "redk"]}},
         "haftalik": {"tarih": [t.strftime("%Y-%m-%d") for t in h2["tarih"]],
