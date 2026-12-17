@@ -134,6 +134,38 @@ def ihrac_metin(S, I):
     S += [f"    {KOK}ozel-sektor-tahvilleri.html", ""]
 
 
+def odenmeyen_html(O):
+    """Dünkü 'kupon / anapara ödenemedi' ve yeniden yapılandırma bildirimleri (haber_topla.odenmeyen_bolumu)."""
+    alt = f"{tarih_yazi(O['tarih'])} · {O['adet']} kıymet" + (f" · ödenmeyen toplam {_ihrac_tutar({'tutar': O['toplam_tl'], 'para': 'TRY'})}" if O.get("toplam_tl") else "")
+    P = ['<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">Ödemesi Yapılmayan Özel Sektör Kıymetleri</div>'
+         f'<div style="font-size:12.5px;color:#8A93A6;margin:0 0 6px;">{esc(alt)}</div>'
+         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;">']
+    for r in O["satirlar"][:IHRAC_SINIR]:
+        tutar = ("≈ " if r.get("tahmini") else "") + _ihrac_tutar(r) if r.get("tutar") else "—"
+        P.append(f'<tr><td style="padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;"><b>{esc(r["firma"])}</b>'
+                 f'<div style="color:#8A93A6;font-size:12px;">{esc(r["tur"])} · {esc(r.get("isin") or "")}</div></td>'
+                 f'<td align="right" style="padding:6px 0 6px 10px;border-bottom:1px solid #EEF1F6;color:#B3261E;white-space:nowrap;">{esc(tutar)}'
+                 f'<div style="color:#55627A;font-size:12px;">{esc(r["ne"])}</div></td></tr>')
+    P.append("</table>")
+    kalan = O["adet"] - IHRAC_SINIR
+    P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">' + (f"+{kalan} kıymet daha — " if kalan > 0 else "")
+             + f'<a href="{KOK}ozel-sektor-tahvilleri.html#sorun" style="color:#B86E00;">Ödenmeyenlerin tamamı ve ihraççının açıkladığı neden</a> · Kaynak: KAP bildirimleri</div>')
+    return "".join(P)
+
+
+def odenmeyen_metin(S, O):
+    S.append("ÖDEMESİ YAPILMAYAN ÖZEL SEKTÖR KIYMETLERİ")
+    for r in O["satirlar"][:IHRAC_SINIR]:
+        S.append(f"  • {r['firma']} — {r['tur']} {r.get('isin') or ''}: {r['ne']}" + (f", {'≈ ' if r.get('tahmini') else ''}{_ihrac_tutar(r)}" if r.get("tutar") else ""))
+    if O["adet"] > IHRAC_SINIR:
+        S.append(f"  +{O['adet'] - IHRAC_SINIR} kıymet daha")
+    S += [f"    {KOK}ozel-sektor-tahvilleri.html#sorun", ""]
+
+
+def odenmeyen_gecerli(O):
+    return bool(O and isinstance(O.get("satirlar"), list) and O["satirlar"] and O.get("tarih") and all(r.get("firma") and r.get("ne") for r in O["satirlar"]))
+
+
 def ihrac_gecerli(I):
     return bool(I and isinstance(I.get("satirlar"), list) and I["satirlar"] and I.get("tarih") and all(r.get("firma") for r in I["satirlar"]))
 
@@ -200,6 +232,8 @@ def html_yap(D):
                 f'<div style="color:#55627A;font-size:13.5px;line-height:1.55;margin-top:3px;">{esc(v["ozet"])}</div></div>')
     if ihrac_gecerli(D.get("ihraclar")):
         P.append(ihrac_html(D["ihraclar"]))
+    if odenmeyen_gecerli(D.get("odenmeyenler")):
+        P.append(odenmeyen_html(D["odenmeyenler"]))
     for k in D["kategoriler"]:
         P.append(f'<div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;'
                  f'color:#B86E00;border-bottom:2px solid #F1E3CC;padding:18px 0 6px;margin-bottom:4px;">'
@@ -269,6 +303,8 @@ def metin_yap(D):
         S.append("")
     if ihrac_gecerli(D.get("ihraclar")):
         ihrac_metin(S, D["ihraclar"])
+    if odenmeyen_gecerli(D.get("odenmeyenler")):
+        odenmeyen_metin(S, D["odenmeyenler"])
     for k in D["kategoriler"]:
         S.append(k["ad"].upper())
         for h in k["haberler"][:KATEGORI_BASINA]:

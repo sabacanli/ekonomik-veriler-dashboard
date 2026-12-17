@@ -577,6 +577,33 @@ def ihrac_bolumu(gun, dosya=None):
                           "bildirim": k.get("bildirim")} for k in L]}
 
 
+def odenmeyen_bolumu(gun, dosya=None):
+    """Dün akşamki KAP taramasında deftere giren 'kupon / anapara ödenemedi' ve 'yeniden yapılandırma' bildirimleri (kullanıcı isteği,
+    17.12.2026). Kıymet başına bir satır; ödenmeyen tutara göre büyükten küçüğe. Paket okunamazsa ya da bildirim yoksa None."""
+    try:
+        P = json.loads((dosya or OST_JSON).read_text(encoding="utf-8"))
+        dun = (dt.date.fromisoformat(gun) - dt.timedelta(days=1)).isoformat()
+        L = []
+        for k in P.get("sorun") or []:
+            ol = [o for o in k.get("olaylar") or [] if (o.get("eklendi") or o.get("tarih")) == dun
+                  and (re.search(r"ödeneme|ödenmeme|yapılandırma", o.get("konu") or "", re.I) or o.get("kalemler"))]
+            if not ol:
+                continue
+            o = ol[-1]
+            yap = "yapılandırma" in (o.get("konu") or "").lower()
+            kal = o.get("kalemler") or []
+            L.append({"firma": k.get("firma") or k.get("ihracci") or "", "isin": k.get("isin"), "tur": k.get("tur") or "", "nominal": k.get("nominal"),
+                      "ne": "Yeniden yapılandırma" if yap else (", ".join(dict.fromkeys(r["ne"] for r in kal)) or (o.get("konu") or "Ödeme yapılamadı")),
+                      "tutar": None if yap else (sum(r.get("tutar") or 0 for r in kal) or None), "tahmini": any(r.get("tahmini") for r in kal),
+                      "para": k.get("para") or "TRY", "bildirim": o.get("bildirim")})
+    except Exception:
+        return None
+    if not L:
+        return None
+    L.sort(key=lambda r: -(r["tutar"] or 0))
+    return {"tarih": dun, "adet": len(L), "toplam_tl": sum(r["tutar"] or 0 for r in L if r["para"] == "TRY"), "satirlar": L}
+
+
 def takvim_bolumu(simdi):
     """Bugünün olayları + haftanın kalanındaki önemli (önem ≥ 2) olaylar (Pazar'a kadar)."""
     try:
@@ -810,7 +837,9 @@ def main():
     print(f"  dünya piyasaları: {'yok' if dunya is None else str(len(dunya['satirlar'])) + ' endeks'}")
     ihraclar = ihrac_bolumu(gun)
     print(f"  dünkü özel sektör ihraçları: {'yok' if ihraclar is None else ihraclar['adet']}")
-    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "ihraclar": ihraclar,
+    odenmeyenler = odenmeyen_bolumu(gun)
+    print(f"  dünkü ödenmeme bildirimleri: {'yok' if odenmeyenler is None else odenmeyenler['adet']}")
+    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "ihraclar": ihraclar, "odenmeyenler": odenmeyenler,
                                                          "yabanci": yabanci, "yabanci_sayilar": yabanci_sayilar, "dunya": dunya})
     print(f"  {len(hepsi)} haber → {len(kumeler)} küme → {len(secim)} seçildi · mod: {mod}")
     print(f"Kaydedildi: site/data/haber/{gun}.json + index.json")

@@ -301,7 +301,10 @@ def sorun_isle(defter, b):
         if b.get(a) or a not in k:
             k[a] = b.get(a)
     if b["sorun"] and b["bildirim"] not in {o["bildirim"] for o in k["olaylar"]}:
-        k["olaylar"].append({"bildirim": b["bildirim"], "tarih": b["tarih"], "konu": b["konu"], "neden": b["neden"][:600],
+        # eklendi: olayın deftere girdiği akşam — sabah bülteni "dünkü ödenmeyenler"i buna göre seçer (ihraçlardaki kuralın aynısı)
+        aksam = (simdi() - dt.timedelta(hours=6)).date().isoformat()
+        yakin = (b["tarih"] or "") >= (dt.date.fromisoformat(aksam) - dt.timedelta(days=4)).isoformat()
+        k["olaylar"].append({"bildirim": b["bildirim"], "tarih": b["tarih"], "eklendi": aksam if yakin else b["tarih"], "konu": b["konu"], "neden": b["neden"][:600],
                              "kalemler": kalemler()})
         k["olaylar"].sort(key=lambda o: o["bildirim"])
     if b["bildirim"] >= k["son"]:                                   # en yeni bildirimin tablosu geçerli durumdur

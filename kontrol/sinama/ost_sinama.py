@@ -145,6 +145,24 @@ bak("bülten: ihraç yoksa / paket yoksa bölüm çıkmaz", bos is None and yok 
 h = BG.ihrac_html(IH); m = []; BG.ihrac_metin(m, IH)
 bak("bülten HTML: başlık, tutar, bağlantı", "Dünkü Özel Sektör İhraçları" in h and "10.025 mn TL" in h and "ozel-sektor-tahvilleri.html" in h and "2 ihraç" in h and "12,0 milyar TL" in h, h[:300])
 bak("bülten metin", any("TLREF + %0,50" in x for x in m) and m[0] == "DÜNKÜ ÖZEL SEKTÖR İHRAÇLARI")
+with tempfile.TemporaryDirectory() as td2:
+    f2 = Path(td2) / "ost.json"
+    f2.write_text(json.dumps({"sorun": [
+        {"isin": "TRDNVKAA2633", "ihracci": "NUROL VARLIK KİRALAMA A.Ş.", "firma": "HST TARIM A.Ş.", "tur": "Kira Sertifikası", "nominal": 2e8, "para": "TRY",
+         "olaylar": [{"bildirim": 1712643, "tarih": "2026-12-16", "konu": "Anapara'nın Ödenememesi", "neden": "…",
+                      "kalemler": [{"ne": "1. kupon", "tarih": "2026-12-16", "tutar": 45501400.0}, {"ne": "Anapara", "tarih": "2026-12-16", "tutar": 2e8}]}]},
+        {"isin": "TRFSUMFA2614", "ihracci": "SÜMER FAKTORİNG A.Ş.", "firma": "", "tur": "Finansman Bonosu", "nominal": 9e7, "para": "TRY",
+         "olaylar": [{"bildirim": 5, "tarih": "2026-12-15", "eklendi": "2026-12-16", "konu": "Yeniden Yapılandırma", "neden": "", "kalemler": []},
+                     {"bildirim": 4, "tarih": "2026-12-10", "konu": "Kupon Oranı Belirlenmesi", "neden": "", "kalemler": []}]},
+        {"isin": "TRXESKI000001", "ihracci": "ESKİ A.Ş.", "firma": "", "tur": "Tahvil", "olaylar": [{"bildirim": 2, "tarih": "2026-11-01", "konu": "Kupon'un Ödenememesi", "kalemler": []}]}]}), encoding="utf-8")
+    OD = HT.odenmeyen_bolumu("2026-12-17", f2)
+    od_bos = HT.odenmeyen_bolumu("2026-12-25", f2)
+bak("bülten: dünkü ödenmeme bildirimleri (eklendi gününe göre), tutara göre sıralı", OD and OD["adet"] == 2 and [r["firma"] for r in OD["satirlar"]] == ["HST TARIM A.Ş.", "SÜMER FAKTORİNG A.Ş."]
+    and OD["satirlar"][0]["tutar"] == 245501400.0 and OD["satirlar"][0]["ne"] == "1. kupon, Anapara" and OD["satirlar"][1]["ne"] == "Yeniden yapılandırma" and OD["toplam_tl"] == 245501400.0, OD)
+bak("bülten: ödenmeme yoksa bölüm yok", od_bos is None and HT.odenmeyen_bolumu("2026-12-17", Path("olmayan.json")) is None)
+oh = BG.odenmeyen_html(OD); om = []; BG.odenmeyen_metin(om, OD)
+bak("bülten: ödenmeyenler bölümü (html + metin)", "Ödemesi Yapılmayan" in oh and "HST TARIM" in oh and "246 mn" in oh and "#sorun" in oh and any("HST TARIM" in x for x in om)
+    and BG.odenmeyen_gecerli(OD) and not BG.odenmeyen_gecerli(None) and not BG.odenmeyen_gecerli({"satirlar": []}), oh[:300])
 bak("bülten: bozuk bölüm basılmaz", not BG.ihrac_gecerli(None) and not BG.ihrac_gecerli({"satirlar": []}) and BG.ihrac_gecerli(IH))
 
 print(f"\nSONUÇ: {'hepsi geçti' if not kalan else str(kalan) + ' DENETİM KALDI'} ({gecen + kalan} denetim)")
