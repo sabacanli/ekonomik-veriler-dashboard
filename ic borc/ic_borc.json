@@ -1,5 +1,5 @@
 {
- "kaynak": "Merkezi_Yonetim_Ic_Borc_Stoku_DIBS_Listesi-19dce76b9b20960e.xlsx",
+ "kaynak": "Merkezi_Yonetim_Ic_Borc_Stoku_DIBS_Listesi-bab2e1d1f743f836.xlsx",
  "anlik": [
   {
    "tarih": "2012-12-28",
@@ -1629,6 +1629,141 @@
      "kagit": 33
     }
    ]
+  },
+  {
+   "tarih": "2026-12-11",
+   "toplam": 10329.541,
+   "vade": 2.39,
+   "kagit": 153,
+   "yil12": 30.21,
+   "turler": [
+    {
+     "id": "bono",
+     "ad": "Kuponsuz (iskontolu) bono ve tahvil",
+     "grup": "sabit",
+     "stok": 555.93,
+     "pay": 5.382,
+     "vade": 0.187,
+     "kagit": 4
+    },
+    {
+     "id": "sabit",
+     "ad": "Sabit kuponlu tahvil",
+     "grup": "sabit",
+     "stok": 3870.422,
+     "pay": 37.469,
+     "vade": 3.088,
+     "kagit": 26
+    },
+    {
+     "id": "tufe",
+     "ad": "TÜFE'ye endeksli tahvil",
+     "grup": "degisken",
+     "stok": 729.977,
+     "pay": 7.067,
+     "vade": 3.063,
+     "kagit": 23
+    },
+    {
+     "id": "degisken",
+     "ad": "Değişken faizli tahvil",
+     "grup": "degisken",
+     "stok": 578.146,
+     "pay": 5.597,
+     "vade": 3.641,
+     "kagit": 9
+    },
+    {
+     "id": "tlref",
+     "ad": "TLREF'e endeksli tahvil",
+     "grup": "degisken",
+     "stok": 2103.438,
+     "pay": 20.363,
+     "vade": 2.5,
+     "kagit": 17
+    },
+    {
+     "id": "tlrefk",
+     "ad": "TLREFK'ye endeksli kira sertifikası",
+     "grup": "degisken",
+     "stok": 290.544,
+     "pay": 2.813,
+     "vade": 1.198,
+     "kagit": 7
+    },
+    {
+     "id": "altin",
+     "ad": "Altın tahvili",
+     "grup": "doviz",
+     "stok": 332.188,
+     "pay": 3.216,
+     "vade": 0.955,
+     "kagit": 8
+    },
+    {
+     "id": "usd",
+     "ad": "ABD doları cinsi tahvil",
+     "grup": "doviz",
+     "stok": 725.342,
+     "pay": 7.022,
+     "vade": 0.889,
+     "kagit": 8
+    },
+    {
+     "id": "eur",
+     "ad": "Avro cinsi tahvil",
+     "grup": "doviz",
+     "stok": 51.052,
+     "pay": 0.494,
+     "vade": 0.225,
+     "kagit": 1
+    },
+    {
+     "id": "ozel_eur",
+     "ad": "Özel tertip — faiz ödemesiz (avro)",
+     "grup": "doviz",
+     "stok": 10.479,
+     "pay": 0.101,
+     "vade": 4.055,
+     "kagit": 2
+    },
+    {
+     "id": "ozel_tl",
+     "ad": "Özel tertip — faiz ödemesiz (TL)",
+     "grup": "diger",
+     "stok": 0.033,
+     "pay": 0.0,
+     "vade": 0.663,
+     "kagit": 1
+    },
+    {
+     "id": "altin_kira",
+     "ad": "Altına dayalı kira sertifikası",
+     "grup": "doviz",
+     "stok": 562.434,
+     "pay": 5.445,
+     "vade": 1.116,
+     "kagit": 8
+    },
+    {
+     "id": "usd_kira",
+     "ad": "ABD doları cinsi kira sertifikası",
+     "grup": "doviz",
+     "stok": 66.914,
+     "pay": 0.648,
+     "vade": 0.742,
+     "kagit": 6
+    },
+    {
+     "id": "kira_tl",
+     "ad": "TL kira sertifikası",
+     "grup": "sabit",
+     "stok": 452.64,
+     "pay": 4.382,
+     "vade": 2.192,
+     "kagit": 33
+    }
+   ]
   }
  ],
  "kagitlar": [
@@ -1649,6 +1784,12 @@
    "tur": "bono",
    "itfa": "2027-02-10",
    "stok": 307.2423
+  },
+  {
+   "isin": "TRB061027T19",
+   "tur": "bono",
+   "itfa": "2027-10-06",
+   "stok": 28.1344
   },
   {
    "isin": "TRT240227T17",
@@ -1732,7 +1873,7 @@
    "isin": "TRT081128T15",
    "tur": "sabit",
    "itfa": "2028-11-08",
-   "stok": 215.1662
+   "stok": 281.2246
   },
   {
    "isin": "TRT120929T12",
@@ -2095,6 +2236,12 @@
    "stok": 142.2715
   },
   {
+   "isin": "TRT041230T14",
+   "tur": "tlref",
+   "itfa": "2030-12-04",
+   "stok": 36.5378
+  },
+  {
    "isin": "TRD080927T34",
    "tur": "tlrefk",
    "itfa": "2027-09-08",
@@ -2140,115 +2287,115 @@
    "isin": "TRT270127T15",
    "tur": "altin",
    "itfa": "2027-01-27",
-   "stok": 38.5847
+   "stok": 41.1654
   },
   {
    "isin": "TRT180827T35",
    "tur": "altin",
    "itfa": "2027-08-18",
-   "stok": 93.1669
+   "stok": 99.3983
   },
   {
    "isin": "TRT150328T16",
    "tur": "altin",
    "itfa": "2028-03-15",
-   "stok": 55.0096
+   "stok": 58.6889
   },
   {
    "isin": "TRT120428T18",
    "tur": "altin",
    "itfa": "2028-04-12",
-   "stok": 39.9765
+   "stok": 42.6503
   },
   {
    "isin": "TRT171127T31",
    "tur": "altin",
    "itfa": "2027-11-17",
-   "stok": 45.8731
+   "stok": 48.9413
   },
   {
    "isin": "TRT090628T11",
    "tur": "altin",
    "itfa": "2028-06-09",
-   "stok": 11.4408
+   "stok": 12.2061
   },
   {
    "isin": "TRT300628T14",
    "tur": "altin",
    "itfa": "2028-06-30",
-   "stok": 13.9415
+   "stok": 14.874
   },
   {
    "isin": "TRT041028T10",
    "tur": "altin",
    "itfa": "2028-10-04",
-   "stok": 13.3698
+   "stok": 14.264
   },
   {
    "isin": "TRT191127F19",
    "tur": "usd",
    "itfa": "2027-11-19",
-   "stok": 26.2318
+   "stok": 26.448
   },
   {
    "isin": "TRT030227F18",
    "tur": "usd",
    "itfa": "2027-02-03",
-   "stok": 69.6102
+   "stok": 70.1839
   },
   {
    "isin": "TRT140427F13",
    "tur": "usd",
    "itfa": "2027-04-14",
-   "stok": 80.6483
+   "stok": 81.3131
   },
   {
    "isin": "TRT100528F15",
    "tur": "usd",
    "itfa": "2028-05-10",
-   "stok": 31.1121
+   "stok": 31.3685
   },
   {
    "isin": "TRT090627F18",
    "tur": "usd",
    "itfa": "2027-06-09",
-   "stok": 59.832
+   "stok": 60.3251
   },
   {
    "isin": "TRT190728F14",
    "tur": "usd",
    "itfa": "2028-07-19",
-   "stok": 198.526
+   "stok": 200.1623
   },
   {
    "isin": "TRT200827F11",
    "tur": "usd",
    "itfa": "2027-08-20",
-   "stok": 173.5922
+   "stok": 175.0229
   },
   {
    "isin": "TRT061027F15",
    "tur": "usd",
    "itfa": "2027-10-06",
-   "stok": 79.8602
+   "stok": 80.5184
   },
   {
    "isin": "TRT030327F17",
    "tur": "eur",
    "itfa": "2027-03-03",
-   "stok": 51.1176
+   "stok": 51.0519
   },
   {
    "isin": "TRT250232F15",
    "tur": "ozel_eur",
    "itfa": "2032-02-25",
-   "stok": 4.933
+   "stok": 4.9266
   },
   {
    "isin": "TRT211229F12",
    "tur": "ozel_eur",
    "itfa": "2029-12-21",
-   "stok": 5.5597
+   "stok": 5.5525
   },
   {
    "isin": "TRT311209T18",
@@ -2260,85 +2407,85 @@
    "isin": "TRD270127T13",
    "tur": "altin_kira",
    "itfa": "2027-01-27",
-   "stok": 78.3129
+   "stok": 83.5508
   },
   {
    "isin": "TRD180827T17",
    "tur": "altin_kira",
    "itfa": "2027-08-18",
-   "stok": 81.9571
+   "stok": 87.4387
   },
   {
    "isin": "TRD150328T14",
    "tur": "altin_kira",
    "itfa": "2028-03-15",
-   "stok": 48.4258
+   "stok": 51.6647
   },
   {
    "isin": "TRD120428T32",
    "tur": "altin_kira",
    "itfa": "2028-04-12",
-   "stok": 61.5992
+   "stok": 65.7192
   },
   {
    "isin": "TRD171127T39",
    "tur": "altin_kira",
    "itfa": "2027-11-17",
-   "stok": 71.833
+   "stok": 76.6375
   },
   {
    "isin": "TRD090628T19",
    "tur": "altin_kira",
    "itfa": "2028-06-09",
-   "stok": 50.7821
+   "stok": 54.1786
   },
   {
    "isin": "TRD300628T12",
    "tur": "altin_kira",
    "itfa": "2028-06-30",
-   "stok": 30.9729
+   "stok": 33.0445
   },
   {
    "isin": "TRD041028T18",
    "tur": "altin_kira",
    "itfa": "2028-10-04",
-   "stok": 103.291
+   "stok": 110.1996
   },
   {
    "isin": "TRD191127F17",
    "tur": "usd_kira",
    "itfa": "2027-11-19",
-   "stok": 9.1397
+   "stok": 9.2151
   },
   {
    "isin": "TRD030227F16",
    "tur": "usd_kira",
    "itfa": "2027-02-03",
-   "stok": 21.2998
+   "stok": 21.4754
   },
   {
    "isin": "TRD100528F13",
    "tur": "usd_kira",
    "itfa": "2028-05-10",
-   "stok": 19.0708
+   "stok": 19.228
   },
   {
    "isin": "TRD090627F16",
    "tur": "usd_kira",
    "itfa": "2027-06-09",
-   "stok": 10.45
+   "stok": 10.5361
   },
   {
    "isin": "TRD190728F12",
    "tur": "usd_kira",
    "itfa": "2028-07-19",
-   "stok": 1.0643
+   "stok": 1.0731
   },
   {
    "isin": "TRD200827F19",
    "tur": "usd_kira",
    "itfa": "2027-08-20",
-   "stok": 5.3428
+   "stok": 5.3868
   },
   {
    "isin": "TRD280531T12",
@@ -2539,5 +2686,5 @@
    "stok": 18.5304
   }
  ],
- "guncelleme": "07.12.2026 13:34"
+ "guncelleme": "17.12.2026 12:18"
 }
