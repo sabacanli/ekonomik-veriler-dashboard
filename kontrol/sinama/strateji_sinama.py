@@ -516,7 +516,8 @@ sina(olay.get("2026-12-07", {}).get("baslik") == "Hazine ihracı: 4 Yıl TLREF'e
      "yeni biçimli paketten ekonomik takvim: 7 ve 8 Aralık ihaleleri bültenin takvimine doğru düşer", str(olay.get("2026-12-07")))
 sina(len(olay) == len({r["ihale"] for r in P["ihale_takvimi"]}) and all(o["kategori"] == "ihale" for o in olay.values()), "takvimde her ihale günü tek olay")
 yml = (KOK / ".github" / "workflows" / "veri-guncelle.yml").read_text(encoding="utf-8")
-sina("pymupdf" in yml and "requests" in yml and '"hazine ihale "' in yml and "python veri_cek.py" in yml,
+gonder = (KOK / "kontrol" / "veri_gonder.sh").read_text(encoding="utf-8")      # commit listesi 18.12.2026'dan beri bu betikte
+sina("pymupdf" in yml and "requests" in yml and "kontrol/veri_gonder.sh" in yml and '"hazine ihale "' in gonder and "python veri_cek.py" in yml,
      "bulut koşusu: PDF kitaplığı kurulu, veri_cek çalışıyor, 'hazine ihale ' klasörü commit ediliyor (yeni program.json depoya girer)")
 gi = (KOK / ".gitignore").read_text(encoding="utf-8")
 sina("hazine ihale /borclanma programi/pdf/" in gi, "indirilen PDF'ler depoya girmez (.gitignore)")
