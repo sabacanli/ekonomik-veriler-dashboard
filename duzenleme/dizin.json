@@ -13478,6 +13478,46 @@
   "kr": 2809
  },
  {
+  "id": "bddk-duyuru-4326",
+  "kurum": "BDDK",
+  "tur": "basin",
+  "no": "4326",
+  "tarih": "2026-12-17",
+  "baslik": "Kredi Kartları ve İhtiyaç Kredilerinin Yeniden Yapılandırılması, Tüketici Kredileri Genel Vade Sınırı ile Bireysel Kredi Kartı Nakit Çekim İşlemlerine İlişkin Basın Duyurusu",
+  "url": "https://www.bddk.org.tr/Duyuru/Detay/4326",
+  "kr": 1746
+ },
+ {
+  "id": "bddk-karar-1360",
+  "kurum": "BDDK",
+  "tur": "karar",
+  "no": "11619",
+  "tarih": "2026-12-17",
+  "baslik": "Kredi Kartı Borçlarının ve İhtiyaç Kredilerinin Yeniden Yapılandırılması Hk. Kurul Kararı",
+  "url": "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1360",
+  "kr": 2236
+ },
+ {
+  "id": "bddk-karar-1361",
+  "kurum": "BDDK",
+  "tur": "karar",
+  "no": "11620",
+  "tarih": "2026-12-17",
+  "baslik": "Tüketici Kredileri Genel Vade Sınırının Değiştirilmesi Hk. Kurul Kararı",
+  "url": "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1361",
+  "kr": 1231
+ },
+ {
+  "id": "bddk-karar-1362",
+  "kurum": "BDDK",
+  "tur": "karar",
+  "no": "11618",
+  "tarih": "2026-12-17",
+  "baslik": "Nakit Çekimlerinde Taksit Sınırlarının Değiştirilmesi Hk. Kurul Kararı",
+  "url": "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1362",
+  "kr": 925
+ },
+ {
   "id": "tcmb-2026-55",
   "kurum": "TCMB",
   "tur": "basin",

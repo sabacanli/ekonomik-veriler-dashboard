@@ -423,6 +423,52 @@
     "Karar sayısı 11605."
    ],
    "alinti": "limiti yüz bin Türk Lirası ve altında olan kredi kartları için dönem borcunun yüzde yirmisi, yüz bin Türk Lirasının üzerinde olup iki yüz bin Türk Lirasını aşmayan kredi kartları için dönem borcunun yüzde otuzu"
+  },
+  {
+   "id": "bddk-duyuru-4326",
+   "kaynak": [
+    "bddk-duyuru-4326",
+    "bddk-karar-1360",
+    "bddk-karar-1362"
+   ],
+   "tarih": "2026-12-17",
+   "yururluk": null,
+   "kurum": "BDDK",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Kart ve ihtiyaç kredisi borçları 48 aya kadar yapılandırılabilecek; nakit çekim limitin %25'iyle sınırlandı",
+   "ozet": "Bireysel kredi kartı ve gecikmiş ihtiyaç kredisi borçlarına yeniden yapılandırma imkânı tanındı. Tüketici kredisi genel vade sınırına esas tutarlar artırıldı ve bireysel kartlarla taksitli nakit çekime tutar ve vade sınırı getirildi.",
+   "detay": [
+    "Dönem borcu kısmen ya da tamamen ödenmemiş bireysel kredi kartları ile ödemesi 30 günden fazla gecikmiş ihtiyaç kredileri (KMH dahil) azami 48 ay vadeyle yeniden yapılandırılabilecek.",
+    "Yapılandırma için kart hamili/borçlunun Karar tarihinden itibaren 3 ay içinde talepte bulunması gerekiyor.",
+    "Tüketici kredileri genel vade sınırı: kredi tutarı 250.000 TL ve altında olanlarda 36 ay.",
+    "Tüketici kredileri genel vade sınırı: kredi tutarı 250.000 TL üzerinde olanlarda 24 ay; önceki tutarlar duyuruda belirtilmedi.",
+    "Bireysel kredi kartlarıyla taksitli nakit çekim: azami 3 ay taksit; kart çıkaran kuruluş müşterisi bazında kredi kartı limitinin azami %25'i, en çok 40.000 TL."
+   ],
+   "alinti": "kart hamili/borçlu tarafından Karar tarihinden itibaren 3 ay içinde talep edilmesi hâlinde azami 48 ay vadeyle yeniden yapılandırılabilmesine imkân sağlanmıştır",
+   "otomatik": true
+  },
+  {
+   "id": "bddk-karar-1361",
+   "kaynak": [
+    "bddk-karar-1361"
+   ],
+   "tarih": "2026-12-17",
+   "yururluk": null,
+   "kurum": "BDDK",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Tüketici kredilerinde genel vade sınırı 250.000 TL'ye kadar 36 ay, üzeri için 24 ay olarak belirlendi",
+   "ozet": "Bankalar ile finansal kiralama, faktoring ve finansman şirketlerinin kullandırdığı tüketici kredilerinde genel vade sınırı kredi tutarına göre yeniden belirlendi; aynı sınırlar yeniden yapılandırmalarda da uygulanacak.",
+   "detay": [
+    "Kredi tutarı 250.000 TL ve altındaki tüketici kredileri: azami vade 36 ay.",
+    "Kredi tutarı 250.000 TL'nin üzerindeki tüketici kredileri: azami vade 24 ay.",
+    "Karar kapsamındaki kredilerin yeniden yapılandırılmasında da aynı vade sınırları uygulanacak.",
+    "Kapsam: Bankaların Kredi İşlemlerine İlişkin Yönetmelik ve Finansal Kiralama, Faktoring ve Finansman Şirketlerinin Kuruluş ve Faaliyet Esasları Hakkında Yönetmelik kapsamındaki kurumlar.",
+    "Önceki vade sınırları kararda belirtilmedi; yürürlük tarihi belirtilmedi."
+   ],
+   "alinti": "Kredi tutarı 250.000 Türk Lirası ve altında olan krediler için otuz altı ay,",
+   "otomatik": true
   }
  ],
  "elenen": [
