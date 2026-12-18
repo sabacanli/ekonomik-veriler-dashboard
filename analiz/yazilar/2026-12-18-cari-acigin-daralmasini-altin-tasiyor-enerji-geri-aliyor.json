@@ -1,0 +1,345 @@
+{
+ "id": "2026-12-18-cari-acigin-daralmasini-altin-tasiyor-enerji-geri-aliyor",
+ "tur": "hafta-sonu",
+ "tarih": "2026-12-18",
+ "baslik": "Cari açıktaki daralmayı altın taşıyor, enerji geri alıyor",
+ "spot": "On iki aylık cari açık {cari_tem:ay} döneminde {cari_tem:mutlak} milyar dolardı. {cari_son:ay} döneminde {cari_son:mutlak} milyar dolara daraldı. Açığı enerji, altın ve bu ikisi dışında kalan çekirdek denge olarak üçe ayırınca daralmanın altından geldiği görülüyor. Enerji açığı ise son iki yılın en geniş düzeyine çıktı.",
+ "olgular": {
+  "cari_son": {
+   "seri": "cari_12ay",
+   "son": true,
+   "beklenen": -38.4
+  },
+  "cari_tem": {
+   "seri": "cari_12ay",
+   "tarih": "2026-07-01",
+   "beklenen": -41.1
+  },
+  "cari_mar": {
+   "seri": "cari_12ay",
+   "tarih": "2026-03-01",
+   "beklenen": -39.9
+  },
+  "cari_yil": {
+   "seri": "cari_12ay",
+   "tarih": "2025-10-01",
+   "beklenen": -27.1
+  },
+  "d_cari": {
+   "hesap": "cari_son - cari_tem",
+   "beklenen": 2.7
+  },
+  "g_son": {
+   "seri": "cari_gsyh",
+   "son": true,
+   "beklenen": -2.19,
+   "ondalik": 2
+  },
+  "g_tem": {
+   "seri": "cari_gsyh",
+   "tarih": "2026-07-01",
+   "beklenen": -2.42,
+   "ondalik": 2
+  },
+  "e_son": {
+   "seri": "cari_enerji_12",
+   "son": true,
+   "beklenen": -56.6
+  },
+  "e_eyl": {
+   "seri": "cari_enerji_12",
+   "son": true,
+   "onceki": 1,
+   "beklenen": -53.8
+  },
+  "e_en": {
+   "seri": "cari_enerji_12",
+   "en": "dusuk",
+   "bas": "2024-10-01",
+   "beklenen": -56.6
+  },
+  "e_tem": {
+   "seri": "cari_enerji_12",
+   "tarih": "2026-07-01",
+   "beklenen": -50.5
+  },
+  "e_mar": {
+   "seri": "cari_enerji_12",
+   "tarih": "2026-03-01",
+   "beklenen": -45.4
+  },
+  "e_yil": {
+   "seri": "cari_enerji_12",
+   "tarih": "2025-10-01",
+   "beklenen": -48.6
+  },
+  "d_e": {
+   "hesap": "e_son - e_tem",
+   "beklenen": -6.1
+  },
+  "d_e_ay": {
+   "hesap": "e_son - e_eyl",
+   "beklenen": -2.8
+  },
+  "a_son": {
+   "seri": "cari_altin_12",
+   "son": true,
+   "beklenen": -10.9
+  },
+  "a_en_dar": {
+   "seri": "cari_altin_12",
+   "en": "yuksek",
+   "bas": "2024-10-01",
+   "beklenen": -10.9
+  },
+  "a_dip": {
+   "seri": "cari_altin_12",
+   "en": "dusuk",
+   "bas": "2024-10-01",
+   "beklenen": -20.9
+  },
+  "a_tem": {
+   "seri": "cari_altin_12",
+   "tarih": "2026-07-01",
+   "beklenen": -18
+  },
+  "a_yil": {
+   "seri": "cari_altin_12",
+   "tarih": "2025-10-01",
+   "beklenen": -19.5
+  },
+  "d_a": {
+   "hesap": "a_son - a_tem",
+   "beklenen": 7.1
+  },
+  "d_a_mar": {
+   "hesap": "a_son - a_dip",
+   "beklenen": 10.0
+  },
+  "c_son": {
+   "seri": "cari_cekirdek_12",
+   "son": true,
+   "beklenen": 29.1
+  },
+  "c_tem": {
+   "seri": "cari_cekirdek_12",
+   "tarih": "2026-07-01",
+   "beklenen": 27.4
+  },
+  "c_dip": {
+   "seri": "cari_cekirdek_12",
+   "en": "dusuk",
+   "bas": "2024-10-01",
+   "beklenen": 26.4
+  },
+  "c_yil": {
+   "seri": "cari_cekirdek_12",
+   "tarih": "2025-10-01",
+   "beklenen": 40.9
+  },
+  "d_c": {
+   "hesap": "c_son - c_tem",
+   "beklenen": 1.7
+  },
+  "d_c_mar": {
+   "hesap": "c_son - c_dip",
+   "beklenen": 2.7
+  },
+  "d_c_yil": {
+   "hesap": "c_son - c_yil",
+   "beklenen": -11.8
+  },
+  "brent_zirve": {
+   "seri": "brent",
+   "en": "yuksek",
+   "bas": "2026-10-01",
+   "beklenen": 116.81
+  },
+  "brent_son": {
+   "seri": "brent",
+   "son": true,
+   "beklenen": 89.38
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Cari denge neyi ölçüyor?"
+  },
+  {
+   "tip": "p",
+   "metin": "Cari denge, bir ülkenin yurt dışıyla yaptığı mal ve hizmet ticaretinin, faiz ve kâr transferlerinin ve işçi gelirleri gibi kalemlerin net toplamıdır. Eksi değer açıktır: ülke yurt dışına, oradan kazandığından fazla döviz ödemiştir. Aylık rakam turizm sezonu gibi mevsimsel etkilerle çok oynadığı için genellikle son on iki ayın toplamına bakılır. Bu toplam her ay yeni bir ay eklenip bir yıl önceki ay çıkarılarak güncellenir. Toplam daralıyorsa, yeni eklenen ay bir yıl önceki aynı aydan daha iyi geçmiş demektir."
+  },
+  {
+   "tip": "p",
+   "metin": "Son veri bu toplamın küçüldüğünü gösteriyor. On iki aylık açık {cari_tem:ay} döneminde {cari_tem:mutlak} milyar dolardı. {cari_son:ay} döneminde {cari_son:mutlak} milyar dolara daraldı. Ekonominin büyüklüğüne oranla açık yüzde {g_tem:mutlak} düzeyinden yüzde {g_son:mutlak} düzeyine indi."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "On iki aylık cari denge",
+   "aciklama": "Milyar ABD doları · aylık · son on iki ayın toplamı · eksi değer açık",
+   "cizim": "cizgi",
+   "bas": "2024-12-01",
+   "seriler": [
+    {
+     "seri": "cari_12ay",
+     "ad": "Cari denge"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "cari_tem",
+     "ad": "Temmuz"
+    },
+    {
+     "olgu": "cari_son",
+     "ad": "Son veri"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Açığı üç parçaya ayırmak"
+  },
+  {
+   "tip": "p",
+   "metin": "Türkiye'nin cari dengesinde iki kalem ötekilerden ayrı izlenir. Birincisi **enerji**: petrol, doğalgaz, kömür ve bunlardan yapılan ürünlerin ithalatı ile ihracatı arasındaki fark. Ülke enerjisinin büyük kısmını dışarıdan aldığı için bu kalem sürekli açık verir. Büyüklüğü hem fiyatlara hem de alınan miktara bağlıdır. İkincisi **altın**: burada sayılan, merkez bankası rezervindeki altın değildir. Şirketlerin ve kuyumcuların ithal ve ihraç ettiği altındır; istatistikte buna parasal olmayan altın denir. Bu kalem iç talebe ve altın fiyatına göre sert dalgalanabilir."
+  },
+  {
+   "tip": "p",
+   "metin": "Geriye kalan her şeye, yani enerji dışı mal ticaretine, turizm dahil hizmetlere ve gelir kalemlerine **çekirdek denge** denir. Üç parçanın toplamı cari dengeyi verir. {cari_son:ay} itibarıyla tablo şöyle: enerji açığı {e_son:mutlak} milyar dolar, altın açığı {a_son:mutlak} milyar dolar. Çekirdek denge ise {c_son} milyar dolar fazla veriyor."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Cari dengenin üç parçası",
+   "aciklama": "Milyar ABD doları · aylık · son on iki ayın toplamı · eksi değer açık",
+   "cizim": "cizgi",
+   "bas": "2024-12-01",
+   "seriler": [
+    {
+     "seri": "cari_enerji_12",
+     "ad": "Enerji"
+    },
+    {
+     "seri": "cari_altin_12",
+     "ad": "Altın"
+    },
+    {
+     "seri": "cari_cekirdek_12",
+     "ad": "Çekirdek (altın ve enerji hariç)"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "a_dip",
+     "ad": "Altın açığı en geniş"
+    },
+    {
+     "olgu": "e_en",
+     "ad": "Enerji açığı en geniş"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Daralmayı hangi kalem taşıdı?"
+  },
+  {
+   "tip": "p",
+   "metin": "Temmuz'dan Ekim'e üç parçanın ne yaptığına bakınca cevap netleşiyor. Cari açık bu dönemde {d_cari} milyar dolar daraldı. Altın açığı tek başına {d_a} milyar dolar daraldı; yani toplam iyileşmeden daha büyük bir katkı yaptı. Çekirdek fazla {d_c} milyar dolar büyüdü. Enerji açığı ise ters yöne gitti ve {d_e:mutlak} milyar dolar genişledi. Altından gelen katkının büyük kısmını bu genişleme geri aldı."
+  },
+  {
+   "tip": "tablo",
+   "baslik": "Temmuz–Ekim arasında cari dengeye katkılar",
+   "aciklama": "Milyar ABD doları · son on iki ayın toplamı · {cari_tem:ay} ve {cari_son:ay} · eksi değer açık; fark sütununda artı değer dengeye olumlu katkıdır",
+   "sutunlar": [
+    "Kalem",
+    "Temmuz",
+    "Ekim",
+    "Fark"
+   ],
+   "vurgu": 3,
+   "satirlar": [
+    [
+     "Enerji",
+     "{e_tem}",
+     "{e_son}",
+     "{d_e:+}"
+    ],
+    [
+     "Altın",
+     "{a_tem}",
+     "{a_son}",
+     "{d_a:+}"
+    ],
+    [
+     "Çekirdek (altın ve enerji hariç)",
+     "{c_tem}",
+     "{c_son}",
+     "{d_c:+}"
+    ],
+    [
+     "Cari denge",
+     "{cari_tem}",
+     "{cari_son}",
+     "{d_cari:+}"
+    ]
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "Daha uzun bir pencere aynı resmi büyütüyor. Altın açığı {a_dip:ay} döneminde {a_dip:mutlak} milyar dolarla en geniş düzeyindeydi. O tarihten bu yana {d_a_mar} milyar dolar daralarak {a_en_dar:mutlak} milyar dolara, yaklaşık yarıya indi; bu, son iki yılın en dar düzeyi. Aynı sürede enerji açığı {e_mar:mutlak} milyar dolardan {e_en:mutlak} milyar dolara genişledi ve son iki yılın en geniş düzeyine çıktı. Kısacası altında kapanan boşluğun tamamını enerji geri aldı. Cari açığın {cari_mar:ay} dönemindeki {cari_mar:mutlak} milyar dolardan bu yana az da olsa daralması, çekirdek fazladaki {d_c_mar} milyar dolarlık toparlanmayla birlikte geldi."
+  },
+  {
+   "tip": "h",
+   "metin": "Enerji tarafında ne oldu?"
+  },
+  {
+   "tip": "p",
+   "metin": "Enerji açığı {e_mar:ay} sonrasında her ay biraz daha genişledi. {e_son:ay} döneminde tek ayda {d_e_ay:mutlak} milyar dolar büyüdü. Bu, Brent petrolün varil fiyatının {brent_zirve:tarih} günü {brent_zirve} dolara kadar çıktığı aya denk geliyor. Ancak cari denge verisi fiyatla miktarı ayırmıyor. Açığın ne kadarının pahalı petrolden, ne kadarının daha fazla ithalattan geldiği bu rakamlardan okunamaz. Brent {brent_son:tarih} itibarıyla {brent_son} dolar."
+  },
+  {
+   "tip": "h",
+   "metin": "Çekirdek fazla neden önemli?"
+  },
+  {
+   "tip": "p",
+   "metin": "Çekirdek denge, enerji ve altın gibi oynak kalemler ayıklandığında dış dengenin nasıl göründüğünü gösterir. Burada fazla sürüyor, ama bir yıl öncesine göre belirgin biçimde küçük. {c_yil:ay} döneminde {c_yil} milyar dolar olan fazla, {c_son:ay} döneminde {c_son} milyar dolar. Aradaki fark {d_c_yil:mutlak} milyar dolar."
+  },
+  {
+   "tip": "p",
+   "metin": "Aynı bir yılda on iki aylık cari açık {cari_yil:mutlak} milyar dolardan {cari_son:mutlak} milyar dolara genişledi. Bu sürede altın açığı {a_yil:mutlak} milyar dolardan {a_son:mutlak} milyar dolara daralırken enerji açığı {e_yil:mutlak} milyar dolardan {e_son:mutlak} milyar dolara genişledi. İki oynak kalem birbirini büyük ölçüde götürdü. Bu yüzden yıllık genişlemenin başlıca kaynağı çekirdek fazladaki küçülme. Çekirdek fazla {c_dip:ay} döneminde {c_dip} milyar dolarla dibini gördü; o tarihten bu yana dar bir aralıkta dalgalanıyor."
+  },
+  {
+   "tip": "h",
+   "metin": "Bundan sonra neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "Son aylardaki hareketi iki oynak kalem belirledi. Kasım verisi geldiğinde ilk bakılacak yer, enerji açığındaki genişlemenin yavaşlayıp yavaşlamadığı ve altın açığındaki daralmanın sürüp sürmediği. Oynak kalemler yön değiştirdiğinde manşet rakam hızla değişebilir. Dış dengenin daha kalıcı tarafını görmek için çekirdek fazlayı ayrıca izlemek gerekir."
+  },
+  {
+   "tip": "kutu",
+   "baslik": "Akılda kalsın",
+   "maddeler": [
+    "Cari denge enerji, altın ve çekirdek olarak üçe ayrılabilir; üçünün toplamı cari dengeyi verir.",
+    "{cari_tem:ay} ile {cari_son:ay} arasındaki daralmanın tamamından fazlası altından geldi; enerji açığı ise son iki yılın en geniş düzeyinde.",
+    "Çekirdek fazla bir yılda {d_c_yil:mutlak} milyar dolar küçüldü; açığın yıllık bazda genişlemesinin başlıca kaynağı bu kalem."
+   ]
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS) — Ödemeler dengesi istatistikleri",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "TradingView (Brent petrol)",
+   "url": "https://www.tradingview.com/"
+  },
+  {
+   "ad": "Ekordion Cari Denge sayfası",
+   "url": "https://ekordion.com.tr/cari-denge.html"
+  }
+ ]
+}
