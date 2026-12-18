@@ -245,6 +245,29 @@
    "onizleme": {
     "zaman": "14.12.2026 07:58"
    }
+  },
+  "2026-12-18-cari-acigin-daralmasini-altin-tasiyor-enerji-geri-aliyor": {
+   "yayin": {
+    "zaman": "18.12.2026 07:57",
+    "adet": 10,
+    "hata": 0,
+    "zamanlandi": "2026-12-18T16:00:00+03:00",
+    "kimlikler": [
+     "01a28783-63f0-77dd-82ab-8762aac43dc1",
+     "01a28783-66de-7f19-a40b-04ac5a259df8",
+     "01a28783-69c2-7221-af41-d76e323f43cb",
+     "01a28783-6cac-75a6-914d-1c8b12214181",
+     "01a28783-6faa-770f-b978-d29257ed46c3",
+     "01a28783-729a-77f9-8669-8ba309e3e663",
+     "01a28783-7583-7c3d-8654-fe05c454b6ae",
+     "01a28783-787b-7c26-bf21-32c9dfe5edef",
+     "01a28783-7b77-7877-906e-ae422b27bd36",
+     "01a28783-7e68-7335-8e52-61bfea751dab"
+    ]
+   },
+   "onizleme": {
+    "zaman": "18.12.2026 07:57"
+   }
   }
  },
  "editor_sinama": [
