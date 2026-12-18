@@ -22,13 +22,20 @@ import pandas as pd
 from pathlib import Path
 
 # Excel'deki kalem sırası (Tarih=0. kolon; her kalem 3 kolon: TP, YP, TOPLAM)
-ITEMS = ["menkul_toplam", "devlet_tahvil", "bank_alacak", "bank_alacak_yd",
+# Devlet tahvili BDDK tablosunda ÜÇ ayrı portföyün altında "bilgi için" satırı olarak durur (hepsinin adı aynı):
+#   devlet_tahvil      = Gerçeğe Uygun Değer Farkı K/Z'ye Yansıtılan Menkul Değerler altındaki
+#   devlet_tahvil_dkg  = GUD Farkı Diğer Kapsamlı Gelire Yansıtılan Menkul Değerler altındaki
+#   devlet_tahvil_itfa = İtfa Edilmiş Maliyeti Üzerinden Değerlenen Menkul Değerler altındaki
+# Tabloda "Devlet Tahvilleri" satırı üçünün TOPLAMIDIR (DT_UC). 18.12.2026'ya kadar yalnız ilki çekiliyordu: rakam
+# sektörün devlet tahvili portföyünün onda biri kadardı (kullanıcı fark etti).
+ITEMS = ["menkul_toplam", "devlet_tahvil", "devlet_tahvil_dkg", "devlet_tahvil_itfa", "bank_alacak", "bank_alacak_yd",
          "kredi_toplam", "tuketici_bkk", "konut", "tasit", "ihtiyac", "bkk",
          "ticari", "kkart_kurumsal", "kmh_tuketici", "kmh_ticari",
          "mevduat", "mevduat_gk", "mevduat_tk",
          "bank_borc", "bank_borc_yd", "repo", "ihrac", "kkm"]
 
 TP, YP, TOPLAM = 0, 1, 2
+DT_UC = ("devlet_tahvil", "devlet_tahvil_dkg", "devlet_tahvil_itfa")
 
 # Ayraç satırı -> grup anahtarı
 GRUP_AYRAC = {"Mevduat - Kamu": "kamu", "Mevduat - Yabancı": "yabanci",
@@ -39,7 +46,8 @@ GRUP_AD = {"sektor": "Sektör", "kamu": "Kamu", "yerli": "Yerli Özel", "yabanci
 # Başlık satırında her kalemin ilk (TP) kolonunda geçmesi gereken ad — BDDK'nın kendi adlandırması, numaralar bilerek yok.
 # Çekim betiği kalemleri sayfadaki yerlerine göre tıklar: sayfa değişir de yanlış kalem seçilirse kolon SAYISI tutar,
 # içerik tutmaz (ör. "Konut" kolonuna başka bir kredi türü gelir). Başlık denetimi bunu yakalar (_parse_blocks).
-BASLIK = {"menkul_toplam": "Toplam Menkul Değerler", "devlet_tahvil": "Devlet Tahvilleri", "bank_alacak": "Bankalardan Alacaklar",
+BASLIK = {"menkul_toplam": "Toplam Menkul Değerler", "devlet_tahvil": "Devlet Tahvilleri", "devlet_tahvil_dkg": "Devlet Tahvilleri",
+          "devlet_tahvil_itfa": "Devlet Tahvilleri", "bank_alacak": "Bankalardan Alacaklar",
           "bank_alacak_yd": "Yurtdışı Bankalar", "kredi_toplam": "Toplam Krediler",
           "tuketici_bkk": "Tüketici Kredileri ve Bireysel Kredi Kartları", "konut": "Konut", "tasit": "Taşıt", "ihtiyac": "İhtiyaç",
           "bkk": "Bireysel Kredi Kartları", "ticari": "Ticari ve Diğer Krediler", "kkart_kurumsal": "Kurumsal Kredi Kartları",
@@ -57,9 +65,9 @@ def _col(item, part):
 TABLO1 = [
     ("Toplam Menkul Değerler",             "TL",  "menkul_toplam",  TOPLAM, 0, True),
     ("TL Menkul Değerler",                 "TL",  "menkul_toplam",  TP,     1, False),
-    ("Devlet Tahvilleri",                  "TL",  "devlet_tahvil",  TP,     2, False),
+    ("Devlet Tahvilleri",                  "TL",  DT_UC,            TP,     2, False),
     ("YP Menkul Değerler (USD)",           "USD", "menkul_toplam",  YP,     1, False),
-    ("Devlet Tahvilleri (USD)",            "USD", "devlet_tahvil",  YP,     2, False),
+    ("Devlet Tahvilleri (USD)",            "USD", DT_UC,            YP,     2, False),
     ("Toplam Krediler (TL)",               "TL",  "kredi_toplam",   TOPLAM, 0, True),
     ("TL Krediler",                        "TL",  "kredi_toplam",   TP,     1, False),
     ("Ticari ve Diğer Krediler (TL)",      "TL",  "ticari",         TP,     1, False),
@@ -106,6 +114,12 @@ def _parse_blocks(fp):
     raw = pd.read_excel(fp, header=None)
     beklenen = 1 + 3 * len(ITEMS)
     basliklar = " ".join(str(x) for x in raw.iloc[0].tolist())
+    if basliklar.count("Devlet Tahvilleri") == 1 and raw.shape[1] in (beklenen - 6, beklenen - 9):
+        # 18.12.2026 öncesi düzen: devlet tahvilinin yalnız ilk portföyü çekilmiş. Öbür iki kalem boş (NaN) kolonla
+        # tamamlanır; hesapla() toplam satırını kurmaz (eksik toplam yayımlanmaz), tahvil_tam() da yayını durdurur.
+        sol, sag = raw.iloc[:, :_col("devlet_tahvil_dkg", TP)], raw.iloc[:, _col("devlet_tahvil_dkg", TP):]
+        bos = pd.DataFrame(float("nan"), index=raw.index, columns=range(6), dtype="object")
+        raw = pd.concat([sol, bos, sag], axis=1, ignore_index=True)
     if raw.shape[1] == beklenen - 3 and "Kur Korumalı" not in basliklar:
         # 25.09.2026: BDDK, bakiyesi sıfırlanan KKM satırını haftalık tablodan kaldırdı.
         # Kalem ITEMS'ın sonunda — üç boş (NaN) kolonla tamamlanır; hesapla() boş kalemi atlar.
@@ -118,7 +132,7 @@ def _parse_blocks(fp):
     # Başlık denetimi: her kalemin kolonunda gerçekten o kalem mi var? (KKM tablodan kalktıysa başlığı boştur.)
     bas = ["" if pd.isna(x) else " ".join(str(x).split()) for x in raw.iloc[0].tolist()]
     yanlis = [f"{it} kolonunda '{bas[_col(it, TP)][:50] or 'boş başlık'}'" for it in ITEMS
-              if BASLIK[it] not in bas[_col(it, TP)] and not (it == "kkm" and not bas[_col(it, TP)])]
+              if BASLIK[it] not in bas[_col(it, TP)] and not (it in ("kkm", "devlet_tahvil_dkg", "devlet_tahvil_itfa") and not bas[_col(it, TP)])]
     if yanlis:
         raise ValueError(
             f"{Path(fp).name}: başlık satırı beklenen kalemlerle tutmuyor ({'; '.join(yanlis[:3])}"
@@ -154,6 +168,23 @@ def load_latest(data_dir):
     if not tl or not usd:
         return None, None, None
     return _parse_blocks(tl[-1]), _parse_blocks(usd[-1]), tl[-1].name
+
+
+def tahvil_tam(tl_blocks, usd_blocks):
+    """Devlet tahvilinin üç portföy kalemi de dosyada mı ve toplamları akla yatkın mı? Değilse ValueError.
+    Yayın adımı çağırır: eski düzende (tek kalemle) çekilmiş dosya "Devlet Tahvilleri" satırı olmadan yayımlanmasın."""
+    for ad, B in (("TL", tl_blocks), ("USD", usd_blocks)):
+        for g in ["sektor"] + GRUP_SIRA:
+            b = B[g]
+            for it in DT_UC:
+                if b[_col(it, TOPLAM)].iloc[-2:].isna().any():
+                    raise ValueError(f"BDDK haftalık {ad}/{GRUP_AD[g]}: devlet tahvili üç portföy kaleminden '{it}' dosyada yok — "
+                                     "dosya eski düzenle çekilmiş (bddk haftalik/cek.py ile yeniden çekin)")
+            top = sum(b[_col(it, TOPLAM)].iloc[-2:].to_numpy(dtype=float) for it in DT_UC)
+            menkul = b[_col("menkul_toplam", TOPLAM)].iloc[-2:].to_numpy(dtype=float)
+            if (top > menkul * 1.001).any() or (top < 0).any() or (g == "sektor" and (top <= 0).any()):
+                raise ValueError(f"BDDK haftalık {ad}/{GRUP_AD[g]}: devlet tahvilleri toplamı ({top[-1]:,.0f}) toplam menkul "
+                                 f"değerlerle ({menkul[-1]:,.0f}) tutarsız — kalemler kaymış olabilir")
 
 
 def dogrula(tl_blocks, usd_blocks, bugun=None):
@@ -277,8 +308,10 @@ def hesapla(tl_blocks, usd_blocks):
         for label, src, item, part, indent, bold in spec:
             blocks = tl_blocks if src == "TL" else usd_blocks
             sek = blocks["sektor"]
-            c = _col(item, part)
-            s, t = sek[c], sek[0]
+            # kalem bir demetse (ör. DT_UC) kolonlar toplanır; biri boşsa toplam da boştur (eksik toplam yazılmaz)
+            kol = lambda b: (b[_col(item, part)] if isinstance(item, str)
+                             else sum(b[_col(i, part)] for i in item))
+            s, t = kol(sek), sek[0]
             if s.isna().all():
                 continue  # kalem kaynak tabloda artık yok (ör. KKM, 25.09.2026'dan itibaren)
             last = s.iloc[-1]
@@ -299,7 +332,7 @@ def hesapla(tl_blocks, usd_blocks):
                 gv = None
                 gb = blocks.get(g)
                 if gb is not None and len(gb) >= 2:
-                    gs = gb[c]
+                    gs = kol(gb)
                     gv = _pct(gs.iloc[-1], gs.iloc[-2])
                 row[g] = gv
             rows.append(row)

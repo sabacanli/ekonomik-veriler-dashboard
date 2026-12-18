@@ -35,7 +35,9 @@ SAYFA = "https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis"
 # Kalemler: (BDDK kimliği, sayfadaki ad) — sıra Selenium betiğinin tıklama sırasıdır ama tablo sırasını BDDK belirler.
 # Ad tutmazsa BDDK kimlikleri değiştirmiştir: yanlış kalem çekilmez, betik durur.
 KALEMLER = [
-    ("5717", "Toplam Menkul Değerler (2+5+8)"), ("5874", "- Devlet Tahvilleri (Bilgi için)"),
+    ("5717", "Toplam Menkul Değerler (2+5+8)"),
+    # Devlet tahvili üç portföyün altında ayrı ayrı durur (K/Z, diğer kapsamlı gelir, itfa edilmiş maliyet) — sitede toplamı yazılır
+    ("5874", "- Devlet Tahvilleri (Bilgi için)"), ("5876", "- Devlet Tahvilleri (Bilgi için)"), ("5878", "- Devlet Tahvilleri (Bilgi için)"),
     ("5745", "Bankalardan Alacaklar (5+6)"), ("5747", "b) Yurtdışı Bankalar"),
     ("5687", "Toplam Krediler (2+10)"), ("5688", "Tüketici Kredileri ve Bireysel Kredi Kartları (3+7)"),
     ("5690", "a) Konut"), ("5691", "b) Taşıt"), ("5692", "c) İhtiyaç"), ("5694", "Bireysel Kredi Kartları (8+9)"),

@@ -186,6 +186,9 @@ sina(h and "TL ÷ USD oranı kalemler arasında tutmuyor" in h, "TL ÷ USD oran�
 print("\n■ 3  başlık denetimi (_parse_blocks)")
 d = Path(tempfile.mkdtemp(prefix="bddk_h_"))
 ham = pd.read_excel(TL_SON, header=None)
+# Dondurulmuş gerçek dosyalar 18.12.2026 öncesi düzendedir (devlet tahvilinin tek kalemi): ham dosyada sonraki kalemler
+# 6 kolon soldadır. C ayrıştırılmış bloklar içindir, HC ham dosya için.
+HC = lambda it, p: ba._col(it, p) - (6 if ba.ITEMS.index(it) > ba.ITEMS.index("devlet_tahvil_itfa") else 0)
 
 
 def yaz(df, ad):
@@ -196,11 +199,11 @@ def yaz(df, ad):
 
 sina(hata(ba._parse_blocks, yaz(ham, "bddk_krediler_TL_ayni.xlsx")) is None, "yeniden yazılan gerçek dosya okunuyor")
 x = ham.copy()
-x.iloc[0, C("konut", ba.TP)], x.iloc[0, C("tasit", ba.TP)] = x.iloc[0, C("tasit", ba.TP)], x.iloc[0, C("konut", ba.TP)]
+x.iloc[0, HC("konut", ba.TP)], x.iloc[0, HC("tasit", ba.TP)] = x.iloc[0, HC("tasit", ba.TP)], x.iloc[0, HC("konut", ba.TP)]
 h = hata(ba._parse_blocks, yaz(x, "bddk_krediler_TL_yanlis_kalem.xlsx"))
 sina(h and "başlık satırı beklenen kalemlerle tutmuyor" in h and "konut kolonunda" in h, "yanlış kalem seçilmiş (kolon sayısı tutuyor, başlık tutmuyor)", h)
 x = ham.copy()
-x.iloc[0, C("mevduat", ba.TP)] = float("nan")
+x.iloc[0, HC("mevduat", ba.TP)] = float("nan")
 h = hata(ba._parse_blocks, yaz(x, "bddk_krediler_TL_bos_baslik.xlsx"))
 sina(h and "mevduat kolonunda 'boş başlık'" in h, "başlığı boş kolon", h)
 x = ham.iloc[:, :61]
@@ -208,6 +211,8 @@ h = hata(ba._parse_blocks, yaz(x, "bddk_krediler_TL_eksik_kolon.xlsx"))
 sina(h and "kolon var" in h, "eksik kolon (eski denetim duruyor)", h)
 
 print("\n■ 4  bddk_yayinla: denetim ve yerleştirme")
+# Bu bölümün dosyaları eski düzendedir; devlet tahvili denetimi (tahvil_tam) 6. bölümde yeni düzenli çiftle sınanır.
+gercek_tahvil_tam, ba.tahvil_tam = ba.tahvil_tam, lambda *a: None
 
 
 def ortam(tl=None, usd=None, yayinda=(TL_SON, USD_SON)):
@@ -295,6 +300,43 @@ try:
 finally:
     by.shutil.copy2 = gercek_kopya
 sina(h and "kopyalanamadı" in h and icerik(dst) == once, "kopya yarıda kalırsa eski çift yerinde, artık dosya yok", f"{h} · {icerik(dst)}")
+
+ba.tahvil_tam = gercek_tahvil_tam
+
+print("\n■ 6  devlet tahvilleri: üç portföyün toplamı (18.12.2026)")
+YT = next((KAYIT / "bddk_yeni").glob("bddk_krediler_TL_*.xlsx"))
+YU = next((KAYIT / "bddk_yeni").glob("bddk_krediler_USD_*.xlsx"))
+TY, UY = ba._parse_blocks(YT), ba._parse_blocks(YU)
+sina(hata(ba.dogrula, TY, UY) is None and hata(ba.tahvil_tam, TY, UY) is None, "yeni düzenli gerçek çift: doğrulama ve tahvil denetimi geçiyor",
+     str(hata(ba.dogrula, TY, UY) or hata(ba.tahvil_tam, TY, UY)))
+y1 = ba.hesapla(TY, UY)[0]
+dt_tl = next(r for r in y1 if r["label"] == "Devlet Tahvilleri")
+dt_usd = next(r for r in y1 if r["label"] == "Devlet Tahvilleri (USD)")
+sek = TY["sektor"]
+parca = [float(sek[C(it, ba.TP)].iloc[-1]) for it in ba.DT_UC]
+sina([round(x) for x in parca] == [315317, 2573802, 1655964] and abs(dt_tl["toplam"] - sum(parca)) < 1e-6 and round(dt_tl["toplam"]) == 4545083,
+     "TL devlet tahvilleri = üç kalemin toplamı (11.12.2026: 4.545.083 milyon TL)", f"{parca} → {dt_tl['toplam']}")
+onceki = sum(float(sek[C(it, ba.TP)].iloc[-2]) for it in ba.DT_UC)
+sina(abs(dt_tl["hafta"] - (sum(parca) / onceki - 1) * 100) < 1e-9 and round(dt_tl["hafta"], 2) == 1.67, "haftalık değişim toplam üzerinden (%1,67)", str(dt_tl["hafta"]))
+sina(round(dt_usd["toplam"]) == 6194 and all(dt_tl[g] is not None for g in ("kamu", "yerli", "yabanci")), "USD satırı ve grup kırılımı toplamdan", str(dt_usd))
+e1 = ba.hesapla(T0, U0)[0]
+sina(not any(r["label"].startswith("Devlet Tahvilleri") for r in e1) and len(e1) == len(y1) - 2,
+     "eski düzenli dosyada (tek kalem) 'Devlet Tahvilleri' satırı KURULMAZ — eksik toplam yazılmaz")
+h = hata(ba.tahvil_tam, T0, U0)
+sina(h and "devlet_tahvil_dkg" in h and "eski düzenle" in h, "eski düzenli dosya tahvil denetiminden geçmez", h)
+src, dst = ortam(TL_SON, USD_SON, yayinda=(ONCEKI_TL, ONCEKI_USD))
+once = icerik(dst)
+h = hata(lambda: by.denetle(*by.sec()))
+sina(h and "eski düzenle" in h and "DOKUNULMADI" in h and icerik(dst) == once, "eski düzenli çift yayımlanmaz, bddk_data aynı", h)
+bozuk = {g: b.copy() for g, b in TY.items()}
+bozuk["sektor"][C("devlet_tahvil_itfa", ba.TOPLAM)] = bozuk["sektor"][C("kredi_toplam", ba.TOPLAM)]
+h = hata(ba.tahvil_tam, bozuk, UY)
+sina(h and "tutarsız" in h, "kaymış kalem (toplam, menkul değerleri aşıyor) yakalanır", h)
+cek_kaynak = (KOK / "bddk haftalik" / "cek.py").read_text(encoding="utf-8")
+sina(all(f'("{k}", "- Devlet Tahvilleri (Bilgi için)")' in cek_kaynak for k in ("5874", "5876", "5878"))
+     and "bddk haftalik/cek.py" in (KOK / "bddk_otomatik.sh").read_text(encoding="utf-8")
+     and "enhanced_manual_scraper.py\"" not in (KOK / "bddk_otomatik.sh").read_text(encoding="utf-8"),
+     "çekim betiği üç devlet tahvili kalemini de ister; yerel yedek aynı betiği kullanır")
 
 print("\n■ 5  site paketi ve ana sayfa kartı aynı denetimi kullanır")
 kaynak = (KOK / "site_export.py").read_text(encoding="utf-8")

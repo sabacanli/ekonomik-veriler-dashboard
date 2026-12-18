@@ -55,6 +55,7 @@ def denetle(tl, usd):
     try:
         tl_b, usd_b = ba._parse_blocks(tl), ba._parse_blocks(usd)
         ozet = ba.dogrula(tl_b, usd_b)
+        ba.tahvil_tam(tl_b, usd_b)
         t1, t2, _, _ = ba.hesapla(tl_b, usd_b)
         if not t1 or not t2:
             raise ValueError("özet tablo boş çıktı")

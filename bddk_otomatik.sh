@@ -4,8 +4,8 @@
 # BDDK, Cuma biten haftanın bültenini bir hafta sonra ve değişken saatte yayımlıyor (Perşembe akşamı ile Cuma
 # öğleden sonrası arası; 09.10.2026'da 10:51'de henüz yoktu) — bu yüzden tek bir sabah koşusu yetmiyor.
 #
-# Adımlar: bddk_hafta.py --durum (beklenen hafta zaten yayındaysa hiçbir şey yapma) -> TL scrape -> USD scrape
-# (Selenium; Chrome penceresi açılır ve kendi kendine gezinir; dosya üretilmediyse yeniden dener) ->
+# Adımlar: bddk_hafta.py --durum (beklenen hafta zaten yayındaysa hiçbir şey yapma) -> bddk haftalik/cek.py
+# (tarayıcısız çekim, TL + USD; dosya üretilmediyse yeniden dener) ->
 # bddk_hafta.py --hazir (iki dosya da beklenen haftayı içeriyor mu?) -> bddk_yayinla.py (bddk_data'ya kopya +
 # site paketleri + git push -> Streamlit ve ekordion.com.tr kendini yeniler).
 #
@@ -38,35 +38,29 @@ if [ $i -ge 16 ]; then
   log "UYARI: ağ 4 dakikada gelmedi — yine de deneniyor"
 fi
 
-# Scraper'lar süre sınırıyla çalışır: 02.10.2026'da uykudan uyanırken chromedriver indirmesi takıldı ve
-# süreç 6 saat askıda kaldı (çıkış kodu hiç gelmedi). 15 dk'da bitmeyen çekim sonlandırılır, bir kez yinelenir.
+# Çekim: tarayıcısız betik (bddk haftalik/cek.py — buluttaki iş akışıyla aynı; TL ve USD dosyalarını birlikte yazar).
+# 18.12.2026'ya kadar burada Selenium betikleri (bddk veri çekme/enhanced_manual_scraper*.py) çalışıyordu; onlar devlet
+# tahvilinin yalnız ilk portföy kalemini seçer, ürettikleri dosyayı bddk_yayinla artık reddeder (bddk_analiz.tahvil_tam).
+# Süre sınırı: 15 dakikada bitmeyen çekim sonlandırılır, bir kez yinelenir.
 BUGUN=$(date +%Y%m%d)
-cek() {   # $1 = etiket (TL/USD), $2 = script — başarı ölçütü: bugünün damgasını taşıyan dosya gerçekten var
-  for deneme in 1 2; do
-    "$PY" - "$2" <<'PYEOF2'
+for deneme in 1 2; do
+  "$PY" - <<'PYEOF2'
 import subprocess, sys
 try:
-    r = subprocess.run([sys.executable, sys.argv[1]], timeout=900)
+    r = subprocess.run([sys.executable, "bddk haftalik/cek.py"], timeout=900)
     sys.exit(r.returncode)
 except subprocess.TimeoutExpired:
     print("SURE ASIMI: 15 dakikada bitmedi, sonlandirildi", flush=True)
     sys.exit(124)
 PYEOF2
-    KOD=$?
-    if ls "bddk veri çekme"/bddk_krediler_$1_${BUGUN}_*.xlsx >/dev/null 2>&1; then
-      log "$1 verisi çekildi (deneme $deneme, çıkış $KOD)"
-      return 0
-    fi
-    log "UYARI: $1 dosyası inmedi (deneme $deneme, çıkış $KOD)"
-    pkill -f chromedriver 2>/dev/null
-    sleep 10
-  done
-  log "UYARI: $1 scrape iki denemede de dosya üretmedi"
-  return 1
-}
-
-cek "TL"  "bddk veri çekme/enhanced_manual_scraper.py"
-cek "USD" "bddk veri çekme/enhanced_manual_scraperUSD.py"
+  KOD=$?
+  if ls "bddk veri çekme"/bddk_krediler_TL_${BUGUN}_*.xlsx >/dev/null 2>&1 && ls "bddk veri çekme"/bddk_krediler_USD_${BUGUN}_*.xlsx >/dev/null 2>&1; then
+    log "TL ve USD verisi çekildi (deneme $deneme, çıkış $KOD)"
+    break
+  fi
+  log "UYARI: dosyalar inmedi (deneme $deneme, çıkış $KOD)"
+  sleep 10
+done
 
 # İki dosya da beklenen haftayı içeriyorsa yayınla; aksi halde (BDDK henüz yayımlamamış ya da indirme eksik)
 # yayın atlanır — sonraki planlı deneme (13:30 / 17:30 / Cumartesi / Pazartesi) tekrar dener.
