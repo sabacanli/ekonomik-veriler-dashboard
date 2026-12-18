@@ -72,6 +72,7 @@ EK_TAKIMLAR = [
     ("tahvil", ["{py}", "kontrol/tahvil_sinama.py"], "Tahvil Hesaplama formülleri"),
     ("analiz", ["{py}", "kontrol/analiz_sinama/sina.py"], "analiz yazısı üretimi (sahte Claude sunucusu)"),
     ("menu", ["node", "kontrol/menu_sinama.mjs"], "menü ↔ sayfalar ↔ ana sayfa kartları"),
+    ("tetik", ["node", "kontrol/tetik_sinama.mjs"], "Cloudflare tetik çizelgesi (hangi saatte hangi iş; bülten yanlış saatte başlamaz)"),
 ]
 
 # Her takımın en az kaç denetim yapması gerektiği (sessizce küçülen takım da bir hatadır). Denetim eklenince yükseltilebilir.
