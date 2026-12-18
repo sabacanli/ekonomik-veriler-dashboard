@@ -101,22 +101,14 @@ jobs:
             echo "EXPORT=hata" >> "$GITHUB_ENV"
           fi
 
+      # Koşu sürerken depoya başka gönderim gelmiş olabilir (elle gönderim, BDDK Haftalık, bülten…). O zaman:
+      #   1) bu koşunun commit'i yeni ucun üstüne taşınır (çakışan dosyada bu koşunun sürümü geçici olarak alınır),
+      #   2) site paketleri BİRLEŞMİŞ kaynaklardan YENİDEN üretilir — böylece araya giren gönderimin getirdiği yeni veri
+      #      (ör. BDDK'nın yeni haftası) bu koşunun eski kaynaktan ürettiği paketle ezilmez.
+      # Geçmiş: 17.12.2026'da çakışan koşu verisini gönderemedi; 18.12.2026'da yalnız (1) yapıldığı için BDDK'nın 11.12
+      # haftası yayımlandıktan 7 dakika sonra eski haftaya döndü. Sınaması: kontrol/sinama/gonderim_sinama.sh
       - name: Değişiklikleri commit + push
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "tcmb haftalık stok/output" "net rezerv" "enflasyon" "kredi mevduat" \
-                  "yabanci para hareketi" "cari acik" "butce" "hazine nakit" \
-                  "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" "ic borc" duzenleme carry site
-          if git diff --cached --quiet; then
-            echo "Yeni veri yok — commit atlanıyor."
-          else
-            git commit -m "Otomatik veri güncelleme ($(date -u '+%d.%m.%Y %H:%M') UTC)"
-            # Koşu sürerken depoya başka gönderim gelmiş olabilir (17.12.2026: aynı dakikadaki bir gönderimle çakışan koşu
-            # verisini gönderemedi). Çakışan üretilmiş veri dosyalarında bu koşunun taze çektiği sürüm geçerli olur (-X theirs).
-            git pull --rebase -X theirs origin main || git rebase --abort || true
-            git push origin main
-          fi
+        run: bash kontrol/veri_gonder.sh
 
       - name: Pages'i yapılandır
         continue-on-error: true   # GitHub "Server Error" verirse yayın yine denenir (Pages zaten etkin)
