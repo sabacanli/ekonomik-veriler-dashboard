@@ -11,14 +11,6 @@
    "soz": "stopaj oranlarını yeni karara göre güncelle"
   },
   {
-   "ad": "TCMB 2027 Yılı Para Politikası metni",
-   "son": "2026-12-31",
-   "once": 14,
-   "onem": "normal",
-   "ne": "Metin Aralık'ta yayımlanır. İki iş: (1) 2027'nin ikinci yarısındaki PPK toplantı tarihleri ekonomik takvime eklenir (takvim/sabit_takvim.json şu an Haziran 2027'de bitiyor); (2) 2027 için açıklanan APİ portföy hedefi TCMB Doğrudan Alım sayfasının işaretlerine eklenir (tcmb dogrudan alım/resmi_referans.json).",
-   "soz": "TCMB 2027 para politikası metnini işle"
-  },
-  {
    "ad": "Maaş Hesaplama: 2027 parametreleri",
    "son": "2027-01-04",
    "once": 14,
@@ -41,6 +33,14 @@
    "onem": "yuksek",
    "ne": "Sabah bültenini ve Pazar e-postasını başlatan Cloudflare tetiği GitHub'a bu anahtarla bağlanır; anahtarın süresi Eylül 2027'de doluyor (kesin gün GitHub → Settings → Developer settings → Personal access tokens sayfasında yazar; buradaki tarih yaklaşıktır). Süre dolarsa bültenler zamanında başlamaz. Anahtarı yalnız siz yenileyebilirsiniz; adımları oturumda birlikte yaparız.",
    "soz": "bülten tetiğinin GitHub anahtarını yenileyelim"
+  },
+  {
+   "ad": "TCMB 2028 Yılı Para Politikası metni",
+   "son": "2027-12-31",
+   "once": 11,
+   "onem": "normal",
+   "ne": "Metin 20 Aralık 2027'de yayımlanacak (2027 metninin Ek 2 notu). İki iş: (1) 2028 PPK, Enflasyon Raporu ve Finansal İstikrar Raporu tarihleri ekonomik takvime eklenir (takvim/sabit_takvim.json); (2) 2028 APİ portföy hedefi TCMB Doğrudan Alım sayfasının işaretlerine eklenir (tcmb dogrudan alım/resmi_referans.json).",
+   "soz": "TCMB 2028 para politikası metnini işle"
   }
  ]
 }

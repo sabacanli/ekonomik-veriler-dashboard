@@ -137,7 +137,8 @@ SUTUN = [("PPK faiz kararı", r"^PPK faiz kararı$", "14:00", 3), ("PPK toplant�
 tcmb_bek, satir_say = K["tcmb"]["sutunlar"], K["tcmb"]["satir_sayisi"]
 bak("TCMB tablosu: 12 satır (Ocak 2026 – Haziran 2027)", satir_say == 12 and not K["tcmb"]["okunamayan_hucre"], satir_say)
 for ad, desen, saat, onem in SUTUN:
-    bek = sorted(t for t in tcmb_bek[ad] if t >= "2026-10-22")
+    # 2026: takvim sayfası · 2027: Para Politikası metni Ek 2 (19.12.2026; sayfadaki 2027 ilk yarısının yerine geçer)
+    bek = sorted([t for t in tcmb_bek[ad] if "2026-10-22" <= t < "2027-01-01"] + K["tcmb_pp2027"][ad])
     biz = sec("TCMB", desen)
     bak(f"TCMB ↔ dosya: {ad} günleri birebir", sorted(o["tarih"] for o in biz) == bek, (sorted(o["tarih"] for o in biz), bek))
     bak(f"TCMB {ad}: saat {saat}, önem {onem}", all(o.get("saat") == saat and o.get("dilim") == "Europe/Istanbul" and o["onem"] == onem for o in biz))

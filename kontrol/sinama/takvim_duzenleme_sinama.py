@@ -212,13 +212,13 @@ sina(r == [], "2027 yenilemesinden sonra bugün takvim uyarısı yok", str(r))
 r = denet(dt.datetime(2026, 11, 20, 9, 43, tzinfo=sk.TR), sabit=ESKI_SABIT)
 sina(r == [], "20 Kasım'da (33 gün önce) henüz uyarı yok", str(r))
 r = denet(dt.datetime(2027, 5, 20, 9, 43, tzinfo=sk.TR), yayin={"olaylar": [{"tarih": "2027-05-21", "kategori": "veri"}]})
-sina(len(r) == 1 and "TCMB PPK kararı: son kayıt 10.06.2027" in r[0][2] and "ABD verileri" not in r[0][2] and "Fed" not in r[0][2] and "ECB" not in r[0][2],
-     "Mayıs 2027: yalnız PPK takvimi tükeniyor (TCMB ikinci yarıyı henüz yayımlamadı)", str(r))
+sina(r == [], "Mayıs 2027: uyarı yok (PPK'nın 2027 ikinci yarısı 19.12.2026'da Para Politikası metninden eklendi)", str(r))
 r = denet(dt.datetime(2027, 5, 10, 9, 43, tzinfo=sk.TR), yayin={"olaylar": [{"tarih": "2027-05-11", "kategori": "veri"}]})
-sina(r == [], "10 Mayıs 2027'de (31 gün önce) henüz uyarı yok", str(r))
+sina(r == [], "10 Mayıs 2027'de de uyarı yok", str(r))
 r = denet(dt.datetime(2027, 11, 25, 9, 43, tzinfo=sk.TR), yayin={"olaylar": [{"tarih": "2027-11-26", "kategori": "veri"}]})
-sina(len(r) == 1 and "ABD verileri (TÜFE, istihdam, PCE, GSYH): son kayıt 22.12.2027" in r[0][2] and "Fed" not in r[0][2] and "ECB" not in r[0][2],
-     "Kasım 2027 sonu: ABD verileri için uyarı (son kayıt 22.12.2027); Fed ve ECB 2028 başına kadar tamam", str(r))
+sina(len(r) == 1 and "ABD verileri (TÜFE, istihdam, PCE, GSYH): son kayıt 22.12.2027" in r[0][2] and "TCMB PPK kararı: son kayıt 16.12.2027" in r[0][2]
+     and "Fed" not in r[0][2] and "ECB" not in r[0][2],
+     "Kasım 2027 sonu: ABD verileri (son kayıt 22.12.2027) ve PPK (son kayıt 16.12.2027) için uyarı; Fed ve ECB 2028 başına kadar tamam", str(r))
 r = denet(N, yayin={"olaylar": [o for o in YAYIN["olaylar"] if o.get("kategori") != "veri"]})
 sina(any("hiç resmî veri yayını yok" in x[1] for x in r), "yayındaki takvimde 10 gün içinde 'veri' yoksa uyarı", str(r))
 r = denet(N, sabit=None, yayin=None)
