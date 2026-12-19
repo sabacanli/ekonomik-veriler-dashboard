@@ -28,6 +28,7 @@ Baktıkları (pencere = son kontrolden bugüne; ilk çalıştırmada 26 saat, Pa
      gitmez). 02.11–02.12.2026 arasında dokuz bülten gecikmiş yedek zamanlayıcı yüzünden yanlış saatte gitmiş, fark edilmemişti.
   9. Tarihi yaklaşan ELLE işler (kontrol_elle_isler): kontrol/elle_isler.json'daki vadeli işler (stopaj oranlarının süresi,
      yeni yıl parametreleri, anahtar yenileme…) ve Hazine finansman programının eksik baskıları.
+ 11. iCloud yedeği (kontrol_yedek; yalnız yerelde): yedek/yedekle.sh'nin son başarılı koşusu 10 günden eski mi.
  10. Sınama takımları (kontrol_sinama): buluttaki "Sınama" iş akışının son koşusu geçti mi (kod her değiştiğinde ve haftada
      bir çalışır; python3 kontrol/sina.py); kaldıysa DÜZELENE KADAR her sabah söylenir; dokuz gündür hiç çalışmadıysa uyarı.
 
@@ -63,6 +64,7 @@ DURUM = REPO / "kontrol" / "durum.json"
 LOG_KAP = Path.home() / "Library" / "Logs" / "ekordion-kap.log"
 LOG_BDDK = Path.home() / "Library" / "Logs" / "ekordion-bddk.log"
 LAUNCHD = ["com.ekordion.kap", "com.ekordion.bddk"]
+YEDEK_DURUM = REPO / "yedek" / "durum.json"                # yedek/yedekle.sh her başarılı iCloud yedeğinde yazar
 KAP_AYLARI = (2, 5, 8, 11)            # banka_kap_otomatik.sh yalnız bu aylarda çalışır
 VERI_AKISI = ("Veri Güncelleme", "Haftalık Veri Güncelleme")   # 24.11.2026'da adı ve takvimi değişti (hafta içi her gün)
 YAYINLAYANLAR = ("Site Yayınla", "Finans Gündemi", "Bankacılık Monitörü") + VERI_AKISI
@@ -432,6 +434,23 @@ def kontrol_launchd():
         if r.returncode != 0:
             ekle("sorun", f"Zamanlayıcı yüklü değil: {etiket}", "launchd bu işi tanımıyor; zamanında çalışmaz.",
                  f"launchctl bootstrap gui/{uid} ~/Library/LaunchAgents/{etiket}.plist")
+
+
+def kontrol_yedek(n):
+    """iCloud yedeği (19.12.2026): yedek/yedekle.sh GitHub'da olmayan dosyaları (banka veritabanı, KAP PDF'leri, bellek
+    notları…) ve deponun tam kopyasını haftada bir iCloud Drive'a kopyalar. Bilgisayarın başka yedeği yok; yedek sessizce
+    durursa (iCloud izni, dolu disk, kaynak klasörün taşınması) fark edilmesi gerekir."""
+    try:
+        son = dt.datetime.fromisoformat(json.loads(YEDEK_DURUM.read_text(encoding="utf-8"))["son_basari"])
+    except Exception:
+        ekle("uyari", "iCloud yedeği hiç alınmamış görünüyor", f"Durum kaydı yok ya da okunamıyor ({YEDEK_DURUM.name}).",
+             "Elle: zsh yedek/yedekle.sh --simdi · Claude zamanlanmış görevi: ekordion-yedek")
+        return
+    gun = (n.replace(tzinfo=None) - son).days
+    if gun > 10:
+        ekle("sorun" if gun > 21 else "uyari", f"iCloud yedeği {gun} gündür alınamıyor",
+             f"Son başarılı yedek {son:%d.%m.%Y %H:%M}; haftada bir alınması gerekir.",
+             "Zamanlanmış görev: ekordion-yedek (Claude uygulaması açıkken çalışır) · elle: zsh yedek/yedekle.sh --simdi")
 
 
 def kap_kok():
@@ -1350,9 +1369,9 @@ def main():
         t0 = n - dt.timedelta(hours=74 if n.weekday() == 0 else 26)
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
-                  ("launchd", kontrol_launchd), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
+                  ("launchd", kontrol_launchd), ("yedek", lambda: kontrol_yedek(n)), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
                   ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
-        if a.bulut and ad in ("depo", "launchd", "KAP"):      # yerel bilgisayara ait denetimler
+        if a.bulut and ad in ("depo", "launchd", "yedek", "KAP"):      # yerel bilgisayara ait denetimler
             continue
         try:
             f()

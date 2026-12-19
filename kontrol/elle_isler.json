@@ -41,6 +41,14 @@
    "onem": "normal",
    "ne": "Metin 20 Aralık 2027'de yayımlanacak (2027 metninin Ek 2 notu). İki iş: (1) 2028 PPK, Enflasyon Raporu ve Finansal İstikrar Raporu tarihleri ekonomik takvime eklenir (takvim/sabit_takvim.json); (2) 2028 APİ portföy hedefi TCMB Doğrudan Alım sayfasının işaretlerine eklenir (tcmb dogrudan alım/resmi_referans.json).",
    "soz": "TCMB 2028 para politikası metnini işle"
+  },
+  {
+   "ad": "ekordion.com.tr alan adı yenilemesi",
+   "son": "2027-07-16",
+   "once": 30,
+   "onem": "yuksek",
+   "ne": "Alan adı Natro'da 16.07.2027'ye kadar kayıtlı. Otomatik yenileme açık değilse süresi dolar; dolan alan adını başkası alabilir, site ve e-posta gönderimi durur. Kullanıcı Natro hesabından yeniler (ya da otomatik yenilemeyi açar); yenilenince bu kayıttaki tarih bir yıl ileri alınır.",
+   "soz": "alan adını yeniledim"
   }
  ]
 }

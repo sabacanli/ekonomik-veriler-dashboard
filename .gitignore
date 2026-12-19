@@ -52,3 +52,7 @@ resmigazete/onizleme.html
 
 # Fon sayfası: yayın sırasında fon/fon_paketle.py üretir (her gün değişen büyük veri depoya girmez)
 site/data/fon/
+
+# iCloud yedeğinin durum kaydı ve acil durum planı (yerel; plan iCloud yedeğine de kopyalanır)
+yedek/durum.json
+yedek/acil-durum-plani.*
