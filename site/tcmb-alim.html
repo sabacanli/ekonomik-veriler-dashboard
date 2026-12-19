@@ -64,6 +64,32 @@
       <div id="chApi3"></div>
     </section>
 
+    <section class="chart-card" id="secApi4">
+      <h3>APİ Portföyü — Ay Sonu Büyüklük</h3>
+      <p class="cap" id="capApi4">Nominal, milyar TL</p>
+      <button class="btn apko-btn" data-sec="secApi4">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secApi4">🖼 Resim olarak kopyala</button>
+      <div class="range" id="rngApi4" style="margin:8px 0 4px"></div>
+      <div id="chApi4"></div>
+    </section>
+
+    <section class="chart-card" id="secApi5">
+      <h3>APİ Portföyü — Aylık Değişim</h3>
+      <p class="cap" id="capApi5">Nominal, milyar TL</p>
+      <button class="btn apko-btn" data-sec="secApi5">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secApi5">🖼 Resim olarak kopyala</button>
+      <div id="chApi5"></div>
+    </section>
+
+    <section class="chart-card" id="secItfaAlim">
+      <h3>İtfa ve Alım — Aylara Göre</h3>
+      <p class="cap" id="capItfaAlim"></p>
+      <div class="table-wrap" id="tItfaAlim"></div>
+      <h3 id="basSenaryo" style="margin-top:22px"></h3>
+      <p class="cap" id="capSenaryo"></p>
+      <div class="table-wrap" id="tSenaryo"></div>
+    </section>
+
     <div class="filter-box">
       <div class="filter-lbl">Yıllar</div>
       <div class="chips" id="fYil"></div>
@@ -460,7 +486,7 @@
          edinilen kıymetler nedeniyle yaklaşık %1 yüksektir (işaretler: resmî açıklanan değerler). */
       const A = D.api, TEMA = {}, CIZ = {};
       if (!A) {
-        ["secApi1", "secApi2", "secApi3"].forEach(id => { document.getElementById(id).style.display = "none"; });
+        ["secApi1", "secApi2", "secApi3", "secApi4", "secApi5", "secItfaAlim"].forEach(id => { document.getElementById(id).style.display = "none"; });
       } else {
         const TURLER = [["Sabit kuponlu", C.hisse], ["TLREF endeksli", C.euro], ["Diğer", C.ost]];
         const apiYillar = [...new Set(A.t.map(x => +x.slice(0, 4)))].sort((a, b) => a - b);
@@ -548,6 +574,97 @@
                xaxis: { type: "date", range: [y + "-01-01", y + "-12-31"], tickvals: AYK.map((_, m) => y + "-" + String(m + 1).padStart(2, "0") + "-01"), ticktext: AYK } }, TEMA.secApi3);
         };
 
+
+        /* ── Ay sonu portföy, aylık değişim, itfa/alım tabloları (19.12.2026) — hepsi işlem verisinden kurulur, yeni ihaleyle kendiliğinden güncellenir ── */
+        const aySon = {};                                   // "YYYY-AA" → o ayın son günündeki portföy
+        for (let i = 0; i < A.t.length; i++) aySon[A.t[i].slice(0, 7)] = A.portfoy[i];
+        const ayKeys = Object.keys(aySon).sort(), sonGun = A.t[A.t.length - 1], sonYil = +sonGun.slice(0, 4);
+        const ayEt = k => AYK[+k.slice(5, 7) - 1] + " " + k.slice(2, 4);
+        const R0 = A.resmi || {}, hedefYil = Math.max(0, ...Object.keys(R0.hedef || {}).map(Number)), hedefDeg = hedefYil ? R0.hedef[hedefYil] : null;
+        let api4Bas = Math.max(apiYillar[0], sonYil - 2);
+        const ayAlim = {}, ayItfa = {};
+        for (let i = 0; i < N; i++) {
+          const n = (I.nom[i] || 0) / 1e6;
+          ayAlim[I.t[i].slice(0, 7)] = (ayAlim[I.t[i].slice(0, 7)] || 0) + n;
+          ayItfa[I.itfa[i].slice(0, 7)] = (ayItfa[I.itfa[i].slice(0, 7)] || 0) + n;
+        }
+
+        CIZ.secApi4 = () => {
+          const ks = ayKeys.filter(k => +k.slice(0, 4) >= api4Bas), x = ks.map(k => k + "-15"), y = ks.map(k => aySon[k]), son = ks.length - 1;
+          document.getElementById("capApi4").textContent = "Nominal, milyar TL · her ayın son günündeki portföy · son: " + trNum(y[son], 1) + " (" + trTarih(sonGun) + ")" +
+            (hedefDeg ? " · kesikli çizgi: " + hedefYil + " sonu hedefi " + trNum(hedefDeg, 0) : "");
+          const sekil = [], ann = [{ x: x[son], y: y[son], text: trNum(y[son], 1), showarrow: false, xanchor: "right", xshift: -6, yshift: 12,
+            font: Object.assign({ size: 13.5, color: C.toplam }, ANN_FONT) }];
+          if (hedefDeg && hedefYil >= sonYil) {
+            sekil.push({ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y", y0: hedefDeg, y1: hedefDeg, line: { color: C.ost, width: 1.4, dash: "dot" } });
+            ann.push({ xref: "paper", x: 0.005, xanchor: "left", y: hedefDeg, yshift: 9, text: hedefYil + " hedefi: " + trNum(hedefDeg, 0), showarrow: false, font: { size: 11.5, color: C.ost } });
+          }
+          return draw("chApi4", [{ type: "scatter", mode: "lines", name: "APİ portföyü", x: x, y: y, line: { color: C.toplam, width: 2.6 }, fill: "tozeroy", fillcolor: "rgba(94,139,197,0.12)",
+            customdata: ks.map(ayEt), hovertemplate: "%{customdata}<br>Portföy: %{y:,.1f} milyar TL<extra></extra>" }],
+            { height: 400, margin: { l: 56, r: 30, t: 26, b: 44 }, showlegend: false, annotations: ann, shapes: sekil,
+              xaxis: { type: "date", tickformat: "%m.%Y" }, yaxis: { tickformat: ",.0f", rangemode: "tozero" } }, TEMA.secApi4);
+        };
+
+        CIZ.secApi5 = () => {
+          const ks = ayKeys.filter((k, i) => i > 0 && +k.slice(0, 4) >= api4Bas);
+          const d = ks.map(k => aySon[k] - aySon[ayKeys[ayKeys.indexOf(k) - 1]]);
+          const enB = d.reduce((m, v, i) => v > d[m] ? i : m, 0);
+          document.getElementById("capApi5").textContent = "Nominal, milyar TL · ay sonundan ay sonuna değişim (alım − itfa) · dönem yukarıdaki grafikle aynı" +
+            (ks.length ? " · en büyük artış: " + ayEt(ks[enB]) + " (" + trNum(d[enB], 1, true) + ")" : "");
+          return draw("chApi5", [{ type: "bar", x: ks.map(k => k + "-15"), y: d, marker: { color: d.map(v => v < 0 ? C.hisse : C.toplam) },
+            customdata: ks.map(k => [ayEt(k), aySon[k], ayAlim[k] || 0, ayItfa[k] || 0]),
+            hovertemplate: "%{customdata[0]}<br>Değişim: %{y:+,.1f} milyar TL<br>Alım: %{customdata[2]:,.1f} · İtfa: %{customdata[3]:,.1f}<br>Ay sonu portföy: %{customdata[1]:,.1f}<extra></extra>" }],
+            { height: 380, margin: { l: 56, r: 30, t: 26, b: 44 }, showlegend: false, bargap: 0.25,
+              xaxis: { type: "date", tickformat: "%m.%Y" }, yaxis: { tickformat: ",.0f", zeroline: true } }, TEMA.secApi5);
+        };
+
+        const itfaAlimCiz = () => {
+          const ilk = Math.max(apiYillar[0], sonYil - 2), ys = [];
+          for (let y = ilk; y <= sonYil; y++) ys.push(y);
+          const hucre = v => v > 0.04 ? '<td class="num">' + trNum(v, 1) + "</td>" : '<td class="bos">—</td>';
+          let h = '<table class="heat"><thead><tr><th style="text-align:left">Ay</th>' + ys.map(y => "<th>" + y + " itfa</th><th>" + y + " alım</th>").join("") + "</tr></thead><tbody>";
+          const top = ys.map(() => [0, 0]);
+          AYK.forEach((a, m) => {
+            h += '<tr><td class="lbl" style="font-weight:700">' + a + "</td>";
+            ys.forEach((y, j) => { const k = y + "-" + String(m + 1).padStart(2, "0"), it = ayItfa[k] || 0, al = ayAlim[k] || 0; top[j][0] += it; top[j][1] += al; h += hucre(it) + hucre(al); });
+            h += "</tr>";
+          });
+          h += '<tr><td class="lbl" style="font-weight:700">Toplam</td>' + top.map(t => '<td class="num" style="font-weight:700">' + trNum(t[0], 1) + '</td><td class="num" style="font-weight:700">' + trNum(t[1], 1) + "</td>").join("") + "</tr>";
+          document.getElementById("tItfaAlim").innerHTML = h + "</tbody></table>";
+          document.getElementById("capItfaAlim").textContent = "Nominal, milyar TL · itfa: o ay vadesi dolan, ihale ile alınmış kıymetler · alım: o ay yapılan doğrudan alım ihaleleri · son işlem " +
+            trTarih(I.t[N - 1]) + " (" + sonYil + " " + AYK[+sonGun.slice(5, 7) - 1] + " ayı sürüyor olabilir)";
+
+          // Hedefe düz senaryo: kalan her ay itfa yerine konur, hedefe kalan net artış aylara eşit bölünür
+          const bas = document.getElementById("basSenaryo"), cap = document.getElementById("capSenaryo"), tbl = document.getElementById("tSenaryo");
+          const aylar = [];
+          if (hedefDeg && hedefYil >= sonYil) for (let m = 1; m <= 12; m++) {
+            const k = hedefYil + "-" + String(m).padStart(2, "0");
+            if (k > sonGun.slice(0, 7)) aylar.push(k);
+          }
+          const mevcut = A.portfoy[A.portfoy.length - 1];
+          if (!aylar.length || hedefDeg <= mevcut) { bas.style.display = cap.style.display = tbl.style.display = "none"; return; }
+          let araItfa = 0;                                    // son veri günü ile senaryonun ilk ayı arasında dolacak itfalar
+          for (let i = 0; i < N; i++) if (I.itfa[i] > sonGun && I.itfa[i].slice(0, 7) < aylar[0]) araItfa += (I.nom[i] || 0) / 1e6;
+          const basla = mevcut - araItfa, net = (hedefDeg - basla) / aylar.length;
+          let s = basla, tIt = 0, tAl = 0;
+          let g = '<table class="heat"><thead><tr><th style="text-align:left">Ay</th><th>İtfa</th><th>Senaryo alımı</th><th>Ay sonu portföy</th></tr></thead><tbody>';
+          aylar.forEach(k => {
+            let it = 0;
+            for (let i = 0; i < N; i++) if (I.itfa[i].slice(0, 7) === k && I.itfa[i] > sonGun) it += (I.nom[i] || 0) / 1e6;
+            s += net; tIt += it; tAl += it + net;
+            g += '<tr><td class="lbl" style="font-weight:700">' + AYK[+k.slice(5, 7) - 1] + " " + k.slice(0, 4) + "</td>" + hucre(it) + '<td class="num">' + trNum(it + net, 1) + '</td><td class="num">' + trNum(s, 1) + "</td></tr>";
+          });
+          g += '<tr><td class="lbl" style="font-weight:700">Toplam</td><td class="num" style="font-weight:700">' + trNum(tIt, 1) + '</td><td class="num" style="font-weight:700">' + trNum(tAl, 1) + '</td><td class="num">—</td></tr>';
+          tbl.innerHTML = g + "</tbody></table>";
+          bas.textContent = hedefYil + " Hedefine Düz Senaryo";
+          cap.textContent = "Nominal, milyar TL · tahmin değil, hesap: " + hedefYil + " sonu hedefi " + trNum(hedefDeg, 0) + " − başlangıç portföyü " + trNum(basla, 1) +
+            " = " + trNum(hedefDeg - basla, 1) + " net artış, " + aylar.length + " aya eşit bölünür (ayda " + trNum(net, 1) + "); her ay itfa da yerine konur → gereken toplam alım " + trNum(tAl, 1) +
+            " (ayda ortalama " + trNum(tAl / aylar.length, 1) + "). Geçmişte alımlar aylara eşit dağılmadı, itfa ayını da izlemedi (yukarıdaki tablo). Rakamlar ihale verisinden hesaplanan portföye göredir; resmî portföy ve itfa yaklaşık %1–2 yüksektir.";
+        };
+        itfaAlimCiz();
+        rangeCtl(document.getElementById("rngApi4"), [[apiYillar[0] + "'dan beri", apiYillar[0]], ["Son 5 yıl", sonYil - 4], ["Son 3 yıl", sonYil - 2]],
+          api4Bas, n => { api4Bas = n; CIZ.secApi4(); CIZ.secApi5(); });
+
         document.querySelectorAll(".api-yil").forEach(el => {
           el.innerHTML = apiYillar.map(y => '<span class="chip" data-v="' + y + '">' + y + "</span>").join("");
           el.querySelectorAll(".chip").forEach(c => { c.onclick = () => { apiYil = +c.dataset.v; apiYilBoya(); CIZ.secApi1(); CIZ.secApi3(); }; });
@@ -556,7 +673,7 @@
         apiYilBoya();
         rangeCtl(document.getElementById("rngApi2"), [[apiYillar[0] + "'dan beri", apiYillar[0]], ["2020'den beri", 2020], ["Son 3 yıl", apiYillar[apiYillar.length - 1] - 2]],
           api2Bas, n => { api2Bas = n; CIZ.secApi2(); });
-        CIZ.secApi1(); CIZ.secApi2(); CIZ.secApi3();
+        CIZ.secApi1(); CIZ.secApi2(); CIZ.secApi3(); CIZ.secApi4(); CIZ.secApi5();
         sunumAraclariKur(TEMA, CIZ);   // tablo kartının düğmeleri aşağıda tabloSunumKur ile yeniden bağlanır
       }
 
