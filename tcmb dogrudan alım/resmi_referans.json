@@ -1,5 +1,5 @@
 {
- "aciklama": "TCMB'nin açıkladığı APİ portföyü büyüklükleri (nominal, milyar TL) ve yıllık portföy hedefi; grafikte karşılaştırma işareti olarak gösterilir. Yeni bir resmî rakam yayımlandıkça eklenir.",
+ "aciklama": "TCMB'nin açıkladığı APİ portföyü büyüklükleri (nominal, milyar TL) ve yıllık portföy hedefi; grafikte karşılaştırma işareti olarak gösterilir. Yeni bir resmî rakam yayımlandıkça eklenir. 'itfa': TCMB'nin açıkladığı yıllık anapara itfası (senaryo tablosunda kullanılır).",
  "kaynak": "TCMB Enflasyon Raporu 2026-IV, Kutu 1.1; 2026 Yılı Para Politikası metni; 2027 Yılı Para Politikası metni (17.12.2026: 594,6 · 2027 hedefi 800)",
  "portfoy": [
   [
@@ -18,5 +18,8 @@
  "hedef": {
   "2026": 450,
   "2027": 800
+ },
+ "itfa": {
+  "2027": 86.5
  }
 }

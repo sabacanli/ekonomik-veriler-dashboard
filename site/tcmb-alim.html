@@ -641,11 +641,17 @@
             const k = hedefYil + "-" + String(m).padStart(2, "0");
             if (k > sonGun.slice(0, 7)) aylar.push(k);
           }
-          const mevcut = A.portfoy[A.portfoy.length - 1];
-          if (!aylar.length || hedefDeg <= mevcut) { bas.style.display = cap.style.display = tbl.style.display = "none"; return; }
-          let araItfa = 0;                                    // son veri günü ile senaryonun ilk ayı arasında dolacak itfalar
-          for (let i = 0; i < N; i++) if (I.itfa[i] > sonGun && I.itfa[i].slice(0, 7) < aylar[0]) araItfa += (I.nom[i] || 0) / 1e6;
-          const basla = mevcut - araItfa, net = (hedefDeg - basla) / aylar.length;
+          // Başlangıç: TCMB'nin açıkladığı son portföy; o günden sonraki ihaleler eklenir, senaryonun ilk ayına kadar dolan itfalar düşülür
+          const rps = (R0.portfoy || []).slice().sort((x, y) => x[0] < y[0] ? -1 : 1), rSon = rps.length ? rps[rps.length - 1] : null;
+          const tabanGun = rSon ? rSon[0] : sonGun;
+          let basla = rSon ? rSon[1] : A.portfoy[A.portfoy.length - 1];
+          for (let i = 0; i < N; i++) {
+            const n = (I.nom[i] || 0) / 1e6;
+            if (rSon && I.t[i] > tabanGun) basla += n;
+            if (I.itfa[i] > tabanGun && I.itfa[i].slice(0, 7) < aylar[0]) basla -= n;
+          }
+          if (!aylar.length || hedefDeg <= basla) { bas.style.display = cap.style.display = tbl.style.display = "none"; return; }
+          const net = (hedefDeg - basla) / aylar.length;
           let s = basla, tIt = 0, tAl = 0;
           let g = '<table class="heat"><thead><tr><th style="text-align:left">Ay</th><th>İtfa</th><th>Senaryo alımı</th><th>Ay sonu portföy</th></tr></thead><tbody>';
           aylar.forEach(k => {
@@ -654,12 +660,25 @@
             s += net; tIt += it; tAl += it + net;
             g += '<tr><td class="lbl" style="font-weight:700">' + AYK[+k.slice(5, 7) - 1] + " " + k.slice(0, 4) + "</td>" + hucre(it) + '<td class="num">' + trNum(it + net, 1) + '</td><td class="num">' + trNum(s, 1) + "</td></tr>";
           });
+          // Resmî yıllık itfa ihale verisinden çıkandan yüksekse fark aya dağıtılamaz; ayrı satırda gösterilir
+          const rItfa = (R0.itfa || {})[hedefYil];
+          let gecen = 0;
+          for (let i = 0; i < N; i++) if (+I.itfa[i].slice(0, 4) === hedefYil && I.itfa[i] <= sonGun) gecen += (I.nom[i] || 0) / 1e6;
+          const fark = rItfa ? rItfa - gecen - tIt : 0, farkVar = Math.abs(fark) > 0.04;
+          if (farkVar) {
+            tIt += fark; tAl += fark;
+            g += '<tr><td class="lbl" style="font-weight:700">Aya dağıtılamayan itfa</td><td class="num">' + trNum(fark, 1) + '</td><td class="num">' + trNum(fark, 1) + '</td><td class="bos">—</td></tr>';
+          }
           g += '<tr><td class="lbl" style="font-weight:700">Toplam</td><td class="num" style="font-weight:700">' + trNum(tIt, 1) + '</td><td class="num" style="font-weight:700">' + trNum(tAl, 1) + '</td><td class="num">—</td></tr>';
           tbl.innerHTML = g + "</tbody></table>";
+          bas.style.display = cap.style.display = tbl.style.display = "";
           bas.textContent = hedefYil + " Hedefine Düz Senaryo";
           cap.textContent = "Nominal, milyar TL · tahmin değil, hesap: " + hedefYil + " sonu hedefi " + trNum(hedefDeg, 0) + " − başlangıç portföyü " + trNum(basla, 1) +
+            (rSon ? " (TCMB'nin açıkladığı " + trTarih(rSon[0]) + " portföyü" + (Math.abs(basla - rSon[1]) > 0.04 ? ", sonraki ihale ve itfalarla güncellendi" : "") + ")" : "") +
             " = " + trNum(hedefDeg - basla, 1) + " net artış, " + aylar.length + " aya eşit bölünür (ayda " + trNum(net, 1) + "); her ay itfa da yerine konur → gereken toplam alım " + trNum(tAl, 1) +
-            " (ayda ortalama " + trNum(tAl / aylar.length, 1) + "). Geçmişte alımlar aylara eşit dağılmadı, itfa ayını da izlemedi (yukarıdaki tablo). Rakamlar ihale verisinden hesaplanan portföye göredir; resmî portföy ve itfa yaklaşık %1–2 yüksektir.";
+            " (ayda ortalama " + trNum(tAl / aylar.length, 1) + ")." +
+            (rItfa ? " Yıllık itfa toplamı TCMB'nin açıkladığı rakamdır (" + trNum(rItfa, 1) + "); aylara dağılım ihale verisindendir" + (farkVar ? ", aradaki " + trNum(fark, 1) + " milyar TL'nin ayı bilinmediği için ayrı satırda gösterilir" : "") + "." : "") +
+            " Geçmişte alımlar aylara eşit dağılmadı, itfa ayını da izlemedi (yukarıdaki tablo).";
         };
         itfaAlimCiz();
         rangeCtl(document.getElementById("rngApi4"), [[apiYillar[0] + "'dan beri", apiYillar[0]], ["Son 5 yıl", sonYil - 4], ["Son 3 yıl", sonYil - 2]],
