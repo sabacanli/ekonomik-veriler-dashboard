@@ -45,6 +45,12 @@ _BDDK_TEK_KURULUS = re.compile(
 _BANKA = re.compile(r"Bank(ası)?\b|Bank A\.\s?Ş|Katılım", re.I)
 
 
+# Kurumun duyuru listesinde YER ALMAYAN, elle eklenen kaynak belgeler (19.12.2026): TCMB'nin basın duyurusu
+# yapmadan aldığı kararlar (Resmî Gazete tebliği, uygulama talimatı değişikliği, Finansal İstikrar Raporu çizelgesi).
+# Dizinde `tur: "elle"` ve okura gösterilecek `etiket` ile durur; otomatik tarama bunları indirmez, saymaz.
+ELLE = "elle"
+
+
 def baslik_eler_mi(k):
     """Dizin kaydı başlığından elenebiliyorsa nedeni döndür, değilse None."""
     # kr None = belge henüz indirilemedi (geçici ağ hatası): elenmiş sayma, sonraki koşuda yeniden denenir
@@ -83,6 +89,8 @@ def olay_dosyalari():
 def kaynak_etiketi(k):
     """Dizin kaydı → okura gösterilen kaynak adı."""
     tr = f"{k['tarih'][8:10]}.{k['tarih'][5:7]}.{k['tarih'][:4]}" if k.get("tarih") else ""
+    if k.get("etiket"):         # elle eklenen kaynak (Resmî Gazete tebliği, rapor, uygulama talimatı): adı dizinde yazılı
+        return k["etiket"]
     if k["kurum"] == "TCMB":
         return f"TCMB Basın Duyurusu {k.get('no', '')}".strip()
     if k["kurum"] == "BDDK":

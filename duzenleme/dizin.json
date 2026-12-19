@@ -11351,6 +11351,28 @@
   "pdf": "https://www.tcmb.gov.tr/wps/wcm/connect/07c4defc-2f64-41ad-b0e4-69717eaaaa1e/DUY2026-06.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-07c4defc-2f64-41ad-b0e4-69717eaaaa1e-pMgJAzK"
  },
  {
+  "id": "tcmb-rg-2026-5",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-01-31",
+  "baslik": "Bankalarca Ticari Müşterilerden Alınabilecek Ücretlere İlişkin Usul ve Esaslar Hakkında Tebliğ (Sayı: 2020/4)'de Değişiklik Yapılmasına Dair Tebliğ (Sayı: 2026/5)",
+  "url": "https://www.resmigazete.gov.tr/eskiler/2026/01/20260131-16.htm",
+  "kr": 824,
+  "etiket": "Resmî Gazete 31.01.2026 – TCMB Tebliği 2026/5"
+ },
+ {
+  "id": "tcmb-rg-2026-6",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-01-31",
+  "baslik": "Kredi Kartı İşlemlerinde Uygulanacak Azami Faiz Oranları Hakkında Tebliğ (Sayı: 2020/16)'de Değişiklik Yapılmasına Dair Tebliğ (Sayı: 2026/6)",
+  "url": "https://www.resmigazete.gov.tr/eskiler/2026/01/20260131-17.htm",
+  "kr": 1300,
+  "etiket": "Resmî Gazete 31.01.2026 – TCMB Tebliği 2026/6"
+ },
+ {
   "id": "spk-basin-20260203-30269aab",
   "kurum": "SPK",
   "tur": "basin",
@@ -11973,6 +11995,17 @@
   "kr": 549
  },
  {
+  "id": "tcmb-fir-42",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-05-31",
+  "baslik": "Finansal İstikrar Raporu, Mayıs 2026 (Sayı 42) — düzenleme çizelgesi",
+  "url": "https://www.tcmb.gov.tr/wps/wcm/connect/559f289f-e867-459e-a485-bb8a450da29e/Tam+Metin.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-559f289f-e867-459e-a485-bb8a450da29e-q8NJG19",
+  "kr": 91230,
+  "etiket": "TCMB Finansal İstikrar Raporu, Mayıs 2026 (Kutu IV.5)"
+ },
+ {
   "id": "tcmb-2026-22",
   "kurum": "TCMB",
   "tur": "basin",
@@ -12149,6 +12182,17 @@
   "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Duyurular/Basin/2026/DUY2026-25",
   "kr": 955,
   "pdf": "https://www.tcmb.gov.tr/wps/wcm/connect/ab24c8a0-3268-4f6a-a3ac-571d3ae30329/DUY2026-25.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-ab24c8a0-3268-4f6a-a3ac-571d3ae30329-pYnkLAP"
+ },
+ {
+  "id": "tcmb-talimat-reeskont",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-06-30",
+  "baslik": "İhracat ve Döviz Kazandırıcı Hizmetler Reeskont Kredisi Uygulama Talimatı (güncel metin, Haziran 2026)",
+  "url": "https://www.tcmb.gov.tr/wps/wcm/connect/36dbca10-791d-4a7f-84cb-f6b4de48a3ec/%C4%B0hracat+ve+D%C3%B6viz+Kazand%C4%B1r%C4%B1c%C4%B1+Hizmetler+Reeskont+Kredileri+Uygulama+Talimat%C4%B1_Haziran+2026.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-36dbca10-791d-4a7f-84cb-f6b4de48a3ec-q4wFiRr",
+  "kr": 41319,
+  "etiket": "TCMB Reeskont Kredisi Uygulama Talimatı"
  },
  {
   "id": "spk-bulten-2026-43",
@@ -12716,6 +12760,17 @@
   "baslik": "Tasfiye Konusu Fonlara İlişkin Süre Düzenlemesi Fon tasfiye usul ve esaslarından, sadece (A/8) numaralı maddesinde yer alan 3 aylık süre, 6 ay olarak değiştirilmiştir.",
   "url": "https://spk.gov.tr/duyurular/basin-duyurulari/2026/tasfiye-konusu-fonlara-iliskin-sure-duzenlemesi",
   "kr": 832
+ },
+ {
+  "id": "tcmb-talimat-ytak",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-09-21",
+  "baslik": "Yatırım Taahhütlü Avans Kredisi/Finansmanı Uygulama Talimatı (güncel metin)",
+  "url": "https://www.tcmb.gov.tr/wps/wcm/connect/5557f982-b492-4069-a106-96818860dfd2/23+Kas%C4%B1m+2023+Tarihli+YTAK+Talimat%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5557f982-b492-4069-a106-96818860dfd2-q5F1uzL",
+  "kr": 23105,
+  "etiket": "TCMB YTAK Uygulama Talimatı"
  },
  {
   "id": "spk-bulten-2026-63",
@@ -13340,6 +13395,17 @@
   "kr": 2951
  },
  {
+  "id": "tcmb-fir-43",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-11-27",
+  "baslik": "Finansal İstikrar Raporu, Kasım 2026 (Sayı 43) — düzenleme çizelgesi",
+  "url": "https://www.tcmb.gov.tr/wps/wcm/connect/98a5dec3-9498-47ef-89b4-0fa2bb4235c2/Tam+Metin.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-98a5dec3-9498-47ef-89b4-0fa2bb4235c2-q8Nw0Sz",
+  "kr": 37734,
+  "etiket": "TCMB Finansal İstikrar Raporu, Kasım 2026 (Kutu V.2)"
+ },
+ {
   "id": "spk-basin-20261130-aa74fa38",
   "kurum": "SPK",
   "tur": "basin",
@@ -13478,6 +13544,17 @@
   "kr": 2809
  },
  {
+  "id": "tcmb-rg-2026-13",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-12-16",
+  "baslik": "Zorunlu Karşılıklar Hakkında Tebliğ (Sayı: 2013/15)'de Değişiklik Yapılmasına Dair Tebliğ (Sayı: 2026/13)",
+  "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261216-13.htm",
+  "kr": 714,
+  "etiket": "Resmî Gazete 16.12.2026 – TCMB Tebliği 2026/13"
+ },
+ {
   "id": "bddk-duyuru-4326",
   "kurum": "BDDK",
   "tur": "basin",
@@ -13527,5 +13604,38 @@
   "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Duyurular/Basin/2026/DUY2026-55",
   "pdf": "https://www.tcmb.gov.tr/wps/wcm/connect/e4372e43-eb8c-4c60-a017-4803b9cc6955/DUY2026-55.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e4372e43-eb8c-4c60-a017-4803b9cc6955-qa3Gbo.",
   "kr": 20967
+ },
+ {
+  "id": "tcmb-rg-2026-reeskont",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-12-17",
+  "baslik": "Reeskont ve Avans İşlemlerinde Uygulanacak Faiz Oranlarının Tespiti Hakkında TCMB Tebliği",
+  "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261217-4.pdf",
+  "kr": 512,
+  "etiket": "Resmî Gazete 17.12.2026 – TCMB Tebliği (reeskont ve avans faizi)"
+ },
+ {
+  "id": "tcmb-ppm-2027",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-12-18",
+  "baslik": "2027 Yılı Para Politikası (Ek 1: 2026 yılında alınan kararlar)",
+  "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Yayinlar/Para+Politikasi+Metinleri/Para+Politikasi+Metinleri/",
+  "kr": 24242,
+  "etiket": "TCMB 2027 Yılı Para Politikası Metni (Ek 1)"
+ },
+ {
+  "id": "tcmb-rg-2026-14",
+  "kurum": "TCMB",
+  "tur": "elle",
+  "no": null,
+  "tarih": "2026-12-18",
+  "baslik": "Kredi Kartı İşlemlerinde Uygulanacak Azami Faiz Oranları Hakkında Tebliğ (Sayı: 2020/16)'de Değişiklik Yapılmasına Dair Tebliğ (Sayı: 2026/14)",
+  "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261218-8.htm",
+  "kr": 1775,
+  "etiket": "Resmî Gazete 18.12.2026 – TCMB Tebliği 2026/14"
  }
 ]

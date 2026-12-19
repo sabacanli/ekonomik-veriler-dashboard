@@ -1,6 +1,46 @@
 {
  "olaylar": [
   {
+   "id": "tcmb-2026-ek-01",
+   "kaynak": [
+    "tcmb-fir-42"
+   ],
+   "tarih": "2026-01-08",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "mevduat",
+   "onem": 2,
+   "baslik": "TL payı hesaplama dönemi 4 haftadan 8 haftaya çıkarıldı; komisyon yıllık %6'dan %4,5'e indirildi",
+   "ozet": "Zorunlu karşılık uygulamasındaki TL payı hedeflerinde hesaplama dönemi uzatıldı, hedefe göre uygulanan komisyon düşürüldü. Basın duyurusu yayımlanmadı; tarih TCMB Finansal İstikrar Raporu'ndaki düzenleme çizelgesindendir.",
+   "detay": [
+    "TL payı hesaplama dönemi: 4 hafta → 8 hafta.",
+    "Gerçek ve tüzel kişi TL payı artış hedefleri, sekiz haftalık dönemler için mevcut oranların iki katı olarak düzenlendi.",
+    "TL payına göre uygulanan komisyon: gerçek kişi için %4 → %3, tüzel kişi için %2 → %1,5; toplam yıllık %6 → %4,5."
+   ],
+   "alinti": "TL payı hesaplama dönemleri dört haftadan sekiz haftaya çıkarılmıştır. Bu çerçevede, gerçek ve tüzel kişi artış hedefleri de sekiz haftalık dönemler için mevcut oranların iki katı olarak düzenlenmiştir."
+  },
+  {
+   "id": "tcmb-2026-ek-02",
+   "kaynak": [
+    "tcmb-talimat-reeskont",
+    "tcmb-ppm-2027"
+   ],
+   "tarih": "2026-01-08",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 1,
+   "baslik": "Şeker üreticisi firmalara geçici reeskont kredisi imkânı 31 Aralık 2026'ya kadar tanındı",
+   "ozet": "Reeskont Kredisi Uygulama Talimatı'nın geçici 14. maddesi değiştirildi: şeker kotası kararındaki firmalar TL cinsi ticari senet karşılığında reeskont kredisi kullanabiliyor. Basın duyurusu yayımlanmadı.",
+   "detay": [
+    "Kapsam: 20/11/2025 tarihli ve 10603 sayılı Cumhurbaşkanı Kararının eki Kararın 1. maddesinin dördüncü fıkrasındaki firmalar.",
+    "Süre: 31 Aralık 2026'ya kadar; vadesine en çok 90 gün kalan TL cinsi ticari senetler karşılığında.",
+    "Usul ve esaslar aracı bankalara yazıyla bildirilir; limit ve faiz talimat metninde yer almıyor.",
+    "Madde 8 Ocak 2026'da, ardından 9 Ocak 2026'da değiştirildi; TCMB 2027 Para Politikası metni programı Ocak 2026 kararları arasında sayıyor."
+   ],
+   "alinti": "yürürlüğe girdiği tarihten 31 Aralık 2026 tarihine kadar vadelerine en çok 90 gün kalan Türk lirası cinsi ticari senetler karşılığında reeskont kredisi kullandırılır."
+  },
+  {
    "id": "tcmb-2026-01",
    "kaynak": [
     "tcmb-2026-01"
@@ -19,6 +59,26 @@
     "Kurul, adımların büyüklüğünün enflasyon görünümü odaklı, toplantı bazlı ve ihtiyatlı bir yaklaşımla gözden geçirildiğini; görünüm ara hedeflerden belirgin biçimde ayrışırsa duruşun sıkılaştırılacağını belirtti."
    ],
    "alinti": "politika faizi olan bir hafta vadeli repo ihale faiz oranının yüzde 38’den yüzde 37’ye indirilmesine karar vermiştir"
+  },
+  {
+   "id": "tcmb-2026-ek-03",
+   "kaynak": [
+    "tcmb-talimat-reeskont",
+    "tcmb-fir-42",
+    "tcmb-ppm-2027"
+   ],
+   "tarih": "2026-01-22",
+   "yururluk": "2026-01-22",
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "İhracat reeskont kredisi faiz katsayısı 0,63'ten 0,7'ye yükseltildi",
+   "ozet": "İhracat ve döviz kazandırıcı hizmetler reeskont kredilerine uygulanan faiz oranını belirleyen formül güncellendi; Uygulama Talimatı'nın Ek-5'i 22 Ocak 2026'da değişti. Basın duyurusu yayımlanmadı.",
+   "detay": [
+    "Faiz oranı hesaplamasında kullanılan katsayı: 0,63 → 0,7.",
+    "Talimattaki formülde politika faizinin 0,70 katı ile 0,2395'ten küçük olanı esas alınır."
+   ],
+   "alinti": "Reeskont kredilerine uygulanan faiz oranını belirleyen formülde güncelleme yapılmıştır."
   },
   {
    "id": "tcmb-2026-02",
@@ -57,6 +117,44 @@
    "alinti": "Yabancı para kredilerde sekiz haftalık dönemler için yüzde 1 olan büyüme sınırı yüzde 0,5’e düşürülmüştür"
   },
   {
+   "id": "tcmb-rg-2026-5",
+   "kaynak": [
+    "tcmb-rg-2026-5"
+   ],
+   "tarih": "2026-01-31",
+   "yururluk": "2026-02-01",
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Kredi kullandırım ücreti sınırı TL dışındaki nakdi kredilerde kaldırıldı",
+   "ozet": "Ticari müşterilerden alınabilecek ücretlere ilişkin Tebliğ (2020/4) değiştirildi: kullandırım ücreti sınırlamaları yalnız TL nakdi kredilere uygulanacak. Değişiklik 1 Şubat 2026'da yürürlüğe girdi.",
+   "detay": [
+    "Tebliğin 9. maddesine eklenen fıkra: ikinci fıkradaki sınırlamalar Türk lirası nakdi krediler için uygulanır.",
+    "TL dışındaki nakdi kredilerde kredi kullandırım ücreti serbestçe belirlenebilir.",
+    "Tebliğ Sayı: 2026/5; Resmî Gazete 31 Ocak 2026, sayı 33154."
+   ],
+   "alinti": "Bunun dışındaki nakdi kredilerden alınabilecek kredi kullandırım ücreti serbestçe belirlenebilir."
+  },
+  {
+   "id": "tcmb-rg-2026-6",
+   "kaynak": [
+    "tcmb-rg-2026-6"
+   ],
+   "tarih": "2026-01-31",
+   "yururluk": "2026-01-31",
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Yapılandırılan kredi kartı borçlarında azami faiz aylık referans oranla sınırlandı",
+   "ozet": "BDDK'nın 29 Ocak 2026 tarihli ve 11366 sayılı Kararı uyarınca yapılandırılan kredi kartı borçlarına uygulanacak aylık akdi faiz, ilan edilen aylık referans oranı aşamayacak. Tebliğ yayımı tarihinde yürürlüğe girdi.",
+   "detay": [
+    "Kredi Kartı İşlemlerinde Uygulanacak Azami Faiz Oranları Hakkında Tebliğ'in (2020/16) geçici 5. maddesine fıkra eklendi (Tebliğ Sayı: 2026/6).",
+    "Azami gecikme faizi: Tebliğin 5. maddesi kapsamında belirlenen en yüksek gecikme faiz oranı.",
+    "Katılım bankalarında bu oranlar kâr payı oranı ve gecikme cezası oranı olarak uygulanır."
+   ],
+   "alinti": "edilen aylık referans oranı aşamaz. Söz konusu işlemlerde uygulanacak aylık azami gecikme faiz oranı ise bu Tebliğin 5 inci maddesi kapsamında belirlenen en yüksek gecikme faiz oranıdır."
+  },
+  {
    "id": "tcmb-2026-10",
    "kaynak": [
     "tcmb-2026-10"
@@ -90,6 +188,25 @@
     "1 hafta vadeli repo ihaleleri bir süreliğine durduruldu; duyuruda süre belirtilmedi."
    ],
    "alinti": "Finansal piyasalarda yaşanan gelişmeler dikkate alınarak, 1 hafta vadeli repo ihalelerine bir süreliğine ara verilmesi kararlaştırılmıştır"
+  },
+  {
+   "id": "tcmb-2026-ek-04",
+   "kaynak": [
+    "tcmb-fir-42",
+    "tcmb-ppm-2027"
+   ],
+   "tarih": "2026-03-02",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "faiz",
+   "onem": 2,
+   "baslik": "Vadesi 91 güne kadar likidite senetleri ihraç edilmeye başlandı",
+   "ozet": "TCMB, Türk lirası likidite yönetiminde likidite senedi ihracına başladı. Basın duyurusu yayımlanmadı; tarih TCMB Finansal İstikrar Raporu'ndaki düzenleme çizelgesindendir.",
+   "detay": [
+    "İhraç edilen likidite senetlerinin vadesi 91 güne kadar.",
+    "İhraç tutarı ve faiz kaynak belgelerde belirtilmedi."
+   ],
+   "alinti": "Vadesi 91 güne kadar likidite senetleri ihraç edilmesi"
   },
   {
    "id": "tcmb-2026-12",
@@ -127,6 +244,64 @@
     "Açık bankacılık altyapısının 53 katılımcısı, 16,4 milyon kullanıcısı ve günlük ortalama 12,3 milyon işlemi olduğu belirtildi."
    ],
    "alinti": "Ödeme Hizmetleri Veri Paylaşım Servisleri’nin (ÖHVPS) 2.0.0 sürümü kullanıma sunularak yeni özellikler devreye alınmıştır"
+  },
+  {
+   "id": "tcmb-2026-ek-05",
+   "kaynak": [
+    "tcmb-fir-42",
+    "tcmb-2026-19"
+   ],
+   "tarih": "2026-03-27",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Kredi büyüme sınırlarında deprem bölgesi istisnası kaldırıldı, esnaf kredisi istisnası daraltıldı",
+   "ozet": "Kredi büyümesine dayalı zorunlu karşılık uygulamasında istisna tutulan krediler azaltıldı. Basın duyurusu yayımlanmadı; karar Finansal İstikrar Raporu çizelgesinde ve 30 Nisan 2026'da yayımlanan PPK toplantı özetinde yer aldı.",
+   "detay": [
+    "Deprem bölgesine kullandırılan kredilere ilişkin istisna kaldırıldı.",
+    "İstisna krediler arasında yer alan esnaf kredilerinin kapsamı daraltıldı.",
+    "Daraltmanın ayrıntısı kaynak belgelerde belirtilmedi."
+   ],
+   "alinti": "Deprem bölgesine kullandırılan kredilere ilişkin istisna kaldırılmış,"
+  },
+  {
+   "id": "tcmb-2026-ek-06",
+   "kaynak": [
+    "tcmb-fir-42"
+   ],
+   "tarih": "2026-03-31",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "faiz",
+   "onem": 2,
+   "baslik": "Geleneksel yöntemle alım yönlü döviz karşılığı TL swap ihalelerine başlandı",
+   "ozet": "Likidite koşulları gözetilerek, valör tarihinde TCMB'nin Türk lirası karşılığı döviz aldığı swap ihaleleriyle TL fonlaması yapılmaya başlandı. Basın duyurusu yayımlanmadı; tarih TCMB raporlarındandır.",
+   "detay": [
+    "İhale yönü: valör tarihinde TCMB Türk lirası karşılığı döviz alır.",
+    "Tutar, vade ve faiz kaynak belgelerde belirtilmedi."
+   ],
+   "alinti": "Likidite koşulları göz önüne alınarak alım yönlü Döviz Karşılığı Türk Lirası Swap İhalelerine"
+  },
+  {
+   "id": "tcmb-2026-ek-07",
+   "kaynak": [
+    "tcmb-talimat-reeskont",
+    "tcmb-ppm-2027"
+   ],
+   "tarih": "2026-04-20",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 1,
+   "baslik": "Elektrik dağıtım firmalarına geçici reeskont kredisi imkânı 31 Aralık 2026'ya kadar tanındı",
+   "ozet": "Reeskont Kredisi Uygulama Talimatı'nın geçici 12. maddesi 20 Nisan 2026'da değiştirildi: dağıtım lisansı bulunan firmalar TL cinsi ticari senet karşılığında reeskont kredisi kullanabiliyor. Basın duyurusu yayımlanmadı.",
+   "detay": [
+    "Kapsam: 6446 sayılı Elektrik Piyasası Kanunu'na göre elektrik piyasası dağıtım lisansı bulunan firmalar.",
+    "Süre: 31 Aralık 2026'ya kadar; vadesine en çok 360 gün kalan TL cinsi ticari senetler karşılığında.",
+    "Usul ve esaslar aracı bankalara yazıyla bildirilir; limit ve faiz talimat metninde yer almıyor."
+   ],
+   "alinti": "firmalara, bu maddenin yürürlüğe girdiği tarihten 31 Aralık 2026 tarihine kadar vadelerine en çok 360 gün kalan Türk lirası cinsi ticari senetler karşılığında reeskont kredisi kullandırılır."
   },
   {
    "id": "tcmb-2026-17",
@@ -184,6 +359,23 @@
     "Kurul, enflasyon üzerindeki yukarı yönlü risklere karşı ihtiyatlı duruşunu vurguladı."
    ],
    "alinti": "politika faizi olan bir hafta vadeli repo ihale faiz oranının yüzde 37’de sabit tutulmasına karar vermiştir"
+  },
+  {
+   "id": "tcmb-2026-ek-08",
+   "kaynak": [
+    "tcmb-fir-43"
+   ],
+   "tarih": "2026-06-26",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "İhracat reeskont kredilerinde günlük limit 4,5 milyar TL'den 5 milyar TL'ye yükseltildi",
+   "ozet": "İhracat ve döviz kazandırıcı hizmetler reeskont kredilerinin günlük kullandırım limiti artırıldı. Basın duyurusu yayımlanmadı; tarih TCMB Finansal İstikrar Raporu'ndaki düzenleme çizelgesindendir.",
+   "detay": [
+    "Günlük limit: 4,5 milyar TL → 5 milyar TL."
+   ],
+   "alinti": "İhracat ve döviz kazandırıcı hizmetler reeskont kredilerinin günlük limiti 4,5 milyar TL'den 5"
   },
   {
    "id": "tcmb-2026-26",
@@ -295,6 +487,27 @@
    "alinti": "FAST işlem tutar limitleri 26 Ağustos 2026 tarihi itibarıyla 300.000 TL'ye yükseltilecektir"
   },
   {
+   "id": "tcmb-2026-ek-09",
+   "kaynak": [
+    "tcmb-fir-43",
+    "tcmb-talimat-ytak"
+   ],
+   "tarih": "2026-09-09",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Öncelikli Finansman Belgesi sahibi firmalara 1 milyar TL'ye kadar, 5 yıl vadeli YTAK imkânı tanındı",
+   "ozet": "Yatırım Taahhütlü Avans Kredisi programının kapsamı, Öncelikli Finansman Belgesi (ÖFB) sahibi firmaların imalat sanayii yatırımlarını içerecek şekilde genişletildi. Basın duyurusu yayımlanmadı.",
+   "detay": [
+    "Kredi limiti: en çok 1 milyar TL ve yatırım teşvik belgesinde kayıtlı yatırım tutarının azami %50'si.",
+    "Vade en çok 5 yıl; anapara geri ödemesiz dönem en çok 1 yıl.",
+    "Maliyet: politika faizinin %70'i.",
+    "ÖFB'de kayıtlı proje büyüklüğü en az 100 milyon TL olmalı; yatırım tutarının asgari %20'si özkaynakla karşılanır."
+   ],
+   "alinti": "yatırımlara 1 milyar TL’ye kadar, azami 5 yıl vadeli, politika faizinin yüzde 70’i oranında maliyetle kredi kullanım imkânı tanınmıştır."
+  },
+  {
    "id": "tcmb-2026-38",
    "kaynak": [
     "tcmb-2026-38"
@@ -330,6 +543,24 @@
     "TCMB bünyesindeki piyasalarda geçerli teminat iskonto oranları azaltılacak."
    ],
    "alinti": "Haftalık repo ihaleleriyle sağlanacak fonlama miktarı likidite koşulları göz önünde bulundurularak artırılacaktır"
+  },
+  {
+   "id": "tcmb-2026-ek-10",
+   "kaynak": [
+    "tcmb-2026-42"
+   ],
+   "tarih": "2026-09-17",
+   "yururluk": null,
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "YTAK program limiti 300 milyar TL'den 750 milyar TL'ye çıkarıldı",
+   "ozet": "Yatırım taahhütlü avans kredisi program limitine 450 milyar TL eklendi. Kararın alındığı gün açıklanmadı; karar 17 Eylül 2026'da yayımlanan PPK toplantı özetinde duyuruldu, çizelgedeki tarih bu yayım günüdür.",
+   "detay": [
+    "İlave 450 milyar TL'nin 50 milyar TL'si 2026 limitine eklendi; 2026 yılı YTAK limiti 150 milyar TL oldu.",
+    "Kalan limit 2027 yılına 200 milyar TL ve 2028 yılına 200 milyar TL olarak tahsis edildi."
+   ],
+   "alinti": "Yatırım taahhütlü avans kredisi (YTAK) kapsamındaki program limitleri 300 milyar TL’den 750 milyar TL’ye çıkarılmıştır."
   },
   {
    "id": "tcmb-2026-43",
@@ -475,6 +706,64 @@
     "Enflasyon görünümünde belirgin ve kalıcı bir bozulma olması durumunda para politikası duruşunun sıkılaştırılacağı yinelendi."
    ],
    "alinti": "politika faizi olan bir hafta vadeli repo ihale faiz oranının yüzde 36’da sabit tutulmasına karar vermiştir"
+  },
+  {
+   "id": "tcmb-rg-2026-13",
+   "kaynak": [
+    "tcmb-rg-2026-13"
+   ],
+   "tarih": "2026-12-16",
+   "yururluk": "2026-12-16",
+   "kurum": "TCMB",
+   "konu": "zk",
+   "onem": 2,
+   "baslik": "Kredi ve KMH büyümesine dayalı zorunlu karşılık uygulaması 28 Ocak 2028'e uzatıldı",
+   "ozet": "Zorunlu Karşılıklar Hakkında Tebliğ'in (2013/15) geçici 16. ve 17. maddelerindeki bitiş tarihi 31 Aralık 2026'dan 28 Ocak 2028'e taşındı. Tebliğ yayımı tarihinde yürürlüğe girdi.",
+   "detay": [
+    "Geçici 16. madde: 31/12/2026 → 28/1/2028.",
+    "Geçici 17. madde: 31/12/2026 → 28/1/2028.",
+    "Tebliğ Sayı: 2026/13; Resmî Gazete 16 Aralık 2026, sayı 33462."
+   ],
+   "alinti": "ibaresi “28/1/2028” şeklinde değiştirilmiştir. MADDE 3- Bu Tebliğ yayımı tarihinde yürürlüğe girer."
+  },
+  {
+   "id": "tcmb-rg-2026-reeskont",
+   "kaynak": [
+    "tcmb-rg-2026-reeskont"
+   ],
+   "tarih": "2026-12-17",
+   "yururluk": "2026-12-17",
+   "kurum": "TCMB",
+   "konu": "faiz",
+   "onem": 2,
+   "baslik": "Reeskont faiz oranı %36,75, avans faiz oranı %37,75 olarak belirlendi",
+   "ozet": "TCMB, vadesine en çok 3 ay kalan senetler karşılığında yapılacak reeskont ve avans işlemlerinde uygulanacak faiz oranlarını yeniden belirledi. Oranlar Resmî Gazete'de yayımlandığı gün yürürlüğe girdi.",
+   "detay": [
+    "Reeskont işlemlerinde iskonto faiz oranı: yıllık %36,75.",
+    "Avans işlemlerinde faiz oranı: yıllık %37,75.",
+    "Önceki oranlar tebliğde belirtilmedi."
+   ],
+   "alinti": "reeskont işlemlerinde uygulanacak iskonto faiz oranı yıllık yüzde 36,75, avans işlemlerinde uygulanacak faiz oranı ise yıllık yüzde 37,75 olarak tespit edilmiştir."
+  },
+  {
+   "id": "tcmb-rg-2026-14",
+   "kaynak": [
+    "tcmb-rg-2026-14"
+   ],
+   "tarih": "2026-12-18",
+   "yururluk": "2026-12-18",
+   "kurum": "TCMB",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Yapılandırılan kart borçlarında azami faiz Aralık 2026 referans oranıyla sınırlandı; faiz dilimleri güncellendi",
+   "ozet": "BDDK'nın 17 Aralık 2026 tarihli ve 11619 sayılı Kararı uyarınca yapılandırılan kredi kartı borçlarında aylık akdi faiz, Aralık 2026'da geçerli aylık referans oranı aşamayacak. Kart azami faiz dilimlerinin tutar sınırları da yükseltildi.",
+   "detay": [
+    "Yapılandırılan kart borçlarında aylık akdi faiz, 1/12/2026 ile 31/12/2026 arasında geçerli aylık referans oranı aşamaz (Tebliğ 2020/16, geçici 5. maddeye eklenen fıkra).",
+    "Azami gecikme faizi: Tebliğin 5. maddesi kapsamında belirlenen en yüksek gecikme faiz oranı.",
+    "Azami faiz dilimlerinin tutar sınırları: 30 bin TL → 40 bin TL; 180 bin TL → 200 bin TL. Bu değişiklik 1 Ocak 2027'de yürürlüğe girer.",
+    "Tebliğ Sayı: 2026/14; diğer hükümler yayımı tarihinde yürürlüğe girdi."
+   ],
+   "alinti": "edilen ve 1/12/2026 ile 31/12/2026 tarihleri arasında geçerli olan aylık referans oranı aşamaz."
   }
  ],
  "elenen": [

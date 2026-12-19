@@ -170,7 +170,8 @@ def olay_denetle(o, dizin, hata, uyari, dosya):
         if k["kurum"] != o["kurum"]:
             uyari.append(f"{kim}: kaynak {kid} başka kurumun ({k['kurum']})")
         kaynak_metni += "\n" + (k.get("baslik") or "") + "\n" + O.metin_oku(kid)
-        if k.get("tarih") and isinstance(o.get("tarih"), str) and TARIH.match(o["tarih"]):
+        # elle eklenen kaynak (rapor, talimat) kararı sonradan derleyen belgedir: tarihi karar gününe yakın olmaz
+        if k.get("tur") != O.ELLE and k.get("tarih") and isinstance(o.get("tarih"), str) and TARIH.match(o["tarih"]):
             from datetime import date
             fark = abs((date.fromisoformat(o["tarih"]) - date.fromisoformat(k["tarih"])).days)
             if fark > 45:

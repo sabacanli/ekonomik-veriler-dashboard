@@ -374,7 +374,7 @@ def calistir(kurumlar=None, yillar=None, yalniz_dizin=False, zorla=False, sessiz
             hata.append(f"{ad.upper()} dizini okunamadı: {type(e).__name__}: {str(e)[:80]}")
             continue
         yeni_liste += bulunan
-        for tur in sorted({k["tur"] for k in eski.values() if k["kurum"] == ad.upper()}):
+        for tur in sorted({k["tur"] for k in eski.values() if k["kurum"] == ad.upper() and k["tur"] != "elle"}):
             bilinen = sum(1 for k in eski.values() if k["kurum"] == ad.upper() and k["tur"] == tur and (k.get("tarih") or "")[:4] in yil_kume)
             gelen = sum(1 for k in bulunan if k["tur"] == tur)
             if bilinen >= 4 and gelen < bilinen / 2:
@@ -396,7 +396,7 @@ def calistir(kurumlar=None, yillar=None, yalniz_dizin=False, zorla=False, sessiz
             ilk_kez.append(k["id"])
     if not yalniz_dizin:
         # önbellek depoda tutulmaz: bulutta yalnız YENİ belgeler indirilir (eskilerin kr değeri dizinde kayıtlı)
-        hedef = [k for k in gor.values() if k["kurum"].lower() in kurumlar
+        hedef = [k for k in gor.values() if k["kurum"].lower() in kurumlar and k["tur"] != "elle"   # elle eklenen kaynak indirilmez
                  and (zorla or k.get("kr") is None or k["id"] in ilk_kez)]
         with ThreadPoolExecutor(4) as ex:
             son = list(ex.map(lambda k: isle(k, zorla), hedef))
