@@ -1,39 +1,11 @@
 {
  "cekim": {
-  "Hazine Borçlanma Stratejisi": {
-   "ilk": "20.12.2026 18:34",
-   "kosu": 1,
-   "neden": "HATA: HMB duyuru listesi okunamadı (ReadTimeout: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=60)) — YAZILMADI",
-   "ortam": "bulut",
-   "son": "20.12.2026 18:34"
-  },
-  "Hazine Nakit": {
-   "ilk": "20.12.2026 15:51",
-   "kosu": 2,
-   "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. — dosyalar YAZILMADI, önceki veri duruyor",
-   "ortam": "bulut",
-   "son": "20.12.2026 18:34"
-  },
-  "Hazine İhale — çek": {
-   "ilk": "20.12.2026 18:34",
-   "kosu": 1,
-   "neden": "EKSİK VERİ — dosya YAZILMADI: TLREF Endeksli Senetler alınamadı (ReadTimeout).",
-   "ortam": "bulut",
-   "son": "20.12.2026 18:34"
-  },
-  "Hazine İhale — ödeme": {
-   "ilk": "20.12.2026 18:34",
-   "kosu": 1,
-   "neden": "urllib.error.URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
-   "ortam": "bulut",
-   "son": "20.12.2026 18:34"
-  },
   "İç Borç Stoku": {
    "ilk": "20.12.2026 18:34",
-   "kosu": 1,
-   "neden": "HATA: İç borç stoku YAZILMADI — ReadTimeout: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30)",
+   "kosu": 2,
+   "neden": "HATA: İç borç stoku YAZILMADI — ReadTimeout: HTTPSConnectionPool(host='ms.hmb.gov.tr', port=443): Read timed out. (read timeout=90)",
    "ortam": "bulut",
-   "son": "20.12.2026 18:34"
+   "son": "20.12.2026 19:09"
   }
  },
  "kart": {},
