@@ -123,6 +123,8 @@ function renderShell() {
   side.innerHTML =
     '<a class="brand" href="index.html">Ekonomik Veriler</a>' +
     '<div class="brand-sub">Piyasa analiz platformu</div>' +
+    '<div class="ara"><input type="search" id="araKutu" placeholder="Grafik ya da sayfa ara…" autocomplete="off" spellcheck="false" aria-label="Sitede ara">' +
+    '<div class="ara-sonuc" id="araSonuc" hidden></div></div>' +
     '<nav class="nav" aria-label="Site menüsü">' +
     NAV.map(function (n) {
       if (n.head) return '<span class="nav-head">' + n.head + "</span>";
@@ -615,6 +617,186 @@ function rangeCtl(el, options, initial, onChange) {
 }
 
 function tail(arr, n) { return arr.slice(-n); }
+
+/* ── Adres parçası: başlık → "api-portfoyu-aylik-degisim" ──
+   arama_dizin.py'deki `kisa` ile AYNI olmalı (arama sonucu sayfa.html?b=<kısa ad> ile o başlığa gider). */
+function kisa(metin) {
+  const TR = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u",
+               "Ç": "c", "Ğ": "g", "İ": "i", "Ö": "o", "Ş": "s", "Ü": "u", "Â": "a", "Î": "i", "Û": "u" };
+  return String(metin).replace(/[çğıöşüâîûÇĞİÖŞÜÂÎÛ]/g, function (h) { return TR[h]; }).toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function basDuz(metin) {   // başlıktaki emoji ve süs işaretlerini at (liste ve arama için)
+  return String(metin).replace(/[^\p{L}\p{N}\s%\/&().,:;'’+\-–—]/gu, " ").replace(/\s+/g, " ").replace(/^[\s\-–—·]+|[\s\-–—·]+$/g, "");
+}
+
+/* ── Site içi arama (kenar çubuğu) ──
+   Dizin: assets/arama.json (arama_dizin.py üretir: sayfa adı, grubu, açıklaması, grafik başlıkları). İlk odaklanmada yüklenir.
+   Her sözcük başlıkta ya da sayfa adında geçmeli; Türkçe harf ve büyük/küçük ayrımı yapılmaz ("itfa", "İTFA", "ıtfa" aynı). */
+(function aramaKur() {
+  const kutu = document.getElementById("araKutu"), sonuc = document.getElementById("araSonuc");
+  if (!kutu || !sonuc) return;
+  const nav = document.querySelector("#sidebar .nav");
+  let dizin = null, yukleniyor = null, secili = -1;
+  function yukle() {
+    if (!yukleniyor) yukleniyor = fetch("assets/arama.json?v=" + (document.querySelector('script[src*="app.js"]') || { src: "" }).src.split("v=").pop())
+      .then(function (r) { return r.json(); }).then(function (d) {
+        dizin = d.map(function (s) {
+          return { s: s.s, p: s.p, g: s.g || "", np: kisa(s.p + " " + (s.g || "")), nk: kisa(s.k || ""),
+                   b: (s.b || []).map(function (t) { return [t[0], kisa(t[0]), t[1], t[2] || ""]; }), t: (s.t || []).map(function (t) { return [t[0], t[1], kisa(t[1])]; }) };
+        });
+      }).catch(function () { dizin = []; });
+    return yukleniyor;
+  }
+  function kac(m) { return m.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ara() {
+    const soz = kisa(kutu.value).split("-").filter(function (x) { return x.length > 1 || /\d/.test(x); });
+    if (!soz.length || !dizin) { sonuc.hidden = true; if (nav) nav.hidden = false; sonuc.innerHTML = ""; secili = -1; return; }
+    const sayfa = [], baslik = [];
+    const var_ = function (m, x) { return ("-" + m).indexOf("-" + x) >= 0; };   // sözcük başından eşleşir: "api" → "APİ", ama "yapı" değil
+    dizin.forEach(function (s) {
+      const hepsi = function (m) { return soz.every(function (x) { return var_(m, x); }); };
+      if (hepsi(s.np)) sayfa.push([0, s]); else if (hepsi(s.np + "-" + s.nk)) sayfa.push([1, s]);
+      s.b.forEach(function (b) {   // başlık: her sözcük başlıkta ya da sayfa adında; en az biri başlığın kendisinde
+        if (soz.every(function (x) { return var_(b[1], x) || var_(s.np, x); }) && soz.some(function (x) { return var_(b[1], x); }))
+          baslik.push([soz.every(function (x) { return var_(b[1], x); }) ? 0 : 1, s, b[0], s.s + "?b=" + encodeURIComponent(b[2]) + b[3]]);
+      });
+      s.t.forEach(function (t) { if (hepsi(t[2] + "-" + s.np) && soz.some(function (x) { return var_(t[2], x); })) baslik.push([0, s, t[1], s.s + t[0]]); });
+    });
+    sayfa.sort(function (a, b) { return a[0] - b[0]; }); baslik.sort(function (a, b) { return a[0] - b[0]; });
+    let h = "";
+    if (sayfa.length) h += '<div class="ara-bas">Sayfalar</div>' + sayfa.slice(0, 6).map(function (x) {
+      return '<a href="' + x[1].s + '"><b>' + kac(x[1].p) + "</b>" + (x[1].g ? "<span>" + kac(x[1].g) + "</span>" : "") + "</a>"; }).join("");
+    if (baslik.length) h += '<div class="ara-bas">Grafik ve tablolar' + (baslik.length > 30 ? " (ilk 30)" : "") + "</div>" + baslik.slice(0, 30).map(function (x) {
+      return '<a href="' + x[3] + '"><b>' + kac(x[2]) + "</b><span>" + kac(x[1].p) + "</span></a>"; }).join("");
+    if (!h) h = '<div class="ara-yok">Sonuç yok. Daha kısa ya da başka bir sözcük deneyin.</div>';
+    sonuc.innerHTML = h; sonuc.hidden = false; if (nav) nav.hidden = true; secili = -1;
+  }
+  kutu.addEventListener("focus", function () { yukle().then(ara); });
+  kutu.addEventListener("input", function () { yukle().then(ara); });
+  kutu.addEventListener("keydown", function (e) {
+    const bag = sonuc.querySelectorAll("a");
+    if (e.key === "Escape") { kutu.value = ""; ara(); kutu.blur(); return; }
+    if (!bag.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      secili = (secili + (e.key === "ArrowDown" ? 1 : -1) + bag.length) % bag.length;
+      bag.forEach(function (a, i) { a.classList.toggle("sec", i === secili); });
+      bag[secili].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") { e.preventDefault(); bag[secili < 0 ? 0 : secili].click(); }
+  });
+  document.addEventListener("keydown", function (e) {   // "/" ile aramaya geç (yazı alanında değilken)
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = document.activeElement, ad = el && el.tagName;
+    if (ad === "INPUT" || ad === "TEXTAREA" || ad === "SELECT" || (el && el.isContentEditable)) return;
+    e.preventDefault(); kutu.focus();
+  });
+})();
+
+/* ── Sayfa içi içindekiler ("Bu sayfada") + başa dön ──
+   Sayfadaki grafik / tablo başlıklarından (bölüm ve kartların h2/h3'leri) kendiliğinden kurulur; yeni grafik eklenince
+   ayrıca bir şey yazmak gerekmez. Sayfanın başında ince bir çubuk: kaydırırken üstte kalır, o an hangi bölümde olunduğunu
+   ve kaçıncı olduğunu gösterir; tıklanınca bölüm listesi açılır. Üçten az başlığı olan sayfada görünmez.
+   Sağda sabit sütun yapılmadı: grafikler ekranın tamamını kullanıyor, sütun onları daraltırdı.
+   ?b=<kısa ad> ile gelindiyse (arama sonucu) o başlığa inilir; başlık geç çiziliyorsa birkaç saniye yeniden denenir. */
+(function sayfaIciKur() {
+  const ana = document.querySelector("main");
+  const burasi = location.pathname.split("/").pop() || "index.html";
+  if (!ana || ["index.html", "abone.html", "analiz.html", "resmi-gazete.html", "duzenlemeler.html"].indexOf(burasi) >= 0) return;   // bölümleri grafik değil (kart, yazı, gün / yıl listesi)
+  const SEC = "main > h2, main > h3, main section > h2, main section > h3, main .chart-card > h3, main .card > h3, main .panel > h3, main [data-bolum] > h3";
+  let cubuk = null, liste = [], imza = "", acik = false, etkin = -1;
+  const hedef = (function () { try { return new URLSearchParams(location.search).get("b"); } catch (e) { return null; } })();
+  let hedefBitti = !hedef, elleKaydi = false;
+
+  function basliklar() {
+    const g = [], gorulen = {};
+    document.querySelectorAll(SEC).forEach(function (h) {
+      if (h.offsetParent === null || h.closest(".bu-sayfada")) return;
+      const ad = basDuz(h.textContent), k = kisa(ad);
+      if (ad.length < 3 || !k || gorulen[k]) return;
+      gorulen[k] = 1;
+      const kap = h.closest("section, .chart-card, .card");   // hedef kimliği: kendi id'si ya da ilk başlığı olduğu bölümün id'si
+      const kim = h.id || (kap && kap.id && kap.querySelector("h2, h3") === h ? kap.id : "");
+      g.push({ el: h, ad: ad, k: k, kim: kim });
+    });
+    return g;
+  }
+  function git(b, yumusak) {
+    const kap = b.el.closest("section, .chart-card, .card") || b.el;
+    const y = (kap.contains(b.el) && kap !== ana ? Math.min(kap.getBoundingClientRect().top, b.el.getBoundingClientRect().top) : b.el.getBoundingClientRect().top)
+      + window.scrollY - (cubuk ? cubuk.offsetHeight : 0) - 14;
+    window.scrollTo({ top: Math.max(0, y), behavior: yumusak ? "smooth" : "auto" });
+  }
+  function isaretle() {
+    if (!cubuk || !liste.length) return;
+    const sinir = cubuk.offsetHeight + 60;
+    let i = -1;
+    for (let j = 0; j < liste.length; j++) { if (liste[j].el.getBoundingClientRect().top <= sinir) i = j; else break; }
+    if (i === etkin) return;
+    etkin = i;
+    cubuk.querySelector(".bs-simdi").textContent = i < 0 ? "Bölüm seçin" : liste[i].ad;
+    cubuk.querySelector(".bs-sayi").textContent = (i < 0 ? "" : (i + 1) + " / ") + liste.length + (i < 0 ? " bölüm" : "");
+    cubuk.querySelectorAll(".bs-liste a").forEach(function (a, j) { a.classList.toggle("active", j === i); });
+  }
+  function ac(d) {
+    acik = d;
+    if (cubuk) { cubuk.classList.toggle("open", d); cubuk.querySelector(".bs-btn").setAttribute("aria-expanded", d ? "true" : "false"); }
+  }
+  function kur() {
+    const yeni = basliklar(), im = yeni.map(function (b) { return b.k; }).join("|");
+    if (im !== imza || yeni.some(function (b, i) { return !liste[i] || liste[i].el !== b.el; })) {
+      imza = im; liste = yeni; etkin = -2;
+      if (liste.length < 3) { if (cubuk) cubuk.hidden = true; }
+      else {
+        if (!cubuk) {
+          cubuk = document.createElement("div");
+          cubuk.className = "bu-sayfada";
+          cubuk.innerHTML = '<button type="button" class="bs-btn" aria-expanded="false"><span class="bs-et">Bu sayfada</span><span class="bs-simdi"></span><span class="bs-sayi"></span><span class="chev"></span></button><nav class="bs-liste" aria-label="Bu sayfadaki bölümler"></nav>';
+          const once = ana.querySelector(":scope > .update-info") || ana.querySelector(":scope > .page-title, :scope > h1");
+          if (once) once.insertAdjacentElement("afterend", cubuk); else ana.insertAdjacentElement("afterbegin", cubuk);
+          cubuk.querySelector(".bs-btn").onclick = function () { ac(!acik); };
+          document.addEventListener("click", function (e) { if (acik && !cubuk.contains(e.target)) ac(false); });
+          document.addEventListener("keydown", function (e) { if (e.key === "Escape") ac(false); });
+        }
+        cubuk.hidden = false;
+        const nav = cubuk.querySelector(".bs-liste");
+        nav.innerHTML = liste.map(function (b, i) { return '<a href="?b=' + b.k + '" data-i="' + i + '"><span>' + (i + 1) + "</span>" + b.ad.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }) + "</a>"; }).join("");
+        nav.querySelectorAll("a").forEach(function (a) {
+          a.onclick = function (e) { e.preventDefault(); ac(false); elleKaydi = true; git(liste[+a.dataset.i], true); };
+        });
+      }
+    }
+    if (!hedefBitti && !elleKaydi) {   // arama sonucundan gelindi: başlık çizildikçe (yerleşim kaydıkça) yeniden hizala
+      const hk = kisa(hedef);
+      const b = liste.filter(function (x) { return x.kim === hedef || x.k === hedef; })[0] ||
+        liste.filter(function (x) { return hk.length > 5 && (x.k.indexOf(hk) >= 0 || hk.indexOf(x.k) >= 0); })[0];   // başlığa tarih / banka adı eklenmiş olabilir
+      if (b) git(b, false);
+    }
+    isaretle();
+  }
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (o) {
+    window.addEventListener(o, function () { elleKaydi = true; }, { passive: true, once: true });
+  });
+  let bekle = null;
+  function sonra(ms) { clearTimeout(bekle); bekle = setTimeout(kur, ms); }
+  let kare = false;
+  window.addEventListener("scroll", function () {
+    if (kare) return; kare = true;
+    requestAnimationFrame(function () { kare = false; isaretle(); if (basaDon) basaDon.classList.toggle("show", window.scrollY > 700); });
+  }, { passive: true });
+  window.addEventListener("resize", function () { sonra(200); });
+  window.addEventListener("hashchange", function () { sonra(250); });
+  document.addEventListener("click", function () { sonra(350); });      // sekme / süzgeç değişince görünen bölümler değişebilir
+  document.addEventListener("change", function () { sonra(350); });
+  [0, 400, 1000, 2000, 3500, 6000].forEach(function (ms) { setTimeout(kur, ms); });
+  setTimeout(function () { hedefBitti = true; }, 6500);
+
+  const basaDon = document.createElement("button");
+  basaDon.type = "button"; basaDon.className = "basa-don"; basaDon.setAttribute("aria-label", "Sayfanın başına dön"); basaDon.title = "Başa dön";
+  basaDon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>';
+  basaDon.onclick = function () { window.scrollTo({ top: 0, behavior: "smooth" }); };
+  document.body.appendChild(basaDon);
+})();
 
 /* ── Cloudflare Web Analytics (ziyaretçi ölçümü; yerel önizlemede kapalı) ── */
 (function () {
