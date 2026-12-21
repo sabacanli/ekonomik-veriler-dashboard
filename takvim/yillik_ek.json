@@ -1,0 +1,34 @@
+{
+ "_aciklama": "Yıllık takvim sayfasının (site/yillik-takvim.html) sabit_takvim.json'da OLMAYAN kayıtları: derecelendirme kuruluşlarının Türkiye değerlendirme günleri, vergi son günleri, dinî bayramlar, BoJ ve BoE toplantıları. TCMB / Fed / ECB / ABD verileri sabit_takvim.json'dan okunur (tek kaynak). Üretim: python3 takvim/yillik.py → site/assets/yillik-takvim.json. Yeni yıl için: yıl anahtarını ekle, kaynakları yeniden doğrula.",
+ "2027": {
+  "_kaynak": {
+   "BoJ": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm (21.12.2026'da okundu; 31.07.2026 tarihli 2027 takvimi)",
+   "BoE": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates ('2027 confirmed dates'; 21.12.2026'da okundu)",
+   "derecelendirme": "Kuruluşların AB düzenlemesi gereği yıl sonunda yayımladığı ülke takvimleri; basın haberlerinden (karar.com, cnbce.com, doviz.com, borsagundem.com.tr — hepsi aynı tarihleri veriyor; 21.12.2026). Moody's 2027 takvimini 21.12.2026 itibarıyla yayımlamadı.",
+   "bayram": "Diyanet takvimi (basın: cnnturk.com, dunya.com). Ramazan Bayramı 9–11 Mart (arife 8 Mart Pazartesi, yarım gün); Kurban Bayramı 16–19 Mayıs (arife 15 Mayıs Cumartesi).",
+   "vergi": "Kanundaki son günler; hafta sonu / resmî tatile gelen gün izleyen ilk iş gününe kayar (VUK 18). MTV 31 Ocak Pazar → 1 Şubat, 31 Temmuz Cumartesi → 2 Ağustos. 1. dönem geçici vergi 17 Mayıs Pazartesi Kurban Bayramı'na denk gelir → 20 Mayıs Perşembe. Dördüncü dönem geçici vergi 2022'den beri yok (7338 sayılı Kanun); bu yüzden Şubat'ta geçici vergi satırı bulunmaz. GİB süre uzatırsa burası elle güncellenir."
+  },
+  "olaylar": [
+   {"tarih": "2027-01-15", "baslik": "Fitch", "kategori": "Kredi Derecelendirme"},
+   {"tarih": "2027-07-09", "baslik": "Fitch", "kategori": "Kredi Derecelendirme"},
+   {"tarih": "2027-12-17", "baslik": "Fitch", "kategori": "Kredi Derecelendirme"},
+   {"tarih": "2027-04-16", "baslik": "S&P Global", "kategori": "Kredi Derecelendirme"},
+   {"tarih": "2027-10-15", "baslik": "S&P Global", "kategori": "Kredi Derecelendirme"},
+   {"tarih": "2027-02-01", "baslik": "MTV 1. taksit son günü", "kategori": "Vergi"},
+   {"tarih": "2027-08-02", "baslik": "MTV 2. taksit son günü", "kategori": "Vergi"},
+   {"tarih": "2027-04-30", "baslik": "2026 Kurumlar vergisi", "kategori": "Vergi"},
+   {"tarih": "2027-05-20", "baslik": "Kurumlar geçici vergi (1. dönem)", "kategori": "Vergi"},
+   {"tarih": "2027-08-17", "baslik": "Kurumlar geçici vergi (2. dönem)", "kategori": "Vergi"},
+   {"tarih": "2027-11-17", "baslik": "Kurumlar geçici vergi (3. dönem)", "kategori": "Vergi"},
+   {"tarih": "2027-05-31", "baslik": "Emlak vergisi 1. taksit son günü", "kategori": "Vergi"},
+   {"tarih": "2027-11-30", "baslik": "Emlak vergisi 2. taksit son günü", "kategori": "Vergi"},
+   {"tarih": "2027-03-09", "bitis": "2027-03-11", "baslik": "Ramazan Bayramı (8 Mart öğleden sonra arife)", "kategori": "Tatil"},
+   {"tarih": "2027-05-16", "bitis": "2027-05-19", "baslik": "Kurban Bayramı", "kategori": "Tatil"}
+  ],
+  "bekleyen": ["Moody's 2027 Türkiye değerlendirme günlerini henüz açıklamadı."],
+  "merkez": {
+   "BOJ": [["2027-01-22", "*"], ["2027-03-18", ""], ["2027-04-28", "*"], ["2027-06-11", ""], ["2027-07-22", "*"], ["2027-09-22", ""], ["2027-10-29", "*"], ["2027-12-17", ""]],
+   "BOE": [["2027-02-04", "*"], ["2027-03-18", ""], ["2027-04-29", "*"], ["2027-06-17", ""], ["2027-07-29", "*"], ["2027-09-16", ""], ["2027-11-04", "*"], ["2027-12-16", ""]]
+  }
+ }
+}

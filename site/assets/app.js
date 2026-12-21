@@ -29,6 +29,7 @@ const NAV = [
   { href: "analiz.html", label: "Analiz Yazıları" },
   { href: "duzenlemeler.html", label: "Düzenleme Çizelgesi" },
   { href: "resmi-gazete.html", label: "Resmî Gazete Takibi" },
+  { href: "yillik-takvim.html", label: "2027 Takvimi" },          // 21.12.2026: yazdırılıp asılan yıllık takvim (takvim/yillik.py)
 
   { head: "VERİLER" },
   { group: "TCMB ve Para Politikası", items: [
@@ -702,7 +703,7 @@ function basDuz(metin) {   // başlıktaki emoji ve süs işaretlerini at (liste
 (function sayfaIciKur() {
   const ana = document.querySelector("main");
   const burasi = location.pathname.split("/").pop() || "index.html";
-  if (!ana || ["index.html", "abone.html", "analiz.html", "resmi-gazete.html", "duzenlemeler.html"].indexOf(burasi) >= 0) return;   // bölümleri grafik değil (kart, yazı, gün / yıl listesi)
+  if (!ana || ["index.html", "abone.html", "analiz.html", "resmi-gazete.html", "duzenlemeler.html", "yillik-takvim.html"].indexOf(burasi) >= 0) return;   // bölümleri grafik değil (kart, yazı, gün / yıl listesi)
   const SEC = "main > h2, main > h3, main section > h2, main section > h3, main .chart-card > h3, main .card > h3, main .panel > h3, main [data-bolum] > h3";
   let cubuk = null, liste = [], imza = "", acik = false, etkin = -1;
   const hedef = (function () { try { return new URLSearchParams(location.search).get("b"); } catch (e) { return null; } })();

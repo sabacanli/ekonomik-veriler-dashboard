@@ -49,6 +49,22 @@
    "onem": "yuksek",
    "ne": "Alan adı Natro'da 16.07.2027'ye kadar kayıtlı. Otomatik yenileme açık değilse süresi dolar; dolan alan adını başkası alabilir, site ve e-posta gönderimi durur. Kullanıcı Natro hesabından yeniler (ya da otomatik yenilemeyi açar); yenilenince bu kayıttaki tarih bir yıl ileri alınır.",
    "soz": "alan adını yeniledim"
+  },
+  {
+   "ad": "2027 Takvimi: Moody's Türkiye değerlendirme günleri",
+   "son": "2027-01-15",
+   "once": 12,
+   "onem": "normal",
+   "ne": "2027 Takvimi sayfası (yillik-takvim.html) ve duvara asılan çıktı hazırlanırken (21.12.2026) Moody's 2027 ülke takvimini henüz açıklamamıştı; listede Moody's satırı yok. Açıklanınca iki tarih takvim/yillik_ek.json'a eklenir, 'bekleyen' notu silinir, `python3 takvim/yillik.py` çalıştırılır ve kullanıcıya yeni çıktı (PDF) verilir.",
+   "soz": "Moody's 2027 tarihlerini takvime ekle"
+  },
+  {
+   "ad": "2027 Takvimi: TÜİK veri takvimi (Türkiye TÜFE günleri)",
+   "son": "2027-01-12",
+   "once": 9,
+   "onem": "normal",
+   "ne": "TÜİK 2027 ulusal veri yayımlama takvimi 21.12.2026'da henüz boştu; bu yüzden 2027 Takvimi'ndeki veri günleri çizelgesinde yalnız ABD verileri var. Takvim yayımlanınca Türkiye TÜFE (ve istenirse büyüme) günleri çizelgeye satır olarak eklenir ve kullanıcıya yeni çıktı verilir.",
+   "soz": "2027 takvimine Türkiye TÜFE günlerini ekle"
   }
  ]
 }
