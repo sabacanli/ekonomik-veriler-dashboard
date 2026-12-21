@@ -157,7 +157,18 @@ def adimlar(run_id):
 
 def kontrol_github(t0, n):
     try:
-        kosular = gh("/actions/runs?per_page=100")["workflow_runs"]
+        # 21.12.2026: tek sayfa (100 koşu) Pazartesi sabahı Cuma'ya yetmedi — yarım saatlik tetikler koşu sayısını artırmıştı,
+        # Cuma bülteni listede olmadığı için "koşu hiç başlamadı" diye YANLIŞ alarm gitti. Bakılan dönemin başına kadar sayfalanır.
+        kosular, esik = [], t0 - dt.timedelta(hours=12)
+        for sayfa in range(1, 9):
+            parca = gh(f"/actions/runs?per_page=100&page={sayfa}")["workflow_runs"]
+            kosular += parca
+            if len(parca) < 100 or tr_saat(parca[-1]["created_at"]) < esik:
+                break
+        else:
+            ekle("uyari", "GitHub koşu listesi bakılan dönemin başına ulaşmadı",
+                 f"800 koşu {tr_saat(kosular[-1]['created_at']):%d.%m %H:%M}'e kadar iniyor; daha eski günlerin bülten denetimi eksik olabilir.",
+                 "Eski bir günle ilgili 'koşu hiç başlamadı' uyarısı varsa GitHub → Actions'tan gözle doğrulayın.")
     except urllib.error.HTTPError as e:
         ekle("uyari", "GitHub koşuları denetlenemedi", f"GitHub API HTTP {e.code} (saatlik anahtarsız sınır dolmuş olabilir)",
              "Bir saat sonra yeniden çalıştırın.")
