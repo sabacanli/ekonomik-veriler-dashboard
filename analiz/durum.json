@@ -284,6 +284,29 @@
    "onizleme": {
     "zaman": "18.12.2026 07:57"
    }
+  },
+  "2026-12-21-kredi-buyumesi-iki-yilin-dibinde-fren-tl-ticaride-degil": {
+   "yayin": {
+    "zaman": "21.12.2026 07:57",
+    "adet": 10,
+    "hata": 0,
+    "zamanlandi": "2026-12-21T12:00:00+03:00",
+    "kimlikler": [
+     "01a296f6-9917-7c38-bb8a-9e2333597456",
+     "01a296f6-9bb2-7439-a4c6-39be2cf84a38",
+     "01a296f6-9e52-7908-a560-1b1b27be83ce",
+     "01a296f6-a0ec-7de1-b608-dec0b7c5c2b0",
+     "01a296f6-a391-7681-b911-a1b06cca443d",
+     "01a296f6-a632-787c-995c-144971ee8545",
+     "01a296f6-a924-7177-b9b4-227c351d16f9",
+     "01a296f6-abc6-77b2-8daf-3b69e9b048bf",
+     "01a296f6-ae62-73b5-a12b-3f367151cd54",
+     "01a296f6-b101-7891-8414-58767869ea2a"
+    ]
+   },
+   "onizleme": {
+    "zaman": "21.12.2026 07:57"
+   }
   }
  },
  "editor_sinama": [
