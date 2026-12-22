@@ -1,7 +1,19 @@
 {
- "guncelleme": "22.12.2026 00:06",
- "ozet_html": "<b>18 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>5 karar</b> var. Öne çıkan: Kredi kartı faiz dilimleri genişletildi: alt sınır kırk bin, üst sınır iki yüz bin Türk lirasına yükseltildi.",
+ "guncelleme": "23.12.2026 00:06",
+ "ozet_html": "<b>23 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>1 karar</b> var. Öne çıkan: KİT&#x27;ler için 2027 kuralları: hizmet alımı tavanı yıllık %10 artışla hesaplanacak, yönetim kurulu %15 artırabilecek.",
  "gunler": [
+  {
+   "kimlik": "2026-12-23",
+   "tarih": "2026-12-23",
+   "sayi": "33469",
+   "mukerrer": null,
+   "toplam": 13,
+   "adet": 1,
+   "basliklar": [
+    "KİT'ler için 2027 kuralları: hizmet alımı tavanı yıllık %10 artışla hesaplanacak, yönetim kurulu %15 artırabilecek"
+   ],
+   "onem": 2
+  },
   {
    "kimlik": "2026-12-22",
    "tarih": "2026-12-22",
