@@ -148724,8 +148724,6 @@
   }
  },
  "gorulen": [
-  1286453,
-  1286454,
   1286455,
   1286457,
   1286459,
@@ -154723,7 +154721,9 @@
   1715314,
   1715321,
   1715324,
-  1715326
+  1715326,
+  1715442,
+  1715444
  ],
  "son_gun": "2026-12-22",
  "bas": "2024-01-01",
@@ -158785,6 +158785,30 @@
    "son_tarih": "2026-12-22",
    "yapilandirma": false,
    "durum": "Ödenmedi"
+  },
+  "TRPTMT2A2623": {
+   "isin": "TRPTMT2A2623",
+   "olaylar": [
+    {
+     "bildirim": 1715442,
+     "tarih": "2026-12-22",
+     "eklendi": "2026-12-22",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMT2A2623 ISIN Kodlu VDMK anapara ödemesi fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": []
+    }
+   ],
+   "acik": [],
+   "son": 1715442,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-12-22",
+   "para": "TRY",
+   "nominal": 500000000.0,
+   "son_tarih": "2026-12-22",
+   "yapilandirma": false,
+   "durum": "Sonradan ödendi"
   }
  },
  "sorun_gorulen": [
