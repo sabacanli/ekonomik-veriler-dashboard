@@ -88,6 +88,14 @@
     "hata": 0,
     "zamanlandi": null
    }
+  },
+  "2026-12-23": {
+   "yayin": {
+    "zaman": "23.12.2026 00:07",
+    "adet": 10,
+    "hata": 0,
+    "zamanlandi": "2026-12-23T01:00:00+03:00"
+   }
   }
  },
  "yeniden_yapilan": {
