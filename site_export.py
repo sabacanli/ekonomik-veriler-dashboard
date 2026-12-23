@@ -707,6 +707,53 @@ def _rezerv_hesapla():
     }
 
 
+def _doviz_alim_tahmini(r, h):
+    """TCMB net döviz alım/satım TAHMİNİ (aylık, milyar USD) — resmî veri DEĞİLDİR.
+    Swap hariç net dış varlık (piyasada kullanılan çapasız tanım) = dış varlıklar − dış yükümlülükler − bankalar döviz mevduatı
+      − yurt içi swap stoku − yabancı merkez bankası swapları (kamu döviz mevduatı düşülmez).
+    Günlük tahmin = bu büyüklükteki değişim − altın fiyat etkisi; altın fiyat etkisi = önceki günün altın miktarı × fiyat değişimi.
+    Altın miktarı (ons) = resmî haftalık altın rezervi ÷ o Cuma'nın fiyatı; haftalar arası doğrusal, son haftadan sonrası sabit.
+    Fiyat: Borsa İstanbul altın kapanışı (USD/ons; altin_fiyat_fetch.py). Parite etkisi, Hazine işlemleri ve faiz geliri AYIKLANMAZ.
+    Altın fiyatı dosyası yoksa (sınama ortamı) ya da bayatsa None döner — bölüm sayfada gizlenir, rezerv paketi etkilenmez."""
+    fp = BASE / "net rezerv" / "altin_fiyat.xlsx"
+    if not fp.exists():
+        return None
+    g = pd.read_excel(fp, sheet_name="Gunluk")
+    g["tarih"] = pd.to_datetime(g["tarih"])
+    p = g.dropna(subset=["fiyat"]).sort_values("tarih").set_index("tarih")["fiyat"]
+    d = r.dropna(subset=["ikili"]).set_index("tarih")
+    if not len(p) or (d.index.max() - p.index.max()).days > 12:
+        print(f"  UYARI: altın fiyatı bayat ({p.index.max():%d.%m.%Y}) — net döviz alım tahmini bölümü üretilmedi")
+        return None
+    d = d[d.index >= p.index.min()]
+    ndv = d["dis_varliklar"] - d["dis_yukumlulukler"] - d["banka_mevduati"] - d["net_swap"] - d["ikili"]
+    fiyat = p.reindex(d.index, method="ffill")
+    hh = h.set_index("tarih")
+    hh = hh[hh.index >= p.index.min()]
+    ons_h = hh["altin_resmi"] / p.reindex(hh.index, method="ffill")          # milyon ons
+    if ons_h.isna().any() or not ons_h.between(5, 60).all():
+        raise ValueError("altın miktarı tahmini akıl dışı (5–60 milyon ons bekleniyordu)")
+    ons = ons_h.reindex(ons_h.index.union(d.index)).interpolate("time").reindex(d.index).ffill().bfill()
+    etki = (ons.shift(1) * fiyat.diff())
+    t = pd.DataFrame({"d_ndv": ndv.diff(), "altin": etki}).dropna()
+    t["alim"] = t["d_ndv"] - t["altin"]
+    ilk_ay = (t.index.min() + pd.offsets.MonthBegin(1)) if t.index.min().day > 5 else t.index.min().replace(day=1)
+    t = t[t.index >= ilk_ay]
+    a = t.resample("MS").sum() / 1000
+    if len(a) < 12 or a.isna().any().any():
+        raise ValueError("net döviz alım tahmini: aylık dizi eksik")
+    if a["alim"].abs().max() > 90:
+        raise ValueError(f"net döviz alım tahmini akıl dışı (bir ayda {a['alim'].abs().max():.0f} milyar USD)")
+    son_gun = t.index.max()
+    yil = a[a.index.year == son_gun.year]
+    yv = lambda k: [round(float(v), 2) for v in a[k]]
+    return {"ay": [x.strftime("%Y-%m") for x in a.index], "alim": yv("alim"), "altin": yv("altin"), "d_ndv": yv("d_ndv"),
+            "son_gun": son_gun.strftime("%d.%m.%Y"),
+            "yil": {"yil": int(son_gun.year), "alim": round(float(yil["alim"].sum()), 2), "altin": round(float(yil["altin"].sum()), 2),
+                    "d_ndv": round(float(yil["d_ndv"].sum()), 2)},
+            "ndv_son": round(float(ndv.iloc[-1]) / 1000, 2), "ons_son": round(float(ons.iloc[-1]), 2)}
+
+
 def build_rezerv():
     R = _rezerv_hesapla()
     fp, r, h, wd, rs = R["fp"], R["r"], R["h"], R["wd"], R["resmi"]
@@ -767,6 +814,7 @@ def build_rezerv():
             "net_ur_d": [None if pd.isna(v) else round(float(v), 0) for v in wd["net_ur"]],
         },
         "likidite": R["likidite"],
+        "alim": _doviz_alim_tahmini(r, h),      # TAHMİN (aylık net döviz alım/satım); altın fiyatı dosyası yoksa None
     })
 
 def build_kredi():

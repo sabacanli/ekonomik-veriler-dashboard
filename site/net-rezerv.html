@@ -75,6 +75,17 @@
       <div id="ch3"></div>
     </section>
 
+    <section class="chart-card" id="secAlim" style="display:none">
+      <h3>TCMB Net Döviz Alım / Satım — Tahmin (Aylık)</h3>
+      <p class="cap" id="capAlim">Milyar USD · <b>Tahmindir, resmî veri değildir.</b> Swap hariç net dış varlıktaki aylık değişimden altın fiyat etkisi
+        ayıklanarak bulunur; artı: net alım, eksi: net satım. Parite etkisi, Hazine'nin döviz işlemleri ve faiz gelirleri ayıklanmaz;
+        rakamlar birkaç milyar USD yanılabilir</p>
+      <button class="btn apko-btn" data-sec="secAlim">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secAlim">🖼 Resim olarak kopyala</button>
+      <div id="chAlim"></div>
+      <div class="table-wrap" id="tAlim"></div>
+    </section>
+
     <section class="chart-card" id="secLk" style="display:none">
       <h3>Swap Pozisyonu &amp; Swap Hariç Net Rezerv — Likidite Tablosu</h3>
       <p class="cap" id="capLk">Milyar USD · TCMB "Uluslararası Rezervler ve Döviz Likiditesi" şablonu — 2022'den itibaren ay sonları
@@ -95,7 +106,11 @@
       diğer dış yükümlülükler; kamu döviz mevduatı düşülmez) eksi aynı swaplar. Resmî değer Cuma günleri açıklanır; aradaki günler analitik
       bilanço hareketleriyle (dış varlıklar − dış yükümlülükler − bankalar döviz mevduatı) ilerletilir, her Cuma resmî değere eşitlenir. Hazine'nin dış
       ödeme günlerinde hafta içi değer birkaç milyar USD sapabilir · <b>Likidite tablosu swap hariç noktaları</b> = net rezerv − toplam
-      swap/forward pozisyonu (şablonun II.2 + II.3 kalemleri), likidite tablosu tarihiyle.</footer>
+      swap/forward pozisyonu (şablonun II.2 + II.3 kalemleri), likidite tablosu tarihiyle · <b>Net döviz alım/satım tahmini</b> = swap hariç net
+      dış varlıktaki (dış varlıklar − dış yükümlülükler − bankalar döviz mevduatı − yurt içi swap stoku − yabancı merkez bankası swapları; kamu
+      döviz mevduatı düşülmez, resmî değere eşitlenmez) günlük değişim − altın fiyat etkisi (önceki günün altın miktarı × fiyat değişimi), ay içinde
+      toplanır. Altın miktarı resmî haftalık altın rezervinin o günkü fiyata bölünmesiyle bulunur (haftalar arası doğrusal); fiyat: Borsa
+      İstanbul Kıymetli Madenler Piyasası altın kapanışı (USD/ons, EVDS). Ekordion hesabıdır; TCMB'nin açıkladığı bir veri değildir.</footer>
   </main>
 
   <script src="assets/app.js?v=56"></script>
@@ -176,6 +191,36 @@
         n => { N = n; render(); });
       render();
 
+      // ── TCMB net döviz alım/satım TAHMİNİ (aylık) ──
+      const AL = D.alim;
+      let alimCiz = null;
+      if (AL && AL.ay && AL.ay.length) {
+        document.getElementById("secAlim").style.display = "";
+        const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+        const ayAd = a => AYLAR[+a.slice(5, 7) - 1] + " " + a.slice(0, 4);
+        const n = AL.ay.length;
+        alimCiz = acik => draw("chAlim", [
+            { type: "bar", x: AL.ay.map(a => a + "-01"), y: AL.alim,
+              marker: { color: AL.alim.map((v, i) => (v < 0 ? C.red : C.green)), opacity: AL.alim.map((v, i) => (i === n - 1 ? 0.55 : 1)) },
+              customdata: AL.ay.map((a, i) => ayAd(a) + (i === n - 1 ? " (" + AL.son_gun + " itibarıyla)" : "")),
+              hovertemplate: "%{customdata}<br>%{y:+.1f} milyar USD (tahmin)<extra></extra>" },
+          ], { height: 400, showlegend: false, bargap: 0.25,
+            xaxis: { tickformat: "%m.%y", dtick: "M3" },
+            yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.6 } }, acik);
+        alimCiz(false);
+        const k = Math.min(13, n), h1 = v => trNum(v, 1, true);
+        let satir = "";
+        for (let i = n - 1; i >= n - k; i--) {
+          satir += "<tr><td>" + ayAd(AL.ay[i]) + (i === n - 1 ? " <span style=\"opacity:.7\">(" + AL.son_gun + " itibarıyla)</span>" : "") + "</td><td>" +
+            h1(AL.d_ndv[i]) + "</td><td>" + h1(AL.altin[i]) + "</td><td><b>" + h1(AL.alim[i]) + "</b></td></tr>";
+        }
+        const Y = AL.yil;
+        document.getElementById("tAlim").innerHTML = "<table><thead><tr><th>Ay</th><th>Swap hariç net dış varlık değişimi</th>" +
+          "<th>Altın fiyat etkisi</th><th>Net döviz alım (+) / satım (−) — tahmin</th></tr></thead><tbody>" +
+          "<tr><td><b>" + Y.yil + " yılbaşından beri</b></td><td><b>" + h1(Y.d_ndv) + "</b></td><td><b>" + h1(Y.altin) + "</b></td><td><b>" + h1(Y.alim) + "</b></td></tr>" +
+          satir + "</tbody></table>";
+      }
+
       // ── Günlük swap hariç net döviz pozisyonu + Rezerv tamponları (Moody's görünümü) ──
       const LK0 = D.likidite;
       const SG = S.swap_haric_g;
@@ -201,6 +246,7 @@
         };
         if (SG && SG.some(v => v !== null)) CIZ.secPoz(); else document.getElementById("secPoz").style.display = "none";
         CIZ.secTampon();
+        if (alimCiz) { TEMA.secAlim = false; CIZ.secAlim = () => alimCiz(TEMA.secAlim); }
         sunumAraclariKur(TEMA, CIZ);
       }
 
