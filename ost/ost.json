@@ -22905,6 +22905,136 @@
    "bildirim": 1714956,
    "bildirim_tarihi": "2026-12-22",
    "eklendi": "2026-12-22"
+  },
+  "TRFTCMD32723": {
+   "isin": "TRFTCMD32723",
+   "ihracci": "TACİRLER YATIRIM MENKUL DEĞERLER A.Ş.",
+   "kod": "TAC",
+   "tur": "Finansman Bonosu",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2027-03-25",
+   "baslangic": "2026-12-23",
+   "gun": 92,
+   "tutar": 754000000.0,
+   "para": "TRY",
+   "faiz_turu": "İskontolu",
+   "referans": "",
+   "ek_getiri": null,
+   "oran": 42.0,
+   "kupon_sayisi": 0,
+   "kupon_sikligi": "",
+   "ilk_kupon": null,
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 0.90427,
+   "derece": "A- (FITCH RATINGS LTD)",
+   "bildirim": 1715506,
+   "bildirim_tarihi": "2026-12-23",
+   "eklendi": "2026-12-23"
+  },
+  "TRFBUFK62711": {
+   "isin": "TRFBUFK62711",
+   "ihracci": "BURGAN FİNANSAL KİRALAMA A.Ş.",
+   "kod": "BRGFK",
+   "tur": "Finansman Bonosu",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2027-06-23",
+   "baslangic": "2026-12-23",
+   "gun": 182,
+   "tutar": 400000000.0,
+   "para": "TRY",
+   "faiz_turu": "Değişken",
+   "referans": "TLREF",
+   "ek_getiri": 0.9,
+   "oran": null,
+   "kupon_sayisi": 2,
+   "kupon_sikligi": "3 Ayda Bir",
+   "ilk_kupon": "2027-03-24",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "TRAA-/Stabil (İstanbul Uluslararası Derecelendirme Hizmetleri A.Ş.)",
+   "bildirim": 1715517,
+   "bildirim_tarihi": "2026-12-23",
+   "eklendi": "2026-12-23"
+  },
+  "TRSNURLA2728": {
+   "isin": "TRSNURLA2728",
+   "ihracci": "NUROL YATIRIM BANKASI A.Ş.",
+   "kod": "NRBNK",
+   "tur": "Tahvil",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2027-12-28",
+   "baslangic": "2026-12-23",
+   "gun": 370,
+   "tutar": 1000000000.0,
+   "para": "TRY",
+   "faiz_turu": "İskontolu",
+   "referans": "",
+   "ek_getiri": null,
+   "oran": 43.5,
+   "kupon_sayisi": 0,
+   "kupon_sikligi": "",
+   "ilk_kupon": null,
+   "satis": "Tahsisli",
+   "fiyat": 0.69398,
+   "derece": "J1+ (Kısa Vadeli Ulusal Kurum Kredi Rating Notu), AA (Uzun Vadeli Ulusal Kurum Kredi Rating Notu) (JCR Eurasia Rating)",
+   "bildirim": 1715520,
+   "bildirim_tarihi": "2026-12-23",
+   "eklendi": "2026-12-23"
+  },
+  "TRSDZBKA2716": {
+   "isin": "TRSDZBKA2716",
+   "ihracci": "DENİZBANK A.Ş.",
+   "kod": "DENIZ",
+   "tur": "Tahvil",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2027-12-29",
+   "baslangic": "2026-12-23",
+   "gun": 371,
+   "tutar": 4600000000.0,
+   "para": "TRY",
+   "faiz_turu": "Değişken",
+   "referans": "TLREF",
+   "ek_getiri": 0.5,
+   "oran": null,
+   "kupon_sayisi": 4,
+   "kupon_sikligi": "3 Ayda Bir",
+   "ilk_kupon": "2027-03-24",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "AA (tur) (Fitch Ratings)",
+   "bildirim": 1715608,
+   "bildirim_tarihi": "2026-12-23",
+   "eklendi": "2026-12-23"
+  },
+  "TRDVVRKA2923": {
+   "isin": "TRDVVRKA2923",
+   "ihracci": "VAKIF VARLIK KİRALAMA A.Ş.",
+   "kod": "VAKVK",
+   "tur": "Kira Sertifikası",
+   "alt_tur": "Yönetim Sözleşmesine Dayalı Kira Sertifikası",
+   "fon_kullanici": "VAKIF KATILIM BANKASI A.Ş.",
+   "vade": "2029-12-27",
+   "baslangic": "2026-12-23",
+   "gun": 1100,
+   "tutar": 2000000000.0,
+   "para": "TRY",
+   "faiz_turu": "Değişken",
+   "referans": "TLREFK",
+   "ek_getiri": 0.0,
+   "oran": null,
+   "kupon_sayisi": 12,
+   "kupon_sikligi": "3 Ayda Bir",
+   "ilk_kupon": "2027-03-24",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "Uzun Vadeli Ulusal Notu: AA(TUR) (Fitch Ratings)",
+   "bildirim": 1715789,
+   "bildirim_tarihi": "2026-12-23",
+   "eklendi": "2026-12-23"
   }
  },
  "itfa": {
@@ -148724,48 +148854,6 @@
   }
  },
  "gorulen": [
-  1286455,
-  1286457,
-  1286459,
-  1286462,
-  1286478,
-  1286488,
-  1286538,
-  1286544,
-  1286545,
-  1286596,
-  1286752,
-  1286794,
-  1286826,
-  1286827,
-  1286835,
-  1286836,
-  1286849,
-  1286852,
-  1286853,
-  1286871,
-  1286873,
-  1286896,
-  1286907,
-  1287059,
-  1287062,
-  1287071,
-  1287231,
-  1287232,
-  1287262,
-  1287271,
-  1287277,
-  1287279,
-  1287283,
-  1287291,
-  1287292,
-  1287293,
-  1287297,
-  1287319,
-  1287342,
-  1287439,
-  1287678,
-  1287999,
   1288092,
   1288435,
   1288802,
@@ -154723,7 +154811,49 @@
   1715324,
   1715326,
   1715442,
-  1715444
+  1715444,
+  1715484,
+  1715501,
+  1715506,
+  1715510,
+  1715517,
+  1715520,
+  1715521,
+  1715522,
+  1715527,
+  1715539,
+  1715587,
+  1715604,
+  1715608,
+  1715620,
+  1715628,
+  1715700,
+  1715702,
+  1715743,
+  1715753,
+  1715759,
+  1715762,
+  1715780,
+  1715789,
+  1715826,
+  1715930,
+  1715935,
+  1715940,
+  1715941,
+  1715943,
+  1715944,
+  1715948,
+  1715950,
+  1715952,
+  1716010,
+  1716037,
+  1716095,
+  1716163,
+  1716164,
+  1716165,
+  1716181,
+  1716185,
+  1716186
  ],
  "son_gun": "2026-12-23",
  "bas": "2024-01-01",
@@ -157727,6 +157857,34 @@
        "tutar": 70000000.0
       }
      ]
+    },
+    {
+     "bildirim": 1715700,
+     "tarih": "2026-12-23",
+     "eklendi": "2026-12-23",
+     "konu": "Taksitli İtfa",
+     "neden": "27.11.2026 tarihinde TRPTMKTK2615 ISIN Kodlu menkul kıymetin anapara ödemesi,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde 2. kısmi ödeme yapılacaktır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-27",
+       "tutar": 70000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1716186,
+     "tarih": "2026-12-23",
+     "eklendi": "2026-12-23",
+     "konu": "Taksitli İtfa",
+     "neden": "27.11.2026 tarihinde TRPTMKTK2615 ISIN Kodlu menkul kıymetin anapara ödemesi,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde 2. kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-11-27",
+       "tutar": 70000000.0
+      }
+     ]
     }
    ],
    "acik": [
@@ -157736,14 +157894,14 @@
      "tutar": 70000000.0
     }
    ],
-   "son": 1712455,
+   "son": 1716186,
    "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
    "firma": "",
    "tur": "Varlığa Dayalı Menkul Kıymet",
    "vade": "2026-11-27",
    "para": "TRY",
    "nominal": 70000000.0,
-   "son_tarih": "2026-12-16",
+   "son_tarih": "2026-12-23",
    "yapilandirma": false,
    "durum": "Ödenmedi"
   },
@@ -158809,6 +158967,102 @@
    "son_tarih": "2026-12-22",
    "yapilandirma": false,
    "durum": "Sonradan ödendi"
+  },
+  "TRPTMF2A2630": {
+   "isin": "TRPTMF2A2630",
+   "olaylar": [
+    {
+     "bildirim": 1715780,
+     "tarih": "2026-12-23",
+     "eklendi": "2026-12-23",
+     "konu": "Taksitli İtfa",
+     "neden": "TMKŞ Fair Finansman İkinci Varlık Finansmanı Fonu (TRPTMF2A2630) Anapara ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılacaktır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-23",
+       "tutar": 135200000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1716181,
+     "tarih": "2026-12-23",
+     "eklendi": "2026-12-23",
+     "konu": "Taksitli İtfa",
+     "neden": "TMKŞ Fair Finansman İkinci Varlık Finansmanı Fonu (TRPTMF2A2630) Anapara ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-23",
+       "tutar": 135200000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-23",
+     "tutar": 135200000.0
+    }
+   ],
+   "son": 1716181,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-12-23",
+   "para": "TRY",
+   "nominal": 135200000.0,
+   "son_tarih": "2026-12-23",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMT2A2615": {
+   "isin": "TRPTMT2A2615",
+   "olaylar": [
+    {
+     "bildirim": 1716185,
+     "tarih": "2026-12-23",
+     "eklendi": "2026-12-23",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMT2A2615 ISIN Kodlu VDMK anapara ödemesi fon hesabında yeterli bakiyenin oluşmaması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-23",
+       "tutar": null
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-23",
+       "tutar": 110600000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-23",
+     "tutar": null
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-23",
+     "tutar": 110600000.0
+    }
+   ],
+   "son": 1716185,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-12-23",
+   "para": "TRY",
+   "nominal": 110600000.0,
+   "son_tarih": "2026-12-23",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
   }
  },
  "sorun_gorulen": [
