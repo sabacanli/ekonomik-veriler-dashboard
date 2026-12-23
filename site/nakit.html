@@ -32,7 +32,7 @@
   <main>
     <h1 class="page-title">Hazine Nakit Gerçekleşmeleri</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 Kasım 2026 ayında Hazine nakit dengesi 27,2 milyar TL fazla verdi (gelir 1.624,9, gider 1.597,7 milyar TL). Faiz dışı denge 148,9 milyar TL, faiz ödemesi 121,7 milyar TL. Yılbaşından beri kümülatif nakit açığı 2.174,4 milyar TL — geçen yıl aynı dönemde 1.778,0 milyar TL açık idi.</div>
+    <div class="info-box" id="ozet">📋 Kasım 2026 ayında Hazine nakit dengesi 27,2 milyar TL fazla verdi (gelir 1.624,9, gider 1.597,7 milyar TL). Faiz dışı denge 148,9 milyar TL, faiz ödemesi 121,7 milyar TL. Yılbaşından beri kümülatif nakit açığı 2.174,4 milyar TL — geçen yıl aynı dönemde 1.778,0 milyar TL açık idi. Son 12 ayın nakit dengesi GSYH'nin %-3,2'i, faiz dışı denge %0,2'i.</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
 
@@ -40,6 +40,12 @@
       <h3>Aylık Nakit Dengesi</h3>
       <p class="cap">Milyar TL · Kırmızı = açık, yeşil = fazla</p>
       <div id="ch1"></div>
+    </section>
+
+    <section class="chart-card" id="secGsyh" style="display:none">
+      <h3>Nakit Dengesi ve Faiz Dışı Denge — GSYH'ye Oran</h3>
+      <p class="cap" id="capGsyh">% · Aylık · Son 12 ayın toplamı ÷ o aya kadar açıklanan son 4 çeyreğin cari fiyatlarla GSYH'si · Negatif = açık</p>
+      <div id="chGsyh"></div>
     </section>
 
     <section class="chart-card">
@@ -64,7 +70,7 @@
       Birim: Milyon TL (grafiklerde Milyar TL) · Aylık, 2005→bugün.</footer>
   </main>
 
-  <script src="assets/app.js?v=55"></script>
+  <script src="assets/app.js?v=56"></script>
   <script>
     (async () => {
       const D = await getJSON("data/nakit.json");
@@ -116,6 +122,24 @@
         [["3 Yıl", 36], ["6 Yıl", 72], ["Tümü", 9999]], 72,
         n => { N = n; render(); });
       render();
+
+      const G = D.gsyh;
+      if (G && G.tarih && G.tarih.length) {
+        document.getElementById("secGsyh").style.display = "";
+        const i0 = Math.max(0, G.tarih.length - 120), iG = G.tarih.length - 1;
+        const kes = y => y.slice(i0);
+        draw("chGsyh", [
+          { type: "scatter", mode: "lines", x: kes(G.tarih), y: kes(G.denge), name: "Nakit dengesi",
+            line: { color: C.amber, width: 2.6 }, hovertemplate: "%{x|%m.%Y}<br>Nakit dengesi: %{y:.1f}% GSYH<extra></extra>" },
+          { type: "scatter", mode: "lines", x: kes(G.tarih), y: kes(G.faiz_disi), name: "Faiz dışı denge",
+            line: { color: C.toplam, width: 2.2 }, hovertemplate: "%{x|%m.%Y}<br>Faiz dışı denge: %{y:.1f}% GSYH<extra></extra>" },
+        ], { height: 380, yaxis: { title: "% GSYH", zeroline: true, zerolinewidth: 1.6 }, hovermode: "x",
+             annotations: [annLast(G.tarih[iG], G.denge[iG], trNum(G.denge[iG], 1) + "%", C.amber),
+                           annLast(G.tarih[iG], G.faiz_disi[iG], trNum(G.faiz_disi[iG], 1) + "%", C.toplam)] });
+        document.getElementById("capGsyh").textContent += " · Son: " + s.donem + " — nakit dengesi " + trNum(G.son.denge_12, 1) +
+          " milyar TL (GSYH'nin %" + trNum(G.son.denge, 1) + "), faiz dışı denge " + trNum(G.son.faiz_disi_12, 1) +
+          " milyar TL (%" + trNum(G.son.faiz_disi, 1) + ") · GSYH: " + G.son.gsyh_donem + " itibarıyla son 4 çeyrek";
+      }
 
       const yrColors = [PAL.gri, PAL.mor, PAL.mavi, PAL.yesil, PAL.amber];
       draw("ch2", D.kumulatif.map((y, i) => ({

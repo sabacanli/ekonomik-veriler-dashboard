@@ -336,6 +336,32 @@ def build_nakit():
             f"faiz ödemesi {ht(L['faiz_odemesi'] / 1000)} milyar TL. "
             f"Yılbaşından beri kümülatif nakit {yon_ytd} <b>{ht(abs(ytd) / 1000)} milyar TL</b> — "
             f"geçen yıl aynı dönemde {ht(abs(ytd_prev) / 1000)} milyar TL {yon_prev} idi.")
+    # 12 aylık nakit dengesi ve faiz dışı denge ÷ GSYH. GSYH: cari fiyatlarla, o ay sonuna kadar biten son 4 çeyreğin
+    # toplamı (cari_bilesen.xlsx Ceyrek sayfası, Milyar TL — Cari Denge sayfasındaki oranla aynı kural).
+    gsyh = None
+    gfp = BASE / "cari acik" / "cari_bilesen.xlsx"
+    try:
+        q = pd.read_excel(gfp, sheet_name="Ceyrek"); q["tarih"] = pd.to_datetime(q["tarih"]); q = q.sort_values("tarih")
+        q["gsyh_4c_tl"] = q["gsyh_tl"].rolling(4).sum() * 1000                      # Milyon TL
+        m = n[["tarih", "nakit_denge", "faiz_disi_denge"]].copy()
+        if list(m["tarih"]) != list(pd.date_range(m["tarih"].min(), m["tarih"].max(), freq="MS")):
+            raise ValueError("aylık nakit dizisi kesintili")
+        m["d12"] = m["nakit_denge"].rolling(12).sum(); m["f12"] = m["faiz_disi_denge"].rolling(12).sum()
+        m["ay_sonu"] = m["tarih"] + pd.offsets.MonthEnd(0)
+        m = pd.merge_asof(m, q.dropna(subset=["gsyh_4c_tl"])[["tarih", "gsyh_4c_tl"]].rename(columns={"tarih": "gsyh_tarih"}),
+                          left_on="ay_sonu", right_on="gsyh_tarih", direction="backward")
+        m["d_oran"] = m["d12"] / m["gsyh_4c_tl"] * 100; m["f_oran"] = m["f12"] / m["gsyh_4c_tl"] * 100
+        m = m.dropna(subset=["d_oran", "f_oran"])
+        mL = m.iloc[-1]
+        if mL["tarih"] != L["tarih"] or (mL["ay_sonu"] - mL["gsyh_tarih"]).days > 190:
+            raise ValueError(f"son ay için GSYH yok ya da eski ({mL['gsyh_tarih']:%d.%m.%Y})")
+        gsyh = {"tarih": [t.strftime("%Y-%m-%d") for t in m["tarih"]], "denge": col(m, "d_oran", 2), "faiz_disi": col(m, "f_oran", 2),
+                "son": {"denge": round(float(mL["d_oran"]), 2), "faiz_disi": round(float(mL["f_oran"]), 2),
+                        "denge_12": round(float(mL["d12"]) / 1000, 1), "faiz_disi_12": round(float(mL["f12"]) / 1000, 1),
+                        "gsyh_donem": f"{mL['gsyh_tarih'].year} Ç{(mL['gsyh_tarih'].month - 1) // 3 + 1}"}}
+        ozet += (f" Son 12 ayın nakit dengesi GSYH'nin <b>%{ht(mL['d_oran'])}</b>'i, faiz dışı denge %{ht(mL['f_oran'])}'i.")
+    except Exception as e:
+        raise RuntimeError(f"nakit dengesi / GSYH oranı hesaplanamadı ({type(e).__name__}: {e}) — nakit paketi eski hâliyle kalır") from e
     dump("nakit.json", {
         "updated": mtime(fp),
         "ozet_html": ozet,
@@ -348,6 +374,75 @@ def build_nakit():
             "ic_borc": col(n, "ic_borclanma_net", 0), "dis_borc": col(n, "dis_borclanma_net", 0),
         },
         "kumulatif": _kumulatif_yillar(n, "nakit_denge"),
+        "gsyh": gsyh,
+    })
+
+
+def build_reel():
+    """site/data/reel.json — Reel Ekonomi Göstergeleri (reel-ekonomi.html). Ham veri: reel ekonomi/reel.xlsx (reel_fetch.py;
+    TÜİK ve TCMB serileri, EVDS). Seriler ayrı günlerde yayımlanır: her gösterge kendi son ayıyla gösterilir.
+    Reel konut fiyatı: KFE yıllık artışı, aynı ayın yıllık TÜFE'siyle indirgenir (enflasyon.json — bu paketten önce kurulur)."""
+    fp = BASE / "reel ekonomi" / "reel.xlsx"
+    if not fp.exists():          # yalnız eski bir depo kopyasında; canlıda dosya her veri koşusunda yenilenir
+        print("  ~ reel.xlsx yok — reel ekonomi paketi kurulmadı")
+        return
+    a = pd.read_excel(fp, sheet_name="Aylik"); a["tarih"] = pd.to_datetime(a["tarih"])
+    a = a.sort_values("tarih").reset_index(drop=True)
+    if list(a["tarih"]) != list(pd.date_range(a["tarih"].min(), a["tarih"].max(), freq="MS")):
+        raise RuntimeError("reel.xlsx aylık dizisi kesintili — reel ekonomi paketi eski hâliyle kalır")
+    for k in ("sanayi", "perakende"):
+        a[k + "_yillik"] = (a[k + "_ta"] / a[k + "_ta"].shift(12) - 1) * 100            # takvim etkisinden arındırılmış, yıllık
+        a[k + "_aylik"] = (a[k + "_ma"] / a[k + "_ma"].shift(1) - 1) * 100             # mevsim-takvim arındırılmış, aylık
+        a[k + "_3ay"] = (a[k + "_ma"].rolling(3).mean() / a[k + "_ma"].rolling(3).mean().shift(3) - 1) * 100
+    a["konut_12"] = a["konut"].rolling(12).sum() / 1000                              # bin adet
+    a["konut_yillik"] = (a["konut"] / a["konut"].shift(12) - 1) * 100
+    a["ipotek_pay"] = a["konut_ipotekli"] / a["konut"] * 100
+    a["kfe_yillik"] = (a["kfe"] / a["kfe"].shift(12) - 1) * 100
+    try:
+        e = json.loads((DATA / "enflasyon.json").read_text(encoding="utf-8"))["genel"]
+        tufe = pd.Series(e["yillik"], index=pd.to_datetime(e["tarih"]), dtype=float)
+        a["tufe_yillik"] = a["tarih"].map(tufe)
+        a["kfe_reel"] = ((1 + a["kfe_yillik"] / 100) / (1 + a["tufe_yillik"] / 100) - 1) * 100
+        son_kfe = a.dropna(subset=["kfe_yillik"]).iloc[-1]
+        if pd.isna(son_kfe["kfe_reel"]):
+            raise ValueError(f"{son_kfe['tarih']:%m.%Y} için yıllık TÜFE yok")
+    except Exception as ex:
+        raise RuntimeError(f"reel konut fiyatı hesaplanamadı ({type(ex).__name__}: {ex}) — reel ekonomi paketi eski hâliyle kalır") from ex
+
+    def son(kol):
+        r = a.dropna(subset=[kol]).iloc[-1]
+        return r, f"{AY[r['tarih'].month]} {r['tarih'].year}"
+
+    ort = {k: round(float(a[k].mean()), 1) for k in ("kko", "rkge", "yatirim", "tuketici")}      # 2013'ten bugüne ortalama
+    sn, sn_ay = son("sanayi_yillik"); pr, pr_ay = son("perakende_yillik")
+    kk, kk_ay = son("kko"); tg, _ = son("tuketici"); isz, isz_ay = son("issizlik")
+    kn, kn_ay = son("konut"); kf, kf_ay = son("kfe_reel")
+    yon = lambda v: "arttı" if v > 0 else "azaldı"
+    ozet = (f"Sanayi üretimi <b>{sn_ay}</b> ayında bir önceki aya göre <b>%{ht(abs(sn['sanayi_aylik']))} {yon(sn['sanayi_aylik'])}</b>, "
+            f"yıllık değişim <b>%{ht(sn['sanayi_yillik'])}</b>. Perakende satış hacmi ({pr_ay}) yıllık <b>%{ht(pr['perakende_yillik'])}</b>. "
+            f"İmalat kapasite kullanım oranı {kk_ay} ayında <b>%{ht(kk['kko'])}</b> (2013'ten beri ortalama %{ht(ort['kko'])}), "
+            f"reel kesim güven endeksi {ht(kk['rkge'])}, tüketici güveni {ht(tg['tuketici'])}. İşsizlik oranı ({isz_ay}) "
+            f"<b>%{ht(isz['issizlik'])}</b>. {kn_ay} ayında <b>{ht(kn['konut'] / 1000)} bin</b> konut satıldı "
+            f"(yıllık %{ht(kn['konut_yillik'])}; ipotekli pay %{ht(kn['ipotek_pay'])}). Konut fiyatları ({kf_ay}) yıllık "
+            f"%{ht(kf['kfe_yillik'])}, enflasyondan arındırılmış <b>%{ht(kf['kfe_reel'])}</b>.")
+    a2 = a[a["tarih"] >= "2014-01-01"]
+    kolonlar = {"sanayi_ma": 1, "sanayi_yillik": 1, "sanayi_aylik": 1, "sanayi_3ay": 1, "perakende_ma": 1, "perakende_yillik": 1,
+                "perakende_aylik": 1, "perakende_3ay": 1, "kko": 1, "rkge": 1, "yatirim": 1, "tuketici": 1, "issizlik": 1,
+                "katilim": 1, "konut": 0, "konut_12": 1, "konut_yillik": 1, "ipotek_pay": 1, "kfe_yillik": 1, "kfe_reel": 1}
+    dump("reel.json", {
+        "updated": mtime(fp),
+        "ozet_html": ozet,
+        "son": {"sanayi_ay": sn_ay, "sanayi_yillik": round(float(sn["sanayi_yillik"]), 1), "sanayi_aylik": round(float(sn["sanayi_aylik"]), 1),
+                "sanayi_3ay": round(float(sn["sanayi_3ay"]), 1),
+                "perakende_ay": pr_ay, "perakende_yillik": round(float(pr["perakende_yillik"]), 1), "perakende_aylik": round(float(pr["perakende_aylik"]), 1),
+                "ongoru_ay": kk_ay, "kko": round(float(kk["kko"]), 1), "rkge": round(float(kk["rkge"]), 1),
+                "yatirim": round(float(kk["yatirim"]), 1), "tuketici": round(float(tg["tuketici"]), 1),
+                "issizlik_ay": isz_ay, "issizlik": round(float(isz["issizlik"]), 1), "katilim": round(float(isz["katilim"]), 1),
+                "konut_ay": kn_ay, "konut": float(kn["konut"]), "konut_yillik": round(float(kn["konut_yillik"]), 1),
+                "konut_12": round(float(kn["konut_12"]), 1), "ipotek_pay": round(float(kn["ipotek_pay"]), 1),
+                "kfe_ay": kf_ay, "kfe_yillik": round(float(kf["kfe_yillik"]), 1), "kfe_reel": round(float(kf["kfe_reel"]), 1)},
+        "ort": ort,
+        "aylik": {"tarih": [t.strftime("%Y-%m-%d") for t in a2["tarih"]], **{k: col(a2, k, r) for k, r in kolonlar.items()}},
     })
 
 
@@ -2254,6 +2349,17 @@ def build_home():
             f"Önümüzdeki 12 ayda stokun %{ht(bs['yil12'])}'i itfa oluyor. Kâğıt türlerine göre stok, pay, vade ve tek tek kâğıt listesi.", "ic-borc.html")
     except Exception as e:
         koru("ic-borc.html", e)
+    if (DATA / "reel.json").exists():      # listenin SONUNA (sıra menüden okunur); paket kurulmadıysa kart da yok
+        try:
+            rs = json.loads((DATA / "reel.json").read_text(encoding="utf-8"))["son"]
+            add("🏭", "Reel Ekonomi Göstergeleri",
+                f"Sanayi üretimi {rs['sanayi_ay']} ayında yıllık <b>%{ht(rs['sanayi_yillik'])}</b> (aylık %{ht(rs['sanayi_aylik'])}); "
+                f"perakende satış hacmi yıllık %{ht(rs['perakende_yillik'])}. Kapasite kullanım oranı ({rs['ongoru_ay']}) "
+                f"<b>%{ht(rs['kko'])}</b>, reel kesim güveni {ht(rs['rkge'])}, tüketici güveni {ht(rs['tuketici'])}. İşsizlik "
+                f"<b>%{ht(rs['issizlik'])}</b> ({rs['issizlik_ay']}). Konut satışları {rs['konut_ay']} ayında {ht(rs['konut'] / 1000)} bin "
+                f"(yıllık %{ht(rs['konut_yillik'])}); konut fiyatları reel olarak yıllık %{ht(rs['kfe_reel'])}.", "reel-ekonomi.html")
+        except Exception as e:
+            koru("reel-ekonomi.html", e)
     HOME_SORUN = dict(sorun)
     HOME_DENENEN = [c["link"] for c in cards if c.get("link")] + [l for l in sorun if all(c.get("link") != l for c in cards)]
     paket = {"updated": datetime.now().strftime("%d.%m.%Y %H:%M"), "cards": cards}
@@ -2265,7 +2371,7 @@ def build_home():
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
     sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "resmi-gazete.html", "yillik-takvim.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
-                "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html", "ic-borc.html",
+                "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html", "ic-borc.html", "reel-ekonomi.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html", "ozel-sektor-tahvilleri.html", "fonlar.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
     bugun = datetime.now().strftime("%Y-%m-%d")
@@ -2291,8 +2397,10 @@ def ozet_gom():
             "nakit.html": "nakit.json", "ic-borc.html": "ic_borc.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
             "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json",
-            "carry-trade.html": "carry.json", "haftalik.html": "haftalik.json"}
+            "carry-trade.html": "carry.json", "haftalik.html": "haftalik.json", "reel-ekonomi.html": "reel.json"}
     for sayfa, js in esle.items():
+        if js == "reel.json" and not (DATA / js).exists():      # paket kurulmadıysa (reel.xlsx yok) gömülecek özet de yok
+            continue
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
             metin = _re.sub(r"<[^>]+>", "", d.get("ozet_html", "")).strip()
@@ -2331,6 +2439,7 @@ def main():
     # üretilir. Koşu yine 1 ile biter; hangi paketin neden kaldığı kosu.json'a yazılır (bkz. _kosu_kaydet).
     paketler = [("banka_kar", build_banka_kar), ("duzenleme", build_duzenleme), ("tcmb_stok", build_tcmb_stok),
                 ("dth", build_dth), ("enflasyon", build_enflasyon),
+                ("reel", build_reel),             # enflasyondan sonra: reel konut fiyatı yıllık TÜFE'yi oradan okur
                 ("butce", build_butce), ("nakit", build_nakit), ("ic_borc", build_ic_borc),
                 ("rezerv", build_rezerv), ("kredi", build_kredi),
                 ("mevduat", build_mevduat), ("cari", build_cari),

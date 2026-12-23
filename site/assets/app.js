@@ -43,6 +43,9 @@ const NAV = [
     { href: "kredi.html", label: "Kredi Faizleri" },
     { href: "mevduat.html", label: "Mevduat Faizleri" },
   ] },
+  { group: "Büyüme ve İstihdam", items: [
+    { href: "reel-ekonomi.html", label: "Reel Ekonomi Göstergeleri" },
+  ] },
   { group: "Dış Denge ve Döviz", items: [
     { href: "cari.html", label: "Cari Denge" },
     { href: "tcmb-stok.html", label: "Yabancı Menkul Kıymet Stoku" },

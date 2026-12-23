@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reel Ekonomi Göstergeleri | Ekordion</title>
+  <meta name="description" content="Sanayi üretimi, perakende satışlar, kapasite kullanım oranı, reel kesim ve tüketici güveni, işsizlik, konut satışları ve konut fiyatları — TÜİK ve TCMB aylık verileriyle.">
+  <link rel="canonical" href="https://ekordion.com.tr/reel-ekonomi.html">
+  <meta property="og:title" content="Reel Ekonomi Göstergeleri | Ekordion">
+  <meta property="og:description" content="Sanayi üretimi, perakende satışlar, kapasite kullanım oranı, reel kesim ve tüketici güveni, işsizlik, konut satışları ve konut fiyatları — TÜİK ve TCMB aylık verileriyle.">
+  <meta property="og:url" content="https://ekordion.com.tr/reel-ekonomi.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=36">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Reel Ekonomi Göstergeleri</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 Sanayi üretimi Ekim 2026 ayında bir önceki aya göre %0,5 azaldı, yıllık değişim %2,6. Perakende satış hacmi (Ekim 2026) yıllık %5,6. İmalat kapasite kullanım oranı Aralık 2026 ayında %73,3 (2013'ten beri ortalama %76,0), reel kesim güven endeksi 97,5, tüketici güveni 85,6. İşsizlik oranı (Ekim 2026) %8,3. Kasım 2026 ayında 130,2 bin konut satıldı (yıllık %-11,4; ipotekli pay %18,0). Konut fiyatları (Kasım 2026) yıllık %19,5, enflasyondan arındırılmış %-8,1.</div>
+    <div class="metrics" id="metrics"></div>
+    <div class="range" id="range"></div>
+
+    <section class="chart-card">
+      <h3>Sanayi Üretimi ve Perakende Satışlar — Yıllık Değişim</h3>
+      <p class="cap" id="capUretim">% · Aylık · Takvim etkisinden arındırılmış endeksin bir önceki yılın aynı ayına göre değişimi · Perakende: satış hacmi (motorlu taşıtlar hariç)</p>
+      <div id="chUretim"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Sanayi Üretimi ve Perakende Satışlar — Endeks Düzeyi</h3>
+      <p class="cap">2021 = 100 · Aylık · Mevsim ve takvim etkisinden arındırılmış</p>
+      <div id="chDuzey"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>İmalat Sanayi Kapasite Kullanım Oranı</h3>
+      <p class="cap" id="capKko">% · Aylık · Mevsimsellikten arındırılmış · Kesikli çizgi: 2013'ten bugüne ortalama</p>
+      <div id="chKko"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Reel Kesim Güveni ve Yatırım Eğilimi</h3>
+      <p class="cap" id="capRkge">Endeks · Aylık · Mevsimsellikten arındırılmış · 100'ün üstü iyimser, altı kötümser görünüm · Yatırım eğilimi: sabit sermaye yatırım harcaması beklentisi</p>
+      <div id="chRkge"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Tüketici Güven Endeksi</h3>
+      <p class="cap" id="capTuk">Endeks · Aylık · 100'ün altı kötümser görünüm · Kesikli çizgi: 2013'ten bugüne ortalama</p>
+      <div id="chTuk"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>İşsizlik ve İşgücüne Katılma Oranı</h3>
+      <p class="cap">% · Aylık · Mevsim etkisinden arındırılmış · 15 yaş ve üstü · İşgücüne katılma oranı sağ eksende</p>
+      <div id="chIs"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Konut Satışları ve İpotekli Satışların Payı</h3>
+      <p class="cap" id="capKonut">Bin adet · Aylık · Çizgi: ipotekli (kredili) satışların toplam içindeki payı, % — sağ eksen</p>
+      <div id="chKonut"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Konut Fiyatları — Yıllık Değişim, Nominal ve Reel</h3>
+      <p class="cap" id="capKfe">% · Aylık · TCMB Konut Fiyat Endeksi · Reel: aynı ayın yıllık tüketici enflasyonuyla indirgenmiş</p>
+      <div id="chKfe"></div>
+    </section>
+
+    <footer>Kaynak: TÜİK — Sanayi Üretim Endeksi, Ticaret Satış Hacim Endeksi, İşgücü İstatistikleri, Tüketici Güven Endeksi
+      (TÜİK–TCMB), Konut Satış İstatistikleri; TCMB — İmalat Sanayi Kapasite Kullanım Oranı, Reel Kesim Güven Endeksi, Konut
+      Fiyat Endeksi (veriler TCMB EVDS üzerinden alınır) · Göstergeler ayrı günlerde açıklanır; her grafik kendi son ayını gösterir ·
+      Uzun dönem ortalamaları 2013'ten bugüne hesaplanır.</footer>
+  </main>
+
+  <script src="assets/app.js?v=56"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/reel.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const s = D.son, A = D.aylik, O = D.ort;
+      setMetrics([
+        ["Sanayi Üretimi (" + s.sanayi_ay + ")", "%" + trNum(s.sanayi_yillik, 1), "Yıllık · aylık %" + trNum(s.sanayi_aylik, 1), s.sanayi_yillik >= 0 ? "up" : "down"],
+        ["Kapasite Kullanımı (" + s.ongoru_ay + ")", "%" + trNum(s.kko, 1), "Ortalama %" + trNum(O.kko, 1), s.kko >= O.kko ? "up" : "down"],
+        ["İşsizlik (" + s.issizlik_ay + ")", "%" + trNum(s.issizlik, 1), "Katılım %" + trNum(s.katilim, 1), "flat"],
+        ["Konut Satışı (" + s.konut_ay + ")", trNum(s.konut / 1000, 1) + " bin", "Yıllık %" + trNum(s.konut_yillik, 1), s.konut_yillik >= 0 ? "up" : "down"],
+      ]);
+      const sonDolu = y => { for (let i = y.length - 1; i >= 0; i--) if (y[i] !== null) return i; return -1; };
+      const etiket = (y, renk, ek) => { const i = sonDolu(y); return i < 0 ? [] : [annLast(A.tarih[i], y[i], trNum(y[i], 1) + (ek || ""), renk)]; };
+      const cizgi = (y, ad, renk, w, ek) => ({ type: "scatter", mode: "lines", x: null, y, name: ad, line: { color: renk, width: w || 2.2 },
+        hovertemplate: "%{x|%m.%Y}<br>" + ad + ": %{y:.1f}" + (ek || "") + "<extra></extra>" });
+      const ortCizgi = (v, t) => ({ type: "scatter", mode: "lines", x: [t[0], t[t.length - 1]], y: [v, v], name: "Ortalama (" + trNum(v, 1) + ")",
+        line: { color: C.line, width: 1.4, dash: "dash" }, hoverinfo: "skip" });
+
+      let N = 72;
+      function render() {
+        const t = tail(A.tarih, N), k = y => tail(y, N);
+        const iz = (y, ad, renk, w, ek) => Object.assign(cizgi(k(y), ad, renk, w, ek), { x: t });
+        draw("chUretim", [iz(A.sanayi_yillik, "Sanayi üretimi", C.amber, 2.6, "%"), iz(A.perakende_yillik, "Perakende satış hacmi", C.toplam, 2.2, "%")],
+          { height: 400, yaxis: { title: "%", zeroline: true, zerolinewidth: 1.6 }, hovermode: "x",
+            annotations: [...etiket(A.sanayi_yillik, C.amber, "%"), ...etiket(A.perakende_yillik, C.toplam, "%")] });
+        draw("chDuzey", [iz(A.sanayi_ma, "Sanayi üretimi", C.amber, 2.6), iz(A.perakende_ma, "Perakende satış hacmi", C.toplam, 2.2)],
+          { height: 380, yaxis: { title: "2021 = 100" }, hovermode: "x",
+            annotations: [...etiket(A.sanayi_ma, C.amber), ...etiket(A.perakende_ma, C.toplam)] });
+        draw("chKko", [iz(A.kko, "Kapasite kullanım oranı", C.amber, 2.6, "%"), ortCizgi(O.kko, t)],
+          { height: 360, yaxis: { title: "%" }, hovermode: "x", annotations: etiket(A.kko, C.amber, "%") });
+        draw("chRkge", [iz(A.rkge, "Reel kesim güven endeksi", C.amber, 2.6), iz(A.yatirim, "Sabit sermaye yatırım eğilimi", C.toplam, 2),
+                        { type: "scatter", mode: "lines", x: [t[0], t[t.length - 1]], y: [100, 100], name: "100 eşiği", line: { color: C.line, width: 1.2, dash: "dot" }, hoverinfo: "skip" }],
+          { height: 380, hovermode: "x", annotations: [...etiket(A.rkge, C.amber), ...etiket(A.yatirim, C.toplam)] });
+        draw("chTuk", [iz(A.tuketici, "Tüketici güven endeksi", C.amber, 2.6), ortCizgi(O.tuketici, t)],
+          { height: 360, hovermode: "x", annotations: etiket(A.tuketici, C.amber) });
+        draw("chIs", [iz(A.issizlik, "İşsizlik oranı", C.amber, 2.6, "%"),
+                      Object.assign(iz(A.katilim, "İşgücüne katılma oranı (sağ)", C.toplam, 2, "%"), { yaxis: "y2" })],
+          { height: 380, hovermode: "x", yaxis: { title: "İşsizlik, %" },
+            yaxis2: { title: "Katılım, %", overlaying: "y", side: "right", showgrid: false },
+            annotations: etiket(A.issizlik, C.amber, "%") });
+        draw("chKonut", [
+          { type: "bar", x: t, y: k(A.konut).map(v => (v === null ? null : v / 1000)), name: "Konut satışı", marker: { color: C.toplam },
+            hovertemplate: "%{x|%m.%Y}<br>%{y:.1f} bin konut<extra></extra>" },
+          Object.assign(iz(A.ipotek_pay, "İpotekli satış payı (sağ)", C.amber, 2.4, "%"), { yaxis: "y2" }),
+        ], { height: 400, hovermode: "x", yaxis: { title: "Bin adet" },
+             yaxis2: { title: "İpotekli pay, %", overlaying: "y", side: "right", showgrid: false, rangemode: "tozero" } });
+        draw("chKfe", [iz(A.kfe_yillik, "Nominal", C.toplam, 2.2, "%"), iz(A.kfe_reel, "Reel (enflasyondan arındırılmış)", C.amber, 2.6, "%")],
+          { height: 380, yaxis: { title: "%", zeroline: true, zerolinewidth: 1.6 }, hovermode: "x",
+            annotations: [...etiket(A.kfe_yillik, C.toplam, "%"), ...etiket(A.kfe_reel, C.amber, "%")] });
+      }
+      rangeCtl(document.getElementById("range"), [["3 Yıl", 36], ["6 Yıl", 72], ["Tümü", 9999]], 72, n => { N = n; render(); });
+      render();
+
+      document.getElementById("capUretim").textContent += " · Son: sanayi üretimi " + s.sanayi_ay + " yıllık %" + trNum(s.sanayi_yillik, 1) +
+        " (aylık %" + trNum(s.sanayi_aylik, 1) + "; son üç ay önceki üç aya göre %" + trNum(s.sanayi_3ay, 1) + "), perakende " + s.perakende_ay +
+        " yıllık %" + trNum(s.perakende_yillik, 1) + " (aylık %" + trNum(s.perakende_aylik, 1) + ")";
+      document.getElementById("capKko").textContent += " · Son: " + s.ongoru_ay + " %" + trNum(s.kko, 1) + " (ortalama %" + trNum(O.kko, 1) + ")";
+      document.getElementById("capRkge").textContent += " · Son: " + s.ongoru_ay + " — güven " + trNum(s.rkge, 1) + ", yatırım eğilimi " + trNum(s.yatirim, 1);
+      document.getElementById("capTuk").textContent += " · Son: " + s.ongoru_ay + " " + trNum(s.tuketici, 1) + " (ortalama " + trNum(O.tuketici, 1) + ")";
+      document.getElementById("capKonut").textContent += " · Son: " + s.konut_ay + " — " + trNum(s.konut / 1000, 1) + " bin konut (yıllık %" +
+        trNum(s.konut_yillik, 1) + "), ipotekli pay %" + trNum(s.ipotek_pay, 1) + " · son 12 ay " + trNum(s.konut_12, 0) + " bin";
+      document.getElementById("capKfe").textContent += " · Son: " + s.kfe_ay + " — nominal %" + trNum(s.kfe_yillik, 1) + ", reel %" + trNum(s.kfe_reel, 1);
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>
