@@ -159,9 +159,33 @@ def build_dth():
     k4 = d["k4_toplam"]; k4_son = float(k4.iloc[-1])
     k4_gecmis = d[d["tarih"] >= pd.Timestamp(L["tarih"].year - 1, 1, 1)]["k4_toplam"].dropna()
     dp = d.tail(156)
+    # Stok ve değişimin ayrıştırması (dth_stok_fetch.py; 28.06.2024'ten beri): stoktaki değişim = temel değişim + altın fiyat
+    # etkisi + parite etkisi. Dosya yoksa (yalnız eski depo kopyası) bölüm kurulmaz; varsa ama bozuksa paket yazılmaz.
+    stok = None
+    sp = BASE / "yabanci para hareketi" / "dth_stok.xlsx"
+    if sp.exists():
+        k = pd.read_excel(sp, sheet_name="Haftalik"); k["tarih"] = pd.to_datetime(k["tarih"]); k = k.sort_values("tarih").reset_index(drop=True)
+        if (k["tarih"].diff().dt.days.dropna() != 7).any() or k[["stok", "temel", "altin_fiyat", "parite"]].isna().any().any():
+            raise RuntimeError("dth_stok.xlsx kesintili ya da boş hücreli — DTH paketi eski hâliyle kalır")
+        if abs((L["tarih"] - k["tarih"].iloc[-1]).days) > 14:
+            raise RuntimeError("dth_stok.xlsx haftalık değişim tablosundan iki haftadan fazla geride — DTH paketi eski hâliyle kalır")
+        kL = k.iloc[-1]
+        yb = k[k["tarih"].dt.year == int(kL["tarih"].year)]
+        onceki = k[k["tarih"].dt.year < int(kL["tarih"].year)]
+        stok = {"tarih": [t.strftime("%Y-%m-%d") for t in k["tarih"]],
+                **{c2: [round(float(v) / 1000, 3) for v in k[c1]] for c1, c2 in [("stok", "stok"), ("temel", "temel"), ("altin_fiyat", "altin"), ("parite", "parite")]},
+                "son": {"tarih": kL["tarih"].strftime("%d.%m.%Y"), "stok": round(float(kL["stok"]) / 1000, 1)}}
+        if len(onceki) and len(yb):
+            stok["son"]["ytd"] = {"stok": round(float(kL["stok"] - onceki.iloc[-1]["stok"]) / 1000, 1),
+                                  "temel": round(float(yb["temel"].sum()) / 1000, 1), "altin": round(float(yb["altin_fiyat"].sum()) / 1000, 1),
+                                  "parite": round(float(yb["parite"].sum()) / 1000, 1)}
+            y = stok["son"]["ytd"]
+            ozet += (f" Stok <b>{ht(stok['son']['stok'])} milyar USD</b>; yılbaşından beri {ht(y['stok'], 1, True)} milyar USD — "
+                     f"altın fiyat etkisi {ht(y['altin'], 1, True)}, parite etkisi {ht(y['parite'], 1, True)}, temel değişim {ht(y['temel'], 1, True)}.")
     dump("dth.json", {
         "updated": mtime(fp),
         "ozet_html": ozet,
+        **({"stok": stok} if stok else {}),
         "hafta": {"toplam": float(L["yerlesik_toplam"]), "gercek": float(L["gercek_kisiler"]),
                   "tuzel": float(L["tuzel_kisiler"]), "ytd": ytd, "k4": k4_son,
                   "k4_sira": int((k4_gecmis > k4_son).sum()) + 1, "k4_adet": int(len(k4_gecmis))},

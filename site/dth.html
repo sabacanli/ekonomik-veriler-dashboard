@@ -32,7 +32,7 @@
   <main>
     <h1 class="page-title">Yabancı Para Hareketi</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 11.12.2026 haftasında yurt içi yerleşiklerin yabancı para mevduatı (altın ve parite etkileri düzeltilmiş) 0,4 milyar USD arttı: tüzel kişiler +0,4, gerçek kişiler +0,0 milyar USD (altın -0,2, döviz +0,2). Son 4 haftada kümülatif 0,2 milyar USD artış; yılbaşından beri 24,5 milyar USD artış (dolarizasyon).</div>
+    <div class="info-box" id="ozet">📋 11.12.2026 haftasında yurt içi yerleşiklerin yabancı para mevduatı (altın ve parite etkileri düzeltilmiş) 0,4 milyar USD arttı: tüzel kişiler +0,4, gerçek kişiler +0,0 milyar USD (altın -0,2, döviz +0,2). Son 4 haftada kümülatif 0,2 milyar USD artış; yılbaşından beri 24,5 milyar USD artış (dolarizasyon). Stok 224,0 milyar USD; yılbaşından beri +2,5 milyar USD — altın fiyat etkisi -16,7, parite etkisi -5,2, temel değişim +24,5.</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
 
@@ -62,7 +62,21 @@
       <div id="ch3"></div>
     </section>
 
-    <footer>Kaynak: TCMB EVDS — Haftalık Para ve Banka İstatistikleri, Tablo 5 (TP.HPBITABLO5) ·
+    <section class="chart-card" id="secStok" style="display:none">
+      <h3>YP Mevduat Stoku — Değişimin Ayrıştırması</h3>
+      <p class="cap" id="capStok">Milyar USD · Haftalık · Yurt içi yerleşikler (kıymetli maden hesapları dahil) · Seçilen başlangıçtan bugüne birikimli: stoktaki değişim = temel değişim + altın fiyat etkisi + parite etkisi · Temel değişim: fiyat ve parite etkilerinden arındırılmış, yani gerçek giriş-çıkış</p>
+      <div class="range" id="rangeStok"></div>
+      <div id="chStok"></div>
+      <div class="table-wrap" id="tStok"></div>
+    </section>
+
+    <section class="chart-card" id="secStokDuzey" style="display:none">
+      <h3>YP Mevduat Stoku — Düzey</h3>
+      <p class="cap">Milyar USD · Haftalık · Yurt içi yerleşikler, kıymetli maden depo hesapları dahil · Haziran 2024'ten beri</p>
+      <div id="chStokDuzey"></div>
+    </section>
+
+    <footer>Kaynak: TCMB EVDS — Haftalık Para ve Banka İstatistikleri, Tablo 4 (stok) ve Tablo 5 (değişim, parite etkisi) ·
       Parite ve kıymetli maden fiyat etkilerinden arındırılmış haftalık değişim.</footer>
   </main>
 
@@ -137,6 +151,38 @@
         };
         CIZ.secK4();
         sunumAraclariKur(TEMA, CIZ);
+      }
+
+      // ── Stok ve ayrıştırma (Tablo 4 + Tablo 5) ──
+      const K = D.stok;
+      if (K && K.tarih && K.tarih.length > 10) {
+        document.getElementById("secStok").style.display = "";
+        document.getElementById("secStokDuzey").style.display = "";
+        const n = K.tarih.length, yil = K.tarih[n - 1].slice(0, 4);
+        let i0 = K.tarih.findIndex(t => t.slice(0, 4) === yil) - 1;      // önceki yılın son haftası
+        if (i0 < 0) i0 = 0;
+        const SER = [["stok", "Stoktaki değişim", C.toplam, 2.8], ["temel", "Temel değişim", C.amber, 2.4], ["altin", "Altın fiyat etkisi", C.altin, 1.8], ["parite", "Parite etkisi", PAL.gri, 1.8]];
+        const cizStok = b => {
+          const x = K.tarih.slice(b), kum = {};
+          kum.stok = K.stok.slice(b).map(v => v - K.stok[b]);
+          ["temel", "altin", "parite"].forEach(k => { let s = 0; kum[k] = K[k].slice(b).map((v, i) => (i === 0 ? 0 : (s += v))); });
+          const son = k => kum[k][kum[k].length - 1];
+          draw("chStok", SER.map(([k, ad, r, w]) => ({ type: "scatter", mode: "lines", x, y: kum[k], name: ad, line: { color: r, width: w },
+              hovertemplate: "%{x|%d.%m.%Y}<br>" + ad + ": %{y:.1f}<extra></extra>" })),
+            { height: 420, hovermode: "x", yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.6 },
+              annotations: SER.map(([k, ad, r]) => annLast(x[x.length - 1], son(k), trNum(son(k), 1, true), r)) });
+          const tr = t => t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4);
+          document.getElementById("tStok").innerHTML = "<table><thead><tr><th></th><th>" + tr(K.tarih[b]) + "</th><th>" + tr(K.tarih[n - 1]) + "</th><th>Değişim</th></tr></thead><tbody>" +
+            "<tr><td><b>YP mevduat stoku</b></td><td>" + trNum(K.stok[b], 1) + "</td><td>" + trNum(K.stok[n - 1], 1) + "</td><td><b>" + trNum(son("stok"), 1, true) + "</b></td></tr>" +
+            [["altin", "– Altın fiyat etkisi"], ["parite", "– Parite etkisi"], ["temel", "– Temel değişim"]].map(([k, ad]) =>
+              "<tr><td>" + ad + "</td><td></td><td></td><td>" + trNum(son(k), 1, true) + "</td></tr>").join("") + "</tbody></table>";
+        };
+        rangeCtl(document.getElementById("rangeStok"), [["Yılbaşından beri", i0], ["Son 52 hafta", Math.max(0, n - 53)], ["Haz 2024'ten beri", 0]], i0, cizStok);
+        cizStok(i0);
+        draw("chStokDuzey", [{ type: "scatter", mode: "lines", x: K.tarih, y: K.stok, line: { color: C.toplam, width: 2.4 },
+            hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f} milyar USD<extra></extra>" }],
+          { height: 340, showlegend: false, yaxis: { title: "milyar USD" },
+            annotations: [annLast(K.tarih[n - 1], K.stok[n - 1], trNum(K.stok[n - 1], 1), C.toplam)] });
       }
     })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
   </script>

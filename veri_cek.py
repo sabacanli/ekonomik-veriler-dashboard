@@ -33,6 +33,7 @@ MODULLER = [
     ("Enflasyon", "enflasyon/enflasyon_fetch.py"),
     ("Kredi/Mevduat", "kredi mevduat/kredi_mevduat_fetch.py"),
     ("Yabancı Para (DTH)", "yabanci para hareketi/dth_fetch.py"),
+    ("YP Mevduat Stoku", "yabanci para hareketi/dth_stok_fetch.py"),
     ("Cari Denge", "cari acik/evds_fetch.py"),
     ("Ödemeler Dengesi", "cari acik/odemeler_dengesi_fetch.py"),
     ("Cari Bileşenleri", "cari acik/cari_bilesen_fetch.py"),
