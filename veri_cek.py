@@ -36,6 +36,7 @@ MODULLER = [
     ("Cari Denge", "cari acik/evds_fetch.py"),
     ("Ödemeler Dengesi", "cari acik/odemeler_dengesi_fetch.py"),
     ("Cari Bileşenleri", "cari acik/cari_bilesen_fetch.py"),
+    ("Kısa Vadeli Dış Borç", "cari acik/dis_borc_fetch.py"),                                # TCMB aylık, kalan vadeye göre
     ("Bütçe", "butce/butce_fetch.py"),
     ("Hazine Nakit", "hazine nakit/nakit_fetch.py"),
     ("İç Borç Stoku", "ic borc/ic_borc_fetch.py"),                                          # HMB DİBS listesi; aylık yenilenir
@@ -47,6 +48,7 @@ MODULLER = [
     ("TCMB Doğrudan Alım", "tcmb dogrudan alım/guncelle.py"),
     ("Analitik Bilanço Aktif", "tcmb dogrudan alım/analitik_fetch.py"),
     ("Para Politikası", "tcmb faiz/tcmb_faiz_fetch.py"),
+    ("Euro Kuru", "tcmb faiz/eur_fetch.py"),                                                # kredi büyümesinde kur sepeti
     ("Carry Trade", "carry/carry_fetch.py"),
 ]
 

@@ -32,7 +32,7 @@
   <main>
     <h1 class="page-title">Cari Denge</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 Son dönem (2026-Q3) cari işlemler dengesi 7.476 milyon USD. Son dört çeyreğin (12 aylık) toplamı 39,0 milyar USD açık; bir yıl öncesine göre genişledi. Finans hesabı 12.520, net hata &amp; noksan 5.291 milyon USD. 12 aylık cari denge -38,4 milyar USD = GSYH'nin %-2,2 (Ekim 2026); bileşenler: altın %-0,6, enerji %-3,2, altın ve enerji hariç %1,7.</div>
+    <div class="info-box" id="ozet">📋 Son dönem (2026-Q3) cari işlemler dengesi 7.476 milyon USD. Son dört çeyreğin (12 aylık) toplamı 39,0 milyar USD açık; bir yıl öncesine göre genişledi. Finans hesabı 12.520, net hata &amp; noksan 5.291 milyon USD. 12 aylık cari denge -38,4 milyar USD = GSYH'nin %-2,2 (Ekim 2026); bileşenler: altın %-0,6, enerji %-3,2, altın ve enerji hariç %1,7. Vadesine bir yıl ya da daha az kalmış dış borç 236,3 milyar USD (Ekim 2026; bankalar 110,1, diğer sektörler 91,7).</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
 
@@ -52,6 +52,14 @@
       <div id="chBil"></div>
     </section>
 
+    <section class="chart-card" id="secKvdb" style="display:none">
+      <h3>Kısa Vadeli Dış Borç — Kalan Vadeye Göre</h3>
+      <p class="cap" id="capKvdb">Milyar USD · Aylık · Vadesine bir yıl ya da daha az kalmış dış borç (ilk vadesi ne olursa olsun), borçlu kesime göre · Çizgi: toplam</p>
+      <button class="btn apko-btn" data-sec="secKvdb">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secKvdb">🖼 Resim olarak kopyala</button>
+      <div id="chKvdb"></div>
+    </section>
+
     <section class="chart-card">
       <h3>Çeyreklik Cari İşlemler Dengesi</h3>
       <p class="cap">Milyon USD · Kesikli çizgi: son 4 çeyrek (12 aylık) hareketli toplam</p>
@@ -64,7 +72,7 @@
       <div id="ch2"></div>
     </section>
 
-    <footer>Kaynak: TCMB EVDS — Ödemeler Dengesi (çeyreklik); Cari İşlemler Hesabı, Parasal Olmayan Altın ve
+    <footer>Kaynak: TCMB EVDS — Ödemeler Dengesi (çeyreklik); Kalan Vadeye Göre Kısa Vadeli Dış Borç (aylık); Cari İşlemler Hesabı, Parasal Olmayan Altın ve
       Enerji Dış Ticareti (aylık); TÜİK cari fiyatlarla GSYH (çeyrek ortalama USD/TL kuruyla dolara çevrilir,
       son 4 çeyrek toplanır) · Negatif = açık.</footer>
   </main>
@@ -142,10 +150,11 @@
       // ── Bileşenler (Moody's görünümü): pozitifler sıfırdan yukarı, negatifler sıfırdan aşağı
       //    AYRI yığılır; cari denge çizgisi alanların içinden geçer. Her bileşen artı/eksi
       //    parçaya bölünür (aynı renk, tek lejant girişi); hover yalnız işaretli parçada gösterilir.
+      const TEMA = {}, CIZ = {};
       const B = D.bilesen;
       if (B && B.tarih && B.tarih.length) {
         document.getElementById("secBil").style.display = "";
-        const TEMA = { secBil: false };
+        TEMA.secBil = false;
         const parca = (y, isaret) => y.map(v => (v === null ? null : isaret > 0 ? Math.max(v, 0) : Math.min(v, 0)));
         const alan = (y, ad, renk, isaret) => ({
           type: "scatter", mode: "lines", x: B.tarih, y: parca(y, isaret), name: ad,
@@ -158,7 +167,7 @@
         const BIL = [[B.altin_gsyh, "Altın (net)", ACIK_TEMA ? "#C9A227" : PAL.sari],
                      [B.enerji_gsyh, "Enerji (net)", ACIK_TEMA ? "#5E8BC5" : PAL.mavi],
                      [B.diger_gsyh, "Diğer cari akımlar (net)", ACIK_TEMA ? "#3E8E6E" : PAL.yesil]];
-        const CIZ = {
+        Object.assign(CIZ, {
           secBil: () => draw("chBil", [
             ...BIL.map(([y, ad, r]) => alan(y, ad, r, 1)),
             ...BIL.map(([y, ad, r]) => alan(y, ad, r, -1)),
@@ -169,13 +178,36 @@
                hovermode: "x",
                annotations: [annLast(B.tarih[B.tarih.length - 1], B.cari_gsyh[B.cari_gsyh.length - 1],
                                      trNum(B.cari_gsyh[B.cari_gsyh.length - 1], 1) + "%", ACIK_TEMA ? "#1C3044" : C.amber)] }, TEMA.secBil),
-        };
+        });
         document.getElementById("capBil").textContent += " · Son: " + B.son_ay + " — 12 aylık cari denge " +
           trNum(B.son_cari_12, 1) + " milyar USD, GSYH'nin %" + trNum(B.oran.cari, 1) +
           " (altın %" + trNum(B.oran.altin, 1) + ", enerji %" + trNum(B.oran.enerji, 1) + ", diğer %" + trNum(B.oran.diger, 1) + ")";
         CIZ.secBil();
-        sunumAraclariKur(TEMA, CIZ);
       }
+
+      // ── Kalan vadeye göre kısa vadeli dış borç: kesimler yığılı sütun, toplam çizgi
+      const K = D.kvdb;
+      if (K && K.tarih && K.tarih.length) {
+        document.getElementById("secKvdb").style.display = "";
+        TEMA.secKvdb = false;
+        const KES = [[K.banka, "Bankalar", PAL.mavi], [K.diger, "Diğer sektörler", PAL.mor],
+                     [K.mb, "Merkez Bankası", PAL.turuncu], [K.hukumet, "Genel hükümet", PAL.gri]];
+        const iK = K.tarih.length - 1;
+        CIZ.secKvdb = () => draw("chKvdb", [
+          ...KES.map(([y, ad, r]) => ({ type: "bar", x: K.tarih, y, name: ad, marker: { color: r },
+            hovertemplate: "%{x|%m.%Y}<br>" + ad + ": %{y:.1f} milyar USD<extra></extra>" })),
+          { type: "scatter", mode: "lines", x: K.tarih, y: K.toplam, name: "Toplam",
+            line: { color: C.amber, width: 2.6 },
+            hovertemplate: "%{x|%m.%Y}<br>Toplam: %{y:.1f} milyar USD<extra></extra>" },
+        ], { height: 420, barmode: "stack", bargap: 0.08, yaxis: { title: "Milyar USD" }, hovermode: "x",
+             annotations: [annLast(K.tarih[iK], K.toplam[iK], trNum(K.toplam[iK], 1), C.amber)] }, TEMA.secKvdb);
+        document.getElementById("capKvdb").textContent += " · Son: " + K.son_ay + " — toplam " + trNum(K.son.toplam, 1) +
+          " milyar USD (bankalar " + trNum(K.son.banka, 1) + ", diğer sektörler " + trNum(K.son.diger, 1) +
+          ", Merkez Bankası " + trNum(K.son.mb, 1) + ", genel hükümet " + trNum(K.son.hukumet, 1) + ")" +
+          (K.yil_once !== null ? " · bir yıl önce " + trNum(K.yil_once, 1) : "");
+        CIZ.secKvdb();
+      }
+      if (Object.keys(CIZ).length) sunumAraclariKur(TEMA, CIZ);
     })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
   </script>
 </body>

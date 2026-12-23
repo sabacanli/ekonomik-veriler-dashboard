@@ -606,6 +606,20 @@ def kontrol_duzenleme(n):
         ekle("bilgi", f"Düzenleme çizelgesi güncel (dizindeki son duyuru {son[8:10]}.{son[5:7]}.{son[:4]})")
 
 
+# ───────────────────────────── Kredi büyümesinde kur sepeti ─────────────────────────────
+def kontrol_kredi_kur(n):
+    """Kredi büyümesi (23.12.2026): kur etkisi yarı dolar yarı euro sepetiyle ayıklanır; euro kuru tcmb faiz/eur_fetch.py ile
+    çekilir. Dosya depoda yoksa site_export yalnız dolarla hesaplar ve pakete "kredi_kur": "usd" yazar — rakam o zaman
+    euro/dolar paritesindeki hareketi kredi büyümesi gibi sayar (eski hata). Bu denetim onu söyler."""
+    r = git("show", "origin/main:site/data/tcmb_faiz.json")
+    if r.returncode != 0:
+        return
+    if (json.loads(r.stdout).get("son") or {}).get("kredi_kur") != "sepet":
+        ekle("uyari", "Kredi büyümesi yalnız dolarla arındırılmış yayımlanıyor (euro kuru dosyası yok)",
+             "Para Politikası sayfasındaki kur etkisinden arındırılmış kredi büyümesi dolar + euro sepetiyle hesaplanmalı.",
+             "Yerelde: python3 'tcmb faiz/eur_fetch.py' (EVDS anahtarıyla), sonra python3 site_export.py ve gönder.")
+
+
 # ───────────────────────────── Carry Trade Monitörü ─────────────────────────────
 def kontrol_carry(n):
     """Carry Trade Monitörü (30.11.2026): bulut koşusu carry/carry_fetch.py ile BDDK haftalık (JSON servisi), BDDK aylık ve
@@ -1381,7 +1395,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("yedek", lambda: kontrol_yedek(n)), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("kredi kur sepeti", lambda: kontrol_kredi_kur(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         if a.bulut and ad in ("depo", "launchd", "yedek", "KAP"):      # yerel bilgisayara ait denetimler
             continue
         try:

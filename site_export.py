@@ -763,6 +763,29 @@ def build_cari():
                  f"%{ht(bL['diger_gsyh'])}.")
     except Exception as e:      # eskiden yalnız bir satır yazılır, sayfa GSYH'ye oran bölümü ve özet cümlesi OLMADAN yayımlanırdı
         raise RuntimeError(f"cari bileşenleri üretilemedi ({type(e).__name__}: {e}) — cari paketi eski hâliyle kalır") from e
+    # Kalan vadeye göre kısa vadeli dış borç (vadesine ≤ 1 yıl kalan), kesimlere göre — TCMB aylık
+    kvdb = None
+    dfp = BASE / "cari acik" / "dis_borc.xlsx"
+    if dfp.exists():
+        try:
+            d = pd.read_excel(dfp, sheet_name="Aylik"); d["tarih"] = pd.to_datetime(d["tarih"]); d = d.sort_values("tarih")
+            kes = ["mb", "hukumet", "banka", "diger", "toplam"]
+            if d[kes].isna().any().any() or ((d["toplam"] - d[kes[:4]].sum(axis=1)).abs() > 3).any():
+                raise ValueError("boş hücre ya da toplam ≠ kesimlerin toplamı")
+            dL = d.iloc[-1]; d12 = d.iloc[-13] if len(d) > 12 else None
+            kvdb = {
+                "son_ay": f"{AY[dL['tarih'].month]} {dL['tarih'].year}",
+                "son": {k: round(float(dL[k]) / 1000, 1) for k in kes},
+                "yil_once": None if d12 is None else round(float(d12["toplam"]) / 1000, 1),
+                "tarih": [t.strftime("%Y-%m-%d") for t in d["tarih"]],
+                **{k: [round(float(v) / 1000, 2) for v in d[k]] for k in kes},
+            }
+            ozet += (f" Vadesine bir yıl ya da daha az kalmış dış borç <b>{ht(kvdb['son']['toplam'])} milyar USD</b> "
+                     f"({kvdb['son_ay']}; bankalar {ht(kvdb['son']['banka'])}, diğer sektörler {ht(kvdb['son']['diger'])}).")
+        except Exception as e:
+            raise RuntimeError(f"kısa vadeli dış borç verisi okunamadı ({type(e).__name__}: {e}) — cari paketi eski hâliyle kalır") from e
+    else:
+        print("  ~ dis_borc.xlsx yok — kısa vadeli dış borç bölümü olmadan devam")
     dump("cari.json", {
         "updated": mtime(fp),
         "ozet_html": ozet,
@@ -775,6 +798,7 @@ def build_cari():
         },
         "odm": odm,
         "bilesen": bilesen,
+        "kvdb": kvdb,
     })
 
 
@@ -1164,11 +1188,18 @@ def _alim_islemler(d):
     }
 
 
+KREDI_EUR_PAY = 0.5     # YP kredilerde euro payı varsayımı (kur etkisini ayıklarken); gerekçe _tcmb_faiz_hesapla içinde
+
+
 def _tcmb_faiz_hesapla():
     """tcmb_faiz.xlsx → sayfa/kart için türetilmiş göstergeler.
 
-    - Kredi büyümesi: 13 haftalık, yıllıklandırılmış, kur etkisinden arındırılmış (YP krediler 13 hafta
-      önceki haftada bugünkü kurla değerlenir; TCMB'nin "kur etkisinden arındırılmış" yaklaşımı).
+    - Kredi büyümesi: 13 haftalık, yıllıklandırılmış, kur etkisinden arındırılmış. YP kredilerin 13 hafta önceki
+      stoku bugünkü kurla değerlenir; kur olarak yarı dolar yarı euro sepeti kullanılır (KREDI_EUR_PAY). TCMB
+      YP kredilerin para cinsi dağılımını yayımlamıyor; pay, TCMB'nin PPK toplantı özetlerinde verdiği "kur
+      etkisinden arındırılmış YP ticari kredi" 4 haftalık büyüme rakamlarıyla sınanarak seçildi (23.12.2026:
+      son 10 özette ortalama mutlak sapma yalnız dolarla 0,68 puan, 0,5 payla 0,30 puan). Yalnız dolarla
+      arındırma euro/dolar paritesindeki hareketi kredi büyümesi gibi sayıyordu.
     - TL mevduat payı: TL mevduat / (TL mevduat + YP mevduat × USD/TL) — TCMB sunumundaki TL payı.
     - GSYH: zincirlenmiş hacimde yıllık % değişim (aynı çeyreğe göre).
     - Politika faizi günlük: TCMB 1 haftalık borç verme kotasyonu (PPK karar günü değişir). Çekim betiği günlük
@@ -1185,6 +1216,18 @@ def _tcmb_faiz_hesapla():
     # Haftalık kur: haftanın Cuma'sı veya öncesindeki son iş günü
     kur = g[["tarih", "usd"]].dropna()
     h = pd.merge_asof(h, kur.rename(columns={"usd": "kur"}), on="tarih", direction="backward")
+    # Euro kuru ayrı dosyada (tcmb faiz/eur_fetch.py). Dosya HİÇ yoksa (yalnız eski bir depo kopyasında) arındırma yalnız
+    # dolarla yapılır ve pakete "kredi_kur": "usd" yazılır — sayfa bunu söyler, sabah kontrolcüsü uyarır. Dosya var ama
+    # bayatsa paket üretilmez: eski euro kuruyla hesap sessizce yanlış olurdu.
+    efp = BASE / "tcmb faiz" / "eur_kur.xlsx"
+    kredi_kur = "sepet" if efp.exists() else "usd"
+    if kredi_kur == "sepet":
+        e = pd.read_excel(efp, sheet_name="Gunluk"); e["tarih"] = pd.to_datetime(e["tarih"])
+        e = e.dropna().sort_values("tarih")
+        h = pd.merge_asof(h, e[["tarih", "eur"]], on="tarih", direction="backward", tolerance=pd.Timedelta(days=12))
+        if h["eur"].tail(60).isna().any() or (h["tarih"].max() - e["tarih"].max()).days > 6:
+            raise RuntimeError(f"euro kuru bayat ya da eksik (son gün {e['tarih'].max():%d.%m.%Y}; son kredi haftası "
+                               f"{h['tarih'].max():%d.%m.%Y}) — para politikası paketi eski hâliyle kalır")
     tl = (h["kredi_tuketici"] - h["bkart_yp"] + h["ticari_tl"] + h["diger_tl"] + h["kkart_tl"]
           + h["fin_banka_tl"] + h["fin_diger_tl"])
     yp = h["bkart_yp"] + h["ticari_yp"] + h["diger_yp"] + h["kkart_yp"] + h["fin_banka_yp"] + h["fin_diger_yp"]
@@ -1192,7 +1235,10 @@ def _tcmb_faiz_hesapla():
     if sapma > 0.005:
         print(f"  ~ tcmb_faiz: TL+YP kredi toplamı ile tablo toplamı arasında %{sapma*100:.2f} sapma")
     k = 13
-    baz = tl.shift(k) + yp.shift(k) * (h["kur"] / h["kur"].shift(k))
+    sepet = h["kur"] / h["kur"].shift(k)
+    if kredi_kur == "sepet":
+        sepet = (1 - KREDI_EUR_PAY) * sepet + KREDI_EUR_PAY * h["eur"] / h["eur"].shift(k)
+    baz = tl.shift(k) + yp.shift(k) * sepet
     h["kredi13_toplam"] = (((tl + yp) / baz) ** (52 / k) - 1) * 100
     h["kredi13_ticari_tl"] = ((h["ticari_tl"] / h["ticari_tl"].shift(k)) ** (52 / k) - 1) * 100
     h["kredi13_tuketici"] = ((h["kredi_tuketici"] / h["kredi_tuketici"].shift(k)) ** (52 / k) - 1) * 100
@@ -1208,7 +1254,7 @@ def _tcmb_faiz_hesapla():
     def son(df, kol):
         s = df[kol].dropna()
         return (None, None) if s.empty else (float(s.iloc[-1]), df.loc[s.index[-1], "tarih"])
-    return {"fp": fp, "g": g, "a": a, "h": h, "c": c, "son": son}
+    return {"fp": fp, "g": g, "a": a, "h": h, "c": c, "son": son, "kredi_kur": kredi_kur}
 
 
 def build_tcmb_faiz():
@@ -1249,6 +1295,7 @@ def build_tcmb_faiz():
                 "tlref_tarih": tlref_t.strftime("%d.%m.%Y"), "on_repo": onr, "net_fonlama": nf,
                 "bek_piyasa": bp, "bek_reel": br, "bek_hane": bh, "bek_ay": f"{AY[bp_t.month]} {bp_t.year}",
                 "kredi13": k13, "kredi13_ticari_tl": k13t, "kredi13_tuketici": k13k,
+                "kredi_kur": T["kredi_kur"],      # "sepet" = dolar + euro; "usd" = euro kuru dosyası yoktu (olağan değil)
                 "tl_pay": pay, "hafta": pay_t.strftime("%d.%m.%Y"), "gsyh_y": gy, "gsyh_donem": cL["donem"],
                 "redk": redk, "redk_ay": f"{AY[redk_t.month]} {redk_t.year}"},
         "gunluk": {"tarih": [t.strftime("%Y-%m-%d") for t in g2["tarih"]],

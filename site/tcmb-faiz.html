@@ -32,7 +32,7 @@
   <main>
     <h1 class="page-title">Para Politikası &amp; Beklentiler</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 22.12.2026 itibarıyla politika faizi %36,00, TCMB ağırlıklı ortalama fonlama maliyeti %39,00, TLREF %38,99 (21.12); TCMB net fonlaması -408 milyar TL (sterilizasyon). Kasım anketinde 12 ay sonrası enflasyon beklentisi piyasa katılımcılarında %24,04, reel sektörde %31,7, hanehalkında %43,2. Kur etkisinden arındırılmış toplam kredi büyümesi (13 hafta, yıllıklandırılmış) %16,0, TL mevduat payı %61,4 (11.12.2026). GSYH 2026-Ç3 yıllık büyümesi %3,0.</div>
+    <div class="info-box" id="ozet">📋 22.12.2026 itibarıyla politika faizi %36,00, TCMB ağırlıklı ortalama fonlama maliyeti %39,00, TLREF %38,99 (21.12); TCMB net fonlaması -408 milyar TL (sterilizasyon). Kasım anketinde 12 ay sonrası enflasyon beklentisi piyasa katılımcılarında %24,04, reel sektörde %31,7, hanehalkında %43,2. Kur etkisinden arındırılmış toplam kredi büyümesi (13 hafta, yıllıklandırılmış) %21,6, TL mevduat payı %61,4 (11.12.2026). GSYH 2026-Ç3 yıllık büyümesi %3,0.</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
 
@@ -64,7 +64,7 @@
 
     <section class="chart-card" id="sec4">
       <h3>Kredi Büyümesi — 13 Haftalık, Yıllıklandırılmış</h3>
-      <p class="cap">% · Haftalık — toplam krediler kur etkisinden arındırılmış (YP krediler 13 hafta önce bugünkü kurla değerlenir); TL ticari ve tüketici kredileri (kredi kartları dahil) nominal</p>
+      <p class="cap" id="capKredi">% · Haftalık — toplam krediler kur etkisinden arındırılmış (YP kredilerin 13 hafta önceki stoku bugünkü kurla değerlenir; kur = yarı dolar, yarı euro sepeti — varsayım: TCMB YP kredilerin para cinsi dağılımını yayımlamıyor, pay TCMB'nin PPK özetlerindeki rakamlarla sınandı); TL ticari ve tüketici kredileri (kredi kartları dahil) nominal</p>
       <button class="btn apko-btn" data-sec="sec4">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec4">🖼 Resim olarak kopyala</button>
       <div id="ch4"></div>
@@ -110,6 +110,8 @@
       setUpdated(D.updated);
       setOzet(D.ozet_html);
       const s = D.son;
+      if (s.kredi_kur !== "sepet")      // euro kuru dosyası yoksa hesap yalnız dolarla yapılmıştır — başlık altı bunu söylesin
+        document.getElementById("capKredi").textContent = "% · Haftalık — toplam krediler kur etkisinden yalnız dolar kuruyla arındırılmış (euro kuru alınamadı; euro/dolar paritesindeki hareket büyüme gibi görünebilir); TL ticari ve tüketici kredileri (kredi kartları dahil) nominal";
       setMetrics([
         ["Politika Faizi", "%" + trNum(s.politika, 2),
          s.politika_kaynak === "gunluk" ? (s.politika_tarih ? "son değişiklik " + s.politika_tarih : "günlük") : "aylık seri · gecikmeli", "flat"],

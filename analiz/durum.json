@@ -364,6 +364,16 @@
     "site/data/analiz/2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden-g2.png",
     "analiz/yazilar/2026-12-02-politika-faizi-sabit-fiili-sikilasma-likiditeden.json"
    ]
+  },
+  {
+   "zaman": "23.12.2026 10:36",
+   "id": "2026-12-21-kredi-buyumesi-iki-yilin-dibinde-fren-tl-ticaride-degil",
+   "neden": "Toplam kredi büyümesi yalnız dolar kuruyla arındırılmıştı (euro/dolar paritesi büyümeyi düşük gösterdi); dolar+euro sepetiyle rakam %16,0 değil %21,6, iki yılın dibi de 11.12 değil 06.11.2026 haftası (23.12.2026)",
+   "silinen": [
+    "site/data/analiz/2026-12-21-kredi-buyumesi-iki-yilin-dibinde-fren-tl-ticaride-degil.json",
+    "site/data/analiz/2026-12-21-kredi-buyumesi-iki-yilin-dibinde-fren-tl-ticaride-degil-g1.png",
+    "analiz/yazilar/2026-12-21-kredi-buyumesi-iki-yilin-dibinde-fren-tl-ticaride-degil.json"
+   ]
   }
  ],
  "resend_sinama": {
