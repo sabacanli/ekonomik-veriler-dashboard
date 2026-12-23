@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=36">
+  <link rel="stylesheet" href="assets/style.css?v=37">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -172,8 +172,8 @@
             { height: 420, hovermode: "x", yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.6 },
               annotations: SER.map(([k, ad, r]) => annLast(x[x.length - 1], son(k), trNum(son(k), 1, true), r)) });
           const tr = t => t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4);
-          document.getElementById("tStok").innerHTML = "<table><thead><tr><th></th><th>" + tr(K.tarih[b]) + "</th><th>" + tr(K.tarih[n - 1]) + "</th><th>Değişim</th></tr></thead><tbody>" +
-            "<tr><td><b>YP mevduat stoku</b></td><td>" + trNum(K.stok[b], 1) + "</td><td>" + trNum(K.stok[n - 1], 1) + "</td><td><b>" + trNum(son("stok"), 1, true) + "</b></td></tr>" +
+          document.getElementById("tStok").innerHTML = "<table class=\"ozet\"><thead><tr><th>Milyar USD</th><th>" + tr(K.tarih[b]) + "</th><th>" + tr(K.tarih[n - 1]) + "</th><th>Değişim</th></tr></thead><tbody>" +
+            "<tr class=\"top\"><td>YP mevduat stoku</td><td>" + trNum(K.stok[b], 1) + "</td><td>" + trNum(K.stok[n - 1], 1) + "</td><td>" + trNum(son("stok"), 1, true) + "</td></tr>" +
             [["altin", "– Altın fiyat etkisi"], ["parite", "– Parite etkisi"], ["temel", "– Temel değişim"]].map(([k, ad]) =>
               "<tr><td>" + ad + "</td><td></td><td></td><td>" + trNum(son(k), 1, true) + "</td></tr>").join("") + "</tbody></table>";
         };

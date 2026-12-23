@@ -604,6 +604,57 @@ def odenmeyen_bolumu(gun, dosya=None):
     return {"tarih": dun, "adet": len(L), "toplam_tl": sum(r["tutar"] or 0 for r in L if r["para"] == "TRY"), "satirlar": L}
 
 
+REZERV_JSON = BASE / "site" / "data" / "rezerv.json"     # TCMB rezervleri paketi (site_export.build_rezerv)
+DTH_JSON = BASE / "site" / "data" / "dth.json"           # YP mevduat paketi (site_export.build_dth)
+AY_AD = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+
+def rezerv_takip_bolumu(gun, rezerv=None, dth=None):
+    """'TCMB Rezerv ve Döviz Takibi' (kullanıcı isteği, 23.12.2026): her sabah sitedeki son rezerv verisinden kısa tablo — brüt rezerv,
+    swap hariç net rezerv (piyasa tanımı), net döviz alım/satım TAHMİNİ (son 5 iş günü · ay içi · yılbaşından beri) ve haftalık YP
+    mevduat stoku. Rakamlar sitedeki paketlerden okunur (yeniden hesap yok); milyar USD. Rezerv verisi 7 günden eskiyse ya da
+    paket okunamazsa None (bölüm bültene girmez). Tahmin bloğu ya da mevduat bloğu yoksa yalnız o satırlar düşer."""
+    try:
+        R = json.loads((rezerv or REZERV_JSON).read_text(encoding="utf-8"))
+        S = R["seri"]
+        son = dt.date.fromisoformat(S["tarih"][-1])
+        if not 0 <= (dt.date.fromisoformat(gun) - son).days <= 7:
+            return None
+
+        def cift(k):
+            v = [x for x in zip(S["tarih"], S.get(k) or []) if x[1] is not None]
+            if len(v) < 2 or v[-1][0] != S["tarih"][-1]:
+                return None
+            return round(v[-1][1] / 1000, 1), round((v[-1][1] - v[-2][1]) / 1000, 1)
+
+        tr = lambda d: d.strftime("%d.%m.%Y")
+        from decimal import Decimal, ROUND_HALF_UP
+        y1 = lambda v: float(Decimal(str(v)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))      # sitedeki gösterimle aynı yuvarlama (−36,55 → −36,6)
+        satirlar = []
+        for k, ad in (("brut", "Brüt rezerv (altın dahil)"), ("swap_haric_nur", "Swap hariç net rezerv")):
+            c = cift(k)
+            if c:
+                satirlar.append({"ad": ad, "deger": c[0], "degisim": c[1]})
+        if not satirlar:
+            return None
+        B = {"tarih": tr(son), "satirlar": satirlar, "alim": None, "dth": None}
+        A = R.get("alim")
+        if A and A.get("son_gun") == tr(son) and A.get("son5"):
+            B["alim"] = {"son5": y1(A["son5"]["alim"]), "son5_ilk": A["son5"]["ilk_gun"], "ay": y1(A["alim"][-1]),
+                         "ay_ad": AY_AD[int(A["ay"][-1][5:7]) - 1], "yil": y1(A["yil"]["alim"]), "yil_ad": A["yil"]["yil"]}
+    except Exception:
+        return None
+    try:
+        K = json.loads((dth or DTH_JSON).read_text(encoding="utf-8")).get("stok")
+        ks = dt.date.fromisoformat(K["tarih"][-1])
+        if 0 <= (dt.date.fromisoformat(gun) - ks).days <= 21:
+            B["dth"] = {"tarih": ks.strftime("%d.%m.%Y"), "stok": round(K["stok"][-1], 1), "d_stok": round(K["stok"][-1] - K["stok"][-2], 1),
+                        "temel": round(K["temel"][-1], 1), "ytd_temel": round(K["son"]["ytd"]["temel"], 1)}
+    except Exception:
+        pass
+    return B
+
+
 def takvim_bolumu(simdi):
     """Bugünün olayları + haftanın kalanındaki önemli (önem ≥ 2) olaylar (Pazar'a kadar)."""
     try:
@@ -839,7 +890,9 @@ def main():
     print(f"  dünkü özel sektör ihraçları: {'yok' if ihraclar is None else ihraclar['adet']}")
     odenmeyenler = odenmeyen_bolumu(gun)
     print(f"  dünkü ödenmeme bildirimleri: {'yok' if odenmeyenler is None else odenmeyenler['adet']}")
-    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "ihraclar": ihraclar, "odenmeyenler": odenmeyenler,
+    rezerv_takip = rezerv_takip_bolumu(gun)
+    print(f"  rezerv ve döviz takibi: {'yok' if rezerv_takip is None else rezerv_takip['tarih']}")
+    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "ihraclar": ihraclar, "odenmeyenler": odenmeyenler, "rezerv_takip": rezerv_takip,
                                                          "yabanci": yabanci, "yabanci_sayilar": yabanci_sayilar, "dunya": dunya})
     print(f"  {len(hepsi)} haber → {len(kumeler)} küme → {len(secim)} seçildi · mod: {mod}")
     print(f"Kaydedildi: site/data/haber/{gun}.json + index.json")

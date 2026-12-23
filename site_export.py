@@ -751,6 +751,7 @@ def _doviz_alim_tahmini(r, h):
             "son_gun": son_gun.strftime("%d.%m.%Y"),
             "yil": {"yil": int(son_gun.year), "alim": round(float(yil["alim"].sum()), 2), "altin": round(float(yil["altin"].sum()), 2),
                     "d_ndv": round(float(yil["d_ndv"].sum()), 2)},
+            "son5": {"ilk_gun": t.index[-5].strftime("%d.%m.%Y"), "alim": round(float(t["alim"].iloc[-5:].sum()) / 1000, 2)},   # sabah bülteni
             "ndv_son": round(float(ndv.iloc[-1]) / 1000, 2), "ons_son": round(float(ons.iloc[-1]), 2)}
 
 

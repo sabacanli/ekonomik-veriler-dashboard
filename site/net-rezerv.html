@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=36">
+  <link rel="stylesheet" href="assets/style.css?v=37">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -208,16 +208,16 @@
             xaxis: { tickformat: "%m.%y", dtick: "M3" },
             yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.6 } }, acik);
         alimCiz(false);
-        const k = Math.min(13, n), h1 = v => trNum(v, 1, true);
+        const k = Math.min(13, n), h1 = v => trNum(v, 1, true), yon = v => (v < 0 ? "neg" : "poz");
         let satir = "";
         for (let i = n - 1; i >= n - k; i--) {
-          satir += "<tr><td>" + ayAd(AL.ay[i]) + (i === n - 1 ? " <span style=\"opacity:.7\">(" + AL.son_gun + " itibarıyla)</span>" : "") + "</td><td>" +
-            h1(AL.d_ndv[i]) + "</td><td>" + h1(AL.altin[i]) + "</td><td><b>" + h1(AL.alim[i]) + "</b></td></tr>";
+          satir += "<tr><td>" + ayAd(AL.ay[i]) + (i === n - 1 ? " <span class=\"ek\">· " + AL.son_gun.slice(0, 5) + "'e kadar</span>" : "") + "</td><td>" +
+            h1(AL.d_ndv[i]) + "</td><td>" + h1(AL.altin[i]) + "</td><td class=\"vur " + yon(AL.alim[i]) + "\">" + h1(AL.alim[i]) + "</td></tr>";
         }
         const Y = AL.yil;
-        document.getElementById("tAlim").innerHTML = "<table><thead><tr><th>Ay</th><th>Swap hariç net dış varlık değişimi</th>" +
-          "<th>Altın fiyat etkisi</th><th>Net döviz alım (+) / satım (−) — tahmin</th></tr></thead><tbody>" +
-          "<tr><td><b>" + Y.yil + " yılbaşından beri</b></td><td><b>" + h1(Y.d_ndv) + "</b></td><td><b>" + h1(Y.altin) + "</b></td><td><b>" + h1(Y.alim) + "</b></td></tr>" +
+        document.getElementById("tAlim").innerHTML = "<table class=\"ozet\"><thead><tr><th>Milyar USD</th><th>Net dış varlık<br>değişimi (swap hariç)</th>" +
+          "<th>Altın fiyat<br>etkisi</th><th>Net döviz alım (+) /<br>satım (−) · tahmin</th></tr></thead><tbody>" +
+          "<tr class=\"top\"><td>" + Y.yil + " yılbaşından beri</td><td>" + h1(Y.d_ndv) + "</td><td>" + h1(Y.altin) + "</td><td class=\"" + yon(Y.alim) + "\">" + h1(Y.alim) + "</td></tr>" +
           satir + "</tbody></table>";
       }
 

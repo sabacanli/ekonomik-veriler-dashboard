@@ -162,6 +162,58 @@ def odenmeyen_metin(S, O):
     S += [f"    {KOK}ozel-sektor-tahvilleri.html#sorun", ""]
 
 
+def rezerv_takip_gecerli(Z):
+    sayi = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    return bool(Z and Z.get("tarih") and isinstance(Z.get("satirlar"), list) and Z["satirlar"]
+                and all(r.get("ad") and sayi(r.get("deger")) and sayi(r.get("degisim")) for r in Z["satirlar"])
+                and (not Z.get("alim") or all(sayi(Z["alim"].get(k)) for k in ("son5", "ay", "yil")))
+                and (not Z.get("dth") or all(sayi(Z["dth"].get(k)) for k in ("stok", "d_stok", "temel", "ytd_temel"))))
+
+
+def _rezerv_takip_satirlar(Z):
+    """(ad, değer metni, değişim metni, yön) — HTML ve düz metin aynı satırlardan kurulur."""
+    L = [(r["ad"], trn(r["deger"], 1), "günlük " + trn(r["degisim"], 1, True), r["degisim"]) for r in Z["satirlar"]]
+    A = Z.get("alim")
+    if A:
+        L += [(f"Net döviz alım (+) / satım (−) tahmini — son 5 iş günü", trn(A["son5"], 1, True), "", A["son5"]),
+              (f"  {A['ay_ad']} ayı içinde", trn(A["ay"], 1, True), "", A["ay"]),
+              (f"  {A['yil_ad']} yılbaşından beri", trn(A["yil"], 1, True), "", A["yil"])]
+    K = Z.get("dth")
+    if K:
+        L += [(f"YP mevduat stoku ({K['tarih']}, haftalık)", trn(K["stok"], 1), "haftalık " + trn(K["d_stok"], 1, True), K["d_stok"]),
+              ("  temel değişim (fiyat ve parite etkisi hariç)", trn(K["temel"], 1, True), "yılbaşından beri " + trn(K["ytd_temel"], 1, True), K["temel"])]
+    return L
+
+
+def rezerv_takip_html(Z):
+    """TCMB Rezerv ve Döviz Takibi (haber_topla.rezerv_takip_bolumu) — her sabah sitedeki son veriden."""
+    P = ['<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 2px;">TCMB Rezerv ve Döviz Takibi</div>'
+         f'<div style="font-size:12.5px;color:#8A93A6;margin:0 0 6px;">{esc(Z["tarih"])} analitik bilançosu · milyar USD</div>'
+         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13.5px;">']
+    for ad, deger, degisim, yon in _rezerv_takip_satirlar(Z):
+        alt = ad.startswith("  ")
+        tahmin = not degisim                      # tahmin satırlarında değer işaretlidir, rengi değer taşır
+        renk = "#8A93A6" if not yon else ("#2E7D5B" if yon > 0 else "#C0392B")
+        P.append(f'<tr><td style="padding:6px 0 6px {14 if alt else 0}px;border-bottom:1px solid #EEF1F6;color:{"#55627A" if alt else "#1A2233"};">{esc(ad.strip())}</td>'
+                 f'<td align="right" style="padding:6px 0 6px 10px;border-bottom:1px solid #EEF1F6;color:{renk if tahmin else "#1A2233"};font-weight:700;white-space:nowrap;">{deger}</td>'
+                 f'<td align="right" style="padding:6px 0 6px 14px;border-bottom:1px solid #EEF1F6;color:{renk};white-space:nowrap;font-size:12.5px;">{esc(degisim)}</td></tr>')
+    P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">'
+             + ('Net döviz alım/satım Ekordion tahminidir, resmî veri değildir: swap hariç net dış varlıktaki değişimden altın fiyat etkisi ayıklanır. ' if Z.get("alim") else "")
+             + 'Swap hariç net rezerv: TCMB’nin resmî net uluslararası rezervi eksi swaplar. '
+             + f'<a href="{KOK}net-rezerv.html" style="color:#B86E00;">Rezerv sayfası</a>'
+             + (f' · <a href="{KOK}dth.html" style="color:#B86E00;">YP mevduat</a>' if Z.get("dth") else "") + ' · Kaynak: TCMB EVDS</div>')
+    return "".join(P)
+
+
+def rezerv_takip_metin(S, Z):
+    S.append(f"TCMB REZERV VE DÖVİZ TAKİBİ ({Z['tarih']} · milyar USD)")
+    for ad, deger, degisim, _ in _rezerv_takip_satirlar(Z):
+        S.append(f"  {ad}: {deger}" + (f" ({degisim})" if degisim else ""))
+    if Z.get("alim"):
+        S.append("  Net döviz alım/satım Ekordion tahminidir, resmî veri değildir.")
+    S += [f"    {KOK}net-rezerv.html", ""]
+
+
 def odenmeyen_gecerli(O):
     return bool(O and isinstance(O.get("satirlar"), list) and O["satirlar"] and O.get("tarih") and all(r.get("firma") and r.get("ne") for r in O["satirlar"]))
 
@@ -211,6 +263,8 @@ def html_yap(D):
         P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı, değişim bir önceki kapanışa göre. '
                  'TLREF, TCMB’nin yayımladığı son değerdir (bir iş günü gecikebilir). '
                  'Kaynak: TradingView, TCMB EVDS, Yahoo Finance.' + (" " + esc(eksik_notu(PZ)) if eksik_notu(PZ) else "") + '</div>')
+    if rezerv_takip_gecerli(D.get("rezerv_takip")):
+        P.append(rezerv_takip_html(D["rezerv_takip"]))
     T = D.get("takvim")
     if T is not None:
         P.append('<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 6px;">Bugün Takvimde</div>')
@@ -286,6 +340,8 @@ def metin_yap(D):
         if eksik_notu(PZ):
             S.append("  " + eksik_notu(PZ))
         S.append("")
+    if rezerv_takip_gecerli(D.get("rezerv_takip")):
+        rezerv_takip_metin(S, D["rezerv_takip"])
     T = D.get("takvim")
     if T is not None:
         S.append("BUGÜN TAKVİMDE")

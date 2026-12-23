@@ -654,3 +654,20 @@ html:not([data-theme="koyu"]) .haber a.baslik { color: var(--lacivert); }
 html:not([data-theme="koyu"]) .haber a.baslik:hover, html:not([data-theme="koyu"]) .haber .meta a:hover { color: var(--kirmizi); }
 html:not([data-theme="koyu"]) .haber .onem { background: var(--kirmizi); }
 
+
+/* ── Küçük özet tablosu (rezerv: net döviz alım tahmini · DTH: stok ayrıştırması) ── */
+table.ozet { border-collapse: collapse; width: 100%; max-width: 720px; margin: 16px 0 4px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+table.ozet th { color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; line-height: 1.35;
+  padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: bottom; }
+table.ozet td { padding: 7px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; color: var(--text); }
+table.ozet th:first-child, table.ozet td:first-child { text-align: left; padding-left: 4px; }
+table.ozet td .ek { color: var(--muted); font-size: 12px; }
+table.ozet tr.top td { font-weight: 700; background: var(--panel2); border-bottom: 2px solid var(--border); }
+table.ozet td.vur { font-weight: 700; }
+table.ozet td.poz { color: var(--green); }
+table.ozet td.neg { color: var(--red); }
+.chart-card.apko table.ozet th { color: #55627A; border-bottom-color: #C9D2E0; }
+.chart-card.apko table.ozet td { color: #1A2233; border-bottom-color: #E4E9F2; }
+.chart-card.apko table.ozet tr.top td { background: #F3F5F9; border-bottom-color: #C9D2E0; }
+.chart-card.apko table.ozet td.poz { color: #2E7D5B; }
+.chart-card.apko table.ozet td.neg { color: #C0392B; }

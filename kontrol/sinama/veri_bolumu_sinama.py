@@ -119,5 +119,46 @@ with tempfile.TemporaryDirectory() as td:
         bak(f"{ad}: yerel koşu durumu değiştirmedi", kopya.read_text(encoding="utf-8") == once)
         print(f"  {ad}: bugünkü ana sayfaya göre {len(r)} kart → {basliklar}")
 
+# ── TCMB Rezerv ve Döviz Takibi bölümü (23.12.2026): sitedeki paketlerden okunur, bayat veri bültene girmez ──
+import bulten_gonder as bg  # noqa: E402
+
+print("\nRezerv ve döviz takibi bölümü")
+with tempfile.TemporaryDirectory() as td:
+    td = pathlib.Path(td)
+    RZ = {"seri": {"tarih": ["2026-12-18", "2026-12-21", "2026-12-22"], "brut": [145000, 146200, 147800],
+                   "swap_haric_nur": [4000, 4600, 6300]},
+          "alim": {"ay": ["2026-11", "2026-12"], "alim": [-18.18, 8.37], "son_gun": "22.12.2026",
+                   "yil": {"yil": 2026, "alim": -36.55}, "son5": {"ilk_gun": "16.12.2026", "alim": 2.69}}}
+    DT = {"stok": {"tarih": ["2026-12-04", "2026-12-11"], "stok": [223.051, 224.004], "temel": [-0.153, 0.4],
+                   "son": {"ytd": {"temel": 24.47}}}}
+    fr, fd = td / "rezerv.json", td / "dth.json"
+    fr.write_text(json.dumps(RZ), encoding="utf-8"); fd.write_text(json.dumps(DT), encoding="utf-8")
+    Z = ht.rezerv_takip_bolumu("2026-12-24", fr, fd)
+    bak("bölüm kuruldu, tarih son bilanço günü", Z and Z["tarih"] == "22.12.2026", str(Z))
+    bak("brüt rezerv ve günlük değişim", Z["satirlar"][0] == {"ad": "Brüt rezerv (altın dahil)", "deger": 147.8, "degisim": 1.6}, str(Z["satirlar"]))
+    bak("swap hariç net rezerv ve günlük değişim", Z["satirlar"][1]["deger"] == 6.3 and Z["satirlar"][1]["degisim"] == 1.7)
+    bak("tahmin: site ile aynı yuvarlama (−36,55 → −36,6)", Z["alim"] == {"son5": 2.7, "son5_ilk": "16.12.2026", "ay": 8.4, "ay_ad": "Aralık", "yil": -36.6, "yil_ad": 2026}, str(Z["alim"]))
+    bak("YP mevduat stoku satırı", Z["dth"] == {"tarih": "11.12.2026", "stok": 224.0, "d_stok": 1.0, "temel": 0.4, "ytd_temel": 24.5}, str(Z["dth"]))
+    bak("geçerlilik denetimi geçer", bg.rezerv_takip_gecerli(Z))
+    h = bg.rezerv_takip_html(Z); m = []; bg.rezerv_takip_metin(m, Z); m = "\n".join(m)
+    bak("HTML'de başlık, tahmin uyarısı ve rakamlar", all(x in h for x in ("TCMB Rezerv ve Döviz Takibi", "tahminidir, resmî veri değildir", "147,8", "-36,6", "+8,4", "224,0")))
+    bak("düz metinde tahmin uyarısı ve rakamlar", all(x in m for x in ("tahminidir, resmî veri değildir", "147,8", "-36,6", "224,0")))
+    bak("8 günlük veri bültene girmez", ht.rezerv_takip_bolumu("2026-12-31", fr, fd) is None)
+    bak("ileri tarihli veri bültene girmez", ht.rezerv_takip_bolumu("2026-12-20", fr, fd) is None)
+    bak("paket yoksa bölüm yok", ht.rezerv_takip_bolumu("2026-12-24", td / "yok.json", fd) is None)
+    Z2 = ht.rezerv_takip_bolumu("2026-12-24", fr, td / "yok.json")
+    bak("mevduat paketi yoksa yalnız o satırlar düşer", Z2 and Z2["dth"] is None and Z2["alim"] and "YP mevduat" not in bg.rezerv_takip_html(Z2))
+    R2 = json.loads(json.dumps(RZ)); R2["alim"]["son_gun"] = "21.12.2026"; fr.write_text(json.dumps(R2), encoding="utf-8")
+    Z3 = ht.rezerv_takip_bolumu("2026-12-24", fr, fd)
+    bak("tahmin rezerv gününden gerideyse tahmin satırları düşer, uyarı da çıkmaz", Z3 and Z3["alim"] is None and "tahmin" not in bg.rezerv_takip_html(Z3))
+    R3 = json.loads(json.dumps(RZ)); del R3["alim"]; R3["seri"]["swap_haric_nur"][-1] = None; fr.write_text(json.dumps(R3), encoding="utf-8")
+    Z4 = ht.rezerv_takip_bolumu("2026-12-24", fr, fd)
+    bak("son günde boş seri satıra girmez", Z4 and [r["ad"] for r in Z4["satirlar"]] == ["Brüt rezerv (altın dahil)"])
+    bak("bozuk bölüm geçersiz sayılır", not bg.rezerv_takip_gecerli({"tarih": "x", "satirlar": [{"ad": "a", "deger": None, "degisim": 1}]}) and not bg.rezerv_takip_gecerli(None))
+    D0 = {"tarih": "2026-12-24", "sayilar": {"secilen": 0, "kaynak": 0}, "pencere_saat": 24, "kategoriler": [], "rezerv_takip": Z}
+    bak("bültenin gövdesine girer (HTML ve düz metin)", "TCMB Rezerv ve Döviz Takibi" in bg.html_yap(D0) and "TCMB REZERV VE DÖVİZ TAKİBİ" in bg.metin_yap(D0))
+    D0["rezerv_takip"] = None
+    bak("bölüm yoksa bülten onsuz kurulur", "Rezerv ve Döviz Takibi" not in bg.html_yap(D0))
+
 print(f"\nSONUÇ: {'hepsi geçti' if not kalan else str(kalan) + ' DENETİM KALDI'} ({gecen + kalan} denetim)")
 sys.exit(1 if kalan else 0)
