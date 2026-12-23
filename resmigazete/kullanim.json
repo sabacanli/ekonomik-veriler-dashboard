@@ -127,6 +127,23 @@
      "cikti": 2976
     }
    }
+  },
+  {
+   "zaman": "24.12.2026 00:07",
+   "sonuc": "1 sayı",
+   "usd": 0.252,
+   "modeller": {
+    "claude-haiku-5-5": {
+     "cagri": 4,
+     "girdi": 11748,
+     "cikti": 1454
+    },
+    "claude-opus-5-5": {
+     "cagri": 4,
+     "girdi": 21062,
+     "cikti": 7457
+    }
+   }
   }
  ]
 }
