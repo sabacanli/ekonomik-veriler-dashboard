@@ -1,0 +1,36 @@
+[
+ {
+  "id": "spk-bulten-2026-92",
+  "kurum": "SPK",
+  "tarih": "2026-12-22",
+  "baslik": "SPK Bülteni 2026/92",
+  "url": "https://spk.gov.tr/data/6b2ae5958f95db2514e44131/2026-92.pdf",
+  "sorun": [
+   "otomatik:spk-bulten-2026-92: başlık uzunluğu 125 (12–120)"
+  ],
+  "oneri": [
+   {
+    "id": "spk-bulten-2026-92",
+    "kaynak": [
+     "spk-bulten-2026-92"
+    ],
+    "tarih": "2026-12-22",
+    "yururluk": null,
+    "kurum": "SPK",
+    "konu": "piyasa",
+    "onem": 2,
+    "baslik": "Yurt dışında yeşil, sürdürülebilir ve sosyal borçlanma aracı ihraççılarına fon kullanım raporu açıklama yükümlülüğü getirildi",
+    "ozet": "Yurt dışı ihraç başvuruları Kurulca onaylanan yeşil, sürdürülebilir ve sosyal borçlanma aracı ihraççıları, ihraçtan sonra hazırladıkları fon kullanım raporlarını kamuya açıklayacak.",
+    "detay": [
+     "Kapsam: yeşil, sürdürülebilir ve sosyal borçlanma araçlarına ilişkin yurt dışı ihraç başvuruları Kurulca onaylanan ihraççılar.",
+     "Yabancı standartlara uyumlu fon kullanım raporları, hazırlanmasından itibaren 3 ay içinde kamuya açıklanacak.",
+     "Açıklama yeri: ihraççı KAP üyesiyse KAP ve/veya ihraççının internet sitesi.",
+     "Düzenleme, Kurul Karar Organı'nın 22/12/2026 tarihli ve 96/2261 sayılı kararıyla alınan i-SPK 128.29.1 sayılı İlke Kararı'dır."
+    ],
+    "alinti": "yabancı standartlara uyumlu fon kullanım raporlarının, hazırlanmasından itibaren üç ay içinde ihraççının Kamuyu Aydınlatma Platformu (KAP) üyesi olması durumunda KAP’ta",
+    "otomatik": true
+   }
+  ],
+  "zaman": "2026-12-23 04:59"
+ }
+]
