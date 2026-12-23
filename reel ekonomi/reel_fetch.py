@@ -5,7 +5,9 @@
 Öncü göstergeler: imalat kapasite kullanım oranı, reel kesim güven endeksi, sabit sermaye yatırım eğilimi, tüketici güveni.
 İşgücü: işsizlik ve işgücüne katılma oranı (mevsim arındırılmış). Konut: satışlar (toplam, ipotekli), konut fiyat endeksi.
 
-Çıktı: reel.xlsx (Aylik). Seriler ayrı tarihlerde yayımlanır; bir serinin son ayları boş olabilir. Anahtar: EVDS_API_KEY.
+Kart harcamaları: banka ve kredi kartı harcama tutarı (TCMB, haftalık, bin TL) — ayrı sayfada (Haftalik).
+
+Çıktı: reel.xlsx (Aylik, Haftalik). Seriler ayrı tarihlerde yayımlanır; bir serinin son ayları boş olabilir. Anahtar: EVDS_API_KEY.
 
 YA HEP YA HİÇ: aşağıdakilerden biri tutmazsa dosya YAZILMAZ (çıkış 1, önceki dosya durur):
   • her istek dolu döner; aylık dizi kesintisiz; içinde bulunulan aydan ileri veri yok;
@@ -46,6 +48,35 @@ GRUPLAR = [["TP.TSANAYMT2021.BCD", "TP.TSANAYTKVM2021.BCD", "TP.TICSATENDMTEA.G4
            ["TP.KKO.MA", "TP.GY1.N2.MA", "TP.GY8.N2.MA", "TP.TG2.Y01"],
            ["TP.MEA.TOPLAM.TIG08", "TP.MEA.TOPLAM.TIG06"],
            ["TP.AKONUTSAT1.KTRTOPLAM", "TP.AKONUTSAT2.KTRTOPLAM", "TP.KFE.TR"]]
+
+
+KART_KOD = "TP.KKHARTUT.KT1"      # banka kartı + kredi kartı harcama tutarı, toplam (haftalık, Cuma; bin TL)
+KART_BAYAT = 30                   # gün: seri ~1-2 hafta gecikmeli yayımlanır
+
+
+def kart_tablo(bugun):
+    rows = []
+    for it in fetch([KART_KOD], "01-01-2014", bugun.strftime("%d-%m-%Y")):
+        v = it.get(KART_KOD.replace(".", "_"))
+        if v in (None, "", "ND"):
+            continue
+        try:
+            t = pd.Timestamp(dt.datetime.strptime(it["Tarih"], "%d-%m-%Y"))
+        except Exception:
+            raise ValueError(f"beklenmeyen tarih biçimi: {it.get('Tarih')!r} (haftalık 'GG-AA-YYYY' bekleniyordu)")
+        rows.append({"tarih": t, "kart": float(v) / 1e6})      # bin TL → milyar TL
+    h = pd.DataFrame(rows).sort_values("tarih").reset_index(drop=True)
+    if h.empty or h["tarih"].duplicated().any():
+        raise ValueError("kart harcamaları: boş ya da yinelenen hafta")
+    aralik = h["tarih"].diff().dt.days.dropna()
+    if (aralik != 7).any():
+        i = aralik[aralik != 7].index[-1]
+        raise ValueError(f"kart harcamaları haftalık dizisi kesintili ({h.loc[i - 1, 'tarih']:%d.%m.%Y} → {h.loc[i, 'tarih']:%d.%m.%Y})")
+    if (h["kart"] <= 0).any():
+        raise ValueError("kart harcamalarında sıfır ya da eksi tutar")
+    if h["tarih"].max() > pd.Timestamp(bugun) or (pd.Timestamp(bugun) - h["tarih"].max()).days > KART_BAYAT:
+        raise ValueError(f"kart harcamaları bayat ya da ileri tarihli: son hafta {h['tarih'].max():%d.%m.%Y}")
+    return h
 
 
 def bugun_tarih():
@@ -134,10 +165,19 @@ def main():
     a = a.dropna(how="all").reset_index().rename(columns={"index": "tarih"})
     denetle(a, bugun)
     geri_gitmez(a)
+    h = kart_tablo(bugun)
+    if OUT.exists():
+        try:
+            eh = pd.to_datetime(pd.read_excel(OUT, sheet_name="Haftalik")["tarih"]).max()
+        except Exception:
+            eh = None                                    # önceki dosyada haftalık sayfa yok (ilk koşu)
+        if eh is not None and h["tarih"].max() < eh:
+            raise ValueError(f"kart harcamaları: yeni tablonun son haftası ({h['tarih'].max():%d.%m.%Y}) önceki dosyadan ({eh:%d.%m.%Y}) eski")
     gecici = OUT.with_name(OUT.stem + ".yazim.xlsx")
     try:
         with pd.ExcelWriter(gecici) as w:
             a.to_excel(w, sheet_name="Aylik", index=False)
+            h.to_excel(w, sheet_name="Haftalik", index=False)
         os.replace(gecici, OUT)
     finally:
         if gecici.exists():
@@ -145,6 +185,7 @@ def main():
     for _, (kol, *_r) in SERILER.items():
         s = a.dropna(subset=[kol]).iloc[-1]
         print(f"  {kol:15s} {s['tarih']:%m.%Y}  {s[kol]:,.1f}")
+    print(f"  {'kart (haftalık)':15s} {h['tarih'].max():%d.%m.%Y}  {h['kart'].iloc[-1]:,.1f} milyar TL")
     print(f"Kaydedildi: {OUT.name}")
     print("BAŞARILI")
 

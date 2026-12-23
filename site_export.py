@@ -409,6 +409,28 @@ def build_reel():
     except Exception as ex:
         raise RuntimeError(f"reel konut fiyatı hesaplanamadı ({type(ex).__name__}: {ex}) — reel ekonomi paketi eski hâliyle kalır") from ex
 
+    # Kart harcamaları (haftalık, milyar TL): son 4 haftanın toplamı, bir yıl (52 hafta) önceki aynı 4 haftaya göre.
+    # Reel: haftanın ayındaki yıllık TÜFE ile indirgenir; o ayın TÜFE'si henüz açıklanmadıysa son açıklanan ay kullanılır.
+    try:
+        h = pd.read_excel(fp, sheet_name="Haftalik"); h["tarih"] = pd.to_datetime(h["tarih"]); h = h.sort_values("tarih").reset_index(drop=True)
+        if (h["tarih"].diff().dt.days.dropna() != 7).any():
+            raise ValueError("haftalık dizi kesintili")
+        h["k4"] = h["kart"].rolling(4).sum()
+        h["yillik"] = (h["k4"] / h["k4"].shift(52) - 1) * 100
+        ay_tufe = tufe.reindex(pd.date_range(tufe.index.min(), h["tarih"].max().replace(day=1), freq="MS")).ffill()
+        h["tufe"] = h["tarih"].dt.to_period("M").dt.to_timestamp().map(ay_tufe)
+        h["reel"] = ((1 + h["yillik"] / 100) / (1 + h["tufe"] / 100) - 1) * 100
+        hL = h.iloc[-1]
+        if pd.isna(hL["reel"]):
+            raise ValueError("son hafta için yıllık değişim hesaplanamadı")
+        h2 = h[h["tarih"] >= "2016-01-01"].dropna(subset=["yillik"])
+        kart = {"tarih": [t.strftime("%Y-%m-%d") for t in h2["tarih"]], "k4": col(h2, "k4", 1), "yillik": col(h2, "yillik", 1),
+                "reel": col(h2, "reel", 1),
+                "son": {"tarih": hL["tarih"].strftime("%d.%m.%Y"), "hafta": round(float(hL["kart"]), 1), "k4": round(float(hL["k4"]), 1),
+                        "yillik": round(float(hL["yillik"]), 1), "reel": round(float(hL["reel"]), 1), "tufe": round(float(hL["tufe"]), 2)}}
+    except Exception as ex:
+        raise RuntimeError(f"kart harcamaları hesaplanamadı ({type(ex).__name__}: {ex}) — reel ekonomi paketi eski hâliyle kalır") from ex
+
     def son(kol):
         r = a.dropna(subset=[kol]).iloc[-1]
         return r, f"{AY[r['tarih'].month]} {r['tarih'].year}"
@@ -424,7 +446,9 @@ def build_reel():
             f"reel kesim güven endeksi {ht(kk['rkge'])}, tüketici güveni {ht(tg['tuketici'])}. İşsizlik oranı ({isz_ay}) "
             f"<b>%{ht(isz['issizlik'])}</b>. {kn_ay} ayında <b>{ht(kn['konut'] / 1000)} bin</b> konut satıldı "
             f"(yıllık %{ht(kn['konut_yillik'])}; ipotekli pay %{ht(kn['ipotek_pay'])}). Konut fiyatları ({kf_ay}) yıllık "
-            f"%{ht(kf['kfe_yillik'])}, enflasyondan arındırılmış <b>%{ht(kf['kfe_reel'])}</b>.")
+            f"%{ht(kf['kfe_yillik'])}, enflasyondan arındırılmış <b>%{ht(kf['kfe_reel'])}</b>. Kartlı harcamalar "
+            f"{kart['son']['tarih']} ile biten dört haftada yıllık %{ht(kart['son']['yillik'])}, enflasyondan arındırılmış "
+            f"<b>%{ht(kart['son']['reel'])}</b>.")
     a2 = a[a["tarih"] >= "2014-01-01"]
     kolonlar = {"sanayi_ma": 1, "sanayi_yillik": 1, "sanayi_aylik": 1, "sanayi_3ay": 1, "perakende_ma": 1, "perakende_yillik": 1,
                 "perakende_aylik": 1, "perakende_3ay": 1, "kko": 1, "rkge": 1, "yatirim": 1, "tuketici": 1, "issizlik": 1,
@@ -442,7 +466,38 @@ def build_reel():
                 "konut_12": round(float(kn["konut_12"]), 1), "ipotek_pay": round(float(kn["ipotek_pay"]), 1),
                 "kfe_ay": kf_ay, "kfe_yillik": round(float(kf["kfe_yillik"]), 1), "kfe_reel": round(float(kf["kfe_reel"]), 1)},
         "ort": ort,
+        "kart": kart,
         "aylik": {"tarih": [t.strftime("%Y-%m-%d") for t in a2["tarih"]], **{k: col(a2, k, r) for k, r in kolonlar.items()}},
+    })
+
+
+def build_takip():
+    """site/data/takip.json — haftalık takipteki alacak oranı (bddk.html). Ham veri: bddk haftalik/takip.json (takip_cek.py; BDDK
+    Haftalık Bülten, sektör). Oran = takipteki alacaklar ÷ (canlı krediler + takipteki alacaklar): BDDK'nın haftalık 'Toplam
+    Krediler' kalemi takipteki alacakları içermez; payda brüt krediye tamamlanır (aylık bültendeki oranla aynı tanım)."""
+    fp = BASE / "bddk haftalik" / "takip.json"
+    if not fp.exists():          # yalnız eski bir depo kopyasında
+        print("  ~ takip.json yok — takipteki alacak paketi kurulmadı")
+        return
+    H = json.loads(fp.read_text(encoding="utf-8"))["hafta"]
+    gunler = sorted(H)
+    if len(gunler) < 60:
+        raise RuntimeError("takip.json'da 60 haftadan az veri var — takipteki alacak paketi eski hâliyle kalır")
+    ek = {"toplam": "", "bireysel": "_bireysel", "kart": "_kart", "ticari": "_ticari"}
+    oran = {k: [round(H[t]["takip" + e] / (H[t]["kredi" + e] + H[t]["takip" + e]) * 100, 3) for t in gunler] for k, e in ek.items()}
+    tr = lambda t: f"{t[8:10]}.{t[5:7]}.{t[:4]}"
+    L, i52 = gunler[-1], max(0, len(gunler) - 53)
+    son = {k: round(v[-1], 2) for k, v in oran.items()}
+    yil = {k: round(v[i52], 2) for k, v in oran.items()}
+    ozet = (f"<b>{tr(L)}</b> haftasında bankacılık sektöründe takipteki alacakların brüt kredilere oranı <b>%{ht(son['toplam'], 2)}</b> "
+            f"(bir yıl önce %{ht(yil['toplam'], 2)}): bireysel kredilerde <b>%{ht(son['bireysel'], 2)}</b> (yalnız bireysel kredi "
+            f"kartlarında %{ht(son['kart'], 2)}), ticari kredilerde %{ht(son['ticari'], 2)}. Takipteki alacak tutarı "
+            f"{ht(H[L]['takip'] / 1000)} milyar TL.")
+    dump("takip.json", {
+        "updated": mtime(fp), "ozet_html": ozet,
+        "son": {"tarih": tr(L), "oran": son, "yil_once": yil, "yil_once_tarih": tr(gunler[i52]), "tutar": round(H[L]["takip"] / 1000, 1)},
+        "tarih": gunler, "oran": {k: [round(x, 2) for x in v] for k, v in oran.items()},
+        "tutar": [round(H[t]["takip"] / 1000, 1) for t in gunler],
     })
 
 
@@ -2439,7 +2494,7 @@ def main():
     # üretilir. Koşu yine 1 ile biter; hangi paketin neden kaldığı kosu.json'a yazılır (bkz. _kosu_kaydet).
     paketler = [("banka_kar", build_banka_kar), ("duzenleme", build_duzenleme), ("tcmb_stok", build_tcmb_stok),
                 ("dth", build_dth), ("enflasyon", build_enflasyon),
-                ("reel", build_reel),             # enflasyondan sonra: reel konut fiyatı yıllık TÜFE'yi oradan okur
+                ("reel", build_reel), ("takip", build_takip),             # enflasyondan sonra: reel konut fiyatı yıllık TÜFE'yi oradan okur
                 ("butce", build_butce), ("nakit", build_nakit), ("ic_borc", build_ic_borc),
                 ("rezerv", build_rezerv), ("kredi", build_kredi),
                 ("mevduat", build_mevduat), ("cari", build_cari),

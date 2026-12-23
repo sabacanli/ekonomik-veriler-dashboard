@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reel Ekonomi Göstergeleri | Ekordion</title>
-  <meta name="description" content="Sanayi üretimi, perakende satışlar, kapasite kullanım oranı, reel kesim ve tüketici güveni, işsizlik, konut satışları ve konut fiyatları — TÜİK ve TCMB aylık verileriyle.">
+  <meta name="description" content="Sanayi üretimi, perakende satışlar, kartlı harcamalar, kapasite kullanım oranı, reel kesim ve tüketici güveni, işsizlik, konut satışları ve konut fiyatları — TÜİK ve TCMB aylık verileriyle.">
   <link rel="canonical" href="https://ekordion.com.tr/reel-ekonomi.html">
   <meta property="og:title" content="Reel Ekonomi Göstergeleri | Ekordion">
-  <meta property="og:description" content="Sanayi üretimi, perakende satışlar, kapasite kullanım oranı, reel kesim ve tüketici güveni, işsizlik, konut satışları ve konut fiyatları — TÜİK ve TCMB aylık verileriyle.">
+  <meta property="og:description" content="Sanayi üretimi, perakende satışlar, kartlı harcamalar, kapasite kullanım oranı, reel kesim ve tüketici güveni, işsizlik, konut satışları ve konut fiyatları — TÜİK ve TCMB aylık verileriyle.">
   <meta property="og:url" content="https://ekordion.com.tr/reel-ekonomi.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ekordion">
@@ -32,7 +32,7 @@
   <main>
     <h1 class="page-title">Reel Ekonomi Göstergeleri</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📋 Sanayi üretimi Ekim 2026 ayında bir önceki aya göre %0,5 azaldı, yıllık değişim %2,6. Perakende satış hacmi (Ekim 2026) yıllık %5,6. İmalat kapasite kullanım oranı Aralık 2026 ayında %73,3 (2013'ten beri ortalama %76,0), reel kesim güven endeksi 97,5, tüketici güveni 85,6. İşsizlik oranı (Ekim 2026) %8,3. Kasım 2026 ayında 130,2 bin konut satıldı (yıllık %-11,4; ipotekli pay %18,0). Konut fiyatları (Kasım 2026) yıllık %19,5, enflasyondan arındırılmış %-8,1.</div>
+    <div class="info-box" id="ozet">📋 Sanayi üretimi Ekim 2026 ayında bir önceki aya göre %0,5 azaldı, yıllık değişim %2,6. Perakende satış hacmi (Ekim 2026) yıllık %5,6. İmalat kapasite kullanım oranı Aralık 2026 ayında %73,3 (2013'ten beri ortalama %76,0), reel kesim güven endeksi 97,5, tüketici güveni 85,6. İşsizlik oranı (Ekim 2026) %8,3. Kasım 2026 ayında 130,2 bin konut satıldı (yıllık %-11,4; ipotekli pay %18,0). Konut fiyatları (Kasım 2026) yıllık %19,5, enflasyondan arındırılmış %-8,1. Kartlı harcamalar 11.12.2026 ile biten dört haftada yıllık %24,2, enflasyondan arındırılmış %-4,5.</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
 
@@ -46,6 +46,12 @@
       <h3>Sanayi Üretimi ve Perakende Satışlar — Endeks Düzeyi</h3>
       <p class="cap">2021 = 100 · Aylık · Mevsim ve takvim etkisinden arındırılmış</p>
       <div id="chDuzey"></div>
+    </section>
+
+    <section class="chart-card">
+      <h3>Kartlı Harcamalar — Yıllık Değişim, Nominal ve Reel</h3>
+      <p class="cap" id="capKart">% · Haftalık · Banka ve kredi kartı harcama tutarı (TCMB) · Son dört haftanın toplamı, bir yıl önceki aynı dört haftaya göre · Reel: haftanın ayındaki yıllık tüketici enflasyonuyla indirgenmiş (o ay henüz açıklanmadıysa son açıklanan ay)</p>
+      <div id="chKart"></div>
     </section>
 
     <section class="chart-card">
@@ -86,7 +92,7 @@
 
     <footer>Kaynak: TÜİK — Sanayi Üretim Endeksi, Ticaret Satış Hacim Endeksi, İşgücü İstatistikleri, Tüketici Güven Endeksi
       (TÜİK–TCMB), Konut Satış İstatistikleri; TCMB — İmalat Sanayi Kapasite Kullanım Oranı, Reel Kesim Güven Endeksi, Konut
-      Fiyat Endeksi (veriler TCMB EVDS üzerinden alınır) · Göstergeler ayrı günlerde açıklanır; her grafik kendi son ayını gösterir ·
+      Fiyat Endeksi, Banka ve Kredi Kartı Harcama Tutarı (veriler TCMB EVDS üzerinden alınır) · Göstergeler ayrı günlerde açıklanır; her grafik kendi son ayını gösterir ·
       Uzun dönem ortalamaları 2013'ten bugüne hesaplanır.</footer>
   </main>
 
@@ -120,6 +126,15 @@
         draw("chDuzey", [iz(A.sanayi_ma, "Sanayi üretimi", C.amber, 2.6), iz(A.perakende_ma, "Perakende satış hacmi", C.toplam, 2.2)],
           { height: 380, yaxis: { title: "2021 = 100" }, hovermode: "x",
             annotations: [...etiket(A.sanayi_ma, C.amber), ...etiket(A.perakende_ma, C.toplam)] });
+        const KT = D.kart, nk = Math.round(N * 52 / 12), iKT = KT.tarih.length - 1;
+        draw("chKart", [
+          { type: "scatter", mode: "lines", x: tail(KT.tarih, nk), y: tail(KT.yillik, nk), name: "Nominal", line: { color: C.toplam, width: 2.2 },
+            hovertemplate: "%{x|%d.%m.%Y}<br>Nominal: %{y:.1f}%<extra></extra>" },
+          { type: "scatter", mode: "lines", x: tail(KT.tarih, nk), y: tail(KT.reel, nk), name: "Reel (enflasyondan arındırılmış)", line: { color: C.amber, width: 2.6 },
+            hovertemplate: "%{x|%d.%m.%Y}<br>Reel: %{y:.1f}%<extra></extra>" },
+        ], { height: 380, yaxis: { title: "%", zeroline: true, zerolinewidth: 1.6 }, hovermode: "x",
+             annotations: [annLast(KT.tarih[iKT], KT.yillik[iKT], trNum(KT.yillik[iKT], 1) + "%", C.toplam),
+                           annLast(KT.tarih[iKT], KT.reel[iKT], trNum(KT.reel[iKT], 1) + "%", C.amber)] });
         draw("chKko", [iz(A.kko, "Kapasite kullanım oranı", C.amber, 2.6, "%"), ortCizgi(O.kko, t)],
           { height: 360, yaxis: { title: "%" }, hovermode: "x", annotations: etiket(A.kko, C.amber, "%") });
         draw("chRkge", [iz(A.rkge, "Reel kesim güven endeksi", C.amber, 2.6), iz(A.yatirim, "Sabit sermaye yatırım eğilimi", C.toplam, 2),
@@ -148,6 +163,8 @@
       document.getElementById("capUretim").textContent += " · Son: sanayi üretimi " + s.sanayi_ay + " yıllık %" + trNum(s.sanayi_yillik, 1) +
         " (aylık %" + trNum(s.sanayi_aylik, 1) + "; son üç ay önceki üç aya göre %" + trNum(s.sanayi_3ay, 1) + "), perakende " + s.perakende_ay +
         " yıllık %" + trNum(s.perakende_yillik, 1) + " (aylık %" + trNum(s.perakende_aylik, 1) + ")";
+      document.getElementById("capKart").textContent += " · Son: " + D.kart.son.tarih + " ile biten dört hafta — " + trNum(D.kart.son.k4, 0) +
+        " milyar TL, nominal %" + trNum(D.kart.son.yillik, 1) + ", reel %" + trNum(D.kart.son.reel, 1);
       document.getElementById("capKko").textContent += " · Son: " + s.ongoru_ay + " %" + trNum(s.kko, 1) + " (ortalama %" + trNum(O.kko, 1) + ")";
       document.getElementById("capRkge").textContent += " · Son: " + s.ongoru_ay + " — güven " + trNum(s.rkge, 1) + ", yatırım eğilimi " + trNum(s.yatirim, 1);
       document.getElementById("capTuk").textContent += " · Son: " + s.ongoru_ay + " " + trNum(s.tuketici, 1) + " (ortalama " + trNum(O.tuketici, 1) + ")";

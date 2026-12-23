@@ -6,7 +6,7 @@ set -u
 URET="${URET:-python site_export.py}"; UZAK="${UZAK:-origin}"; DAL="${DAL:-main}"
 ekle() {
   for k in "tcmb haftalık stok/output" "net rezerv" "enflasyon" "kredi mevduat" "yabanci para hareketi" "cari acik" "butce" \
-           "hazine nakit" "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" "ic borc" "reel ekonomi" duzenleme carry site; do
+           "hazine nakit" "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" "ic borc" "reel ekonomi" "bddk haftalik/takip.json" duzenleme carry site; do
     [ -e "$k" ] && git add "$k"
   done
 }

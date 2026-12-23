@@ -37,7 +37,7 @@ EK = {
     "bankacilik.html": {"anahtar": "aylık sektör kârlılık sermaye yeterliliği takipteki NPL özkaynak net faiz marjı"},
     "hazine.html": {"anahtar": "ihale DİBS borçlanma faiz teklif itfa ROT"},
     "ic-borc.html": {"anahtar": "DİBS stok vade yabancı payı TLREF TÜFE endeksli"},
-    "reel-ekonomi.html": {"anahtar": "sanayi üretimi perakende kapasite kullanım KKO RKGE güven işsizlik konut satışları konut fiyat endeksi KFE büyüme öncü gösterge"},
+    "reel-ekonomi.html": {"anahtar": "sanayi üretimi perakende kapasite kullanım KKO RKGE güven işsizlik konut satışları konut fiyat endeksi KFE büyüme öncü gösterge kart harcamaları tüketim"},
     "fonlar.html": {"anahtar": "TEFAS yatırım fonu emeklilik BYF getiri"},
     "ozel-sektor-tahvilleri.html": {"anahtar": "ÖST KAP ihraç kira sertifikası finansman bonosu kupon"},
     "hesap-tahvil.html": {"anahtar": "fiyat getiri verim kupon bono DİBS hesaplama"},

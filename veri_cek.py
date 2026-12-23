@@ -38,6 +38,7 @@ MODULLER = [
     ("Cari Bileşenleri", "cari acik/cari_bilesen_fetch.py"),
     ("Kısa Vadeli Dış Borç", "cari acik/dis_borc_fetch.py"),                                # TCMB aylık, kalan vadeye göre
     ("Reel Ekonomi", "reel ekonomi/reel_fetch.py"),                                         # TÜİK + TCMB aylık (EVDS)
+    ("Takipteki Alacaklar", "bddk haftalik/takip_cek.py"),                                  # BDDK haftalık (JSON servisi)
     ("Bütçe", "butce/butce_fetch.py"),
     ("Hazine Nakit", "hazine nakit/nakit_fetch.py"),
     ("İç Borç Stoku", "ic borc/ic_borc_fetch.py"),                                          # HMB DİBS listesi; aylık yenilenir
