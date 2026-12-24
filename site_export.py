@@ -545,7 +545,11 @@ def build_dolarizasyon():
                 fy_yp = (seri("YAT", 1) + seri("YAT", 3) + seri("YAT", 4)).reindex(ortak) * 1000
                 bo = b.reindex(ortak)
                 oran = 100 * (bo["yp"] + fy_yp) / (bo["yp"] + bo["tp"] + fy_top)
+                ku_o = bo["yp"] / bo["yp_usd"]               # BDDK'nın kendi kuru (milyon TL ÷ milyon USD): mevduat tutarı sayfanın stok rakamıyla aynı kalır
                 out["birlesik"] = {"tarih": [t.strftime("%Y-%m-%d") for t in ortak], "oran": [round(float(v), 2) for v in oran],
+                                   # tutar (milyar USD): YP mevduat + yatırım fonlarının döviz ve altın varlığı (bankadaki döviz mevduatı hariç)
+                                   "mev_usd": [None if pd.isna(v) else round(float(v) / 1000, 2) for v in bo["yp_usd"]],
+                                   "fon_usd": [None if pd.isna(u) else round(float(v / u / 1000), 2) for v, u in zip(fy_yp, ku_o)],
                                    "son": {"tarih": ortak.max().strftime("%d.%m.%Y"), "oran": round(float(oran.iloc[-1]), 2)}}
         else:
             print("  UYARI: fon_dagilim.json bayat — dolarizasyon sayfasının fon bölümü üretilmedi")

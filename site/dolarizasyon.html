@@ -83,6 +83,15 @@
       <div id="chBir"></div>
     </section>
 
+    <section class="chart-card" id="secBirT" style="display:none">
+      <h3>Mevduat ve Yatırım Fonları Birlikte — Tutar ve Oran</h3>
+      <p class="cap">Alanlar (sol eksen): milyar USD · YP mevduat ve yatırım fonlarının döviz + altın varlığı (fonların bankalardaki döviz mevduatı yalnız mevduatta sayılır) · Çizgi (sağ eksen): birleşik oran, % · Tutar fiyat etkisinden arındırılmamıştır; euro ve altın fiyatı değiştikçe dolar karşılığı da değişir</p>
+      <button class="btn apko-btn" data-sec="secBirT">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secBirT">🖼 Resim olarak kopyala</button>
+      <div id="chBirT"></div>
+      <div id="tBirT" style="margin-top:10px"></div>
+    </section>
+
     <section class="chart-card" id="secStokG">
       <h3>YP Mevduat Stoku — Gerçek ve Tüzel Kişiler</h3>
       <p class="cap">Milyar USD · BDDK bankacılık sektörü (yurt dışı yerleşikler dahil; bankalar mevduatı hariç) · Fiyat etkisi ayıklanmamış düzey: euro ve altın fiyatı değiştikçe hiç işlem olmadan da değişir</p>
@@ -125,7 +134,7 @@
       document.getElementById("ilkGun").textContent = tr(M.ilk_gunluk);
       document.getElementById("sapma").textContent = "son bir yılda haftalık ortalama sapma " + trNum(S.sapma, 1) + " milyar USD.";
 
-      const TEMA = { secPay: false, secArin: false, secFon: false, secBir: false };
+      const TEMA = { secPay: false, secArin: false, secFon: false, secBir: false, secBirT: false };
       const CIZ = {};
       const pct = v => "%" + trNum(v, 1);
 
@@ -208,6 +217,28 @@
           [fi, "Yalnız yatırım fonları", PAL.gri, 1.6, null, B.tarih],
         ], B.tarih, 99999, 400, TEMA.secBir, { fmt: pct, hoverBirim: "%{y:.1f}%" });
         CIZ.secBir();
+      }
+      // ── 5b) Birleşik tutar (milyar USD) + oran (%) ──
+      if (B && B.fon_usd && B.tarih.length > 5) {
+        document.getElementById("secBirT").style.display = "";
+        const top = B.mev_usd.map((v, i) => v == null || B.fon_usd[i] == null ? null : v + B.fon_usd[i]);
+        const alan = (y, ad, renk, dolgu) => ({ type: "scatter", mode: "lines", x: B.tarih, y: y, name: ad, stackgroup: "tutar", connectgaps: true,
+          line: { color: renk, width: 1.2 }, fillcolor: dolgu, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f} milyar USD<extra>" + ad + "</extra>" });
+        CIZ.secBirT = () => draw("chBirT", [
+          alan(B.mev_usd, "YP mevduat (milyar USD)", C.toplam, "rgba(28,48,68,0.30)"),
+          alan(B.fon_usd, "Yatırım fonları: döviz + altın (milyar USD)", PAL.gri, "rgba(140,150,165,0.45)"),
+          { type: "scatter", mode: "lines", x: B.tarih, y: B.oran, name: "Birleşik oran (%, sağ eksen)", yaxis: "y2", connectgaps: true,
+            line: { color: C.amber, width: 2.8 }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f}%<extra>Birleşik oran</extra>" },
+        ], { height: 420, margin: { l: 54, r: 58, t: 26, b: 44 }, yaxis: { rangemode: "tozero", title: { text: "milyar USD" } },
+             yaxis2: { overlaying: "y", side: "right", showgrid: false, ticksuffix: "%", title: { text: "%" },
+                       range: [Math.floor(Math.min.apply(null, B.oran) - 2), Math.ceil(Math.max.apply(null, B.oran) + 2)] },
+             legend: { orientation: "h", y: 1.12 } }, TEMA.secBirT);
+        CIZ.secBirT();
+        const n = B.tarih.length - 1, yb = B.tarih.findIndex(t => t >= B.tarih[n].slice(0, 4) + "-01-01");
+        const sat = (ad, f, vur) => "<tr" + (vur ? ' class="vur"' : "") + "><td>" + ad + "</td><td>" + f(n) + "</td><td>" + f(yb) + "</td><td>" + f(0) + "</td></tr>";
+        const u = d => i => d[i] == null ? "—" : trNum(d[i], 1);
+        document.getElementById("tBirT").innerHTML = '<table class="ozet"><thead><tr><th>Milyar USD</th><th>' + tr(B.tarih[n]) + "</th><th>" + tr(B.tarih[yb]) + "</th><th>" + tr(B.tarih[0]) + "</th></tr></thead><tbody>" +
+          sat("YP mevduat", u(B.mev_usd)) + sat("Yatırım fonları (döviz + altın)", u(B.fon_usd)) + sat("Toplam", u(top), true) + sat("Birleşik oran", i => pct(B.oran[i])) + "</tbody></table>";
       }
       sunumAraclariKur(TEMA, CIZ);
 
