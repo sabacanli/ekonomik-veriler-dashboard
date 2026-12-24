@@ -351,6 +351,26 @@
      ]
     }
    ]
+  },
+  {
+   "zaman": "24.12.2026 17:29",
+   "model": "claude-opus-5-5",
+   "sonuclar": [
+    {
+     "id": "2026-12-24-dolar-nerede-duruyor",
+     "uygun": false,
+     "sorunlar": [
+      "\"Kasım ayının ikinci haftasında şirketler tek başına 5,3 milyar dolar ekledi; yılın en hareketli haftası buydu.\" Veri bunu desteklemiyor. Tüzel kişilerin haftalık döviz mevduatı değişimi 17 Temmuz 2026 haftasında 5,594 milyar dolarla daha yüksekti. Toplam seride de 13 Kasım haftası 5,16 milyar dolar. 'Yılın en hareketli haftası' ifadesi çıkarılmalı ya da düzeltilmeli.",
+      "\"Gri çizgi 2025'te hızla yükselip 2026'da yerinde sayarken diğer ikisi iki yıl boyunca düzenli biçimde tırmanıyor.\" Bu cümle yazının kendi verisiyle çelişiyor. Yazı, 2025'teki 21 milyar dolarlık artışın 17,5 milyarının Şubat–Nisan'a yığıldığını ve tek haftada 5,9 milyar alım olduğunu söylüyor. Arındırılmış seri 'düzenli' değil, sıçramalı tırmanmış.",
+      "\"Yön ve büyüklük konusunda ise tahmin güvenilir bir ön gösterge\" sonucu verilen rakamlarla desteklenmiyor. Haftalık ortalama sapma 0,8 milyar dolar, yazıya göre sakin haftalarda akımın kendisi bir milyar doların altında. Bu sapma büyüklük için güvenilirliği zayıflatıyor; korelasyon 0,83 de yalnız yön için kısmi destek. Cümle yumuşatılmalı.",
+      "\"Bu para mevduat istatistiğinde lira olarak da döviz olarak da görünmez\" iddiası yazının kendi yöntemiyle çelişiyor. Fonların döviz payına döviz mevduatı da dahil ediliyor; fonların bankalardaki döviz mevduatı mevduat istatistiğinde yer alır. Bu, fon ve mevduat birleştirilirken çift sayım sorusunu da doğuruyor; açıklanmalı.",
+      "\"Oranın bir haftada yedi puan düşmesi ... düşüşün büyük bölümü kurun geri gelmesinden kaynaklanıyor.\" O haftanın fiyat/akım ayrıştırması veride yok. 'Büyük bölümü' kesin nedensellik olarak kurulmuş. Kur korumalı mevduatın açıklanması da bağlamda dayanağı olmayan elle yazılmış bir olay. Yumuşatılmalı ya da ayrıştırma rakamı verilmeli.",
+      "\"Kur korumalı hesaplar lira mevduat sayıldığı için dövizden bu hesaplara geçen her dolar oranı aşağı çekti. 2023'ün ikinci yarısından itibaren yükselen lira faizi aynı işi bu kez doğrudan yaptı.\" 2022–2024 düşüşü kesin dille iki nedene bağlanıyor. Veride bu dönüşümleri ya da faiz seyrini gösteren bir dayanak yok.",
+      "\"Hane halkının oranı şirketlerinkinden hep yüksek seyretti; bunun bir nedeni altın hesaplarının neredeyse tamamının bireylere ait olması.\" Veride yalnız bugünkü gerçek/tüzel kişi payları (41,9 / 34,1) var. 'Hep' iddiasına ve altın hesaplarının dağılımına dayanak yok.",
+      "\"Şirket kaynaklı artış ... ama rezerv üzerindeki etkisi aynıdır.\" Bu, veride dayanağı olmayan kesin bir nedensellik ve olgu iddiası. Şirket ve birey dövizinin rezerve etkisini gösteren bir rakam sunulmuyor."
+     ]
+    }
+   ]
   }
  ],
  "geri_cekilen": [

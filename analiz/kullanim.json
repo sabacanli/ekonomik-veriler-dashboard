@@ -108,5 +108,15 @@
   "cikti": 24905,
   "usd": 1.434,
   "sonuc": "yayimlandi"
+ },
+ {
+  "zaman": "24.12.2026 17:29",
+  "tur": "editor-sinama",
+  "model": "claude-opus-5-5",
+  "cagri": 1,
+  "girdi": 42668,
+  "cikti": 6744,
+  "usd": 0.306,
+  "sonuc": "sinama"
  }
 ]
