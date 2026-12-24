@@ -1,46 +1,11 @@
 {
  "cekim": {
-  "Bütçe": {
-   "ilk": "24.12.2026 14:53",
-   "kosu": 1,
-   "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30) — dosyalar YAZILMADI, önceki veri duruyor",
-   "ortam": "bulut",
-   "son": "24.12.2026 14:53"
-  },
-  "Hazine Borçlanma Stratejisi": {
-   "ilk": "24.12.2026 14:53",
-   "kosu": 1,
-   "neden": "HATA: HMB duyuru listesi okunamadı (ReadTimeout: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=60)) — YAZILMADI",
-   "ortam": "bulut",
-   "son": "24.12.2026 14:53"
-  },
   "Hazine Nakit": {
    "ilk": "24.12.2026 07:59",
-   "kosu": 2,
+   "kosu": 3,
    "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30) — dosyalar YAZILMADI, önceki veri duruyor",
    "ortam": "bulut",
-   "son": "24.12.2026 14:53"
-  },
-  "Hazine İhale — çek": {
-   "ilk": "24.12.2026 14:53",
-   "kosu": 1,
-   "neden": "EKSİK VERİ — dosya YAZILMADI: TLREF Endeksli Senetler alınamadı (ReadTimeout).",
-   "ortam": "bulut",
-   "son": "24.12.2026 14:53"
-  },
-  "Hazine İhale — ödeme": {
-   "ilk": "24.12.2026 14:53",
-   "kosu": 1,
-   "neden": "urllib.error.URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
-   "ortam": "bulut",
-   "son": "24.12.2026 14:53"
-  },
-  "İç Borç Stoku": {
-   "ilk": "24.12.2026 14:53",
-   "kosu": 1,
-   "neden": "HATA: İç borç stoku YAZILMADI — ReadTimeout: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30)",
-   "ortam": "bulut",
-   "son": "24.12.2026 14:53"
+   "son": "24.12.2026 15:44"
   }
  },
  "kart": {},
