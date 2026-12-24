@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dolarizasyon — Günlük Mevduat ve Fon Göstergeleri | Ekordion</title>
+  <meta name="description" content="Türkiye'de dolarizasyon: mevduatın yabancı para payı (günlük, gerçek ve tüzel kişi), fiyat etkisinden arındırılmış YP mevduat değişimi tahmini ve yatırım fonlarının döviz ve altın payı.">
+  <link rel="canonical" href="https://ekordion.com.tr/dolarizasyon.html">
+  <meta property="og:title" content="Dolarizasyon — Günlük Mevduat ve Fon Göstergeleri | Ekordion">
+  <meta property="og:description" content="Türkiye'de dolarizasyon: mevduatın yabancı para payı (günlük, gerçek ve tüzel kişi), fiyat etkisinden arındırılmış YP mevduat değişimi tahmini ve yatırım fonlarının döviz ve altın payı.">
+  <meta property="og:url" content="https://ekordion.com.tr/dolarizasyon.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=37">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Dolarizasyon</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 18.12.2026 itibarıyla bankalardaki mevduatta yabancı para payı %38,5 (altın hesapları dahil; bir hafta öncesine göre -0,1 puan, yılbaşından beri -0,5 puan). Gerçek kişilerde oran %41,8, tüzel kişilerde %34,4. YP mevduat stoku 251,0 milyar USD. Euro paritesi ve altın fiyat etkisi ayıklandığında 18.12.2026 haftasında YP mevduat tahminen +1,5 milyar USD değişti (TCMB'nin resmî rakamı henüz açıklanmadı); yılbaşından beri tahmin +25,6 milyar USD. Yatırım fonlarının varlıklarında döviz ve altın payı %38,2 (döviz %34,8, altın %3,4; 23.12.2026). Mevduat ve yatırım fonları birlikte: %38,4.</div>
+    <div class="metrics" id="metrics"></div>
+
+    <section class="chart-card" id="secPay">
+      <h3>Mevduatta Yabancı Para Payı</h3>
+      <p class="cap" id="capPay">% · YP mevduat ÷ toplam mevduat (altın hesapları YP'ye dahil) · BDDK bankacılık sektörü; Cuma değerleri, <span id="ilkGun"></span> itibarıyla her iş günü.
+        Oran kurdan etkilenir: TL değer kaybettiğinde hiç döviz alınmasa da yükselir</p>
+      <div class="range" id="rangePay"></div>
+      <button class="btn apko-btn" data-sec="secPay">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secPay">🖼 Resim olarak kopyala</button>
+      <div id="chPay"></div>
+    </section>
+
+    <section class="chart-card" id="secArin">
+      <h3>Fiyat Etkisinden Arındırılmış YP Mevduat Değişimi — Tahmin ve Resmî Veri (Haftalık)</h3>
+      <p class="cap">Milyar USD · <b>Tahmin</b>: BDDK'nın YP mevduatındaki haftalık değişimden euro paritesi ve altın fiyat etkisi ayıklanır (TCMB'nin son açıkladığı
+        para birimi dağılımı sabit sayılarak). <b>Resmî</b>: TCMB'nin bir hafta gecikmeyle açıkladığı parite etkisinden arındırılmış değişim (yurt içi yerleşikler).
+        Tahmin, resmî veriden bir hafta önce gelir; <span id="sapma"></span></p>
+      <button class="btn apko-btn" data-sec="secArin">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secArin">🖼 Resim olarak kopyala</button>
+      <div id="chArin"></div>
+      <div class="table-wrap" id="tArin"></div>
+    </section>
+
+    <section class="chart-card" id="secGun">
+      <h3>Günlük YP Mevduat Değişimi — Fiyat Etkisinden Arındırılmış Tahmin</h3>
+      <p class="cap" id="capGun">Milyar USD · Gerçek ve tüzel kişi · <b>Tahmindir</b>; tek bir günün rakamı altın fiyatının ölçüm saatine duyarlıdır, haftalık toplam daha güvenilirdir.
+        BDDK günlük verisi üç iş günü gecikmeyle açıklanır ve geçmişe dönük yalnız son yedi günü verir: günlük seri bu sayfada birikir</p>
+      <div id="chGun"></div>
+      <div class="table-wrap" id="tGun"></div>
+    </section>
+
+    <section class="chart-card" id="secFon" style="display:none">
+      <h3>Yatırım Fonlarında Döviz ve Altın Payı</h3>
+      <p class="cap">% · Fon varlıklarının döviz (eurobond, döviz mevduatı, yabancı hisse) ve altın olarak tutulan bölümü — fonun adına değil portföyüne bakılır · TEFAS portföy dağılımı, günlük ·
+        Kesikli çizgiler: emeklilik fonları ve borsa yatırım fonlarında döviz + altın payı (ana göstergeye dahil değildir)</p>
+      <div class="range" id="rangeFon"></div>
+      <button class="btn apko-btn" data-sec="secFon">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secFon">🖼 Resim olarak kopyala</button>
+      <div id="chFon"></div>
+      <div class="table-wrap" id="tFon"></div>
+    </section>
+
+    <section class="chart-card" id="secBir" style="display:none">
+      <h3>Mevduat ve Yatırım Fonları Birlikte</h3>
+      <p class="cap">% · (YP mevduat + yatırım fonlarının döviz ve altın varlığı) ÷ (toplam mevduat + yatırım fonları) · Fonların bankalarda tuttuğu mevduat iki tarafta da sayıldığından küçük bir çift sayım içerir</p>
+      <button class="btn apko-btn" data-sec="secBir">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secBir">🖼 Resim olarak kopyala</button>
+      <div id="chBir"></div>
+    </section>
+
+    <section class="chart-card" id="secStokG">
+      <h3>YP Mevduat Stoku — Gerçek ve Tüzel Kişiler</h3>
+      <p class="cap">Milyar USD · BDDK bankacılık sektörü (yurt dışı yerleşikler dahil; bankalar mevduatı hariç) · Fiyat etkisi ayıklanmamış düzey: euro ve altın fiyatı değiştikçe hiç işlem olmadan da değişir</p>
+      <div id="chStokG"></div>
+    </section>
+
+    <footer>Kaynak: BDDK Günlük ve Haftalık Bülten (mevduat), TCMB EVDS — Haftalık Para ve Banka İstatistikleri Tablo 4 ve 5 (YP mevduatın para birimi dağılımı, resmî arındırılmış değişim),
+      TCMB döviz kurları, Borsa İstanbul altın kapanışı, TEFAS (fon büyüklüğü ve portföy dağılımı) ·
+      <b>Mevduatta yabancı para payı</b> = YP mevduat ÷ (TP + YP mevduat), TL karşılıklarıyla; altın ve diğer kıymetli maden hesapları YP sayılır ·
+      <b>Arındırılmış değişim tahmini</b> = BDDK YP mevduatındaki (USD) değişim − [euro cinsi stok × euro/dolar paritesindeki değişim + kıymetli maden stoku × altın fiyatındaki değişim].
+      Stoklar TCMB'nin en az bir hafta önce açıkladığı dağılımdan alınır ve o tarihten sonraki fiyat hareketiyle güncellenir. BDDK rakamı yurt dışı yerleşikleri de içerdiğinden ve
+      TCMB'nin kullandığı fiyat ve saat farklı olduğundan tek tek haftalarda resmî rakamdan sapar; Ekordion hesabıdır, resmî veri değildir ·
+      <b>Fonlarda döviz payı</b>: eurotahvil, kamu ve özel sektör dış borçlanma araçları, döviz cinsi kira sertifikaları ve borçlanma araçları, döviz mevduatı ve katılma hesabı, yabancı hisse senedi ve
+      yabancı borsa yatırım fonları. <b>Altın payı</b>: kıymetli madenler ve kıymetli maden cinsi mevduat, kira sertifikası, borçlanma aracı ve fonlar. Fon sepeti fonlarının tuttuğu başka fonların içine bakılmaz.
+      Başka kurumların yayımladığı fon dolarizasyon oranları farklı tanımlar kullanır (ör. yalnız serbest döviz fonları ya da para piyasası fonları hariç); rakamlar birebir tutmaz.</footer>
+  </main>
+
+  <script src="assets/app.js?v=57"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/dolarizasyon.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const S = D.son, M = D.mevduat, H = D.hafta, G = D.gun, F = D.fon, B = D.birlesik;
+      const tr = t => t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4);
+      const h1 = v => (v === null || v === undefined ? "—" : trNum(v, 1, true));
+      const yon = v => (v === null || v === undefined ? "" : (v < 0 ? "neg" : "poz"));
+      const yuzde = v => "%" + trNum(v, 1);
+
+      const mler = [
+        ["Mevduatta YP Payı", yuzde(S.pay), trNum(S.d_pay_hafta, 1, true) + " puan (hafta) · " + S.tarih, S.d_pay_hafta >= 0 ? "up" : "down"],
+        ["Gerçek Kişiler", yuzde(S.gk_pay), "YP payı", "flat"],
+        ["Tüzel Kişiler", yuzde(S.tk_pay), "YP payı", "flat"],
+        ["YP Mevduat Stoku", trNum(S.yp_usd, 1), "milyar USD · " + S.tarih, "flat"],
+        ["Yılbaşından Beri (arındırılmış, tahmin)", trNum(S.ytd_tahmin, 1, true), "milyar USD · resmî " + trNum(S.ytd_resmi, 1, true) + " (" + S.resmi_tarih + ")", S.ytd_tahmin >= 0 ? "up" : "down"],
+      ];
+      if (F) mler.push(["Yatırım Fonlarında Döviz + Altın", yuzde(F.son.yat.doviz_pay + F.son.yat.altin_pay), "döviz " + yuzde(F.son.yat.doviz_pay) + " · altın " + yuzde(F.son.yat.altin_pay), "flat"]);
+      if (B) mler.push(["Mevduat + Yatırım Fonları", yuzde(B.son.oran), B.son.tarih, "flat"]);
+      setMetrics(mler);
+      document.getElementById("ilkGun").textContent = tr(M.ilk_gunluk);
+      document.getElementById("sapma").textContent = "son bir yılda haftalık ortalama sapma " + trNum(S.sapma, 1) + " milyar USD.";
+
+      const TEMA = { secPay: false, secArin: false, secFon: false, secBir: false };
+      const CIZ = {};
+      const pct = v => "%" + trNum(v, 1);
+
+      // ── 1) Mevduatta YP payı ──
+      let nPay = 0;
+      const basla = gun => { const t = new Date(Date.now() - gun * 864e5).toISOString().slice(0, 10); const i = M.tarih.findIndex(x => x >= t); return i < 0 ? 0 : i; };
+      CIZ.secPay = () => { const x = M.tarih.slice(nPay); return cokSerili("chPay", [
+          [M.pay.slice(nPay), "Toplam", C.toplam, 2.8, null, x],
+          [M.gk_pay.slice(nPay), "Gerçek kişiler", C.gercek, 1.8, null, x],
+          [M.tk_pay.slice(nPay), "Tüzel kişiler", C.tuzel, 1.8, null, x],
+        ], x, 99999, 420, TEMA.secPay, { fmt: pct, hoverBirim: "%{y:.1f}%" }); };
+      rangeCtl(document.getElementById("rangePay"), [["1 Yıl", 365], ["3 Yıl", 1095], ["Tümü", 99999]], 1095, g => { nPay = g >= 99999 ? 0 : basla(g); CIZ.secPay(); });
+      nPay = basla(1095); CIZ.secPay();
+
+      // ── 2) Haftalık: tahmin ve resmî ──
+      const nH = H.tarih.length, kH = Math.min(26, nH);
+      CIZ.secArin = () => draw("chArin", [
+        { type: "bar", x: H.tarih.slice(-kH), y: H.tahmin.slice(-kH), name: "Tahmin (BDDK, arındırılmış)", marker: { color: C.amber, opacity: H.tam.slice(-kH).map(t => (t ? 1 : 0.5)) },
+          hovertemplate: "%{x|%d.%m.%Y} haftası<br>%{y:+.1f} milyar USD<extra>Tahmin</extra>" },
+        { type: "bar", x: H.tarih.slice(-kH), y: H.resmi.slice(-kH), name: "Resmî (TCMB)", marker: { color: C.toplam },
+          hovertemplate: "%{x|%d.%m.%Y} haftası<br>%{y:+.1f} milyar USD<extra>Resmî</extra>" },
+      ], { height: 400, barmode: "group", bargap: 0.22, yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.6 } }, TEMA.secArin);
+      CIZ.secArin();
+      {
+        let satir = "";
+        for (let i = nH - 1; i >= Math.max(0, nH - 9); i--) {
+          const fark = H.resmi[i] === null ? null : H.tahmin[i] - H.resmi[i];
+          satir += "<tr><td>" + tr(H.tarih[i]) + (H.tam[i] ? "" : " <span class=\"ek\">· " + H.son_gozlem[i].slice(0, 5) + "'e kadar</span>") + "</td><td>" + h1(H.ham[i]) +
+            "</td><td class=\"vur " + yon(H.tahmin[i]) + "\">" + h1(H.tahmin[i]) + "</td><td>" + h1(H.gk[i]) + "</td><td>" + h1(H.tk[i]) +
+            "</td><td class=\"" + yon(H.resmi[i]) + "\">" + (H.resmi[i] === null ? "<span class=\"ek\">bekleniyor</span>" : h1(H.resmi[i])) + "</td><td>" + (fark === null ? "—" : h1(fark)) + "</td></tr>";
+        }
+        document.getElementById("tArin").innerHTML = "<table class=\"ozet\" style=\"max-width:860px\"><thead><tr><th>Hafta (Cuma) · milyar USD</th><th>Ham<br>değişim</th><th>Arındırılmış<br>tahmin</th><th>Gerçek<br>kişi</th><th>Tüzel<br>kişi</th><th>Resmî<br>(TCMB)</th><th>Fark</th></tr></thead><tbody>" +
+          "<tr class=\"top\"><td>" + S.tarih.slice(6) + " yılbaşından beri <span class=\"ek\">· " + S.resmi_tarih.slice(0, 5) + "'e kadar</span></td><td></td><td class=\"" + yon(S.ytd_tahmin_ayni) + "\">" + h1(S.ytd_tahmin_ayni) +
+          "</td><td></td><td></td><td class=\"" + yon(S.ytd_resmi) + "\">" + h1(S.ytd_resmi) + "</td><td>" + h1(S.ytd_tahmin_ayni - S.ytd_resmi) + "</td></tr>" + satir + "</tbody></table>";
+      }
+
+      // ── 3) Günlük tahmin ──
+      if (G.tarih.length) {
+        const k = Math.min(45, G.tarih.length), x = G.tarih.slice(-k);
+        draw("chGun", [
+          { type: "bar", x, y: G.gk.slice(-k), name: "Gerçek kişiler", marker: { color: C.gercek }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:+.2f} milyar USD<extra>Gerçek</extra>" },
+          { type: "bar", x, y: G.tk.slice(-k), name: "Tüzel kişiler", marker: { color: C.tuzel }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:+.2f} milyar USD<extra>Tüzel</extra>" },
+          { type: "scatter", mode: "lines+markers", x, y: G.tahmin.slice(-k), name: "Toplam", line: { color: C.toplam, width: 2 }, marker: { size: 6 }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:+.2f} milyar USD<extra>Toplam</extra>" },
+        ], { height: 360, barmode: "relative", xaxis: { type: "category", tickvals: x, ticktext: x.map(t => t.slice(8, 10) + "." + t.slice(5, 7)) }, yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.6 } });
+        let satir = "";
+        for (let i = G.tarih.length - 1; i >= Math.max(0, G.tarih.length - 10); i--)
+          satir += "<tr><td>" + tr(G.tarih[i]) + "</td><td>" + h1(G.ham[i]) + "</td><td>" + h1(G.etki[i]) + "</td><td class=\"vur " + yon(G.tahmin[i]) + "\">" + h1(G.tahmin[i]) + "</td><td>" + h1(G.gk[i]) + "</td><td>" + h1(G.tk[i]) + "</td></tr>";
+        document.getElementById("tGun").innerHTML = "<table class=\"ozet\" style=\"max-width:780px\"><thead><tr><th>Gün · milyar USD</th><th>Ham<br>değişim</th><th>Fiyat<br>etkisi</th><th>Arındırılmış<br>tahmin</th><th>Gerçek<br>kişi</th><th>Tüzel<br>kişi</th></tr></thead><tbody>" + satir + "</tbody></table>";
+      } else document.getElementById("secGun").style.display = "none";
+
+      // ── 4) Fonlar ──
+      if (F) {
+        document.getElementById("secFon").style.display = "";
+        let nF = 0;
+        const fb = gun => { const t = new Date(Date.now() - gun * 864e5).toISOString().slice(0, 10); const i = F.tarih.findIndex(x => x >= t); return i < 0 ? 0 : i; };
+        const top = (a, b) => a.map((v, i) => v + b[i]);
+        CIZ.secFon = () => { const x = F.tarih.slice(nF), sl = a => a.slice(nF); return draw("chFon", [
+            { type: "scatter", mode: "lines", x, y: sl(F.yat_doviz), name: "Yatırım fonları — döviz", stackgroup: "y", line: { color: C.toplam, width: 1.2 }, fillcolor: "rgba(28,48,68,0.55)", hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f}%<extra>Döviz</extra>" },
+            { type: "scatter", mode: "lines", x, y: sl(F.yat_altin), name: "Yatırım fonları — altın", stackgroup: "y", line: { color: C.altin, width: 1.2 }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f}%<extra>Altın</extra>" },
+            { type: "scatter", mode: "lines", x, y: sl(top(F.emk_doviz, F.emk_altin)), name: "Emeklilik fonları (döviz + altın)", line: { color: C.amber, width: 1.6, dash: "dash" }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f}%<extra>Emeklilik</extra>" },
+            { type: "scatter", mode: "lines", x, y: sl(top(F.byf_doviz, F.byf_altin)), name: "Borsa yatırım fonları (döviz + altın)", line: { color: PAL.gri, width: 1.4, dash: "dot" }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f}%<extra>BYF</extra>" },
+          ], { height: 430, hovermode: "x", yaxis: { ticksuffix: "", title: "%", rangemode: "tozero" } }, TEMA.secFon); };
+        rangeCtl(document.getElementById("rangeFon"), [["1 Yıl", 365], ["3 Yıl", 1095], ["Tümü", 99999]], 99999, g => { nF = g >= 99999 ? 0 : fb(g); CIZ.secFon(); });
+        CIZ.secFon();
+        const s0 = v => trNum(v, 0), usd = v => trNum(v / F.son.kur, 1);
+        const sat = (ad, o, cls) => "<tr" + (cls ? " class=\"top\"" : "") + "><td>" + ad + " <span class=\"ek\">· " + o.fon + " fon</span></td><td>" + s0(o.toplam) + "</td><td>" + s0(o.borc) + "</td><td>" + s0(o.mevduat) + "</td><td>" + s0(o.yhisse) +
+          "</td><td>" + s0(o.altin) + "</td><td>" + usd(o.borc + o.mevduat + o.yhisse + o.altin) + "</td><td>" + pct(o.doviz_pay) + "</td><td>" + pct(o.altin_pay) + "</td><td class=\"vur\">" + pct(o.doviz_pay + o.altin_pay) + "</td></tr>";
+        document.getElementById("tFon").innerHTML = "<table class=\"ozet\" style=\"max-width:none\"><thead><tr><th>" + F.son.tarih + " · milyar TL</th><th>Toplam<br>büyüklük</th><th>Döviz<br>borçlanma</th><th>Döviz<br>mevduat</th><th>Yabancı<br>hisse</th><th>Altın</th><th>Döviz + altın<br>(milyar USD)</th><th>Döviz<br>payı</th><th>Altın<br>payı</th><th>Toplam<br>pay</th></tr></thead><tbody>" +
+          sat("Yatırım fonları", F.son.yat, true) + sat("Emeklilik fonları", F.son.emk) + sat("Borsa yatırım fonları", F.son.byf) + "</tbody></table>";
+      }
+
+      // ── 5) Birleşik oran ──
+      if (B && B.tarih.length > 5) {
+        document.getElementById("secBir").style.display = "";
+        const mi = B.tarih.map(t => M.pay[M.tarih.indexOf(t)]);
+        const fi = B.tarih.map(t => { const i = F.tarih.indexOf(t); return F.yat_doviz[i] + F.yat_altin[i]; });
+        CIZ.secBir = () => cokSerili("chBir", [
+          [B.oran, "Mevduat + yatırım fonları", C.amber, 2.8, null, B.tarih],
+          [mi, "Yalnız mevduat", C.toplam, 1.6, null, B.tarih],
+          [fi, "Yalnız yatırım fonları", PAL.gri, 1.6, null, B.tarih],
+        ], B.tarih, 99999, 400, TEMA.secBir, { fmt: pct, hoverBirim: "%{y:.1f}%" });
+        CIZ.secBir();
+      }
+      sunumAraclariKur(TEMA, CIZ);
+
+      // ── 6) YP mevduat stoku ──
+      {
+        const i0 = M.tarih.findIndex(t => t >= "2023-01-01");
+        draw("chStokG", [
+          { type: "scatter", mode: "lines", x: M.tarih.slice(i0), y: M.gk_yp_usd.slice(i0), name: "Gerçek kişiler", stackgroup: "s", line: { color: C.gercek, width: 1.2 }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f} milyar USD<extra>Gerçek</extra>" },
+          { type: "scatter", mode: "lines", x: M.tarih.slice(i0), y: M.tk_yp_usd.slice(i0), name: "Tüzel kişiler", stackgroup: "s", line: { color: C.tuzel, width: 1.2 }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f} milyar USD<extra>Tüzel</extra>" },
+        ], { height: 380, hovermode: "x", yaxis: { title: "milyar USD" } });
+      }
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>

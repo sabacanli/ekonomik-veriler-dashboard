@@ -402,6 +402,163 @@ def build_nakit():
     })
 
 
+def _dolar_arindir(b, h, eurusd, altin, on=""):
+    """BDDK YP mevduatındaki (milyon USD) gözlemden gözleme değişimi euro paritesi ve altın fiyat etkisinden arındırır — TAHMİN.
+    b: BDDK günleri (index tarih; '<on>yp_usd'); h: TCMB haftalık bileşim (index Cuma; '<gk_|tk_>eur', '…km' ya da toplam için ikisinin
+    toplamı). Bileşim gerçek zamanlı bilinen haftadan alınır: gözlem başlangıcından en az 7 gün önceki Cuma (TCMB verisi bir hafta
+    gecikmeyle açıklanır); o haftadan gözlem başlangıcına kadarki fiyat hareketi stoka yansıtılır. Etki = euro stoku × parite değişimi
+    + altın stoku × altın fiyatı değişimi. Dönüş: (tarih index'li) DataFrame: ham, etki, arin — ilk gözlem hariç."""
+    if on:
+        eur, km = h[on + "eur"], h[on + "km"]
+    else:
+        eur, km = h["gk_eur"] + h["tk_eur"], h["gk_km"] + h["tk_km"]
+    yp = b[on + "yp_usd"]
+    px_e, px_a = eurusd.reindex(yp.index, method="ffill"), altin.reindex(yp.index, method="ffill")
+    rows = []
+    for i in range(1, len(yp)):
+        t0, t1 = yp.index[i - 1], yp.index[i]
+        hk = h.index[h.index <= t0 - pd.Timedelta(days=7)]
+        if not len(hk) or pd.isna(px_e.iloc[i - 1]) or pd.isna(px_a.iloc[i - 1]):
+            continue
+        tc = hk[-1]
+        e_c, a_c = eurusd[:tc].iloc[-1], altin[:tc].iloc[-1]
+        e_stok = eur[tc] * px_e.iloc[i - 1] / e_c            # bileşim tarihinden t0'a fiyatla taşınmış stok
+        a_stok = km[tc] * px_a.iloc[i - 1] / a_c
+        etki = e_stok * (px_e.iloc[i] / px_e.iloc[i - 1] - 1) + a_stok * (px_a.iloc[i] / px_a.iloc[i - 1] - 1)
+        ham = yp.iloc[i] - yp.iloc[i - 1]
+        rows.append((t1, ham, etki, ham - etki, (t1 - t0).days))
+    return pd.DataFrame(rows, columns=["tarih", "ham", "etki", "arin", "gun"]).set_index("tarih")
+
+
+def build_dolarizasyon():
+    """site/data/dolarizasyon.json — Dolarizasyon sayfası (dolarizasyon.html; kullanıcı isteği, 23.12.2026).
+    1) Mevduat dolarizasyonu: BDDK günlük + haftalık bülten (dolarizasyon/bddk_mevduat.json) — YP ÷ toplam mevduat, gerçek / tüzel.
+    2) Fiyat etkisinden arındırılmış YP mevduat değişimi TAHMİNİ (_dolar_arindir) — resmî haftalık TCMB rakamıyla yan yana.
+    3) Fonların döviz ve altın payı: TEFAS portföy dağılımı (dolarizasyon/fon_dagilim.json) — ana gösterge yatırım fonları.
+    4) Birleşik oran: (YP mevduat + yatırım fonlarının döviz ve altın varlığı) ÷ (toplam mevduat + yatırım fonları).
+    Fon dosyası yoksa ya da bayatsa fon ve birleşik bölümler üretilmez (sayfada gizlenir); mevduat verisi bayatsa paket yazılmaz."""
+    D = BASE / "dolarizasyon"
+    fm, fb = D / "bddk_mevduat.json", D / "tcmb_bilesim.xlsx"
+    if not fm.exists() or not fb.exists():          # yalnız eski bir depo kopyasında
+        print("  ~ dolarizasyon verisi yok — dolarizasyon paketi kurulmadı")
+        return
+    G = json.loads(fm.read_text(encoding="utf-8"))["gunler"]
+    b = pd.DataFrame.from_dict(G, orient="index"); b.index = pd.to_datetime(b.index); b = b.sort_index()
+    for on in ("", "gk_", "tk_"):
+        b[on + "pay"] = 100 * b[on + "yp"] / (b[on + "yp"] + b[on + "tp"])
+    L, son = b.iloc[-1], b.index[-1]
+    bugun = pd.Timestamp.today().normalize()
+    if (bugun - son).days > 14:
+        raise RuntimeError(f"BDDK mevduat verisi bayat ({son:%d.%m.%Y}) — dolarizasyon paketi eski hâliyle kalır")
+    h = pd.read_excel(fb, sheet_name="Haftalik"); h["tarih"] = pd.to_datetime(h["tarih"]); h = h.set_index("tarih").sort_index()
+    k = pd.read_excel(fb, sheet_name="Kur"); k["tarih"] = pd.to_datetime(k["tarih"]); k = k.set_index("tarih").sort_index()
+    ga = pd.read_excel(BASE / "net rezerv" / "altin_fiyat.xlsx", sheet_name="Gunluk"); ga["tarih"] = pd.to_datetime(ga["tarih"])
+    altin = ga.set_index("tarih")["fiyat"].sort_index()
+    if (son - k.index.max()).days > 5 or (son - altin.index.max()).days > 12:
+        raise RuntimeError("kur ya da altın fiyatı mevduat verisinden geride — dolarizasyon paketi eski hâliyle kalır")
+
+    b2 = b[b.index >= h.index.min() + pd.Timedelta(days=7)]
+    A = {on: _dolar_arindir(b2, h, k["eurusd"], altin, on) for on in ("", "gk_", "tk_")}
+    a = A[""]
+    if len(a) < 50 or a.isna().any().any():
+        raise RuntimeError("arındırılmış değişim hesaplanamadı — dolarizasyon paketi eski hâliyle kalır")
+    # Haftalık (Cuma'dan Cuma'ya) toplamlar + resmî TCMB rakamı
+    hafta_sonu = lambda idx: idx + pd.to_timedelta((4 - idx.weekday) % 7, unit="D")
+    w = pd.DataFrame({on or "t": A[on]["arin"].groupby(hafta_sonu(A[on].index)).sum() for on in A})
+    w["ham"] = a["ham"].groupby(hafta_sonu(a.index)).sum()
+    w["son_gozlem"] = pd.Series(a.index, index=hafta_sonu(a.index)).groupby(level=0).max()
+    w["resmi"] = h["temel"].reindex(w.index)
+    tam = w["son_gozlem"] == w.index                     # haftanın Cuma verisi geldi mi
+    gunluk = a[(a["gun"] <= 5) & (b["k"].reindex(a.index) == "g")]      # günlük bültenden gelen ardışık günler
+    kiyas = w[tam & w["resmi"].notna()]
+    yb = pd.Timestamp(son.year, 1, 1)
+    ytd_t = float(a[a.index >= yb]["arin"].sum()) / 1000
+    ytd_k = kiyas[kiyas.index >= yb]
+    sapma = float((kiyas["t"] - kiyas["resmi"]).abs().tail(52).mean()) / 1000
+
+    m1 = lambda v: None if v is None or pd.isna(v) else round(float(v) / 1000, 2)      # milyon → milyar
+    onceki_hafta = b[b.index <= son - pd.Timedelta(days=7)].iloc[-1]
+    yil_basi = b[b.index < yb].iloc[-1]
+    out = {
+        "updated": mtime(fm),
+        "son": {"tarih": son.strftime("%d.%m.%Y"), "pay": round(float(L["pay"]), 2), "gk_pay": round(float(L["gk_pay"]), 2),
+                "tk_pay": round(float(L["tk_pay"]), 2), "yp_usd": m1(L["yp_usd"]),
+                "d_pay_hafta": round(float(L["pay"] - onceki_hafta["pay"]), 2), "d_pay_ytd": round(float(L["pay"] - yil_basi["pay"]), 2),
+                "ytd_tahmin": round(ytd_t, 2),
+                "ytd_resmi": round(float(ytd_k["resmi"].sum()) / 1000, 2), "ytd_tahmin_ayni": round(float(ytd_k["t"].sum()) / 1000, 2),
+                "resmi_tarih": kiyas.index.max().strftime("%d.%m.%Y"), "sapma": round(sapma, 2)},
+        "mevduat": {"tarih": [t.strftime("%Y-%m-%d") for t in b.index], "pay": col(b, "pay", 2), "gk_pay": col(b, "gk_pay", 2),
+                    "tk_pay": col(b, "tk_pay", 2), "yp_usd": [m1(v) for v in b["yp_usd"]],
+                    "gk_yp_usd": [m1(v) for v in b["gk_yp_usd"]], "tk_yp_usd": [m1(v) for v in b["tk_yp_usd"]],
+                    "ilk_gunluk": b[b["k"] == "g"].index.min().strftime("%Y-%m-%d")},
+        "hafta": {"tarih": [t.strftime("%Y-%m-%d") for t in w.index], "tahmin": [m1(v) for v in w["t"]],
+                  "gk": [m1(v) for v in w["gk_"]], "tk": [m1(v) for v in w["tk_"]], "ham": [m1(v) for v in w["ham"]],
+                  "resmi": [m1(v) for v in w["resmi"]], "tam": [bool(v) for v in tam],
+                  "son_gozlem": [t.strftime("%d.%m.%Y") for t in w["son_gozlem"]]},
+        "gun": {"tarih": [t.strftime("%Y-%m-%d") for t in gunluk.index], "tahmin": [m1(v) for v in gunluk["arin"]],
+                "ham": [m1(v) for v in gunluk["ham"]], "etki": [m1(v) for v in gunluk["etki"]],
+                "gk": [m1(v) for v in A["gk_"]["arin"].reindex(gunluk.index)], "tk": [m1(v) for v in A["tk_"]["arin"].reindex(gunluk.index)]},
+        "fon": None, "birlesik": None,
+    }
+
+    # Fonlar (TEFAS portföy dağılımı) — dosya yoksa / bayatsa bölüm üretilmez
+    ff = D / "fon_dagilim.json"
+    fon_son = None
+    if ff.exists():
+        FG = json.loads(ff.read_text(encoding="utf-8"))["gunler"]
+        ft = pd.to_datetime(sorted(FG))
+        if len(ft) and (bugun - ft.max()).days <= 14:
+            def seri(tip, i):
+                return pd.Series([FG[t.strftime("%Y-%m-%d")][tip][i] for t in ft], index=ft)
+            fon = {"tarih": [t.strftime("%Y-%m-%d") for t in ft]}
+            for tip, ad in (("YAT", "yat"), ("EMK", "emk"), ("BYF", "byf")):
+                top = seri(tip, 0)
+                dv = seri(tip, 1) + seri(tip, 2) + seri(tip, 3)
+                fon[ad + "_doviz"] = [round(float(v), 2) for v in 100 * dv / top]
+                fon[ad + "_altin"] = [round(float(v), 2) for v in 100 * seri(tip, 4) / top]
+            usd = k["usd"].reindex(ft, method="ffill")
+            Y = FG[ft.max().strftime("%Y-%m-%d")]
+            ku = float(usd.iloc[-1])
+            fon["yat_usd"] = [None if pd.isna(u) else round(float(v / u), 2) for v, u in
+                              zip(seri("YAT", 1) + seri("YAT", 2) + seri("YAT", 3) + seri("YAT", 4), usd)]      # döviz + altın, milyar USD
+            fon["son"] = {"tarih": ft.max().strftime("%d.%m.%Y"), "kur": round(ku, 4),
+                          **{ad: {"toplam": round(Y[tip][0], 1), "borc": round(Y[tip][1], 1), "mevduat": round(Y[tip][2], 1),
+                                  "yhisse": round(Y[tip][3], 1), "altin": round(Y[tip][4], 1), "fon": Y[tip][5],
+                                  "doviz_pay": round(100 * sum(Y[tip][1:4]) / Y[tip][0], 2), "altin_pay": round(100 * Y[tip][4] / Y[tip][0], 2)}
+                             for tip, ad in (("YAT", "yat"), ("EMK", "emk"), ("BYF", "byf"))}}
+            out["fon"] = fon
+            fon_son = fon["son"]
+            # Birleşik oran: mevduat (milyon TL) + yatırım fonları (milyar TL → milyon)
+            ortak = b.index.intersection(ft)
+            if len(ortak):
+                fy_top = seri("YAT", 0).reindex(ortak) * 1000
+                fy_yp = (seri("YAT", 1) + seri("YAT", 2) + seri("YAT", 3) + seri("YAT", 4)).reindex(ortak) * 1000
+                bo = b.reindex(ortak)
+                oran = 100 * (bo["yp"] + fy_yp) / (bo["yp"] + bo["tp"] + fy_top)
+                out["birlesik"] = {"tarih": [t.strftime("%Y-%m-%d") for t in ortak], "oran": [round(float(v), 2) for v in oran],
+                                   "son": {"tarih": ortak.max().strftime("%d.%m.%Y"), "oran": round(float(oran.iloc[-1]), 2)}}
+        else:
+            print("  UYARI: fon_dagilim.json bayat — dolarizasyon sayfasının fon bölümü üretilmedi")
+
+    S = out["son"]
+    lw = w[tam].iloc[-1]; lw_t = w[tam].index[-1]
+    ozet = (f"<b>{S['tarih']}</b> itibarıyla bankalardaki mevduatta yabancı para payı <b>%{ht(S['pay'])}</b> (altın hesapları dahil; "
+            f"bir hafta öncesine göre {ht(S['d_pay_hafta'], 1, True)} puan, yılbaşından beri {ht(S['d_pay_ytd'], 1, True)} puan). "
+            f"Gerçek kişilerde oran %{ht(S['gk_pay'])}, tüzel kişilerde %{ht(S['tk_pay'])}. YP mevduat stoku "
+            f"<b>{ht(S['yp_usd'])} milyar USD</b>. Euro paritesi ve altın fiyat etkisi ayıklandığında {lw_t.strftime('%d.%m.%Y')} haftasında "
+            f"YP mevduat tahminen <b>{ht(lw['t'] / 1000, 1, True)} milyar USD</b> değişti"
+            + (f" (TCMB'nin resmî rakamı {ht(lw['resmi'] / 1000, 1, True)})" if pd.notna(lw["resmi"]) else " (TCMB'nin resmî rakamı henüz açıklanmadı)")
+            + f"; yılbaşından beri tahmin {ht(S['ytd_tahmin'], 1, True)} milyar USD.")
+    if fon_son:
+        y = fon_son["yat"]
+        ozet += (f" Yatırım fonlarının varlıklarında döviz ve altın payı <b>%{ht(y['doviz_pay'] + y['altin_pay'])}</b> "
+                 f"(döviz %{ht(y['doviz_pay'])}, altın %{ht(y['altin_pay'])}; {fon_son['tarih']}).")
+    if out["birlesik"]:
+        ozet += f" Mevduat ve yatırım fonları birlikte: <b>%{ht(out['birlesik']['son']['oran'])}</b>."
+    out["ozet_html"] = ozet
+    dump("dolarizasyon.json", out)
+
+
 def build_reel():
     """site/data/reel.json — Reel Ekonomi Göstergeleri (reel-ekonomi.html). Ham veri: reel ekonomi/reel.xlsx (reel_fetch.py;
     TÜİK ve TCMB serileri, EVDS). Seriler ayrı günlerde yayımlanır: her gösterge kendi son ayıyla gösterilir.
@@ -2477,6 +2634,19 @@ def build_home():
             f"Önümüzdeki 12 ayda stokun %{ht(bs['yil12'])}'i itfa oluyor. Kâğıt türlerine göre stok, pay, vade ve tek tek kâğıt listesi.", "ic-borc.html")
     except Exception as e:
         koru("ic-borc.html", e)
+    if (DATA / "dolarizasyon.json").exists():      # sıra menüden okunur; paket kurulmadıysa kart da yok
+        try:
+            dz = json.loads((DATA / "dolarizasyon.json").read_text(encoding="utf-8"))
+            ds = dz["son"]
+            metin = (f"{ds['tarih']} itibarıyla mevduatta yabancı para payı <b>%{ht(ds['pay'])}</b> (gerçek kişiler %{ht(ds['gk_pay'])}, tüzel kişiler "
+                     f"%{ht(ds['tk_pay'])}); YP mevduat stoku {ht(ds['yp_usd'])} milyar USD. Fiyat etkisinden arındırılmış YP mevduat değişimi "
+                     f"yılbaşından beri tahminen <b>{ht(ds['ytd_tahmin'], 1, True)} milyar USD</b>.")
+            if dz.get("fon"):
+                fy = dz["fon"]["son"]["yat"]
+                metin += f" Yatırım fonlarında döviz ve altın payı <b>%{ht(fy['doviz_pay'] + fy['altin_pay'])}</b>."
+            add("💵", "Dolarizasyon", metin, "dolarizasyon.html")
+        except Exception as e:
+            koru("dolarizasyon.html", e)
     if (DATA / "reel.json").exists():      # listenin SONUNA (sıra menüden okunur); paket kurulmadıysa kart da yok
         try:
             rs = json.loads((DATA / "reel.json").read_text(encoding="utf-8"))["son"]
@@ -2498,7 +2668,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "resmi-gazete.html", "yillik-takvim.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "resmi-gazete.html", "yillik-takvim.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "dolarizasyon.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html", "ic-borc.html", "reel-ekonomi.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html", "ozel-sektor-tahvilleri.html", "fonlar.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
@@ -2525,9 +2695,9 @@ def ozet_gom():
             "nakit.html": "nakit.json", "ic-borc.html": "ic_borc.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
             "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json",
-            "carry-trade.html": "carry.json", "haftalik.html": "haftalik.json", "reel-ekonomi.html": "reel.json"}
+            "carry-trade.html": "carry.json", "haftalik.html": "haftalik.json", "reel-ekonomi.html": "reel.json", "dolarizasyon.html": "dolarizasyon.json"}
     for sayfa, js in esle.items():
-        if js == "reel.json" and not (DATA / js).exists():      # paket kurulmadıysa (reel.xlsx yok) gömülecek özet de yok
+        if js in ("reel.json", "dolarizasyon.json") and not (DATA / js).exists():      # paket kurulmadıysa (reel.xlsx yok) gömülecek özet de yok
             continue
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
@@ -2567,6 +2737,7 @@ def main():
     # üretilir. Koşu yine 1 ile biter; hangi paketin neden kaldığı kosu.json'a yazılır (bkz. _kosu_kaydet).
     paketler = [("banka_kar", build_banka_kar), ("duzenleme", build_duzenleme), ("tcmb_stok", build_tcmb_stok),
                 ("dth", build_dth), ("enflasyon", build_enflasyon),
+                ("dolarizasyon", build_dolarizasyon),
                 ("reel", build_reel), ("takip", build_takip),             # enflasyondan sonra: reel konut fiyatı yıllık TÜFE'yi oradan okur
                 ("butce", build_butce), ("nakit", build_nakit), ("ic_borc", build_ic_borc),
                 ("rezerv", build_rezerv), ("kredi", build_kredi),

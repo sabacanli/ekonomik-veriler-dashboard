@@ -51,6 +51,7 @@ const NAV = [
     { href: "tcmb-stok.html", label: "Yabancı Menkul Kıymet Stoku" },
     { href: "carry-trade.html", label: "Carry Trade Monitörü" },
     { href: "dth.html", label: "Yabancı Para Hareketi" },
+    { href: "dolarizasyon.html", label: "Dolarizasyon" },
   ] },
   { group: "Kamu Maliyesi", items: [
     { href: "butce.html", label: "Bütçe Dengesi" },
