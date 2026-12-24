@@ -1166,6 +1166,51 @@ def build_cari():
             raise RuntimeError(f"kısa vadeli dış borç verisi okunamadı ({type(e).__name__}: {e}) — cari paketi eski hâliyle kalır") from e
     else:
         print("  ~ dis_borc.xlsx yok — kısa vadeli dış borç bölümü olmadan devam")
+    # Döviz ihtiyacı (cari denge + banka dışı yerleşiklerin yurt dışı varlık edinimi + net hata noksan) ve uzun vadeli
+    # dış kredi çevirme oranı — TCMB ödemeler dengesi, aylık; hepsi 12 aylık toplam. İşaret: eksi = döviz çıkışı.
+    ihtiyac = None
+    ffp = BASE / "cari acik" / "finans_hesabi.xlsx"
+    if ffp.exists():
+        try:
+            f = pd.read_excel(ffp, sheet_name="Aylik"); f["tarih"] = pd.to_datetime(f["tarih"]); f = f.sort_values("tarih").reset_index(drop=True)
+            kal = ["cari", "nhn", "pv_toplam", "pv_banka", "mevduat", "gayrimenkul", "kripto", "bk_kul", "bk_odeme", "ds_kul", "ds_odeme"]
+            if f[kal].isna().any().any() or len(f) != len(pd.date_range(f["tarih"].min(), f["tarih"].max(), freq="MS")):
+                raise ValueError("boş hücre ya da kesintili aylık dizi")
+            if bilesen is None or f["tarih"].max().strftime("%Y-%m-%d") != bilesen["tarih"][-1]:
+                raise ValueError("son ay cari bileşenleri tablosuyla aynı değil")
+            g = pd.DataFrame({"tarih": f["tarih"], "cari": f["cari"], "nhn": f["nhn"],
+                              "menkul": -(f["pv_toplam"] - f["pv_banka"]),           # banka dışı kesimin yurt dışı menkul kıymet alımı
+                              "diger": -f["mevduat"] - f["gayrimenkul"] + f["kripto"]})   # yurt dışı mevduat + gayrimenkul + kripto varlık
+            g["yurtdisi"] = g["menkul"] + g["diger"]; g["toplam"] = g["cari"] + g["yurtdisi"] + g["nhn"]
+            y = (g.set_index("tarih").rolling(12).sum() / 1000).dropna()
+            if abs(float(y["cari"].iloc[-1]) - bilesen["son_cari_12"]) > 0.15:
+                raise ValueError("12 aylık cari denge cari bileşenleri tablosuyla tutmuyor")
+            r = f.set_index("tarih")[["bk_kul", "bk_odeme", "ds_kul", "ds_odeme"]].rolling(12).sum().dropna()
+            if (r[["bk_odeme", "ds_odeme"]] <= 0).any().any():
+                raise ValueError("12 aylık geri ödeme sıfır ya da eksi")
+            y["bk_cevirme"] = 100 * r["bk_kul"] / r["bk_odeme"]; y["ds_cevirme"] = 100 * r["ds_kul"] / r["ds_odeme"]
+            gs = b.set_index("tarih")["gsyh_4c_usd"].reindex(y.index)
+            y["toplam_gsyh"] = 100 * y["toplam"] / gs
+            y = y[y.index >= "2016-01-01"]; yL = y.iloc[-1]
+            if pd.isna(yL["toplam_gsyh"]):
+                raise ValueError("son ay için GSYH yok")
+            ihtiyac = {
+                "son_ay": f"{AY[y.index[-1].month]} {y.index[-1].year}",
+                "son": {k: round(float(yL[k]), 1) for k in ["cari", "menkul", "diger", "yurtdisi", "nhn", "toplam", "toplam_gsyh"]},
+                "cevirme": {"banka": round(float(yL["bk_cevirme"])), "diger": round(float(yL["ds_cevirme"]))},
+                "tarih": [t.strftime("%Y-%m-%d") for t in y.index],
+                **{k: [round(float(v), 2) for v in y[k]] for k in ["cari", "menkul", "diger", "nhn", "toplam"]},
+                "toplam_gsyh": [None if pd.isna(v) else round(float(v), 2) for v in y["toplam_gsyh"]],
+                "bk_cevirme": [round(float(v), 1) for v in y["bk_cevirme"]], "ds_cevirme": [round(float(v), 1) for v in y["ds_cevirme"]],
+            }
+            ozet += (f" Cari dengeye banka dışı yerleşiklerin yurt dışı varlık edinimi ({ht(-yL['yurtdisi'])} milyar USD) ve net hata "
+                     f"noksan ({ht(yL['nhn'])}) eklendiğinde 12 aylık toplam <b>{ht(yL['toplam'])} milyar USD</b>, GSYH'nin "
+                     f"%{ht(yL['toplam_gsyh'])} ({ihtiyac['son_ay']}). Uzun vadeli dış kredi çevirme oranı bankalarda "
+                     f"%{ihtiyac['cevirme']['banka']}, diğer sektörlerde %{ihtiyac['cevirme']['diger']}.")
+        except Exception as e:
+            raise RuntimeError(f"finans hesabı kalemleri okunamadı ({type(e).__name__}: {e}) — cari paketi eski hâliyle kalır") from e
+    else:
+        print("  ~ finans_hesabi.xlsx yok — döviz ihtiyacı ve kredi çevirme bölümleri olmadan devam")
     dump("cari.json", {
         "updated": mtime(fp),
         "ozet_html": ozet,
@@ -1179,6 +1224,7 @@ def build_cari():
         "odm": odm,
         "bilesen": bilesen,
         "kvdb": kvdb,
+        "ihtiyac": ihtiyac,
     })
 
 

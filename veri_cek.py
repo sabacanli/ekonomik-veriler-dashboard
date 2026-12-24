@@ -42,6 +42,7 @@ MODULLER = [
     ("Ödemeler Dengesi", "cari acik/odemeler_dengesi_fetch.py"),
     ("Cari Bileşenleri", "cari acik/cari_bilesen_fetch.py"),
     ("Kısa Vadeli Dış Borç", "cari acik/dis_borc_fetch.py"),                                # TCMB aylık, kalan vadeye göre
+    ("Finans Hesabı Kalemleri", "cari acik/finans_hesabi_fetch.py"),                        # TCMB aylık: yurt dışı varlık edinimi, net hata noksan, kredi çevirme
     ("Reel Ekonomi", "reel ekonomi/reel_fetch.py"),                                         # TÜİK + TCMB aylık (EVDS)
     ("Takipteki Alacaklar", "bddk haftalik/takip_cek.py"),                                  # BDDK haftalık (JSON servisi)
     ("Bütçe", "butce/butce_fetch.py"),
