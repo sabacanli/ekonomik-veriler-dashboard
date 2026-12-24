@@ -564,6 +564,20 @@ def build_dolarizasyon():
     if out["birlesik"]:
         ozet += f" Mevduat ve yatırım fonları birlikte: <b>%{ht(out['birlesik']['son']['oran'])}</b>."
     out["ozet_html"] = ozet
+    # Yıl toplamları, uç değerler ve tahmin–resmî tutarlılığı: analiz yazılarındaki rakamlar buradan okunur (analiz/derle.py yol olgusu).
+    H, M = out["hafta"], out["mevduat"]
+    yil = {}
+    for i, t in enumerate(H["tarih"]):
+        y = yil.setdefault(t[:4], {"tahmin": 0.0, "gk": 0.0, "tk": 0.0, "ham": 0.0, "resmi": 0.0})
+        for k in y:
+            y[k] += H[k][i] or 0.0
+    out["yil"] = {y: {k: round(v, 2) for k, v in d.items()} for y, d in yil.items()}
+    iz, idp = max(range(len(M["pay"])), key=lambda i: M["pay"][i]), min(range(len(M["pay"])), key=lambda i: M["pay"][i])
+    out["uc"] = {"zirve": {"tarih": M["tarih"][iz], "pay": M["pay"][iz]}, "dip": {"tarih": M["tarih"][idp], "pay": M["pay"][idp]}}
+    cift = [(a, b) for a, b in zip(H["tahmin"], H["resmi"]) if a is not None and b is not None]
+    if len(cift) > 20:
+        ta, tb = pd.Series([c[0] for c in cift]), pd.Series([c[1] for c in cift])
+        out["tutarlilik"] = {"hafta": len(cift), "korelasyon": round(float(ta.corr(tb)), 2), "sapma": round(float((ta - tb).abs().mean()), 2)}
     dump("dolarizasyon.json", out)
 
 

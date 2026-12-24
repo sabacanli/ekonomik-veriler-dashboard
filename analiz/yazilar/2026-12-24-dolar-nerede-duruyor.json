@@ -1,0 +1,597 @@
+{
+ "id": "2026-12-24-dolar-nerede-duruyor",
+ "tur": "hafta-sonu",
+ "tur_ad": "Özel Analiz",
+ "ozel": true,
+ "pdf": "2026-12-24-dolar-nerede-duruyor.pdf",
+ "tarih": "2026-12-24",
+ "baslik": "Dolar nerede duruyor: mevduatta ve fonlarda dolarizasyon",
+ "spot": "Bankalardaki her yüz liralık mevduatın {pay_son} lirası yabancı para ya da altın cinsinden. Beş yıl önce bu rakam {zirve0} idi; 2024 sonunda {dip0} düzeyine kadar indi, sonra yeniden {pay_son0} dolayına çıktı. Dolar cinsinden stok bu yıl neredeyse hiç değişmedi; buna karşılık fiyat etkisi ayıklandığında yerleşikler yılbaşından beri yaklaşık {y26_tahmin} milyar dolar döviz biriktirdi. Bu iki cümlenin aynı anda nasıl doğru olabildiği, bu yazının asıl konusu.",
+ "olgular": {
+  "pay_son": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.pay",
+   "beklenen": 38.5,
+   "ondalik": 1,
+   "tarih_yolu": "son.tarih"
+  },
+  "pay_son0": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.pay",
+   "beklenen": 38,
+   "ondalik": 0
+  },
+  "gk_pay": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.gk_pay",
+   "beklenen": 41.9,
+   "ondalik": 1
+  },
+  "tk_pay": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.tk_pay",
+   "beklenen": 34.1,
+   "ondalik": 1
+  },
+  "stok_son": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.yp_usd",
+   "beklenen": 250.3,
+   "ondalik": 1
+  },
+  "stok_son0": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.yp_usd",
+   "beklenen": 250,
+   "ondalik": 0
+  },
+  "zirve": {
+   "dosya": "dolarizasyon.json",
+   "yol": "uc.zirve.pay",
+   "beklenen": 69.1,
+   "ondalik": 1,
+   "tarih_yolu": "uc.zirve.tarih"
+  },
+  "zirve0": {
+   "dosya": "dolarizasyon.json",
+   "yol": "uc.zirve.pay",
+   "beklenen": 69,
+   "ondalik": 0
+  },
+  "dip": {
+   "dosya": "dolarizasyon.json",
+   "yol": "uc.dip.pay",
+   "beklenen": 34.6,
+   "ondalik": 1,
+   "tarih_yolu": "uc.dip.tarih"
+  },
+  "dip0": {
+   "dosya": "dolarizasyon.json",
+   "yol": "uc.dip.pay",
+   "beklenen": 35,
+   "ondalik": 0
+  },
+  "pay_kkm": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.pay",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2021-12-24",
+   "beklenen": 62,
+   "ondalik": 0
+  },
+  "pay22": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.pay",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2022-12-30",
+   "beklenen": 46.1,
+   "ondalik": 1
+  },
+  "pay23": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.pay",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2023-12-29",
+   "beklenen": 40.2,
+   "ondalik": 1
+  },
+  "pay25": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.pay",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2025-12-26",
+   "beklenen": 38.9,
+   "ondalik": 1
+  },
+  "stok21": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.yp_usd",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2021-12-31",
+   "beklenen": 259,
+   "ondalik": 0
+  },
+  "stok24": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.yp_usd",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2024-12-27",
+   "beklenen": 189,
+   "ondalik": 0
+  },
+  "stok25": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.yp_usd",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2025-12-26",
+   "beklenen": 250,
+   "ondalik": 0
+  },
+  "stok25b": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "mevduat.yp_usd",
+   "tarih_dizisi": "mevduat.tarih",
+   "tarih": "2025-12-26",
+   "beklenen": 249.6,
+   "ondalik": 1
+  },
+  "y25_tahmin": {
+   "dosya": "dolarizasyon.json",
+   "yol": "yil.2025.tahmin",
+   "beklenen": 24,
+   "ondalik": 0
+  },
+  "y25_resmi": {
+   "dosya": "dolarizasyon.json",
+   "yol": "yil.2025.resmi",
+   "beklenen": 21,
+   "ondalik": 0
+  },
+  "y25_gk": {
+   "dosya": "dolarizasyon.json",
+   "yol": "yil.2025.gk",
+   "beklenen": 12,
+   "ondalik": 0
+  },
+  "y25_tk": {
+   "dosya": "dolarizasyon.json",
+   "yol": "yil.2025.tk",
+   "beklenen": 12,
+   "ondalik": 0
+  },
+  "y26_tahmin": {
+   "dosya": "dolarizasyon.json",
+   "yol": "yil.2026.tahmin",
+   "beklenen": 26,
+   "ondalik": 0
+  },
+  "y26_gk": {
+   "dosya": "dolarizasyon.json",
+   "yol": "yil.2026.gk",
+   "beklenen": 8,
+   "ondalik": 0
+  },
+  "y26_tk": {
+   "dosya": "dolarizasyon.json",
+   "yol": "yil.2026.tk",
+   "beklenen": 18,
+   "ondalik": 0
+  },
+  "tut_hafta": {
+   "dosya": "dolarizasyon.json",
+   "yol": "tutarlilik.hafta",
+   "beklenen": 128,
+   "ondalik": 0
+  },
+  "tut_kor": {
+   "dosya": "dolarizasyon.json",
+   "yol": "tutarlilik.korelasyon",
+   "beklenen": 0.83,
+   "ondalik": 2
+  },
+  "tut_sap": {
+   "dosya": "dolarizasyon.json",
+   "yol": "tutarlilik.sapma",
+   "beklenen": 0.8,
+   "ondalik": 1
+  },
+  "ytd_ayni": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.ytd_tahmin_ayni",
+   "beklenen": 25.1,
+   "ondalik": 1
+  },
+  "ytd_resmi": {
+   "dosya": "dolarizasyon.json",
+   "yol": "son.ytd_resmi",
+   "beklenen": 26.2,
+   "ondalik": 1,
+   "tarih_yolu": "son.resmi_tarih"
+  },
+  "mart_hafta": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-03-21",
+   "beklenen": 5.9,
+   "ondalik": 1
+  },
+  "kasim_tk": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.tk",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2026-11-13",
+   "beklenen": 5.3,
+   "ondalik": 1
+  },
+  "b0": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-02-07",
+   "beklenen": 3.17,
+   "ondalik": 2
+  },
+  "b1": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-02-14",
+   "beklenen": 0.27,
+   "ondalik": 2
+  },
+  "b2": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-02-21",
+   "beklenen": 3.59,
+   "ondalik": 2
+  },
+  "b3": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-02-28",
+   "beklenen": -1.34,
+   "ondalik": 2
+  },
+  "b4": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-03-07",
+   "beklenen": 2.49,
+   "ondalik": 2
+  },
+  "b5": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-03-14",
+   "beklenen": 0.67,
+   "ondalik": 2
+  },
+  "b6": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-03-21",
+   "beklenen": 5.86,
+   "ondalik": 2
+  },
+  "b7": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-03-28",
+   "beklenen": -0.38,
+   "ondalik": 2
+  },
+  "b8": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-04-04",
+   "beklenen": 3.31,
+   "ondalik": 2
+  },
+  "b9": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-04-11",
+   "beklenen": -2.43,
+   "ondalik": 2
+  },
+  "b10": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-04-18",
+   "beklenen": 2.43,
+   "ondalik": 2
+  },
+  "b11": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.resmi",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2025-04-25",
+   "beklenen": -0.15,
+   "ondalik": 2
+  },
+  "bahar": {
+   "hesap": "b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7 + b8 + b9 + b10 + b11",
+   "beklenen": 17.5,
+   "ondalik": 1
+  },
+  "yat_fon": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.fon",
+   "beklenen": 1973,
+   "ondalik": 0
+  },
+  "yat_top": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.toplam",
+   "beklenen": 7551,
+   "ondalik": 0
+  },
+  "yat_trilyon": {
+   "hesap": "yat_top / 1000",
+   "beklenen": 7.6,
+   "ondalik": 1
+  },
+  "yat_dv": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.doviz_pay",
+   "beklenen": 34.7,
+   "ondalik": 1
+  },
+  "yat_al": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.altin_pay",
+   "beklenen": 3.4,
+   "ondalik": 1
+  },
+  "yat_borc": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.borc",
+   "beklenen": 1968.1,
+   "ondalik": 1
+  },
+  "yat_mev": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.mevduat",
+   "beklenen": 520.9,
+   "ondalik": 1
+  },
+  "yat_yh": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.yhisse",
+   "beklenen": 129.9,
+   "ondalik": 1
+  },
+  "yat_altin": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.yat.altin",
+   "beklenen": 258.5,
+   "ondalik": 1
+  },
+  "kur": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.kur",
+   "beklenen": 51.4,
+   "ondalik": 1
+  },
+  "yat_usd": {
+   "hesap": "(yat_borc + yat_mev + yat_yh + yat_altin) / kur",
+   "beklenen": 56,
+   "ondalik": 0
+  },
+  "emk_top": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.emk.toplam",
+   "beklenen": 2503.4,
+   "ondalik": 1
+  },
+  "emk_trilyon": {
+   "hesap": "emk_top / 1000",
+   "beklenen": 2.5,
+   "ondalik": 1
+  },
+  "emk_al": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.emk.altin_pay",
+   "beklenen": 31.5,
+   "ondalik": 1
+  },
+  "emk_dv": {
+   "dosya": "dolarizasyon.json",
+   "yol": "fon.son.emk.doviz_pay",
+   "beklenen": 8.5,
+   "ondalik": 1
+  },
+  "birlesik": {
+   "dosya": "dolarizasyon.json",
+   "yol": "birlesik.son.oran",
+   "beklenen": 38.4,
+   "ondalik": 1
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Basit bir soru, zor bir cevap"
+  },
+  {
+   "tip": "p",
+   "metin": "Türkiye'de tasarruf sahibinin parasının ne kadarını dövizde tuttuğu, ekonomi gündeminin en çok sorulan sorularından biri. Soru basit görünüyor. Bankaların bilançosuna bakılır, döviz hesapları toplam mevduata bölünür, bir oran çıkar. Gazetelerde gördüğümüz dolarizasyon rakamı çoğu zaman budur."
+  },
+  {
+   "tip": "p",
+   "metin": "Ne var ki bu oran iki ayrı şeyi birbirine karıştırır. Birincisi insanların gerçekten döviz alıp almadığıdır. İkincisi kurun ve altın fiyatının ne yaptığıdır. Hesabında bin dolar olan biri hiçbir işlem yapmasa da, dolar kuru yüzde on arttığında o hesabın lira karşılığı yüzde on büyür ve oran kendiliğinden yükselir. Altın hesaplarında durum daha da belirgindir; ons fiyatı arttıkça kimse tek gram almadan yabancı para mevduatı büyümüş görünür. Dolayısıyla oranın yükseldiği bir haftada tasarruf sahibinin dövize koştuğunu söylemek için elimizde yeterli bilgi yoktur. Bunu söyleyebilmek için fiyat hareketini ayıklamak gerekir."
+  },
+  {
+   "tip": "p",
+   "metin": "Bu yazıda önce oranın beş yıllık seyrine bakıyoruz, sonra oranın neden tek başına yetmediğini 2025 ve 2026 örnekleriyle gösteriyoruz. Ardından fiyat etkisinden arındırılmış değişimi nasıl hesapladığımızı, bu hesabın resmî veriyle ne kadar tuttuğunu ve mevduatın dışında kalan fonları anlatıyoruz. Bütün rakamlar kamuya açık kaynaklardan gelir ve sitedeki Dolarizasyon sayfasında her gün yenilenir."
+  },
+  {
+   "tip": "h",
+   "metin": "Beş yılın özeti: zirveden dibe, dipten bugüne"
+  },
+  {
+   "tip": "p",
+   "metin": "Hikâye Aralık 2021'de başlıyor. {zirve:tarih} günü mevduatın yüzde {zirve}'i yabancı para cinsindendi; bu, serinin gördüğü en yüksek düzey. Bir hafta sonra oran yüzde {pay_kkm}'ye inmişti. Arada geçen günlerde kur korumalı mevduat açıklandı ve lira sert biçimde değer kazandı. Oranın bir haftada yedi puan düşmesi, o hafta insanların dövizlerinin onda birini bozduğu anlamına gelmiyor; düşüşün büyük bölümü kurun geri gelmesinden kaynaklanıyor. Oranın fiyata ne kadar duyarlı olduğunu gösteren iyi bir örnek."
+  },
+  {
+   "tip": "p",
+   "metin": "Sonraki üç yıl düşüş yılları oldu. Kur korumalı hesaplar lira mevduat sayıldığı için dövizden bu hesaplara geçen her dolar oranı aşağı çekti. 2023'ün ikinci yarısından itibaren yükselen lira faizi aynı işi bu kez doğrudan yaptı. Oran 2022 sonunda yüzde {pay22}, 2023 sonunda yüzde {pay23} oldu ve {dip:ay} döneminde yüzde {dip} ile dibini gördü. Dolar cinsinden stok da aynı dönemde {stok21} milyar dolardan {stok24} milyar dolara geriledi."
+  },
+  {
+   "tip": "p",
+   "metin": "2025'te yön değişti. Oran yıl sonunda yüzde {pay25}'a çıktı ve o günden beri bu düzeyin çevresinde dolaşıyor. Bugünkü düzey yüzde {pay_son}. Gerçek kişilerde oran yüzde {gk_pay}, şirketlerde yüzde {tk_pay}. Hane halkının oranı şirketlerinkinden hep yüksek seyretti; bunun bir nedeni altın hesaplarının neredeyse tamamının bireylere ait olması."
+  },
+  {
+   "tip": "resim",
+   "dosya": "2026-12-24-dolar-nerede-duruyor-r1.png",
+   "baslik": "Mevduatta yabancı para payı",
+   "aciklama": "%, altın hesapları dahil · Kaynak: BDDK, TCMB, ekordion hesaplaması"
+  },
+  {
+   "tip": "h",
+   "metin": "Oran neden yanıltır: aynı filmin iki ayrı yılı"
+  },
+  {
+   "tip": "p",
+   "metin": "Son iki yıl, oranın ve stokun tek başına neden yetmediğini ders kitabı açıklığıyla gösteriyor. 2025'te yabancı para mevduat stoku {stok24} milyar dolardan {stok25} milyar dolara çıktı. Altmış milyar doların üzerinde bir artış, ilk bakışta büyük bir dövize yöneliş gibi okunur. Fiyat etkisi ayıklandığında geriye kalan rakam ise {y25_tahmin} milyar dolar dolayında; TCMB'nin resmî hesabı {y25_resmi} milyar dolar. Başka bir ifadeyle artışın yaklaşık üçte ikisi kimsenin bir şey satın almasından değil, eldeki altının ve euronun dolar karşısında değer kazanmasından geldi."
+  },
+  {
+   "tip": "resim",
+   "dosya": "2026-12-24-dolar-nerede-duruyor-r2.png",
+   "baslik": "YP mevduattaki değişim: ham rakam ve fiyat etkisinden arındırılmış hâli",
+   "aciklama": "Milyar USD, Ocak 2025'ten birikimli · Kaynak: BDDK, TCMB, ekordion hesaplaması"
+  },
+  {
+   "tip": "p",
+   "metin": "2026 bunun tersi oldu. Stok yıl başında {stok25b} milyar dolardı, bugün {stok_son} milyar dolar. Rakama bakan biri yıl boyunca hiçbir şey olmadığını düşünebilir. Oysa bu yıl altın fiyatı ve parite stoku aşağı çekti; fiyat etkisi ayıklandığında yerleşiklerin yılbaşından beri yaklaşık {y26_tahmin} milyar dolar döviz ve altın biriktirdiği görülüyor. Yani yatay görünen çizginin altında 2025'tekinden büyük bir talep var. Merkez Bankası rezervlerindeki erimeyi anlamak isteyen biri için asıl anlamlı rakam da bu ikincisi."
+  },
+  {
+   "tip": "p",
+   "metin": "Grafikteki gri çizgi ham değişimi, kırmızı çizgi bizim arındırılmış tahminimizi, kesikli lacivert çizgi TCMB'nin resmî rakamını gösteriyor. Gri çizgi 2025'te hızla yükselip 2026'da yerinde sayarken diğer ikisi iki yıl boyunca düzenli biçimde tırmanıyor. Talebi anlatan, o iki çizgi."
+  },
+  {
+   "tip": "h",
+   "metin": "Fiyatı ayıklamak: hesabı nasıl yapıyoruz"
+  },
+  {
+   "tip": "p",
+   "metin": "TCMB bu ayrıştırmayı kendisi yapıyor ve her hafta yayımlıyor. Ancak resmî veri bir hafta gecikmeyle gelir; Perşembe günü açıklanan rakam bir önceki Cuma'ya aittir. Piyasanın hareketli olduğu dönemlerde bu bir hafta uzun bir süredir. BDDK ise bankaların toplam yabancı para mevduatını her iş günü, üç gün gecikmeyle yayımlıyor. BDDK verisi hızlıdır ama para birimlerini ayırmaz; dolar, euro ve altın tek bir toplamın içindedir."
+  },
+  {
+   "tip": "p",
+   "metin": "Bizim yaptığımız, bu iki kaynağı birleştirmek. TCMB'nin son açıkladığı dağılımdan mevduatın ne kadarının euro, ne kadarının altın olduğunu alıyoruz. O günden sonra euro/dolar paritesi ve altın fiyatı ne kadar değiştiyse, bu stokların dolar karşılığının da o kadar değiştiğini varsayıyoruz. BDDK'nın gösterdiği toplam değişimden bu fiyat etkisini çıkarınca geriye kalan, insanların gerçekten yaptığı alım ya da satımın tahminidir."
+  },
+  {
+   "tip": "resim",
+   "dosya": "2026-12-24-dolar-nerede-duruyor-r3.png",
+   "baslik": "Haftalık arındırılmış YP mevduat değişimi: tahmin ve resmî veri",
+   "aciklama": "Milyar USD, son kırk hafta · Kaynak: BDDK, TCMB, ekordion hesaplaması"
+  },
+  {
+   "tip": "p",
+   "metin": "Tahminin ne kadar iş gördüğünü geçmişe bakarak sınadık. Temmuz 2024'ten bugüne {tut_hafta} haftanın her birinde kendi rakamımızı sonradan açıklanan resmî rakamla karşılaştırdık. İkisi arasındaki korelasyon {tut_kor}; haftalık ortalama sapma {tut_sap} milyar dolar. Yılbaşından {ytd_resmi:tarih} tarihine kadar bizim hesabımız {ytd_ayni}, resmî veri {ytd_resmi} milyar dolar gösteriyor. Tek tek haftalarda fark açılabiliyor, çünkü BDDK yurt dışında yerleşiklerin hesaplarını da sayıyor ve TCMB fiyatı bizden farklı bir saatte ölçüyor. Yön ve büyüklük konusunda ise tahmin güvenilir bir ön gösterge; bu nedenle sitede adı her yerde tahmin olarak geçiyor ve resmî veri geldiğinde yanına yazılıyor."
+  },
+  {
+   "tip": "h",
+   "metin": "Talep ne zaman geldi, kimden geldi"
+  },
+  {
+   "tip": "p",
+   "metin": "Arındırılmış seriye yakından bakınca talebin yıl içine eşit dağılmadığı görülüyor. 2025'in resmî {y25_resmi} milyar dolarlık artışının {bahar} milyar doları Şubat, Mart ve Nisan aylarına ait. Tek bir haftada, 21 Mart 2025'te biten haftada {mart_hafta} milyar dolarlık alım yapıldı. Piyasanın çalkalandığı haftalarda döviz talebi birkaç günde yoğunlaşıyor, sakin dönemlerde ise haftalık rakamlar bir milyar doların altında kalıyor. Günlük takibin değeri de burada ortaya çıkıyor; böyle bir haftayı resmî veriyi beklemeden görmek mümkün oluyor."
+  },
+  {
+   "tip": "p",
+   "metin": "Kimin aldığına gelince, iki yıl birbirinden ayrışıyor. 2025'te talep gerçek kişilerle şirketler arasında neredeyse eşit bölündü; bizim hesabımızla bireyler {y25_gk}, şirketler {y25_tk} milyar dolar biriktirdi. 2026'da ağırlık şirketlere kaydı. Yılbaşından beri bireylerin birikimi {y26_gk} milyar dolarda kalırken şirketlerinki {y26_tk} milyar dolara ulaştı. Kasım ayının ikinci haftasında şirketler tek başına {kasim_tk} milyar dolar ekledi; yılın en hareketli haftası buydu."
+  },
+  {
+   "tip": "p",
+   "metin": "Bu ayrım önemli, çünkü iki kesimin döviz tutma nedeni farklı. Birey için döviz çoğu zaman bir tasarruf tercihidir ve lira faizine duyarlıdır. Şirket için ise ithalat ödemesi, dış borç taksiti ya da ihracat gelirinin bozdurulmadan bekletilmesi söz konusudur. Şirket kaynaklı artış, hane halkının liradan uzaklaştığını göstermez; ama rezerv üzerindeki etkisi aynıdır."
+  },
+  {
+   "tip": "resim",
+   "dosya": "2026-12-24-dolar-nerede-duruyor-r4.png",
+   "baslik": "Arındırılmış YP mevduat değişimi: gerçek ve tüzel kişiler",
+   "aciklama": "Milyar USD, Ocak 2025'ten birikimli · Kaynak: BDDK, TCMB, ekordion hesaplaması"
+  },
+  {
+   "tip": "h",
+   "metin": "Mevduatın dışındaki döviz: fonlar"
+  },
+  {
+   "tip": "p",
+   "metin": "Dolarizasyonu yalnız mevduattan okumak giderek daha eksik bir resim veriyor. Tasarruf sahibi dövize yönelmek istediğinde artık bankada döviz hesabı açmak zorunda değil; eurobond fonu, döviz serbest fonu ya da altın fonu alabiliyor. Bu para mevduat istatistiğinde lira olarak da döviz olarak da görünmez, ama arkasında yabancı para cinsi bir varlık durur."
+  },
+  {
+   "tip": "p",
+   "metin": "Bunu ölçmek için fonların adına değil portföyüne baktık. TEFAS'ta işlem gören {yat_fon} yatırım fonunun her gün açıkladığı varlık dağılımını topladık. Bugün yatırım fonlarının toplam büyüklüğü {yat_trilyon} trilyon lira. Bunun yüzde {yat_dv}'si eurobond, döviz mevduatı ve yabancı hisse senedi gibi döviz varlıklarında, yüzde {yat_al}'ü altında duruyor. İkisi birlikte yaklaşık {yat_usd} milyar dolar ediyor. Bankalardaki {stok_son0} milyar dolarlık mevduatın yanında küçük görünebilir, ama beşte birinden fazla ve göz ardı edilecek bir büyüklük değil."
+  },
+  {
+   "tip": "p",
+   "metin": "Emeklilik fonlarında tablo farklı. Toplam {emk_trilyon} trilyon liralık büyüklüğün yüzde {emk_al}'i altında, yalnız yüzde {emk_dv}'i dövizde. Bireysel emeklilik katılımcısı dövizden çok altını tercih ediyor. Emeklilik fonlarını ana göstergemize katmadık, çünkü bu birikim uzun vadeli ve istendiği an çekilebilir nitelikte değil; yine de sayfada ayrı bir çizgi olarak izleniyor."
+  },
+  {
+   "tip": "resim",
+   "dosya": "2026-12-24-dolar-nerede-duruyor-r5.png",
+   "baslik": "Fon varlıklarında döviz ve altın payı",
+   "aciklama": "% · Kaynak: TEFAS, ekordion hesaplaması"
+  },
+  {
+   "tip": "p",
+   "metin": "Mevduatı ve yatırım fonlarını tek bir oranda birleştirdiğimizde sonuç yüzde {birlesik} çıkıyor; yani yalnız mevduattan hesaplanan oranla neredeyse aynı. Bunun nedeni fonların içindeki döviz payının mevduattakine çok yakın olması. Farklı kurumların yayımladığı fon dahil dolarizasyon oranları bizimkinden yüksek çıkabiliyor. Bu fark çoğunlukla tanımdan kaynaklanıyor; para piyasası fonlarını dışarıda bırakan ya da yalnız serbest döviz fonlarını sayan bir hesap doğal olarak daha yüksek bir oran verir. Rakamları karşılaştırırken neyin neye bölündüğüne bakmak gerekiyor."
+  },
+  {
+   "tip": "h",
+   "metin": "Bugün neredeyiz, neye bakmalı"
+  },
+  {
+   "tip": "p",
+   "metin": "Özetle tablo şöyle. Oran yüzde {pay_son} ile beş yıl öncesinin çok altında, ama 2024 sonundaki dibin de dört puan üzerinde. Stok yatay, talep değil. Fiyat etkisinden arındırılmış birikim iki yıldır sürüyor ve bu yıl geçen yılı geride bıraktı. Talebin ağırlığı bireylerden şirketlere kaymış durumda. Fonlar tabloyu değiştirmiyor ama tamamlıyor."
+  },
+  {
+   "tip": "p",
+   "metin": "Bundan sonrası için bence izlenmesi gereken üç şey var. Birincisi haftalık arındırılmış değişimin büyüklüğü; bir milyar doların altındaki haftalar olağan, üç milyar doların üzerindeki haftalar ise dikkat isteyen haftalardır. İkincisi artışın bireylerden mi şirketlerden mi geldiği; bireysel talep hızlanırsa bu, lira faizinin tasarruf sahibini tutmakta zorlandığının işareti olur. Üçüncüsü yatırım fonlarındaki döviz payı; mevduatta sakin görünen bir haftada talep fon tarafına kaymış olabilir."
+  },
+  {
+   "tip": "p",
+   "metin": "Oranın kendisi bu üçünün yanında en az bilgi taşıyan göstergedir. Yine de en çok konuşulan o olduğu için sayfanın başında duruyor; yalnız yanında, onu nasıl okumak gerektiğini söyleyen diğerleriyle birlikte."
+  },
+  {
+   "tip": "kutu",
+   "baslik": "Yöntem notu",
+   "maddeler": [
+    "Mevduatta yabancı para payı: yabancı para mevduatın, lira karşılığıyla, toplam mevduata oranı. Altın hesapları yabancı para sayılır; bankalar arası mevduat hariçtir. Kaynak BDDK günlük ve haftalık bülten.",
+    "Arındırılmış değişim tahmini: BDDK yabancı para mevduatındaki dolar cinsi değişimden euro paritesi ve altın fiyatı etkisi çıkarılır; para birimi dağılımı TCMB'nin en az bir hafta önce açıkladığı veriden alınır. Ekordion hesabıdır, resmî veri değildir.",
+    "Fonlar: TEFAS portföy dağılımı. Döviz payı eurotahvil, döviz cinsi borçlanma araçları, döviz mevduatı ve yabancı hisse senedinden; altın payı kıymetli madenlerden oluşur."
+   ]
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "BDDK Günlük ve Haftalık Bülten",
+   "url": "https://www.bddk.org.tr/BultenGunluk"
+  },
+  {
+   "ad": "TCMB EVDS",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "TEFAS",
+   "url": "https://www.tefas.gov.tr/"
+  },
+  {
+   "ad": "Ekordion Dolarizasyon sayfası",
+   "url": "https://ekordion.com.tr/dolarizasyon.html"
+  }
+ ]
+}

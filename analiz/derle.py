@@ -381,7 +381,15 @@ def derle(kaynak, dis_atla=False):
     dt.date.fromisoformat(Y["tarih"])
     olgu, kullanilan, kat = olgulari_coz(Y["olgular"], dis_atla), set(), katalog()
     T = lambda m, yer: metni_isle(m, olgu, kullanilan, yer)
-    out = {"id": Y["id"], "tur": Y["tur"], "tur_ad": TURLER[Y["tur"]], "tarih": Y["tarih"], "baslik": T(Y["baslik"], "başlık"),
+    # Özel yazı (elle hazırlanan uzun rapor; kullanıcı isteği 24.12.2026): kendi tür adı, hazır görseller ("resim" bloğu),
+    # PDF eki ve daha geniş sınırlar. Rakam denetimi AYNIDIR: metindeki her rakam yine olgudur.
+    ozel = bool(Y.get("ozel"))
+    tur_ad = TURLER[Y["tur"]]
+    if ozel and Y.get("tur_ad"):
+        if not re.fullmatch(r"[A-Za-zÇĞİÖŞÜçğıöşü ]{3,40}", Y["tur_ad"]):
+            raise Hata("tur_ad yalnız harf ve boşluk içerebilir (3–40 karakter)")
+        tur_ad = Y["tur_ad"]
+    out = {"id": Y["id"], "tur": Y["tur"], "tur_ad": tur_ad, "tarih": Y["tarih"], "baslik": T(Y["baslik"], "başlık"),
            "spot": T(Y["spot"], "spot"), "bloklar": [], "kaynaklar": []}
     kelime, grafik = len(Y["spot"].split()), 0
     for i, b in enumerate(Y["bloklar"]):
@@ -399,6 +407,13 @@ def derle(kaynak, dis_atla=False):
             out["bloklar"].append({"tip": "tablo", "baslik": T(b["baslik"], yer), "aciklama": T(b.get("aciklama", ""), yer),
                                    "sutunlar": [T(c, yer) for c in b["sutunlar"]], "satirlar": [[T(c, yer) for c in s] for s in b["satirlar"]],
                                    "vurgu": b.get("vurgu")})
+        elif b.get("tip") == "resim":
+            grafik += 1
+            if not ozel:
+                raise Hata(f"{yer}: resim bloğu yalnız özel yazılarda kullanılabilir")
+            if not re.fullmatch(re.escape(Y["id"]) + r"-r\d\.png", b.get("dosya", "")) or not (CIKTI / b["dosya"]).is_file():
+                raise Hata(f"{yer}: görsel bulunamadı ya da adı '<kimlik>-r<n>.png' biçiminde değil — {b.get('dosya')}")
+            out["bloklar"].append({"tip": "resim", "dosya": b["dosya"], "baslik": T(b["baslik"], yer), "aciklama": T(b.get("aciklama", ""), yer)})
         elif b.get("tip") == "grafik":
             grafik += 1
             if b.get("cizim", "cizgi") not in ("cizgi", "alan", "sutun"):
@@ -427,10 +442,17 @@ def derle(kaynak, dis_atla=False):
         if not re.match(r"^https://", k.get("url", "")):
             raise Hata(f"kaynak bağlantısı https olmalı: {k.get('url')}")
         out["kaynaklar"].append({"ad": T(k["ad"], "kaynak"), "url": k["url"]})
-    if not 250 <= kelime <= 1600:
-        raise Hata(f"yazı uzunluğu sınır dışında: {kelime} kelime (250–1600)")
-    if grafik > 4:
-        raise Hata("en çok 4 grafik olabilir")
+    ust_kelime, ust_grafik = (2400, 6) if ozel else (1600, 4)
+    if not 250 <= kelime <= ust_kelime:
+        raise Hata(f"yazı uzunluğu sınır dışında: {kelime} kelime (250–{ust_kelime})")
+    if grafik > ust_grafik:
+        raise Hata(f"en çok {ust_grafik} grafik olabilir")
+    if ozel:
+        out["ozel"] = True
+        if Y.get("pdf"):
+            if Y["pdf"] != Y["id"] + ".pdf" or not (CIKTI / Y["pdf"]).is_file():
+                raise Hata(f"PDF bulunamadı ya da adı '<kimlik>.pdf' değil — {Y['pdf']}")
+            out["pdf"] = Y["pdf"]
     kullanilmayan = sorted(set(olgu) - kullanilan - {a for a in olgu if any(a in re.findall(r"[a-z_][a-z0-9_]*", o.get("hesap", "")) for o in Y["olgular"].values())})
     out["dogrulama"] = {
         "zaman": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M"),

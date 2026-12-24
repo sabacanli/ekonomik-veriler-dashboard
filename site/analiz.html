@@ -123,6 +123,8 @@
           else if (b.tip === "tablo") parca.push('<section class="chart-card"><h3>' + b.baslik + "</h3>" + (b.aciklama ? '<p class="cap">' + b.aciklama + "</p>" : "") +
             '<div class="table-wrap"><table class="heat"><thead><tr>' + b.sutunlar.map((c, j) => "<th" + (j === 0 ? ' style="text-align:left"' : "") + ">" + c + "</th>").join("") + "</tr></thead><tbody>" +
             b.satirlar.map(s => "<tr>" + s.map((c, j) => '<td class="' + (j === 0 ? "lbl" : "num" + (j === b.vurgu ? " vurgu" : "")) + '">' + c + "</td>").join("") + "</tr>").join("") + "</tbody></table></div></section>");
+          else if (b.tip === "resim") parca.push('<section class="chart-card"><h3>' + b.baslik + "</h3>" + (b.aciklama ? '<p class="cap">' + b.aciklama + "</p>" : "") +
+            '<img src="data/analiz/' + encodeURIComponent(b.dosya) + '" alt="' + esc(b.baslik.replace(/<[^>]+>/g, "")) + '" loading="lazy" style="display:block;width:100%;height:auto;border-radius:6px;background:#fff"></section>');
           else if (b.tip === "grafik") { grafikler.push([i, b]); parca.push('<section class="chart-card"><h3>' + b.baslik + "</h3>" + (b.aciklama ? '<p class="cap">' + b.aciklama + "</p>" : "") + '<div id="yg' + i + '"></div></section>'); }
         });
         const D = Y.dogrulama;
@@ -131,6 +133,7 @@
           (D.dis ? "; " + D.dis + " tanesi dış kaynağın kendi sayfasında arandı" : "") + ". Tutmayan tek bir rakam olsaydı yazı yayımlanmazdı." +
           "<details><summary>Rakamların kaynağı</summary><table>" + D.liste.map(o => "<tr><td><b>" + esc(o.deger) + "</b></td><td>" + esc(o.kaynak) + (o.tarih ? " · " + esc(o.tarih) : "") + "</td></tr>").join("") + "</table></details>" +
           (Y.kaynaklar.length ? '<p style="margin:10px 0 0"><b>Kaynaklar.</b> ' + Y.kaynaklar.map(k => '<a href="' + esc(k.url) + '" target="_blank" rel="noopener">' + k.ad + "</a>").join(" · ") + "</p>" : "") +
+          (Y.pdf ? '<p style="margin:10px 0 0"><b>PDF.</b> <a href="data/analiz/' + encodeURIComponent(Y.pdf) + '" target="_blank" rel="noopener">Yazıyı PDF olarak indir</a></p>' : "") +
           '<p style="margin:10px 0 0">Grafikler yazının yayımlandığı andaki veriyi gösterir. Bu yazı bilgi amaçlıdır; yatırım tavsiyesi değildir.</p></div>');
         el("yazi").innerHTML = parca.join("");
         grafikler.forEach(([i, b]) => grafik("yg" + i, b));

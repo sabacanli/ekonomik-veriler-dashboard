@@ -197,6 +197,11 @@ def html_yap(Y, bicim, durdurulabilir=False):
                          f'<td style="padding:6px 8px;border-bottom:1px solid #EDF0F4;text-align:{"left" if j == 0 else "right"};'
                          f'color:{"#D40031" if j == b.get("vurgu") else "#1A2233"};font-weight:{"700" if (j == b.get("vurgu") or i == len(b["satirlar"]) - 1) else "400"};">{c}</td>'
                          for j, c in enumerate(s)) + "</tr>" for i, s in enumerate(b["satirlar"])) + "</table>")
+        elif b["tip"] == "resim":
+            P.append(f'<div style="margin:18px 0 4px;font-size:15px;font-weight:700;color:#1A2233;">{b["baslik"]}</div>'
+                     + (f'<div style="font-size:12px;color:#6B7689;margin-bottom:6px;">{b["aciklama"]}</div>' if b.get("aciklama") else "")
+                     + f'<a href="{bag}"><img src="{SITE}data/analiz/{b["dosya"]}" alt="{temiz(b["baslik"])}" width="584" '
+                       'style="display:block;width:100%;max-width:584px;height:auto;border:1px solid #EDF0F4;border-radius:6px;margin-bottom:16px;"></a>')
         elif b["tip"] == "grafik":
             g += 1
             P.append(f'<div style="margin:18px 0 4px;font-size:15px;font-weight:700;color:#1A2233;">{b["baslik"]}</div>'
@@ -204,13 +209,14 @@ def html_yap(Y, bicim, durdurulabilir=False):
                      + f'<a href="{bag}"><img src="{SITE}data/analiz/{Y["id"]}-g{g}.png" alt="{temiz(b["baslik"])}" width="584" '
                        'style="display:block;width:100%;max-width:584px;height:auto;border:1px solid #EDF0F4;border-radius:6px;margin-bottom:16px;"></a>')
     dg = Y["dogrulama"]
+    pdf_satiri = f' <a href="{SITE}data/analiz/{Y["pdf"]}" style="color:#8A93A6;">Yazının PDF sürümü</a>.' if Y.get("pdf") else ""
     P.append(f"""</td></tr>
 <tr><td align="center" style="padding:14px 28px 24px;">
   <a href="{bag}" style="display:inline-block;background:#FF9E1B;color:#0B0E14;font-size:14px;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:7px;">Yazıyı sitede aç →</a>
 </td></tr>
 <tr><td style="background:#F8F9FC;padding:16px 28px;color:#8A93A6;font-size:11.5px;line-height:1.6;">
   Bu yazıdaki {dg['olgu']} rakamın tamamı yayımlanmadan önce kaynağındaki veriyle otomatik olarak karşılaştırıldı; her rakamın
-  kaynağı sitedeki sürümde listelenir. Yazı otomatik üretilir; bilgi amaçlıdır, yatırım tavsiyesi değildir.
+  kaynağı sitedeki sürümde listelenir. {"" if Y.get("ozel") else "Yazı otomatik üretilir; "}{"B" if Y.get("ozel") else "b"}ilgi amaçlıdır, yatırım tavsiyesi değildir.{pdf_satiri}
   Veriler ve grafikler: <a href="https://ekordion.com.tr" style="color:#8A93A6;">ekordion.com.tr</a><br>
   Kaynaklar: {" · ".join(f'<a href="{k["url"]}" style="color:#8A93A6;">{k["ad"]}</a>' for k in Y["kaynaklar"])}<br>
   Bu e-postaları almak istemiyorsanız yanıtlayarak bildirmeniz yeterli.
@@ -230,7 +236,7 @@ def metin_yap(Y):
             P += [temiz(b["baslik"]) + ":"] + ["- " + temiz(m) for m in b["maddeler"]] + [""]
         elif b["tip"] == "tablo":
             P += [temiz(b["baslik"])] + ["  " + " | ".join(temiz(c) for c in s) for s in b["satirlar"]] + [""]
-        elif b["tip"] == "grafik":
+        elif b["tip"] in ("grafik", "resim"):
             P += [f"[Grafik: {temiz(b['baslik'])} — sitede]", ""]
     P += [f"Yazının grafikli sürümü: {SITE}analiz.html#{Y['id']}", "",
           "Rakamlar yayımlanmadan önce veriyle otomatik karşılaştırılmıştır. Yatırım tavsiyesi değildir."]
