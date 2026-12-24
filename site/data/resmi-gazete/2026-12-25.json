@@ -1,0 +1,49 @@
+{
+ "kimlik": "2026-12-25",
+ "tarih": "2026-12-25",
+ "sayi": "33471",
+ "mukerrer": null,
+ "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261225.htm",
+ "toplam": 21,
+ "kararlar": [
+  {
+   "no": 15,
+   "tur": "Tebliğler",
+   "ad": "Tehlikeli Maddeler İçin Yaptırılacak Zorunlu Sorumluluk Sigortalarına İlişkin Tarife ve Talimatta Değişiklik Yapılmasına Dair Tarife ve Talimat",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261225-15.htm",
+   "kurum": "Sigortacılık ve Özel Emeklilik Düzenleme ve Denetleme Kurumu",
+   "durum": "ozet",
+   "onem": 2,
+   "baslik": "Tehlikeli madde ve tüp gaz zorunlu sorumluluk sigortalarında teminatlar her yıl TÜFE ile artırılacak",
+   "ozet": "Tehlikeli maddeler, tehlikeli atık ve tüp gaz zorunlu mali sorumluluk sigortalarında asgari teminat tutarları yeni tablolarla yeniden belirlendi. Teminat ve satış hasılatı/kullanım tutarlarının her yıl Aralık ayı yıllık tüketici fiyat endeksi (TÜFE) değişimiyle artırılması kuralı eklendi, Tarife ve Talimatın eki kaldırıldı. Değişiklikler 1 Ocak 2027'de yürürlüğe girer.",
+   "detay": [
+    "Tehlikeli Maddeler ve Tehlikeli Atık Zorunlu Mali Sorumluluk Sigortası asgari teminat tutarları yeni tabloyla yeniden belirlendi (tablo tutarları karar metninde yer almıyor).",
+    "Tüp Gaz Zorunlu Mali Sorumluluk Sigortası asgari teminat tutarları yeni tabloyla yeniden belirlendi (tablo tutarları karar metninde yer almıyor).",
+    "Teminat ve satış hasılatı/kullanım tutarları, her yıl Türkiye İstatistik Kurumu (TÜİK) tarafından Aralık ayında açıklanan yıllık TÜFE değişim oranıyla bir sonraki yıl için artırılacak.",
+    "TÜFE değişimi sıfırın altında olursa oran sıfır kabul edilecek; hesaplanan tutarlar 1.000 TL katlarına yuvarlanacak.",
+    "Tarife ve Talimatın eki yürürlükten kaldırıldı."
+   ],
+   "yururluk": "1 Ocak 2027",
+   "atiflar": [
+    {
+     "kunye": "Tehlikeli Maddeler İçin Yaptırılacak Zorunlu Sorumluluk Sigortalarına İlişkin Tarife ve Talimat, Bölüm I (A. Tarife, 1 numaralı bent)",
+     "aciklama": "Tehlikeli Maddeler Zorunlu Mali Sorumluluk Sigortası ile Tehlikeli Atık Zorunlu Mali Sorumluluk Sigortasının tarifesini düzenler; 1 numaralı bent asgari teminat tutarlarını belirler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=13969&MevzuatTur=9&MevzuatTertip=5"
+    },
+    {
+     "kunye": "Tehlikeli Maddeler İçin Yaptırılacak Zorunlu Sorumluluk Sigortalarına İlişkin Tarife ve Talimat, Bölüm II (A. Tarife, 1 numaralı bent)",
+     "aciklama": "Tüp Gaz Zorunlu Mali Sorumluluk Sigortasının tarifesini düzenler; 1 numaralı bent asgari teminat tutarlarını belirler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=13969&MevzuatTur=9&MevzuatTertip=5"
+    },
+    {
+     "kunye": "Tehlikeli Maddeler İçin Yaptırılacak Zorunlu Sorumluluk Sigortalarına İlişkin Tarife ve Talimat, Bölüm III (Ortak Hükümler)",
+     "aciklama": "Her iki sigorta türüne ortak uygulanan hükümleri içerir; bu bölüme teminat tutarlarının yıllık TÜFE ile güncellenmesini öngören 3. fıkra eklendi.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=13969&MevzuatTur=9&MevzuatTertip=5"
+    }
+   ],
+   "neden": "anahtar sözcük"
+  }
+ ],
+ "elenen": 0,
+ "uretim": "25.12.2026 00:06"
+}
