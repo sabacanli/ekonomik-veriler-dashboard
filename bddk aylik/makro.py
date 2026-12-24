@@ -96,7 +96,7 @@ def main():
     except Exception as e:
         print(f"  ~ başabaş çekimi başarısız ({type(e).__name__}: {str(e)[:120]}) — önbellek kullanılacak")
     if ok:
-        kayit["updated"] = dt.datetime.now().strftime("%d.%m.%Y %H:%M")
+        kayit["updated"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M")
         OUT.write_text(json.dumps(kayit, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 

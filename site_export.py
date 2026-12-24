@@ -42,11 +42,19 @@ def ht(v, d=1, sign=False):
     return fmt.format(x).replace(",", "\x00").replace(".", ",").replace("\x00", ".")
 
 
+def damga(saniye=None):
+    """'Güncellendi' damgası — her ortamda Türkiye saatiyle (bulut UTC çalışır; eskiden sayfalarda saat 3 saat geri görünürdü)."""
+    from zoneinfo import ZoneInfo
+    tr = ZoneInfo("Europe/Istanbul")
+    t = datetime.now(tr) if saniye is None else datetime.fromtimestamp(saniye, tr)
+    return t.strftime("%d.%m.%Y %H:%M")
+
+
 def mtime(path):
     p = Path(path)
     if not p.exists():
         return None
-    return datetime.fromtimestamp(p.stat().st_mtime).strftime("%d.%m.%Y %H:%M")
+    return damga(p.stat().st_mtime)
 
 
 def dump(name, obj):
@@ -1823,7 +1831,7 @@ def build_duzenleme():
             f"<b>{ht(len(olaylar), 0)} kararı</b> tek çizelgede (TCMB {say['TCMB']}, BDDK {say['BDDK']}, SPK {say['SPK']}). "
             "Son kayıtlar: " + " · ".join(f"<b>{gt(o['tarih'])}</b> {o['kurum']} — {o['baslik']}" for o in one) + ".")
     dump("duzenleme.json", {
-        "updated": datetime.fromtimestamp(son_degisim).strftime("%d.%m.%Y %H:%M"),
+        "updated": damga(son_degisim),
         "ozet_html": ozet,
         "kapsam": {"ilk": olaylar[-1]["tarih"], "son": olaylar[0]["tarih"], "belge": len(dizin), "olay": len(olaylar)},
         "konular": DZ.KONULAR,
@@ -2275,7 +2283,7 @@ def build_atolye():
         print(f"  ~ atölye: düzenleme kararları eklenemedi ({e})")
     dolu = {s["grup"] for s in seriler}
     dump("atolye.json", {
-        "updated": datetime.now().strftime("%d.%m.%Y %H:%M"),
+        "updated": damga(),
         "ozet_html": (f"Sitedeki <b>{len(seriler)} seri</b> tek sayfada: istediklerinizi üst üste koyun, dönemi seçin, yıllık değişime çevirin; "
                       f"TCMB, BDDK ve SPK'nın <b>{ht(len(olaylar), 0)} kararını</b> grafikte işaret olarak görün. Grafiği resim, "
                       "veriyi Excel olarak alın."),
@@ -2706,7 +2714,7 @@ def build_home():
             koru("reel-ekonomi.html", e)
     HOME_SORUN = dict(sorun)
     HOME_DENENEN = [c["link"] for c in cards if c.get("link")] + [l for l in sorun if all(c.get("link") != l for c in cards)]
-    paket = {"updated": datetime.now().strftime("%d.%m.%Y %H:%M"), "cards": cards}
+    paket = {"updated": damga(), "cards": cards}
     if sorun:      # yalnız sorun varken yazılır (olağan koşuda paket biçimi değişmez); sabah kontrolcüsü de okur
         paket["sorun"] = list(sorun)
     dump("home.json", paket)

@@ -260,7 +260,7 @@ def main():
     if onceki and onceki.get("anlik") == anlik and onceki.get("kagitlar") == kagitlar:
         print(f"İç borç stoku: değişiklik yok (son tablo {son['tarih']})")
         return 0
-    paket["guncelleme"] = dt.datetime.now().strftime("%d.%m.%Y %H:%M")
+    paket["guncelleme"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M")
     gecici = CIKTI.with_suffix(".tmp")
     gecici.write_text(json.dumps(paket, ensure_ascii=False, indent=1), encoding="utf-8")
     gecici.replace(CIKTI)

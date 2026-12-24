@@ -24,7 +24,7 @@ import json
 import re
 import sys
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -196,7 +196,7 @@ def main():
     son = toplantilar[-1]
     gt = lambda d: f"{d[8:10]}.{d[5:7]}.{d[:4]}"
     veri = {
-        "updated": datetime.now().strftime("%d.%m.%Y %H:%M"),
+        "updated": datetime.now(timezone(timedelta(hours=3))).strftime("%d.%m.%Y %H:%M"),
         "ozet_html": (f"Para Politikası Kurulu'nun <b>{gt(toplantilar[0]['tarih'])}</b> tarihinden bugüne <b>{len(toplantilar)} faiz kararı</b> "
                       f"metni; her biri bir önceki toplantıyla karşılaştırılır, değişen ifadeler renkle gösterilir. "
                       f"Son toplantı <b>{gt(son['tarih'])}</b>" + (f": {son['karar']}." if son["karar"] else ".")),
