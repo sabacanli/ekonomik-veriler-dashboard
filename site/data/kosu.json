@@ -1,32 +1,46 @@
 {
  "cekim": {
-  "Düzenleme taraması — TCMB": {
-   "ilk": "24.12.2026 07:59",
-   "kosu": 1,
-   "neden": "liste sayfası okunamadı: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unabl",
-   "ortam": "bulut",
-   "son": "24.12.2026 07:59"
-  },
-  "Hazine Nakit": {
-   "ilk": "24.12.2026 07:59",
+  "Bütçe": {
+   "ilk": "24.12.2026 14:53",
    "kosu": 1,
    "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30) — dosyalar YAZILMADI, önceki veri duruyor",
    "ortam": "bulut",
-   "son": "24.12.2026 07:59"
+   "son": "24.12.2026 14:53"
   },
-  "Rezerv Likidite (URDL)": {
-   "ilk": "24.12.2026 07:59",
+  "Hazine Borçlanma Stratejisi": {
+   "ilk": "24.12.2026 14:53",
    "kosu": 1,
-   "neden": "HATA: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Uluslararasi+Rezervler+ve+Doviz+Li…",
+   "neden": "HATA: HMB duyuru listesi okunamadı (ReadTimeout: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=60)) — YAZILMADI",
    "ortam": "bulut",
-   "son": "24.12.2026 07:59"
+   "son": "24.12.2026 14:53"
   },
-  "TCMB Doğrudan Alım": {
+  "Hazine Nakit": {
    "ilk": "24.12.2026 07:59",
-   "kosu": 1,
-   "neden": "requests.exceptions.SSLError: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/tr/tcmb+tr/main+page+site+area/acik+piyasa+islemleri/ihale+ile+gerceklestirilen+dogrud…",
+   "kosu": 2,
+   "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30) — dosyalar YAZILMADI, önceki veri duruyor",
    "ortam": "bulut",
-   "son": "24.12.2026 07:59"
+   "son": "24.12.2026 14:53"
+  },
+  "Hazine İhale — çek": {
+   "ilk": "24.12.2026 14:53",
+   "kosu": 1,
+   "neden": "EKSİK VERİ — dosya YAZILMADI: TLREF Endeksli Senetler alınamadı (ReadTimeout).",
+   "ortam": "bulut",
+   "son": "24.12.2026 14:53"
+  },
+  "Hazine İhale — ödeme": {
+   "ilk": "24.12.2026 14:53",
+   "kosu": 1,
+   "neden": "urllib.error.URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
+   "ortam": "bulut",
+   "son": "24.12.2026 14:53"
+  },
+  "İç Borç Stoku": {
+   "ilk": "24.12.2026 14:53",
+   "kosu": 1,
+   "neden": "HATA: İç borç stoku YAZILMADI — ReadTimeout: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30)",
+   "ortam": "bulut",
+   "son": "24.12.2026 14:53"
   }
  },
  "kart": {},
