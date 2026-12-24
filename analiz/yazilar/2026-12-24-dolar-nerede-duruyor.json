@@ -423,7 +423,7 @@
   "birlesik": {
    "dosya": "dolarizasyon.json",
    "yol": "birlesik.son.oran",
-   "beklenen": 38.4,
+   "beklenen": 37.6,
    "ondalik": 1
   }
  },
@@ -556,7 +556,7 @@
   },
   {
    "tip": "p",
-   "metin": "Mevduatı ve yatırım fonlarını tek bir oranda birleştirdiğimizde sonuç yüzde {birlesik} çıkıyor; yani yalnız mevduattan hesaplanan oranla neredeyse aynı. Bunun nedeni fonların içindeki döviz payının mevduattakine çok yakın olması. Farklı kurumların yayımladığı fon dahil dolarizasyon oranları bizimkinden yüksek çıkabiliyor. Bu fark çoğunlukla tanımdan kaynaklanıyor; para piyasası fonlarını dışarıda bırakan ya da yalnız serbest döviz fonlarını sayan bir hesap doğal olarak daha yüksek bir oran verir. Rakamları karşılaştırırken neyin neye bölündüğüne bakmak gerekiyor."
+   "metin": "Mevduatı ve yatırım fonlarını tek bir oranda birleştirdiğimizde sonuç yüzde {birlesik} çıkıyor; yani yalnız mevduattan hesaplanan oranın bir puana yakın altında. Bunun nedeni, fonların bankadaki döviz mevduatı iki kez sayılmadığında fonlardaki döviz ve altın payının mevduattakinden biraz düşük kalması. Farklı kurumların yayımladığı fon dahil dolarizasyon oranları bizimkinden yüksek çıkabiliyor. Bu fark çoğunlukla tanımdan kaynaklanıyor; para piyasası fonlarını dışarıda bırakan ya da yalnız serbest döviz fonlarını sayan bir hesap doğal olarak daha yüksek bir oran verir. Rakamları karşılaştırırken neyin neye bölündüğüne bakmak gerekiyor."
   },
   {
    "tip": "h",

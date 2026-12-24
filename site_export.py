@@ -539,8 +539,10 @@ def build_dolarizasyon():
             # Birleşik oran: mevduat (milyon TL) + yatırım fonları (milyar TL → milyon)
             ortak = b.index.intersection(ft)
             if len(ortak):
-                fy_top = seri("YAT", 0).reindex(ortak) * 1000
-                fy_yp = (seri("YAT", 1) + seri("YAT", 2) + seri("YAT", 3) + seri("YAT", 4)).reindex(ortak) * 1000
+                # Fonların bankadaki DÖVİZ mevduatı zaten YP mevduatın içindedir: fon tarafında pay ve paydadan düşülür (çift sayılmasın).
+                # Fonların TL mevduatı ve altın cinsi mevduatı kaynakta ayrı verilmediği için düşülemez (sayfa dipnotunda yazılı).
+                fy_top = (seri("YAT", 0) - seri("YAT", 2)).reindex(ortak) * 1000
+                fy_yp = (seri("YAT", 1) + seri("YAT", 3) + seri("YAT", 4)).reindex(ortak) * 1000
                 bo = b.reindex(ortak)
                 oran = 100 * (bo["yp"] + fy_yp) / (bo["yp"] + bo["tp"] + fy_top)
                 out["birlesik"] = {"tarih": [t.strftime("%Y-%m-%d") for t in ortak], "oran": [round(float(v), 2) for v in oran],
