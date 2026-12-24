@@ -1,5 +1,34 @@
 {
- "cekim": {},
+ "cekim": {
+  "Düzenleme taraması — TCMB": {
+   "ilk": "24.12.2026 07:59",
+   "kosu": 1,
+   "neden": "liste sayfası okunamadı: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unabl",
+   "ortam": "bulut",
+   "son": "24.12.2026 07:59"
+  },
+  "Hazine Nakit": {
+   "ilk": "24.12.2026 07:59",
+   "kosu": 1,
+   "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30) — dosyalar YAZILMADI, önceki veri duruyor",
+   "ortam": "bulut",
+   "son": "24.12.2026 07:59"
+  },
+  "Rezerv Likidite (URDL)": {
+   "ilk": "24.12.2026 07:59",
+   "kosu": 1,
+   "neden": "HATA: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Uluslararasi+Rezervler+ve+Doviz+Li…",
+   "ortam": "bulut",
+   "son": "24.12.2026 07:59"
+  },
+  "TCMB Doğrudan Alım": {
+   "ilk": "24.12.2026 07:59",
+   "kosu": 1,
+   "neden": "requests.exceptions.SSLError: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/tr/tcmb+tr/main+page+site+area/acik+piyasa+islemleri/ihale+ile+gerceklestirilen+dogrud…",
+   "ortam": "bulut",
+   "son": "24.12.2026 07:59"
+  }
+ },
  "kart": {},
  "paket": {}
 }
