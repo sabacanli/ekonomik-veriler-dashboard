@@ -224,6 +224,14 @@
    "beklenen": 5.3,
    "ondalik": 1
   },
+  "tem_tk": {
+   "dosya": "dolarizasyon.json",
+   "dizi": "hafta.tk",
+   "tarih_dizisi": "hafta.tarih",
+   "tarih": "2026-07-17",
+   "beklenen": 5.6,
+   "ondalik": 1
+  },
   "b0": {
    "dosya": "dolarizasyon.json",
    "dizi": "hafta.resmi",
@@ -450,7 +458,7 @@
   },
   {
    "tip": "p",
-   "metin": "2025'te yön değişti. Oran yıl sonunda yüzde {pay25}'a çıktı ve o günden beri bu düzeyin çevresinde dolaşıyor. Bugünkü düzey yüzde {pay_son}. Gerçek kişilerde oran yüzde {gk_pay}, şirketlerde yüzde {tk_pay}. Hane halkının oranı şirketlerinkinden hep yüksek seyretti; bunun bir nedeni altın hesaplarının neredeyse tamamının bireylere ait olması."
+   "metin": "2025'te yön değişti. Oran yıl sonunda yüzde {pay25}'a çıktı ve o günden beri bu düzeyin çevresinde dolaşıyor. Bugünkü düzey yüzde {pay_son}. Gerçek kişilerde oran yüzde {gk_pay}, şirketlerde yüzde {tk_pay}. Hane halkının oranı şirketlerinkinden neredeyse hep yüksek seyretti; bunun bir nedeni altın hesaplarının yaklaşık onda dokuzunun bireylere ait olması."
   },
   {
    "tip": "resim",
@@ -478,7 +486,7 @@
   },
   {
    "tip": "p",
-   "metin": "Grafikteki gri çizgi ham değişimi, kırmızı çizgi bizim arındırılmış tahminimizi, kesikli lacivert çizgi TCMB'nin resmî rakamını gösteriyor. Gri çizgi 2025'te hızla yükselip 2026'da yerinde sayarken diğer ikisi iki yıl boyunca düzenli biçimde tırmanıyor. Talebi anlatan, o iki çizgi."
+   "metin": "Grafikteki gri çizgi ham değişimi, kırmızı çizgi bizim arındırılmış tahminimizi, kesikli lacivert çizgi TCMB'nin resmî rakamını gösteriyor. Gri çizgi 2025'te hızla yükselip 2026'da yerinde sayarken diğer ikisi iki yıl boyunca tırmanmayı sürdürüyor. Talebi anlatan, o iki çizgi."
   },
   {
    "tip": "h",
@@ -500,7 +508,7 @@
   },
   {
    "tip": "p",
-   "metin": "Tahminin ne kadar iş gördüğünü geçmişe bakarak sınadık. Temmuz 2024'ten bugüne {tut_hafta} haftanın her birinde kendi rakamımızı sonradan açıklanan resmî rakamla karşılaştırdık. İkisi arasındaki korelasyon {tut_kor}; haftalık ortalama sapma {tut_sap} milyar dolar. Yılbaşından {ytd_resmi:tarih} tarihine kadar bizim hesabımız {ytd_ayni}, resmî veri {ytd_resmi} milyar dolar gösteriyor. Tek tek haftalarda fark açılabiliyor, çünkü BDDK yurt dışında yerleşiklerin hesaplarını da sayıyor ve TCMB fiyatı bizden farklı bir saatte ölçüyor. Yön ve büyüklük konusunda ise tahmin güvenilir bir ön gösterge; bu nedenle sitede adı her yerde tahmin olarak geçiyor ve resmî veri geldiğinde yanına yazılıyor."
+   "metin": "Tahminin ne kadar iş gördüğünü geçmişe bakarak sınadık. Temmuz 2024'ten bugüne {tut_hafta} haftanın her birinde kendi rakamımızı sonradan açıklanan resmî rakamla karşılaştırdık. İkisi arasındaki korelasyon {tut_kor}; haftalık ortalama sapma {tut_sap} milyar dolar. Yılbaşından {ytd_resmi:tarih} tarihine kadar bizim hesabımız {ytd_ayni}, resmî veri {ytd_resmi} milyar dolar gösteriyor. Tek tek haftalarda fark açılabiliyor, çünkü BDDK yurt dışında yerleşiklerin hesaplarını da sayıyor ve TCMB fiyatı bizden farklı bir saatte ölçüyor. Yön konusunda ve birkaç haftanın toplamında ise tahmin güvenilir bir ön gösterge; bu nedenle sitede adı her yerde tahmin olarak geçiyor ve resmî veri geldiğinde yanına yazılıyor."
   },
   {
    "tip": "h",
@@ -512,7 +520,7 @@
   },
   {
    "tip": "p",
-   "metin": "Kimin aldığına gelince, iki yıl birbirinden ayrışıyor. 2025'te talep gerçek kişilerle şirketler arasında neredeyse eşit bölündü; bizim hesabımızla bireyler {y25_gk}, şirketler {y25_tk} milyar dolar biriktirdi. 2026'da ağırlık şirketlere kaydı. Yılbaşından beri bireylerin birikimi {y26_gk} milyar dolarda kalırken şirketlerinki {y26_tk} milyar dolara ulaştı. Kasım ayının ikinci haftasında şirketler tek başına {kasim_tk} milyar dolar ekledi; yılın en hareketli haftası buydu."
+   "metin": "Kimin aldığına gelince, iki yıl birbirinden ayrışıyor. 2025'te talep gerçek kişilerle şirketler arasında neredeyse eşit bölündü; bizim hesabımızla bireyler {y25_gk}, şirketler {y25_tk} milyar dolar biriktirdi. 2026'da ağırlık şirketlere kaydı. Yılbaşından beri bireylerin birikimi {y26_gk} milyar dolarda kalırken şirketlerinki {y26_tk} milyar dolara ulaştı. Şirketler 17 Temmuz 2026'da biten haftada {tem_tk}, Kasım ayının ikinci haftasında {kasim_tk} milyar dolar ekledi; şirketler tarafında yılın en hareketli iki haftası bunlardı."
   },
   {
    "tip": "p",
@@ -530,7 +538,7 @@
   },
   {
    "tip": "p",
-   "metin": "Dolarizasyonu yalnız mevduattan okumak giderek daha eksik bir resim veriyor. Tasarruf sahibi dövize yönelmek istediğinde artık bankada döviz hesabı açmak zorunda değil; eurobond fonu, döviz serbest fonu ya da altın fonu alabiliyor. Bu para mevduat istatistiğinde lira olarak da döviz olarak da görünmez, ama arkasında yabancı para cinsi bir varlık durur."
+   "metin": "Dolarizasyonu yalnız mevduattan okumak giderek daha eksik bir resim veriyor. Tasarruf sahibi dövize yönelmek istediğinde artık bankada döviz hesabı açmak zorunda değil; eurobond fonu, döviz serbest fonu ya da altın fonu alabiliyor. Fonun aldığı eurobond ya da altın mevduat istatistiğinde görünmez, ama arkasında yabancı para cinsi bir varlık durur."
   },
   {
    "tip": "p",
@@ -572,7 +580,7 @@
    "maddeler": [
     "Mevduatta yabancı para payı: yabancı para mevduatın, lira karşılığıyla, toplam mevduata oranı. Altın hesapları yabancı para sayılır; bankalar arası mevduat hariçtir. Kaynak BDDK günlük ve haftalık bülten.",
     "Arındırılmış değişim tahmini: BDDK yabancı para mevduatındaki dolar cinsi değişimden euro paritesi ve altın fiyatı etkisi çıkarılır; para birimi dağılımı TCMB'nin en az bir hafta önce açıkladığı veriden alınır. Ekordion hesabıdır, resmî veri değildir.",
-    "Fonlar: TEFAS portföy dağılımı. Döviz payı eurotahvil, döviz cinsi borçlanma araçları, döviz mevduatı ve yabancı hisse senedinden; altın payı kıymetli madenlerden oluşur."
+    "Fonlar: TEFAS portföy dağılımı. Döviz payı eurotahvil, döviz cinsi borçlanma araçları, döviz mevduatı ve yabancı hisse senedinden; altın payı kıymetli madenlerden oluşur. Fonların bankalarda tuttuğu döviz mevduatı mevduat rakamının içinde de yer alır."
    ]
   }
  ],

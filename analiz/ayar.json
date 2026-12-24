@@ -7,8 +7,8 @@
     "hafta-sonu": {"gun": 5, "saat": "16:00"}
   },
   "ozel": [
-    {"tarih": "2026-12-02", "tur": "haftanin-analizi", "saat": "12:00", "not": "Ekordion'da yeni: analiz yazıları. Bundan sonra her Pazartesi 12:00'de “Haftanın Analizi”, her Cuma 16:00'da “Hafta Sonu Okuması” e-posta kutunuzda olacak. Bu haftaya özel olarak ilk yazıyı bugün gönderiyoruz."}
+    {"tarih": "2026-12-02", "tur": "haftanin-analizi", "saat": "12:00", "not": "Ekordion'da yeni: analiz yazıları. Bundan sonra her Pazartesi 12:00'de “Haftanın Analizi”, her Cuma 16:00'da “Hafta Sonu Okuması” e-posta kutunuzda olacak. Bu haftaya özel olarak ilk yazıyı bugün gönderiyoruz."},
+    {"tarih": "2026-12-24", "tur": "hafta-sonu", "saat": "17:40", "not": "Ekordion'da yeni: Dolarizasyon sayfası. Bu yazı o sayfanın arkasındaki hesabı anlatan ek bir değerlendirmedir; Cuma 16:00'daki Hafta Sonu Okuması ayrıca gönderilecek."}
   ],
-  "durdur": [],
-  "sinama": {"tarih": "2026-12-24", "editor": ["2026-12-24-dolar-nerede-duruyor"]}
+  "durdur": []
 }
