@@ -554,6 +554,33 @@ def build_dolarizasyon():
         else:
             print("  UYARI: fon_dagilim.json bayat — dolarizasyon sayfasının fon bölümü üretilmedi")
 
+    # Merdiven tabloları (sayfanın en üstü): oranın ve yılbaşından beri değişimin adım adım kuruluşu. Milyar USD, BDDK'nın kendi kuruyla.
+    def _basamak(gun, fy=None):
+        r = b.loc[gun]; ku = float(r["yp"] / r["yp_usd"]); mu = lambda v: round(float(v) / ku / 1000, 2)
+        # oran yuvarlanmamış TL tutarlarından: sayfadaki öbür rakamlarla (ör. gerçek kişi payı) aynı çıksın
+        sat = [{"ad": on or "mev", "yp": round(float(r[on + "yp_usd"]) / 1000, 2), "top": mu(r[on + "yp"] + r[on + "tp"]),
+                "oran": round(float(r[on + "pay"]), 2)} for on in ("gk_", "tk_", "")]
+        if fy is not None:
+            sat.append({"ad": "fon", "yp": mu(fy[0]), "top": mu(fy[1]), "oran": round(100 * fy[0] / fy[1], 2)})
+            sat.append({"ad": "bir", "yp": mu(r["yp"] + fy[0]), "top": mu(r["yp"] + r["tp"] + fy[1]),
+                        "oran": round(float(100 * (r["yp"] + fy[0]) / (r["yp"] + r["tp"] + fy[1])), 2)})
+        return sat
+    if out["birlesik"]:
+        gm = ortak.max()
+        mer = {"tarih": gm.strftime("%d.%m.%Y"), "satir": _basamak(gm, (float(fy_yp.loc[gm]), float(fy_top.loc[gm])))}
+        if abs(mer["satir"][-1]["oran"] - out["birlesik"]["son"]["oran"]) > 0.05:
+            raise RuntimeError("merdiven tablosu birleşik oranla tutmuyor — dolarizasyon paketi eski hâliyle kalır")
+    else:
+        mer = {"tarih": son.strftime("%d.%m.%Y"), "satir": _basamak(son)}
+    ay = a[a.index >= yb]
+    mer["degisim"] = {"yil": int(son.year), "bas_tarih": yil_basi.name.strftime("%d.%m.%Y"), "son_tarih": son.strftime("%d.%m.%Y"),
+                      "bas": m1(yil_basi["yp_usd"]), "son": m1(L["yp_usd"]), "ham": m1(ay["ham"].sum()), "etki": m1(ay["etki"].sum()),
+                      "arin": m1(ay["arin"].sum())}
+    dg = mer["degisim"]
+    if abs(dg["son"] - dg["bas"] - dg["ham"]) > 0.3 or abs(dg["ham"] - dg["etki"] - dg["arin"]) > 0.05:
+        print("  UYARI: dolarizasyon değişim merdiveni kendi içinde tutmuyor — o bölüm gösterilmeyecek"); mer["degisim"] = None
+    out["merdiven"] = mer
+
     S = out["son"]
     lw = w[tam].iloc[-1]; lw_t = w[tam].index[-1]
     ozet = (f"<b>{S['tarih']}</b> itibarıyla bankalardaki mevduatta yabancı para payı <b>%{ht(S['pay'])}</b> (altın hesapları dahil; "
