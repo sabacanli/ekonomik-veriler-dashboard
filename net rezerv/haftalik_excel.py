@@ -293,7 +293,13 @@ def main():
         return 0
     d = durum_oku()
     yeniden = "--yeniden" in sys.argv          # istek dosyasıyla (haftalik_excel_istek.json) aynı gün bir kez daha gönderim
-    if yeniden and d.get("yeniden") == bugun.isoformat():
+    try:                                       # istek değeri "YYYY-AA-GG" ya da aynı gün birden çok kez için "YYYY-AA-GG#2", "#3" …
+        istek = str(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "haftalik_excel_istek.json"), encoding="utf-8")).get("yeniden") or "")
+    except Exception:
+        istek = ""
+    if not istek.startswith(bugun.isoformat()):
+        istek = bugun.isoformat()
+    if yeniden and d.get("yeniden") == istek:
         print("Bugünkü yeniden gönderim isteği zaten işlenmiş — atlanıyor.")
         return 0
     if not yeniden and d.get("son_gonderim") == bugun.isoformat():
@@ -303,9 +309,9 @@ def main():
     try:
         oz, rz, dz, fz = veri(bugun)
         icerik = excel(oz, rz, dz, fz)
-        sonuc = gonder(icerik, oz, bugun, sira=1 if yeniden else 0)
+        sonuc = gonder(icerik, oz, bugun, sira=istek if yeniden else 0)
         if yeniden:
-            d["yeniden"] = bugun.isoformat()
+            d["yeniden"] = istek
         d.update(son_gonderim=bugun.isoformat(), son_veri=oz["son"], boyut=len(icerik))
         d.pop("hata", None)
         kayit.update(sonuc=sonuc, veri=oz["son"])

@@ -6,7 +6,7 @@
 # (Cloudflare, ~08:17) bitmesidir; koşu 10:00'u bekler, sonra gönderir. Yedek: 09:50 zamanlaması. Aynı gün ikinci kez gönderilmez
 # (durum dosyası + Resend yineleme anahtarı); Cuma günü 10:00'dan sonra başlayan koşu, o gün gönderilmemişse hemen gönderir.
 # Bu dosya değişip gönderilince de bir kez çalışır (Cuma değilse hiçbir şey yapmaz).
-# Yeniden gönderim: net rezerv/haftalik_excel_istek.json içine {"yeniden": "YYYY-AA-GG"} (bugünün tarihi) yazıp göndermek yeter;
+# Yeniden gönderim: net rezerv/haftalik_excel_istek.json içine {"yeniden": "YYYY-AA-GG"} (bugünün tarihi) yazıp göndermek yeter (aynı gün ikinci kez için "YYYY-AA-GG#2");
 # o gün bir kez daha, beklemeden gönderilir.
 #
 # Secret'lar: RESEND_API_KEY, BULTEN_ALICILAR (ilk adres = site sahibi; adres ASLA yazdırılmaz) · Variable: BULTEN_GONDEREN
@@ -56,7 +56,7 @@ jobs:
           except Exception:
               istek = None
           arg = ""
-          if istek == simdi.date().isoformat() and d.get("yeniden") != istek:      # elle istenen yeniden gönderim (hangi gün olursa olsun, hemen)
+          if str(istek or "").startswith(simdi.date().isoformat()) and d.get("yeniden") != istek:      # elle istenen yeniden gönderim (hangi gün olursa olsun, hemen)
               calis, not_, arg = "true", "Yeniden gönderim isteği: Excel hemen gönderilecek.", "--yeniden"
           elif simdi.isoweekday() != 5:
               calis, not_ = "false", "Bugün Cuma değil — yapılacak iş yok."
