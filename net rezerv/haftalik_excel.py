@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Haftalık rezerv Excel'i — her Cuma 10:00'da YALNIZ site sahibine e-postayla gider (kullanıcı isteği, 25.12.2026).
 
+Özet sayfasında tablo + üç Excel grafiği bulunur (25.12.2026: kullanıcı grafiklerin Excel'de de olmasını istedi).
 Rezerv sayfasındaki "Rezerv, YP Mevduat ve Likidite — Ay Sonları" tablosunun ve üç grafiğin (net rezerv yurt içi swap hariç,
 birikimli satış/değerleme etkisi, altın fiyat etkisinden arındırılmış günlük değişim) arkasındaki rakamlar tek dosyada.
 Veri ÇEKMEZ: sitedeki son paketlerden okur (rezerv_ozet.json, rezerv.json, dolarizasyon.json, tcmb_faiz.json) — sitede ne
@@ -86,8 +87,8 @@ def excel(oz, rz, dz, fz):
     rs = r0 + len(oz["satirlar"])
     ws.cell(row=rs, column=1, value=f"{oz['yil']} yılbaşından beri değişim").font = kalin
     for j in (2, 3, 4):
-        h = get_column_letter(j)
-        c = ws.cell(row=rs, column=j, value=f"={h}{rs - 1}-{h}{r0}")       # son satır − önceki yıl sonu (formül: elle denetlenebilir)
+        # değer olarak yazılır: formül, telefondaki önizlemede (yeniden hesaplanmadığı için) 0 görünüyordu
+        c = ws.cell(row=rs, column=j, value=round(oz["satirlar"][-1][("dth", "rez", "api")[j - 2]] * 1000) - round(oz["satirlar"][0][("dth", "rez", "api")[j - 2]] * 1000))
         c.number_format, c.font = "+#,##0;-#,##0;0", kalin
     for j in range(1, 8):
         ws.cell(row=rs - 1, column=j).border = cizgi
@@ -108,6 +109,59 @@ def excel(oz, rz, dz, fz):
         for j, v in enumerate(satir, 1):
             c = ws.cell(row=i + 2, column=j, value=v)
             c.number_format = "dd.mm.yyyy" if j == 1 else "#,##0"
+
+    # Grafikler — Özet sayfasında tablonun yanında (kullanıcı isteği, 25.12.2026: Cuma sayfasındaki üç grafik Excel'de de olsun).
+    # Veri "Rezerv günlük" sayfasından okunur; yalnız içinde bulunulan yıl çizilir (birikimli sütunlar yılbaşında sıfırlanır).
+    from openpyxl.chart import AreaChart, BarChart, LineChart, Reference
+    gs = ws
+    n_son = len(g["tarih"]) + 1
+    n_ilk = next(i for i, t in enumerate(g["tarih"]) if t[:4] == g["tarih"][-1][:4]) + 2
+    kat = Reference(gs, min_col=1, min_row=n_ilk, max_row=n_son)
+
+    def seri(sutun):
+        return Reference(gs, min_col=sutun, min_row=n_ilk, max_row=n_son)
+
+    def bicim(ch, ad, en=17.5, boy=8.6):
+        ch.title, ch.width, ch.height = ad, en, boy
+        ch.x_axis.number_format, ch.x_axis.tickLblSkip, ch.x_axis.tickMarkSkip = "d mmm", 22, 22
+        ch.x_axis.tickLblPos = "low"
+        ch.y_axis.number_format, ch.y_axis.majorGridlines = "#,##0", None
+        ch.x_axis.delete = ch.y_axis.delete = False
+        return ch
+
+    def ekle(ch, sutun, ad, renk):
+        ch.add_data(seri(sutun), titles_from_data=False)
+        s_ = ch.series[-1]
+        from openpyxl.chart.series import SeriesLabel
+        s_.tx = SeriesLabel(v=ad)
+        s_.graphicalProperties.solidFill = renk
+        s_.graphicalProperties.line.solidFill = renk
+        return s_
+
+    a1 = bicim(AreaChart(), "Net rezerv, yurt içi swap hariç (milyon USD)")
+    ekle(a1, 2, "Net rezerv", "1C3044")
+    a1.set_categories(kat)
+    a1.legend = None
+
+    b1 = bicim(BarChart(), "Birikimli değişim, yılbaşından beri (milyon USD)")
+    b1.type, b1.grouping, b1.overlap, b1.gapWidth = "col", "stacked", 100, 0
+    ekle(b1, 6, "Satış etkisi", "1C3044")
+    ekle(b1, 7, "Değerleme etkisi (altın fiyatı)", "D40031")
+    b1.set_categories(kat)
+    b1.legend.position = "b"
+
+    b2 = bicim(BarChart(), "Altın fiyatından arındırılmış günlük değişim (milyon USD)")
+    b2.type, b2.gapWidth = "col", 30
+    ekle(b2, 5, "Günlük değişim", "1C3044")
+    b2.set_categories(kat)
+    b2.legend = None
+
+    oz_ws = wb["Özet"]
+    oz_ws.page_setup.orientation, oz_ws.page_setup.fitToWidth, oz_ws.page_setup.fitToHeight = "landscape", 1, 1
+    oz_ws.sheet_properties.pageSetUpPr.fitToPage = True          # yazdırınca tablo ve üç grafik tek sayfaya sığar
+    oz_ws.add_chart(a1, "I4")
+    oz_ws.add_chart(b1, f"A{rs + 3}")
+    oz_ws.add_chart(b2, f"I{rs + 3}")
 
     # 3) YP mevduat (BDDK) — milyon USD ve pay
     ws = wb.create_sheet("YP mevduat")
