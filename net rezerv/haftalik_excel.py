@@ -10,6 +10,7 @@ görünüyorsa Excel'de o vardır. Tutarlar Excel'de MİLYON (USD / TL) birimind
 Kullanım:
   python "net rezerv/haftalik_excel.py" --yaz DOSYA.xlsx       yalnız dosyayı üretir
   python "net rezerv/haftalik_excel.py" --gonder               üretir, ilk alıcıya gönderir, durum dosyasına işler
+  … --gonder --yeniden   aynı gün bir kez daha gönderir (iş akışı, haftalik_excel_istek.json'daki tarih bugünse bunu kullanır)
 Ortam: RESEND_API_KEY, BULTEN_ALICILAR (İLK adres = site sahibi; adres ASLA yazdırılmaz), BULTEN_GONDEREN (isteğe bağlı).
 Aynı gün ikinci kez gönderilmez (durum dosyası + Resend yineleme anahtarı). Paketlerden biri bayatsa (6 günden eski) gönderilmez.
 """
@@ -212,7 +213,7 @@ def durum_oku():
         return {}
 
 
-def gonder(icerik, oz, bugun):
+def gonder(icerik, oz, bugun, sira=0):
     import hashlib
     import requests
     anahtar = os.environ.get("RESEND_API_KEY", "").strip()
@@ -244,7 +245,7 @@ def gonder(icerik, oz, bugun):
     yuk = {"from": os.environ.get("BULTEN_GONDEREN", "").strip() or "Ekordion Gündem <bulten@ekordion.com.tr>", "to": [alici],
            "subject": f"Haftalık rezerv Excel'i — {bugun:%d.%m.%Y}", "html": html, "text": duz,
            "attachments": [{"filename": ad, "content": base64.b64encode(icerik).decode()}]}
-    iz = hashlib.sha256(f"rezerv-excel|{bugun.isoformat()}|{alici.lower()}".encode()).hexdigest()[:32]
+    iz = hashlib.sha256(f"rezerv-excel|{bugun.isoformat()}|{alici.lower()}|{sira}".encode()).hexdigest()[:32]     # sira: aynı gün yeniden gönderim
     r = requests.post("https://api.resend.com/emails", json=yuk, timeout=40,
                       headers={"Authorization": f"Bearer {anahtar}", "Idempotency-Key": f"rezerv-excel-{iz}"})
     if r.status_code not in (200, 201, 409):
@@ -264,14 +265,20 @@ def main():
         print(__doc__)
         return 0
     d = durum_oku()
-    if d.get("son_gonderim") == bugun.isoformat():
+    yeniden = "--yeniden" in sys.argv          # istek dosyasıyla (haftalik_excel_istek.json) aynı gün bir kez daha gönderim
+    if yeniden and d.get("yeniden") == bugun.isoformat():
+        print("Bugünkü yeniden gönderim isteği zaten işlenmiş — atlanıyor.")
+        return 0
+    if not yeniden and d.get("son_gonderim") == bugun.isoformat():
         print("Bugün zaten gönderilmiş — atlanıyor.")
         return 0
     kayit = {"zaman": dt.datetime.now(TR).strftime("%d.%m.%Y %H:%M"), "gun": bugun.isoformat()}
     try:
         oz, rz, dz, fz = veri(bugun)
         icerik = excel(oz, rz, dz, fz)
-        sonuc = gonder(icerik, oz, bugun)
+        sonuc = gonder(icerik, oz, bugun, sira=1 if yeniden else 0)
+        if yeniden:
+            d["yeniden"] = bugun.isoformat()
         d.update(son_gonderim=bugun.isoformat(), son_veri=oz["son"], boyut=len(icerik))
         d.pop("hata", None)
         kayit.update(sonuc=sonuc, veri=oz["son"])
