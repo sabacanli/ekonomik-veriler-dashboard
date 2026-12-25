@@ -77,6 +77,14 @@ def excel(oz, rz, dz, fz):
     ws["A2"] = f"Son ortak veri günü: {oz['son']} · tutarlar milyon USD / milyon TL · kaynak: TCMB, BDDK; hesaplama ekordion.com.tr"
     baslik(ws, ["", "YP mevduat (milyon USD)", "Net rezerv, yurt içi swap hariç (milyon USD)", "TCMB net fonlaması — APİ (milyon TL)",
                 "YP mevduat veri günü", "Rezerv veri günü", "APİ veri günü"], satir=4, genislik={1: 26, 2: 18, 3: 24, 4: 24, 5: 16, 6: 16, 7: 16})
+    # Rezerv günlük açıklanır, YP mevduat 3 gün geriden gelir: tablo son ORTAK günde biter, rezervin en yeni rakamı burada ayrıca yazılır
+    S = rz["seri"]
+    AD = ("brut", "nur", "net_ur", "net_yi", "swap_haric_g", "swap_haric_nur")
+    ks = next((i for i in range(len(S["tarih"]) - 1, -1, -1) if all(S.get(a) and S[a][i] is not None for a in AD)), None)
+    if ks is not None:
+        tr_gun = ".".join(reversed(S["tarih"][ks].split("-")))
+        ws["A3"] = (f"Rezervde en yeni gün: {tr_gun} — net rezerv, yurt içi swap hariç "
+                    + f"{round(S['net_yi'][ks]):,}".replace(",", ".") + " milyon USD (öbür tanımlar 'Rezerv tanımları' sayfasında)")
     r0 = 5
     for i, r in enumerate(oz["satirlar"]):
         ws.cell(row=r0 + i, column=1, value=r["ad"])
@@ -93,6 +101,25 @@ def excel(oz, rz, dz, fz):
         c.number_format, c.font = "+#,##0;-#,##0;0", kalin
     for j in range(1, 8):
         ws.cell(row=rs - 1, column=j).border = cizgi
+
+    # 1b) Rezerv tanımları — altı rakam yan yana (sitedeki "Kaç Rezerv Rakamı Var?" tablosu), milyon USD
+    if ks is not None:
+        wt = wb.create_sheet("Rezerv tanımları")
+        baslik(wt, ["#", "Rakam", f"{tr_gun} (milyon USD)", "Nasıl bulunur"], genislik={1: 5, 2: 38, 3: 20, 4: 78})
+        v = {a: S[a][ks] for a in AD}
+        kamu, yi, yb = v["nur"] - v["net_ur"], v["net_ur"] - v["net_yi"], v["net_yi"] - v["swap_haric_g"]
+        b = lambda x: f"{round(x):,}".replace(",", ".")
+        for i, (ad, deger, nasil) in enumerate([
+                ("Brüt rezerv", v["brut"], "TCMB'nin elindeki tüm döviz ve altın"),
+                ("Net rezerv — piyasa tanımı", v["nur"], "Brüt − bankalara ve yurt dışına döviz yükümlülükleri; TCMB'nin açıkladığı resmî net rezerv"),
+                ("Net rezerv — kamu mevduatı düşülmüş", v["net_ur"], f"2 − Hazine'nin TCMB'deki döviz mevduatı ({b(kamu)})"),
+                ("Yalnız yurt içi swap hariç (Özet sayfasındaki rakam)", v["net_yi"], f"3 − yurt içi bankalarla swap ({b(yi)})"),
+                ("Swap hariç — kamu mevduatı düşülmüş", v["swap_haric_g"], f"4 − yabancı merkez bankalarıyla swap ({b(yb)})"),
+                ("Swap hariç — piyasa tanımı", v["swap_haric_nur"], f"2 − iki swap birden ({b(yi)} + {b(yb)})")], 1):
+            for j, x in enumerate((i, ad, round(deger), nasil), 1):
+                c = wt.cell(row=i + 1, column=j, value=x)
+                if j == 3:
+                    c.number_format = "#,##0"
 
     # 2) Günlük rezerv ve ayrıştırma — milyon USD
     ws = wb.create_sheet("Rezerv günlük")
