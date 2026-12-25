@@ -901,7 +901,8 @@ def _doviz_alim_tahmini(r, h):
     hesapları; altin_miktar_fetch.py); haftalar arası doğrusal, son haftadan sonrası sabit. 25.12.2026 DÜZELTMESİ: eskiden TOPLAM
     altın rezervi kullanılıyordu; başkasına ait altının fiyat değişimi net rezervi etkilemez (karşısında aynı tutarda yükümlülük
     var), bu yüzden altın etkisi ~1,5 kat fazla, satış tahmini o kadar eksik çıkıyordu. Kendi altınla sonuçlar iki ayrı piyasa
-    çalışmasıyla tutuyor (Mart 2026: −49 milyar USD; Mart–Aralık 2026 altın etkisi −25).
+    çalışmasıyla tutuyor (Mart 2026: −49 milyar USD; Mart–Aralık 2026 altın etkisi −25). Aynı gün FİYAT da düzeltildi: BİST
+    kapanışı her Cuma TCMB'nin kendi değerleme fiyatına (Vaziyet'teki altın TL değeri ÷ gram) oturtulur.
     Fiyat: Borsa İstanbul altın kapanışı (USD/ons; altin_fiyat_fetch.py). Parite etkisi, Hazine işlemleri ve faiz geliri AYIKLANMAZ.
     Altın fiyatı dosyası yoksa (sınama ortamı) ya da bayatsa None döner — bölüm sayfada gizlenir, rezerv paketi etkilenmez."""
     fp = BASE / "net rezerv" / "altin_fiyat.xlsx"
@@ -932,6 +933,15 @@ def _doviz_alim_tahmini(r, h):
     if ons_h.isna().any() or not ons_h.between(3, 40).all():
         raise ValueError("kendi altın miktarı akıl dışı (3–40 milyon ons bekleniyordu)")
     ons = ons_h.reindex(ons_h.index.union(d.index)).interpolate("time").reindex(d.index).ffill().bfill()
+    # Fiyat düzeltmesi (25.12.2026): BİST kapanışı Londra'ya göre değişen prim taşır; TCMB kendi değerleme fiyatını kullanır.
+    # Her Cuma: oran = TCMB değerleme fiyatı (TL/ons ÷ o günün kuru) ÷ BİST kapanışı; haftalar arası doğrusal, sonrası sabit.
+    mm = m.set_index("tarih")
+    kur_c = d["usdtry"].reindex(mm.index, method="ffill")
+    oran_h = ((mm["fiyat_tl_ons"] / kur_c) / p.reindex(mm.index, method="ffill")).dropna()
+    oran_h = oran_h[oran_h.index >= d.index.min() - pd.Timedelta(days=10)]
+    if not len(oran_h) or not oran_h.between(0.85, 1.15).all():
+        raise ValueError("TCMB değerleme fiyatı / BİST fiyatı oranı akıl dışı (0,85–1,15 bekleniyordu)")
+    fiyat = fiyat * oran_h.reindex(oran_h.index.union(d.index)).interpolate("time").reindex(d.index).ffill().bfill()
     etki = (ons.shift(1) * fiyat.diff())
     t = pd.DataFrame({"d_ndv": ndv.diff(), "altin": etki}).dropna()
     t["alim"] = t["d_ndv"] - t["altin"]

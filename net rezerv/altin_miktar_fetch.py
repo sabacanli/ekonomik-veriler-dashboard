@@ -10,6 +10,9 @@ kendi altını.
 Kendi altın = A11 Uluslararası standartta altın (safi gram)
               − yükümlülük tarafındaki altın hesapları (safi gram):
                 P3112 (kamu), P32122 ve P3213 (bankalar), P3232 (zorunlu karşılık bloke), P4.2 (diğer)
+Ayrıca DEĞERLEME FİYATI: A1 Altın (bin TL) ÷ A11 gram → TL/ons. Borsa İstanbul kapanışı Londra fiyatına göre değişen bir prim
+taşır (2026 ilk çeyrekte ortalama %3, en çok %6,5); TCMB altınını kendi fiyatıyla değerler. Tahminde günlük BİST fiyatı her Cuma bu
+fiyata oturtulur (site_export._doviz_alim_tahmini).
 Vaziyet Cuma tarihlidir, yaklaşık bir hafta gecikmeyle yayımlanır.
 
 YA HEP YA HİÇ: boş yanıt, çözülemeyen tarih, başladıktan sonra boş kalan seri, akıl dışı miktar, 21 günü aşan boşluk, 24 günden
@@ -27,6 +30,7 @@ import requests
 API_KEY = os.environ.get("EVDS_API_KEY", "") or os.environ.get("TCMB_API_KEY", "")
 BASE_URL = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
 TOPLAM = "TP.BL0021"
+DEGER = "TP.BL001"          # A1 Altın, bin TL — gramla birlikte TCMB'nin kendi DEĞERLEME fiyatını verir
 YUKUMLULUK = {"TP.BL0823": "kamu", "TP.BL128": "banka_1", "TP.BL137": "banka_2", "TP.BL0891": "zorunlu_karsilik", "TP.BL142": "diger"}
 OUT = Path(__file__).parent / "altin_miktar.xlsx"
 BASLANGIC = "01-11-2021"
@@ -39,7 +43,7 @@ def bugun():
 
 
 def fetch_items(retries=3):
-    kodlar = "-".join([TOPLAM] + list(YUKUMLULUK))
+    kodlar = "-".join([TOPLAM, DEGER] + list(YUKUMLULUK))
     url = f"{BASE_URL}/series={kodlar}&startDate={BASLANGIC}&endDate={bugun():%d-%m-%Y}&type=json"
     headers = {"key": API_KEY, "User-Agent": "Mozilla/5.0", "Accept": "application/json"}
     last = None
@@ -62,7 +66,7 @@ def tablo(items):
     say = lambda v: None if v in (None, "", "ND") else float(str(v).replace(",", "."))
     rows = []
     for it in items:
-        d = {"tarih": it.get("Tarih"), "toplam": say(it.get(TOPLAM.replace(".", "_")))}
+        d = {"tarih": it.get("Tarih"), "toplam": say(it.get(TOPLAM.replace(".", "_"))), "deger_tl": say(it.get(DEGER.replace(".", "_")))}
         for kod, ad in YUKUMLULUK.items():
             d[ad] = say(it.get(kod.replace(".", "_")))
         rows.append(d)
@@ -72,6 +76,9 @@ def tablo(items):
     if df["tarih"].isna().any():
         raise ValueError(f"tarihi çözülemeyen kayıt (örn. {ham[df['tarih'].isna()].iloc[0]!r})")
     df = df.dropna(subset=["toplam"]).sort_values("tarih").reset_index(drop=True)
+    if df["deger_tl"].isna().any():
+        raise ValueError("altının TL değeri (A1) bazı haftalarda boş")
+    df["fiyat_tl_ons"] = df["deger_tl"] * 1000 / df["toplam"] * 31.1034768        # TCMB'nin değerleme fiyatı, TL/ons (toplam henüz gram)
     for ad in YUKUMLULUK.values():
         ilk = df[ad].first_valid_index()
         if ilk is None:
@@ -92,6 +99,8 @@ def denetle(df):
         raise ValueError("yinelenen hafta var")
     if not df["toplam"].between(300, 1500).all():
         raise ValueError("toplam altın akıl dışı (300–1.500 ton bekleniyordu)")
+    if not (df["fiyat_tl_ons"] > 0).all() or (df["fiyat_tl_ons"].pct_change().abs() > 0.25).any():
+        raise ValueError("değerleme fiyatı akıl dışı (sıfır/eksi ya da bir haftada %25'i aşan sıçrama)")
     if not (df["kendi"].between(100, 1200).all() and (df["kendi"] <= df["toplam"]).all()):
         raise ValueError("kendi altın akıl dışı (100–1.200 ton ve toplamdan küçük bekleniyordu)")
     bosluk = df["tarih"].diff().dt.days
