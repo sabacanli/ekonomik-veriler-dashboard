@@ -1,13 +1,20 @@
 {
  "son_gonderim": "2026-12-25",
  "son_veri": "21.12.2026",
- "boyut": 50289,
+ "boyut": 53604,
  "kosular": [
   {
    "zaman": "25.12.2026 13:45",
    "gun": "2026-12-25",
    "sonuc": "gonderildi",
    "veri": "21.12.2026"
+  },
+  {
+   "zaman": "25.12.2026 14:40",
+   "gun": "2026-12-25",
+   "sonuc": "gonderildi",
+   "veri": "21.12.2026"
   }
- ]
+ ],
+ "yeniden": "2026-12-25"
 }
