@@ -111,11 +111,12 @@ def excel(oz, rz, dz, fz):
         b = lambda x: f"{round(x):,}".replace(",", ".")
         for i, (ad, deger, nasil) in enumerate([
                 ("Brüt rezerv", v["brut"], "TCMB'nin elindeki tüm döviz ve altın"),
-                ("Net rezerv — piyasa tanımı", v["nur"], "Brüt − bankalara ve yurt dışına döviz yükümlülükleri; TCMB'nin açıkladığı resmî net rezerv"),
+                ("Net rezerv — piyasa tanımı (kamu mevduatı dahil)", v["nur"], "Brüt − bankalara ve yurt dışına döviz yükümlülükleri; TCMB'nin açıkladığı resmî net rezerv"),
                 ("Net rezerv — kamu mevduatı düşülmüş", v["net_ur"], f"2 − Hazine'nin TCMB'deki döviz mevduatı ({b(kamu)})"),
                 ("Yalnız yurt içi swap hariç (Özet sayfasındaki rakam)", v["net_yi"], f"3 − yurt içi bankalarla swap ({b(yi)})"),
                 ("Swap hariç — kamu mevduatı düşülmüş", v["swap_haric_g"], f"4 − yabancı merkez bankalarıyla swap ({b(yb)})"),
-                ("Swap hariç — piyasa tanımı", v["swap_haric_nur"], f"2 − iki swap birden ({b(yi)} + {b(yb)})")], 1):
+                ("Swap hariç — kamu mevduatı dahil (piyasa tanımı) · AYRI HESAP", v["swap_haric_nur"],
+                 f"2 − yurt içi swap ({b(yi)}) − yabancı merkez bankalarıyla swap ({b(yb)}). Hazine mevduatı düşülmez; 5 numaradan farkı o kadardır ({b(kamu)})")], 1):
             for j, x in enumerate((i, ad, round(deger), nasil), 1):
                 c = wt.cell(row=i + 1, column=j, value=x)
                 if j == 3:
