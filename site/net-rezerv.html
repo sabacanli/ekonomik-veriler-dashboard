@@ -37,8 +37,9 @@
     <div class="range" id="range"></div>
 
     <section class="chart-card" id="secPoz">
-      <h3>Swap Hariç Net Rezerv — İki Tanımla (Günlük)</h3>
-      <p class="cap">Milyar USD · 2024'ten bugüne — iki çizgiden de aynı swaplar düşülür: TCMB'nin yurt içi bankalarla swap stoku (günlük, EVDS) ve
+      <h3>Swap Hariç Net Rezerv — Tanımlara Göre (Günlük)</h3>
+      <p class="cap">Milyar USD · 2024'ten bugüne — <b>Yalnız yurt içi swap hariç</b> çizgisinde yabancı merkez bankalarıyla swaplar düşülmez (aşağıdaki ay sonları tablosundaki rakam budur).
+        Öbür iki "swap hariç" çizgiden aynı swaplar düşülür: TCMB'nin yurt içi bankalarla swap stoku (günlük, EVDS) ve
         yabancı merkez bankalarıyla swap hatları (likidite tablosundan). <b>Piyasa tanımı</b>: TCMB'nin resmî net uluslararası rezervi esas alınır,
         kamu döviz mevduatı düşülmez (piyasa bültenlerindeki rakam). <b>Kamu mevduatı düşülmüş</b>: analitik bilançodaki tüm döviz yükümlülükleri düşülür</p>
       <button class="btn apko-btn" data-sec="secPoz">🖨 Beyaz zemin (sunum)</button>
@@ -92,14 +93,6 @@
         Net rezerv: dış varlıklar − toplam döviz yükümlülükleri − yurt içi bankalarla swap (yabancı merkez bankası swapları düşülmez) ·
         TCMB net fonlaması: açık piyasa işlemleri; eksi değer piyasadaki fazla likiditenin TCMB'ce çekildiğini gösterir</p>
       <div class="table-wrap" id="tOzet"></div>
-    </section>
-
-    <section class="chart-card" id="secYi" style="display:none">
-      <h3>Net Rezerv — Yurt İçi Swap Hariç (Günlük)</h3>
-      <p class="cap">Milyar USD · Dış varlıklar − toplam döviz yükümlülükleri − yurt içi bankalarla swap stoku · Yabancı merkez bankalarıyla swaplar düşülmez; onlar da düşüldüğünde sayfanın başındaki "swap hariç net döviz pozisyonu" bulunur</p>
-      <button class="btn apko-btn" data-sec="secYi">🖨 Beyaz zemin (sunum)</button>
-      <button class="btn resim-btn" data-sec="secYi">🖼 Resim olarak kopyala</button>
-      <div id="chYi"></div>
     </section>
 
     <section class="chart-card" id="secKum" style="display:none">
@@ -264,7 +257,7 @@
         const CIZ = {
           secPoz: () => cokSerili("chPoz", [
             [SG.slice(i24).map(bn), "Swap hariç — kamu mevduatı düşülmüş", C.amber, 2.6, { fill: "tozeroy", fillcolor: "rgba(212,0,49,0.08)" }, S.tarih.slice(i24)],
-          ].concat(SN ? [[SN.slice(i24).map(bn), "Swap hariç — piyasa tanımı", C.toplam, 2.2, null, S.tarih.slice(i24)]] : []).concat([
+          ].concat(S.net_yi ? [[S.net_yi.slice(i24).map(bn), "Yalnız yurt içi swap hariç (aşağıdaki tablodaki tanım)", C.green, 1.8, null, S.tarih.slice(i24)]] : []).concat(SN ? [[SN.slice(i24).map(bn), "Swap hariç — piyasa tanımı", C.toplam, 2.2, null, S.tarih.slice(i24)]] : []).concat([
             [S.net_ur.slice(i24).map(bn), "Net rezerv (swap dahil)", C.ost, 1.2, { line: { dash: "dot", color: C.ost, width: 1.2 } }, S.tarih.slice(i24)],
           ]), S.tarih.slice(i24), 99999, 420, TEMA.secPoz, { fmt: mlr, hoverBirim: "%{y:.1f} milyar USD", layout: { yaxis: { zeroline: true, zerolinecolor: "#9AA4B2" } } }),
           secTampon: () => cokSerili("chTampon", [
@@ -291,16 +284,6 @@
         }).catch(() => {});
 
         // ── Net rezerv (yurt içi swap hariç), birikimli ayrıştırma ve günlük değişim ──
-        if (D.seri.net_yi) {
-          const i0 = D.seri.tarih.findIndex(t => t >= (+D.seri.tarih[D.seri.tarih.length - 1].slice(0, 4) - 1) + "-01-01");
-          const x = D.seri.tarih.slice(i0), y = D.seri.net_yi.slice(i0).map(v => v == null ? null : v / 1000);
-          document.getElementById("secYi").style.display = "";
-          TEMA.secYi = false;
-          CIZ.secYi = () => draw("chYi", [{ type: "scatter", mode: "lines", x: x, y: y, fill: "tozeroy", fillcolor: "rgba(28,48,68,0.14)", connectgaps: true,
-            line: { color: C.toplam, width: 2.2 }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f} milyar USD<extra></extra>" }],
-            { height: 400, showlegend: false, yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.4 } }, TEMA.secYi);
-          CIZ.secYi();
-        }
         const GN = AL && AL.gun;
         if (GN && GN.tarih.length > 20) {
           const yil = GN.tarih[GN.tarih.length - 1].slice(0, 4), j0 = GN.tarih.findIndex(t => t >= yil + "-01-01");
