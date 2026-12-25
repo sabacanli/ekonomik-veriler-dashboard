@@ -13675,5 +13675,25 @@
   "baslik": "SPK Bülteni 2026/92",
   "url": "https://spk.gov.tr/data/6b2ae5958f95db2514e44131/2026-92.pdf",
   "kr": 4319
+ },
+ {
+  "id": "bddk-duyuru-4333",
+  "kurum": "BDDK",
+  "tur": "basin",
+  "no": "4333",
+  "tarih": "2026-12-24",
+  "baslik": "Kredi Kartı Limitlerinin Gelirle Uyumlu Hale Getirilmesine İlişkin Çalışmalar Hakkında Basın Duyurusu",
+  "url": "https://www.bddk.org.tr/Duyuru/Detay/4333",
+  "kr": 1397
+ },
+ {
+  "id": "bddk-karar-1364",
+  "kurum": "BDDK",
+  "tur": "karar",
+  "no": "11628",
+  "tarih": "2026-12-24",
+  "baslik": "Kredi Kartı Limitlerinin Belirlenmesine İlişkin 29.01.2026 tarihli ve 11367 sayılı Kurul Kararının Uygulanması Hk. Kurul Kararı",
+  "url": "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1364",
+  "kr": 1894
  }
 ]

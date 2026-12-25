@@ -469,6 +469,29 @@
    ],
    "alinti": "Kredi tutarı 250.000 Türk Lirası ve altında olan krediler için otuz altı ay,",
    "otomatik": true
+  },
+  {
+   "id": "bddk-duyuru-4333",
+   "kaynak": [
+    "bddk-duyuru-4333",
+    "bddk-karar-1364"
+   ],
+   "tarih": "2026-12-24",
+   "yururluk": null,
+   "kurum": "BDDK",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Kredi kartı kullanılmayan limit azaltımı kaldırıldı; gelire uyum için 01.07.2027'ye kadar süre verildi",
+   "ozet": "Kurul, 29.01.2026 tarihli ve 11367 sayılı Kararın mevcut kartların kullanılmayan limitlerinin azaltımına ilişkin hükümlerini kaldırdı. Bankalara kart limitlerini belgelenebilir gelirle uyumlu hale getirmek için gelir tespiti ve teyidi altyapısı kurma süresi tanındı.",
+   "detay": [
+    "24.12.2026 tarihli ve 11628 sayılı Kurul Kararı ile alındı.",
+    "29.01.2026 tarihli ve 11367 sayılı Kararın mevcut kredi kartlarının kullanılmayan limitlerinin azaltımına ilişkin hükümleri yürürlükten kaldırıldı.",
+    "Gerekçe: 01.04.2027'de yürürlüğe girmesi planlanan Basel III standartlarıyla bireysel kredi kartı limitlerinin kullanılmayan kısmına %10 kredi dönüşüm oranı uygulanacak olması.",
+    "Limitlerin belgelenebilir gelirle uyumu için gelir tespiti ve teyidi altyapısının kurulmasına yönelik bankalara 01.07.2027 tarihine kadar süre verildi.",
+    "Bu süreçte 400.000 TL'ye kadar olan limitlerde müşteri talebiyle yeni kart tahsisi ve limit artışı değerlendirmelerinde mevcut uygulamalara devam edilecek."
+   ],
+   "alinti": "gelir tespitine ve teyidine yönelik gerekli teknik ve operasyonel altyapının tesis edilmesi için bankalara 01.07.2027 tarihine kadar süre verilmesine",
+   "otomatik": true
   }
  ],
  "elenen": [
