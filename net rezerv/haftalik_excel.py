@@ -223,7 +223,8 @@ def excel(oz, rz, dz, fz):
         "Yabancı merkez bankalarıyla yapılan swaplar düşülmez.",
         "TCMB net fonlaması (APİ): açık piyasa işlemleriyle sağlanan net fonlama. Eksi değer, piyasadaki fazla likiditenin TCMB tarafından çekildiğini gösterir.",
         "Satış etkisi ve değerleme etkisi TAHMİNDİR, resmî veri değildir. Swap hariç net dış varlıktaki günlük değişim, altın fiyatındaki değişimden "
-        "gelen bölüm (değerleme etkisi) ve kalan (satış etkisi) olarak ikiye ayrılır. Parite etkisi, Hazine işlemleri ve faiz gelirleri ayıklanmaz.",
+        "gelen bölüm (değerleme etkisi) ve kalan (satış etkisi) olarak ikiye ayrılır. Değerleme etkisi yalnız TCMB'nin kendi altını üzerinden "
+        "hesaplanır (bankaların ve Hazine'nin TCMB'deki altını hariç; 25.12.2026'da düzeltildi, önceki dosyalarda toplam altın kullanılmıştı). Parite etkisi, Hazine işlemleri ve faiz gelirleri ayıklanmaz.",
         "Birikimli sütunlar her takvim yılının başında sıfırdan başlar.",
         "Kaynak: TCMB (EVDS), BDDK. Hesaplama: ekordion.com.tr — Rezerv sayfası.",
     ], 1):

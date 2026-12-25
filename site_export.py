@@ -897,7 +897,11 @@ def _doviz_alim_tahmini(r, h):
     Swap hariç net dış varlık (piyasada kullanılan çapasız tanım) = dış varlıklar − dış yükümlülükler − bankalar döviz mevduatı
       − yurt içi swap stoku − yabancı merkez bankası swapları (kamu döviz mevduatı düşülmez).
     Günlük tahmin = bu büyüklükteki değişim − altın fiyat etkisi; altın fiyat etkisi = önceki günün altın miktarı × fiyat değişimi.
-    Altın miktarı (ons) = resmî haftalık altın rezervi ÷ o Cuma'nın fiyatı; haftalar arası doğrusal, son haftadan sonrası sabit.
+    Altın miktarı = TCMB'nin KENDİ altını (Haftalık Vaziyet: toplam altın − bankaların, Hazine'nin ve diğerlerinin TCMB'deki altın
+    hesapları; altin_miktar_fetch.py); haftalar arası doğrusal, son haftadan sonrası sabit. 25.12.2026 DÜZELTMESİ: eskiden TOPLAM
+    altın rezervi kullanılıyordu; başkasına ait altının fiyat değişimi net rezervi etkilemez (karşısında aynı tutarda yükümlülük
+    var), bu yüzden altın etkisi ~1,5 kat fazla, satış tahmini o kadar eksik çıkıyordu. Kendi altınla sonuçlar iki ayrı piyasa
+    çalışmasıyla tutuyor (Mart 2026: −49 milyar USD; Mart–Aralık 2026 altın etkisi −25).
     Fiyat: Borsa İstanbul altın kapanışı (USD/ons; altin_fiyat_fetch.py). Parite etkisi, Hazine işlemleri ve faiz geliri AYIKLANMAZ.
     Altın fiyatı dosyası yoksa (sınama ortamı) ya da bayatsa None döner — bölüm sayfada gizlenir, rezerv paketi etkilenmez."""
     fp = BASE / "net rezerv" / "altin_fiyat.xlsx"
@@ -913,11 +917,20 @@ def _doviz_alim_tahmini(r, h):
     d = d[d.index >= p.index.min()]
     ndv = d["dis_varliklar"] - d["dis_yukumlulukler"] - d["banka_mevduati"] - d["net_swap"] - d["ikili"]
     fiyat = p.reindex(d.index, method="ffill")
-    hh = h.set_index("tarih")
-    hh = hh[hh.index >= p.index.min()]
-    ons_h = hh["altin_resmi"] / p.reindex(hh.index, method="ffill")          # milyon ons
-    if ons_h.isna().any() or not ons_h.between(5, 60).all():
-        raise ValueError("altın miktarı tahmini akıl dışı (5–60 milyon ons bekleniyordu)")
+    fm = BASE / "net rezerv" / "altin_miktar.xlsx"
+    if not fm.exists():
+        print("  UYARI: TCMB'nin kendi altın miktarı dosyası yok — net döviz alım tahmini bölümü üretilmedi")
+        return None
+    m = pd.read_excel(fm, sheet_name="Haftalik")
+    m["tarih"] = pd.to_datetime(m["tarih"])
+    ons_h = m.set_index("tarih")["kendi"] * 0.0321507                        # ton → milyon ons
+    if (d.index.max() - ons_h.index.max()).days > 30:
+        print(f"  UYARI: kendi altın miktarı bayat ({ons_h.index.max():%d.%m.%Y}) — net döviz alım tahmini bölümü üretilmedi")
+        return None
+    if ons_h.index.min() > d.index.min() + pd.Timedelta(days=10):
+        raise ValueError("kendi altın miktarı dizisi tahmin döneminin başını kapsamıyor")
+    if ons_h.isna().any() or not ons_h.between(3, 40).all():
+        raise ValueError("kendi altın miktarı akıl dışı (3–40 milyon ons bekleniyordu)")
     ons = ons_h.reindex(ons_h.index.union(d.index)).interpolate("time").reindex(d.index).ffill().bfill()
     etki = (ons.shift(1) * fiyat.diff())
     t = pd.DataFrame({"d_ndv": ndv.diff(), "altin": etki}).dropna()

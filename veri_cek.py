@@ -31,6 +31,7 @@ MODULLER = [
     ("Net Rezerv", "net rezerv/net_rezerv_fetch.py"),
     ("Rezerv Likidite (URDL)", "net rezerv/likidite_fetch.py"),
     ("Altın Fiyatı", "net rezerv/altin_fiyat_fetch.py"),
+    ("TCMB Kendi Altını (Haftalık Vaziyet)", "net rezerv/altin_miktar_fetch.py"),
     ("Enflasyon", "enflasyon/enflasyon_fetch.py"),
     ("Kredi/Mevduat", "kredi mevduat/kredi_mevduat_fetch.py"),
     ("Yabancı Para (DTH)", "yabanci para hareketi/dth_fetch.py"),
