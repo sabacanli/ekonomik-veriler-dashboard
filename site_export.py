@@ -937,6 +937,9 @@ def _doviz_alim_tahmini(r, h):
             "yil": {"yil": int(son_gun.year), "alim": round(float(yil["alim"].sum()), 2), "altin": round(float(yil["altin"].sum()), 2),
                     "d_ndv": round(float(yil["d_ndv"].sum()), 2)},
             "son5": {"ilk_gun": t.index[-5].strftime("%d.%m.%Y"), "alim": round(float(t["alim"].iloc[-5:].sum()) / 1000, 2)},   # sabah bülteni
+            # günlük ayrıştırma (milyar USD) — son iki takvim yılı: birikimli "satış etkisi / değerleme etkisi" ve günlük değişim grafikleri
+            "gun": (lambda g: {"tarih": [x.strftime("%Y-%m-%d") for x in g.index], "alim": [round(float(v) / 1000, 3) for v in g["alim"]],
+                               "altin": [round(float(v) / 1000, 3) for v in g["altin"]]})(t[t.index.year >= son_gun.year - 1]),
             "ndv_son": round(float(ndv.iloc[-1]) / 1000, 2), "ons_son": round(float(ons.iloc[-1]), 2)}
 
 
@@ -988,6 +991,7 @@ def build_rezerv():
             "nur": col(r, "nur", 0) if R.get("swap_n") else None,                              # resmî tanımlı NUR (günlüğe taşınmış)
             "swap_haric_nur": col(r, "swap_haric_nur", 0) if R.get("swap_n") else None,        # piyasa tanımıyla swap hariç
             "swap_yurtici": col(r, "net_swap", 0),
+            "net_yi": col(r, "net_rezerv_swap_haric", 0),      # net rezerv − yalnız yurt içi banka swapları (yabancı MB swapı düşülmez)
         },
         "resmi": {
             "tarih": [t.strftime("%Y-%m-%d") for t in h["tarih"]],
@@ -1002,6 +1006,45 @@ def build_rezerv():
         "likidite": R["likidite"],
         "alim": _doviz_alim_tahmini(r, h),      # TAHMİN (aylık net döviz alım/satım); altın fiyatı dosyası yoksa None
     })
+
+def build_rezerv_ozet():
+    """site/data/rezerv_ozet.json — rezerv sayfasındaki "Rezerv, Mevduat ve Likidite: Ay Sonları" tablosu ve Cuma günü gönderilen Excel.
+    Üç paketten okur (rezerv, dolarizasyon, tcmb_faiz — bu yüzden onlardan SONRA kurulur): YP mevduat (BDDK, milyar USD),
+    net rezerv yurt içi swap hariç (milyar USD), TCMB net fonlaması (APİ, milyar TL). Satırlar: önceki yıl sonu, bu yılın ay sonları
+    (her serinin o aydaki SON gözlemi), son iki hafta (üç serinin de verisi olan son gün ve bir hafta öncesi), yılbaşından beri değişim."""
+    oku = lambda ad: json.loads((DATA / ad).read_text(encoding="utf-8"))
+    rz, dz, fz = oku("rezerv.json"), oku("dolarizasyon.json"), oku("tcmb_faiz.json")
+    S = {"dth": pd.Series(dz["mevduat"]["yp_usd"], index=pd.to_datetime(dz["mevduat"]["tarih"])),
+         "rez": pd.Series(rz["seri"]["net_yi"], index=pd.to_datetime(rz["seri"]["tarih"])) / 1000,
+         "api": pd.Series(fz["gunluk"]["net_fonlama"], index=pd.to_datetime(fz["gunluk"]["tarih"]))}
+    S = {k: v.dropna().sort_index() for k, v in S.items()}
+    if any(len(v) < 50 for v in S.values()):
+        raise RuntimeError("rezerv özeti: serilerden biri çok kısa")
+    son = min(v.index.max() for v in S.values())                 # üç serinin de verisi olan son gün
+    yil = int(son.year)
+    if any(v[v.index.year == yil - 1].empty for v in S.values()):
+        raise RuntimeError("rezerv özeti: önceki yıl sonu verisi yok")
+    def satir(ad, sec, tur):
+        d = {"ad": ad, "tur": tur, "t": {}}
+        for k, v in S.items():
+            x = sec(v)
+            if x.empty:
+                d[k] = None
+            else:
+                d[k], d["t"][k] = round(float(x.iloc[-1]), 2), x.index[-1].strftime("%d.%m.%Y")
+        return d
+    AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    rows = [satir(f"{yil - 1} sonu", lambda v: v[v.index.year == yil - 1], "baz")]
+    for m in range(1, son.month):
+        rows.append(satir(f"{AY[m - 1]} {yil}", lambda v, m=m: v[(v.index.year == yil) & (v.index.month == m)], "ay"))
+    onceki = son - pd.Timedelta(days=7)
+    rows.append(satir(onceki.strftime("%d.%m.%Y"), lambda v: v[v.index <= onceki], "hafta"))
+    rows.append(satir(son.strftime("%d.%m.%Y"), lambda v: v[v.index <= son], "hafta"))
+    if any(r_[k] is None for r_ in rows for k in S):
+        raise RuntimeError("rezerv özeti: tabloda boş hücre var")
+    dump("rezerv_ozet.json", {"updated": damga(), "yil": yil, "son": son.strftime("%d.%m.%Y"), "satirlar": rows,
+                              "degisim": {k: round(rows[-1][k] - rows[0][k], 2) for k in S}})
+
 
 def build_kredi():
     fp = BASE / "kredi mevduat" / "kredi_mevduat.xlsx"
@@ -2818,6 +2861,7 @@ def main():
                 ("mevduat", build_mevduat), ("cari", build_cari),
                 ("bddk", build_bddk), ("hazine", build_hazine),
                 ("tcmb_alim", build_tcmb_alim), ("tcmb_faiz", build_tcmb_faiz),
+                ("rezerv_ozet", build_rezerv_ozet),   # rezerv, dolarizasyon ve tcmb_faiz paketlerinden sonra: üçünü de okur
                 ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
                 ("piyasa_defter", build_piyasa_defter), ("carry", build_carry),
                 ("atolye", build_atolye),         # öbür paketlerin yazdığı dosyaları okur

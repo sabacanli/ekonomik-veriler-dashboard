@@ -1220,6 +1220,26 @@ def rg_bulgulari(ayar, durum, kullanim, n):
     return out
 
 
+def kontrol_rezerv_excel(n):
+    """Haftalık rezerv Excel'i (25.12.2026): her Cuma 10:00'da yalnız site sahibine e-posta (rezerv-excel.yml →
+    net rezerv/haftalik_excel.py). Gönderim net rezerv/haftalik_excel_durum.json'a işlenir; Cuma 11:00'den sonra o günün
+    kaydı yoksa ya da hata yazılmışsa söyler."""
+    r = git("show", "origin/main:net rezerv/haftalik_excel_durum.json")
+    if r.returncode != 0:
+        return                                    # henüz ilk gönderim yapılmamış
+    d = json.loads(r.stdout or "{}")
+    cuma = n.date() - dt.timedelta(days=(n.isoweekday() - 5) % 7)
+    if cuma == n.date() and n.hour < 11:
+        cuma -= dt.timedelta(days=7)
+    son = d.get("son_gonderim") or ""
+    if son and son >= cuma.isoformat():
+        ekle("bilgi", f"Haftalık rezerv Excel'i gönderildi ({dt.date.fromisoformat(son):%d.%m.%Y}; veri {d.get('son_veri', '?')})")
+    elif son:                                     # ilk gönderimden önceki haftalar için uyarı verilmez
+        h = d.get("hata") or {}
+        ekle("uyari", f"{cuma:%d.%m.%Y} Cuma günkü rezerv Excel'i gönderilmedi", (h.get("neden") or "Koşu çalışmamış ya da tamamlanmamış görünüyor.")[:220],
+             "GitHub → Actions → 'Haftalık Rezerv Excel'i (Cuma)' koşusuna bakılmalı; Run workflow ile yeniden gönderilebilir (Cuma günü).")
+
+
 def kontrol_rg(n):
     def depodan(yol):
         r = git("show", f"origin/main:{yol}")
@@ -1395,7 +1415,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("yedek", lambda: kontrol_yedek(n)), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("kredi kur sepeti", lambda: kontrol_kredi_kur(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("kredi kur sepeti", lambda: kontrol_kredi_kur(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("rezerv excel", lambda: kontrol_rezerv_excel(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         if a.bulut and ad in ("depo", "launchd", "yedek", "KAP"):      # yerel bilgisayara ait denetimler
             continue
         try:

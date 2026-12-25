@@ -67,7 +67,7 @@ for k in ("SINAMA_API_KEY", "BULTEN_ALICILAR"):
 
 print("\n■ 3  site_export.main(): düşen paket önceki hâliyle kalır, öbürleri yazılır, kayda geçer")
 ADLAR = ["banka_kar", "duzenleme", "tcmb_stok", "dth", "enflasyon", "butce", "nakit", "rezerv", "kredi", "mevduat", "cari", "bddk",
-         "hazine", "tcmb_alim", "tcmb_faiz", "tahvil", "piyasa_defter", "carry", "atolye", "haftalik", "home"]
+         "hazine", "tcmb_alim", "tcmb_faiz", "rezerv_ozet", "tahvil", "piyasa_defter", "carry", "atolye", "haftalik", "home"]
 D2 = d / "data"
 D2.mkdir()
 for ad in ADLAR:

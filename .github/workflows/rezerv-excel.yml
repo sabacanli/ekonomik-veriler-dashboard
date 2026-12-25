@@ -1,0 +1,104 @@
+# Haftalık rezerv Excel'i — her Cuma 10:00 TR'de YALNIZ site sahibine e-posta (kullanıcı isteği, 25.12.2026).
+# Rezerv sayfasındaki ay sonları tablosu ve üç grafiğin rakamları tek Excel'de (net rezerv/haftalik_excel.py). Veri çekmez:
+# depodaki son site paketlerinden okur.
+#
+# Tetik: GitHub'ın zamanlayıcısı bu depoda saatlerce gecikebildiği için asıl tetik, Cuma sabahı veri güncellemesinin
+# (Cloudflare, ~08:17) bitmesidir; koşu 10:00'u bekler, sonra gönderir. Yedek: 09:50 zamanlaması. Aynı gün ikinci kez gönderilmez
+# (durum dosyası + Resend yineleme anahtarı); Cuma günü 10:00'dan sonra başlayan koşu, o gün gönderilmemişse hemen gönderir.
+# Bu dosya değişip gönderilince de bir kez çalışır (Cuma değilse hiçbir şey yapmaz).
+#
+# Secret'lar: RESEND_API_KEY, BULTEN_ALICILAR (ilk adres = site sahibi; adres ASLA yazdırılmaz) · Variable: BULTEN_GONDEREN
+name: Haftalık Rezerv Excel'i (Cuma)
+
+on:
+  workflow_run:
+    workflows: ["Veri Güncelleme (hafta içi her gün)"]
+    types: [completed]
+  schedule:
+    - cron: "50 6 * * 5"      # Cuma 09:50 TR (yedek)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/rezerv-excel.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rezerv-excel
+  cancel-in-progress: false
+
+jobs:
+  excel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TZ: Europe/Istanbul
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Bugün gönderilecek mi?
+        id: karar
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, sys
+          from zoneinfo import ZoneInfo
+          simdi = dt.datetime.now(ZoneInfo("Europe/Istanbul"))
+          try:
+              d = json.load(open("net rezerv/haftalik_excel_durum.json", encoding="utf-8"))
+          except Exception:
+              d = {}
+          if simdi.isoweekday() != 5:
+              calis, not_ = "false", "Bugün Cuma değil — yapılacak iş yok."
+          elif d.get("son_gonderim") == simdi.date().isoformat():
+              calis, not_ = "false", "Bugünün Excel'i zaten gönderilmiş."
+          else:
+              calis, not_ = "true", "Cuma: Excel 10:00'da gönderilecek."
+          hedef = simdi.replace(hour=10, minute=0, second=0, microsecond=0)
+          print(f"calis={calis}\nbekle={max(0, int((hedef - simdi).total_seconds()))}")
+          print(not_, file=sys.stderr)
+          PY
+
+      - name: 10:00'u bekle
+        if: steps.karar.outputs.calis == 'true' && steps.karar.outputs.bekle != '0'
+        run: sleep ${{ steps.karar.outputs.bekle }}
+
+      - name: Python kur
+        if: steps.karar.outputs.calis == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Excel'i üret ve gönder
+        if: steps.karar.outputs.calis == 'true'
+        id: gonder
+        continue-on-error: true      # sonuç durum dosyasına işlensin; koşu en sonda kırmızıya çevrilir
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BULTEN_ALICILAR: ${{ secrets.BULTEN_ALICILAR }}
+          BULTEN_GONDEREN: ${{ vars.BULTEN_GONDEREN }}
+        run: |
+          pip install --quiet requests openpyxl
+          git pull --rebase origin main || true          # bekleme sırasında gelen veri güncellemesini al
+          python "net rezerv/haftalik_excel.py" --gonder
+
+      - name: Durumu kaydet
+        if: steps.karar.outputs.calis == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "net rezerv/haftalik_excel_durum.json"
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+          else
+            git commit -m "Haftalık rezerv Excel'i kaydı ($(date '+%d.%m.%Y %H:%M'))"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
+
+      - name: Sonuç
+        if: steps.karar.outputs.calis == 'true' && steps.gonder.outcome == 'failure'
+        run: |
+          echo "::error::Haftalık rezerv Excel'i gönderilemedi (ayrıntı durum dosyasında ve yukarıdaki adımda)."
+          exit 1

@@ -86,6 +86,38 @@
       <div class="table-wrap" id="tAlim"></div>
     </section>
 
+    <section class="chart-card" id="secOzet" style="display:none">
+      <h3>Rezerv, YP Mevduat ve Likidite — Ay Sonları</h3>
+      <p class="cap" id="capOzet">YP mevduat: bankacılık sektörü yabancı para mevduatı, altın dahil (BDDK; ay sonu yerine o ayın son verisi — günlük veri Aralık 2026'dan beri birikiyor, öncesi Cuma) ·
+        Net rezerv: dış varlıklar − toplam döviz yükümlülükleri − yurt içi bankalarla swap (yabancı merkez bankası swapları düşülmez) ·
+        TCMB net fonlaması: açık piyasa işlemleri; eksi değer piyasadaki fazla likiditenin TCMB'ce çekildiğini gösterir</p>
+      <div class="table-wrap" id="tOzet"></div>
+    </section>
+
+    <section class="chart-card" id="secYi" style="display:none">
+      <h3>Net Rezerv — Yurt İçi Swap Hariç (Günlük)</h3>
+      <p class="cap">Milyar USD · Dış varlıklar − toplam döviz yükümlülükleri − yurt içi bankalarla swap stoku · Yabancı merkez bankalarıyla swaplar düşülmez; onlar da düşüldüğünde sayfanın başındaki "swap hariç net döviz pozisyonu" bulunur</p>
+      <button class="btn apko-btn" data-sec="secYi">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secYi">🖼 Resim olarak kopyala</button>
+      <div id="chYi"></div>
+    </section>
+
+    <section class="chart-card" id="secKum" style="display:none">
+      <h3>Rezervde Birikimli Değişim — Satış Etkisi ve Değerleme Etkisi (Tahmin)</h3>
+      <p class="cap" id="capKum">Milyar USD, yılbaşından beri birikimli · <b>Tahmindir, resmî veri değildir.</b> Swap hariç net dış varlıktaki günlük değişim ikiye ayrılır: altın fiyatındaki değişimden gelen bölüm (değerleme etkisi) ve kalan (satış etkisi; artı: net alım, eksi: net satım). Parite etkisi, Hazine işlemleri ve faiz gelirleri ayıklanmaz</p>
+      <button class="btn apko-btn" data-sec="secKum">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secKum">🖼 Resim olarak kopyala</button>
+      <div id="chKum"></div>
+    </section>
+
+    <section class="chart-card" id="secGun" style="display:none">
+      <h3>Altın Fiyat Etkisinden Arındırılmış Günlük Rezerv Değişimi (Tahmin)</h3>
+      <p class="cap">Milyar USD · <b>Tahmindir, resmî veri değildir.</b> Swap hariç net dış varlıktaki günlük değişim − altın fiyat etkisi · Tek günlük rakamlar Hazine ödemeleri ve valör farkları yüzünden oynaktır; yön için birkaç günün toplamına bakılmalı</p>
+      <button class="btn apko-btn" data-sec="secGun">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="secGun">🖼 Resim olarak kopyala</button>
+      <div id="chGun"></div>
+    </section>
+
     <section class="chart-card" id="secLk" style="display:none">
       <h3>Swap Pozisyonu &amp; Swap Hariç Net Rezerv — Likidite Tablosu</h3>
       <p class="cap" id="capLk">Milyar USD · TCMB "Uluslararası Rezervler ve Döviz Likiditesi" şablonu — 2022'den itibaren ay sonları
@@ -247,6 +279,47 @@
         if (SG && SG.some(v => v !== null)) CIZ.secPoz(); else document.getElementById("secPoz").style.display = "none";
         CIZ.secTampon();
         if (alimCiz) { TEMA.secAlim = false; CIZ.secAlim = () => alimCiz(TEMA.secAlim); }
+
+        // ── Ay sonları tablosu (rezerv_ozet.json) ──
+        getJSON("data/rezerv_ozet.json").then(O => {
+          const f1 = v => trNum(v, 1), f0 = v => trNum(v, 0), isr = v => trNum(v, 1, true);
+          const sat = r => "<tr" + (r.tur === "baz" ? ' class="top"' : "") + "><td>" + r.ad + "</td><td>" + f1(r.dth) +
+            (r.tur !== "hafta" && r.t.dth !== r.t.rez ? ' <span class="ek">· ' + r.t.dth.slice(0, 5) + "</span>" : "") + "</td><td>" + f1(r.rez) + "</td><td>" + f0(r.api) + "</td></tr>";
+          document.getElementById("tOzet").innerHTML = '<table class="ozet"><thead><tr><th></th><th>YP mevduat<br>(milyar USD)</th><th>Net rezerv, yurt içi<br>swap hariç (milyar USD)</th><th>TCMB net fonlaması<br>(milyar TL)</th></tr></thead><tbody>' +
+            O.satirlar.map(sat).join("") + '<tr class="vur"><td>' + O.yil + " yılbaşından beri değişim</td><td>" + isr(O.degisim.dth) + "</td><td>" + isr(O.degisim.rez) + "</td><td>" + trNum(O.degisim.api, 0, true) + "</td></tr></tbody></table>";
+          document.getElementById("secOzet").style.display = "";
+        }).catch(() => {});
+
+        // ── Net rezerv (yurt içi swap hariç), birikimli ayrıştırma ve günlük değişim ──
+        if (D.seri.net_yi) {
+          const i0 = D.seri.tarih.findIndex(t => t >= (+D.seri.tarih[D.seri.tarih.length - 1].slice(0, 4) - 1) + "-01-01");
+          const x = D.seri.tarih.slice(i0), y = D.seri.net_yi.slice(i0).map(v => v == null ? null : v / 1000);
+          document.getElementById("secYi").style.display = "";
+          TEMA.secYi = false;
+          CIZ.secYi = () => draw("chYi", [{ type: "scatter", mode: "lines", x: x, y: y, fill: "tozeroy", fillcolor: "rgba(28,48,68,0.14)", connectgaps: true,
+            line: { color: C.toplam, width: 2.2 }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:.1f} milyar USD<extra></extra>" }],
+            { height: 400, showlegend: false, yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.4 } }, TEMA.secYi);
+          CIZ.secYi();
+        }
+        const GN = AL && AL.gun;
+        if (GN && GN.tarih.length > 20) {
+          const yil = GN.tarih[GN.tarih.length - 1].slice(0, 4), j0 = GN.tarih.findIndex(t => t >= yil + "-01-01");
+          const gx = GN.tarih.slice(j0), ga = GN.alim.slice(j0), gg = GN.altin.slice(j0);
+          let a = 0, b = 0;
+          const ka = ga.map(v => (a += v)), kg = gg.map(v => (b += v));
+          const cubuk = (y, ad, renk) => ({ type: "bar", x: gx, y: y, name: ad, marker: { color: renk }, hovertemplate: "%{x|%d.%m.%Y}<br>%{y:+.1f} milyar USD<extra>" + ad + "</extra>" });
+          document.getElementById("secKum").style.display = "";
+          document.getElementById("secGun").style.display = "";
+          TEMA.secKum = false; TEMA.secGun = false;
+          CIZ.secKum = () => draw("chKum", [cubuk(ka, "Satış etkisi (tahmin)", C.toplam), cubuk(kg, "Değerleme etkisi (altın fiyatı)", C.amber),
+            { type: "scatter", mode: "lines", x: gx, y: ka.map((v, i) => v + kg[i]), name: "Toplam değişim", line: { color: PAL.gri, width: 1.8, dash: "dot" },
+              hovertemplate: "%{x|%d.%m.%Y}<br>%{y:+.1f} milyar USD<extra>Toplam</extra>" }],
+            { height: 420, barmode: "relative", bargap: 0, yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.4 }, legend: { orientation: "h", y: 1.1 } }, TEMA.secKum);
+          CIZ.secGun = () => draw("chGun", [{ type: "bar", x: gx, y: ga, marker: { color: ga.map(v => (v < 0 ? C.red : C.green)) },
+            hovertemplate: "%{x|%d.%m.%Y}<br>%{y:+.2f} milyar USD (tahmin)<extra></extra>" }],
+            { height: 380, showlegend: false, bargap: 0.15, yaxis: { title: "milyar USD", zeroline: true, zerolinewidth: 1.4 } }, TEMA.secGun);
+          CIZ.secKum(); CIZ.secGun();
+        }
         sunumAraclariKur(TEMA, CIZ);
       }
 
