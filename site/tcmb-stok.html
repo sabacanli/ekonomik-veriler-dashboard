@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -32,6 +32,11 @@
   <main>
     <h1 class="page-title">Menkul Kıymetlerde Net Yabancı Hareketi ve Stok</h1>
     <div class="update-info" id="updated"></div>
+    <section class="chart-card" id="secMer" style="display:none">
+      <h3>Net Yabancı Hareketi Nasıl Toplanır? — Adım Adım</h3>
+      <p class="cap">Artı = yabancı girişi, eksi = çıkış · Önce yurt içi piyasadaki TL menkul kıymetler toplanır, sonra Türkiye eurobondları eklenir. Fiyat ve kur etkisinden arındırılmış haftalık işlemler · TCMB menkul kıymet istatistikleri; eurobond tahmindir</p>
+      <div class="table-wrap" id="tMer"></div>
+    </section>
     <div class="info-box" id="ozet">📋 Yurt dışı yerleşiklerin Türkiye menkul kıymet stoku 2026-12-18 itibarıyla toplam 43.477 milyon USD (Hisse 30.476, DİBS 13.000 milyon USD). 18.12.2026 haftasında toplam net yabancı hareketi +0,1 milyar USD giriş: Hisse +68, DİBS +265 (kesin -16, dolaylı +281), ÖST +28, Eurobond -240 milyon USD. Son 4 haftada kümülatif -2,3 milyar USD.</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
@@ -81,12 +86,35 @@
     <footer>Kaynak: TCMB EVDS (TP.MKNETHAR serileri) · Tüm veriler yurt dışı yerleşiklerin Türkiye menkul kıymet yatırımıdır.</footer>
   </main>
 
-  <script src="assets/app.js?v=57"></script>
+  <script src="assets/app.js?v=58"></script>
   <script>
     (async () => {
       const D = await getJSON("data/tcmb_stok.json");
       setUpdated(D.updated);
       setOzet(D.ozet_html);
+
+      // ── Merdiven tablosu: sayfanın ana rakamı adım adım ──
+      {
+        const H = D.hareket, Y = D.yillik, i = H.tarih.length - 1, j = Y.yil.length - 1;
+        const mGun = iso => iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+        const h = k => H[k][i], y = k => Y[k][j];
+        const hm = h("hisse") + h("dibs_kesin") + h("dibs_dolayli") + h("ost"), ym = y("hisse") + y("dibs_kesin") + y("dibs_dolayli") + y("ost");
+        if (Math.abs(hm - h("menkul_toplam")) < 1 && Math.abs(hm + h("eurobond") - h("toplam")) < 1) {
+          const a = v => trNum(v, 0, true), b = v => trNum(v, 1, true), v2 = k => [a(h(k)), b(y(k))];
+          merdivenTablo("tMer", ["", mGun(H.tarih[i]) + " haftası · milyon USD", Y.yil[j] + " yılbaşından beri · milyar USD"], [
+            { ara: "Önce yurt içi piyasa: TL menkul kıymetler" },
+            { ad: "Hisse senedi", v: v2("hisse"), nasil: "Yabancıların net hisse alımı" },
+            { ad: "DİBS — kesin alım", v: v2("dibs_kesin"), nasil: "Doğrudan satın alınan devlet tahvili" },
+            { ad: "DİBS — dolaylı", v: v2("dibs_dolayli"), nasil: "Ters repo, teminat ve ödünç yoluyla tutulan" },
+            { ad: "Özel sektör tahvili", v: v2("ost"), nasil: "Banka ve şirket borçlanma senetleri" },
+            { ad: "Eurobond hariç toplam", v: [a(h("menkul_toplam")), b(ym)], nasil: "1 + 2 + 3 + 4", kalin: true },
+            { ara: "Sonra eurobond eklenir" },
+            { ad: "Türkiye eurobondları", v: v2("eurobond"), nasil: "Yurt dışında ihraç edilen döviz cinsi tahviller · tahmin" },
+            { ad: "Tahmini toplam", v: [a(h("toplam")), b(ym + y("eurobond"))], nasil: "5 + 6", kalin: true },
+          ]);
+          document.getElementById("secMer").style.display = "";
+        }
+      }
 
       const s = D.stok;
       setMetrics([

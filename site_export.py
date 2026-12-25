@@ -344,6 +344,7 @@ def build_butce():
             "tarih": [t.strftime("%Y-%m-%d") for t in b["tarih"]],
             "denge": col(b, "denge", 0), "gelir": col(b, "gelir", 0), "gider": col(b, "gider", 0),
             "dolaysiz": col(b, "dolaysiz_vergi", 0), "dolayli": col(b, "dolayli_vergi", 0),
+            "faiz": col(b, "faiz_gideri", 0),                 # merdiven tablosu: gelir − faiz hariç gider − faiz = denge
         },
         "kumulatif": _kumulatif_yillar(b, "denge"),
     })
@@ -404,6 +405,7 @@ def build_nakit():
             "tarih": [t.strftime("%Y-%m-%d") for t in n["tarih"]],
             "denge": col(n, "nakit_denge", 0), "gelir": col(n, "gelir", 0), "gider": col(n, "gider", 0),
             "ic_borc": col(n, "ic_borclanma_net", 0), "dis_borc": col(n, "dis_borclanma_net", 0),
+            "faiz": col(n, "faiz_odemesi", 0), "ozel": col(n, "ozellestirme", 0),      # merdiven tablosu
         },
         "kumulatif": _kumulatif_yillar(n, "nakit_denge"),
         "gsyh": gsyh,

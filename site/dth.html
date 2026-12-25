@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -32,6 +32,11 @@
   <main>
     <h1 class="page-title">Yabancı Para Hareketi</h1>
     <div class="update-info" id="updated"></div>
+    <section class="chart-card" id="secMer" style="display:none">
+      <h3>Stoktaki Değişimden Gerçek Giriş-Çıkışa — Adım Adım</h3>
+      <p class="cap">Milyar USD · Yurt içi yerleşiklerin yabancı para mevduatı (kıymetli maden hesapları dahil) · Stokun dolar karşılığı, hiç işlem olmasa da altın fiyatı ve euro paritesiyle değişir; bu ikisi düşülünce gerçek giriş-çıkış (temel değişim) kalır · TCMB haftalık para ve banka istatistikleri</p>
+      <div class="table-wrap" id="tMer"></div>
+    </section>
     <div class="info-box" id="ozet">📋 18.12.2026 haftasında yurt içi yerleşiklerin yabancı para mevduatı (altın ve parite etkileri düzeltilmiş) 1,7 milyar USD arttı: tüzel kişiler +1,7, gerçek kişiler +0,0 milyar USD (altın +0,1, döviz -0,1). Son 4 haftada kümülatif 2,7 milyar USD artış; yılbaşından beri 26,1 milyar USD artış (dolarizasyon). Stok 223,9 milyar USD; yılbaşından beri +2,4 milyar USD — altın fiyat etkisi -17,9, parite etkisi -5,8, temel değişim +26,1.</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
@@ -80,12 +85,35 @@
       Parite ve kıymetli maden fiyat etkilerinden arındırılmış haftalık değişim.</footer>
   </main>
 
-  <script src="assets/app.js?v=57"></script>
+  <script src="assets/app.js?v=58"></script>
   <script>
     (async () => {
       const D = await getJSON("data/dth.json");
       setUpdated(D.updated);
       setOzet(D.ozet_html);
+
+      // ── Merdiven tablosu: sayfanın ana rakamı adım adım ──
+      {
+        const S = D.stok, n = S.tarih.length - 1, Y = S.son && S.son.ytd;
+        if (Y && n > 0) {
+          const ds = S.stok[n] - S.stok[n - 1];
+          if (Math.abs(ds - S.altin[n] - S.parite[n] - S.temel[n]) < 0.06 && Math.abs(Y.stok - Y.altin - Y.parite - Y.temel) < 0.15) {
+            const s = v => trNum(v, 1, true), yil = S.tarih[n].slice(0, 4), W = D.hafta;
+            const sat = [
+              { ad: "YP mevduat stokundaki değişim", v: [s(ds), s(Y.stok)], nasil: "Dolar karşılığı stok: bugün − dönem başı (bugün " + trNum(S.stok[n], 1) + ")" },
+              { ad: "Altın fiyat etkisi", v: [s(S.altin[n]), s(Y.altin)], nasil: "Altın hesaplarının dolar karşılığı fiyatla değişir · düşülür" },
+              { ad: "Parite etkisi", v: [s(S.parite[n]), s(Y.parite)], nasil: "Euro ve diğer paraların dolar karşılığı pariteyle değişir · düşülür" },
+              { ad: "Temel değişim (gerçek giriş-çıkış)", v: [s(S.temel[n]), s(Y.temel)], nasil: "1 − 2 − 3 · Artı = yerleşikler döviz ya da altın aldı", kalin: true },
+            ];
+            if (W && Math.abs(W.toplam / 1000 - S.temel[n]) < 0.06) sat.push(
+              { ara: "Son haftanın temel değişimi kimden geldi" },
+              { ad: "Tüzel kişiler", v: [s(W.tuzel / 1000), ""], nasil: "Şirketler" },
+              { ad: "Gerçek kişiler", v: [s(W.gercek / 1000), ""], nasil: "Hanehalkı · 5 + 6 = 4" });
+            merdivenTablo("tMer", ["", S.son.tarih + " haftası", yil + " yılbaşından beri"], sat);
+            document.getElementById("secMer").style.display = "";
+          }
+        }
+      }
 
       const h = D.hafta;
       setMetrics([

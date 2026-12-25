@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -32,6 +32,11 @@
   <main>
     <h1 class="page-title">Hazine Nakit Gerçekleşmeleri</h1>
     <div class="update-info" id="updated"></div>
+    <section class="chart-card" id="secMer" style="display:none">
+      <h3>Nakit Dengesi Nasıl Bulunur? — Adım Adım</h3>
+      <p class="cap">Milyar TL · Gelirden önce faiz dışı giderler düşülür (faiz dışı denge), sonra faiz ödemeleri; kalan nakit dengesidir. Son bölüm açığın nasıl kapatıldığını ya da fazlanın nereye gittiğini gösterir · Hazine nakit gerçekleşmeleri</p>
+      <div class="table-wrap" id="tMer"></div>
+    </section>
     <div class="info-box" id="ozet">📋 Kasım 2026 ayında Hazine nakit dengesi 27,2 milyar TL fazla verdi (gelir 1.624,9, gider 1.597,7 milyar TL). Faiz dışı denge 148,9 milyar TL, faiz ödemesi 121,7 milyar TL. Yılbaşından beri kümülatif nakit açığı 2.174,4 milyar TL — geçen yıl aynı dönemde 1.778,0 milyar TL açık idi. Son 12 ayın nakit dengesi GSYH'nin %-3,2'i, faiz dışı denge %0,2'i.</div>
     <div class="metrics" id="metrics"></div>
     <div class="range" id="range"></div>
@@ -70,12 +75,40 @@
       Birim: Milyon TL (grafiklerde Milyar TL) · Aylık, 2005→bugün.</footer>
   </main>
 
-  <script src="assets/app.js?v=57"></script>
+  <script src="assets/app.js?v=58"></script>
   <script>
     (async () => {
       const D = await getJSON("data/nakit.json");
       setUpdated(D.updated);
       setOzet(D.ozet_html);
+
+      // ── Merdiven tablosu: sayfanın ana rakamı adım adım ──
+      {
+        const A = D.aylik, n = A.tarih.length - 1, yil = A.tarih[n].slice(0, 4);
+        if (A.faiz && A.ozel) {
+          const ytd = k => A.tarih.reduce((t, d, i) => t + (d.slice(0, 4) === yil ? (A[k][i] || 0) : 0), 0);
+          const kol = g => { const gelir = g("gelir"), gider = g("gider"), faiz = g("faiz"), ozel = g("ozel"), denge = g("denge"), ic = g("ic_borc"), dis = g("dis_borc");
+            return { gelir, fdg: gider - faiz, fdd: gelir - gider + faiz, faiz, ozel, denge, ic, dis, borc: ic + dis, kasa: denge + ic + dis }; };
+          const a = kol(k => A[k][n]), y = kol(ytd);
+          if ([a, y].every(x => Math.abs(x.fdd - x.faiz + x.ozel - x.denge) < 500)) {
+            const f = v => trNum(v / 1000, 1), s = v => trNum(v / 1000, 1, true), v2 = (k, b) => [b(a[k]), b(y[k])];
+            merdivenTablo("tMer", [D.son.donem, "Bu ay", yil + " yılbaşından beri"], [
+              { ara: "Önce faiz dışı denge" },
+              { ad: "Nakit gelirler", v: v2("gelir", f), nasil: "Vergi ve vergi dışı tahsilat" },
+              { ad: "Faiz dışı nakit giderler", v: v2("fdg", f), nasil: "Toplam gider − faiz ödemeleri" },
+              { ad: "Faiz dışı denge", v: v2("fdd", s), nasil: "1 − 2", kalin: true },
+              { ara: "Sonra faiz düşülür" },
+              { ad: "Faiz ödemeleri", v: v2("faiz", f), nasil: "İç ve dış borç faizi" },
+              { ad: "Özelleştirme ve fon gelirleri", v: v2("ozel", f), nasil: "Dengeye eklenir" },
+              { ad: "Nakit dengesi", v: v2("denge", s), nasil: "3 − 4 + 5 · Eksi = açık", kalin: true },
+              { ara: "Açık nasıl kapatıldı, fazla nereye gitti" },
+              { ad: "Net borçlanma", v: v2("borc", s), nasil: "İç borçlanma (" + s(a.ic) + " / " + s(y.ic) + ") + dış borçlanma (" + s(a.dis) + " / " + s(y.dis) + "); itfalar düşülmüş" },
+              { ad: "Kasa/banka ve diğer kalemler", v: v2("kasa", s), nasil: "6 + 7 · Artı = kasaya eklenen, eksi = kasadan kullanılan", kalin: true },
+            ]);
+            document.getElementById("secMer").style.display = "";
+          }
+        }
+      }
 
       const s = D.son;
       setMetrics([

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
   <style>
     .ct-anlat { font-size: 14.5px; line-height: 1.7; max-width: 980px; }
@@ -47,6 +47,11 @@
   <main>
     <h1 class="page-title">Carry Trade Monitörü</h1>
     <div class="update-info" id="updated"></div>
+    <section class="chart-card" id="secMer" style="display:none">
+      <h3>Göstergeden TCMB İşlemleri Nasıl Ayıklanır? — Adım Adım</h3>
+      <p class="cap">Milyar ABD doları · Piyasada izlenen gösterge bankaların bilanço dışı yabancı para pozisyonudur; içinde TCMB'nin bankalarla yaptığı işlemler de vardır. Bunlar yabancı pozisyonu olmadığı için düşülür · BDDK haftalık bülten ve TCMB</p>
+      <div class="table-wrap" id="tMer"></div>
+    </section>
     <div class="info-box" id="ozet">📋 18.12.2026 haftasında piyasada “carry trade” göstergesi olarak izlenen bankaların bilanço dışı yabancı para pozisyonu 65,8 milyar dolar (bir haftada 0,1 milyar dolar azaldı); TCMB'nin kendi işlemleri ayıklanınca 42,4 milyar dolar. TCMB'nin açıkladığı kırılıma göre 13.11.2026 tarihinde 52,6 milyar dolarlık pozisyonun 26,1 milyar doları yurt dışı yerleşiklerle, 26,5 milyar doları yurt içi yerleşiklerleydi (yabancı payı %50). Yabancıya en yakın kamuya açık ölçü olan swap kanalı Ekim 2026 sonunda 32,0 milyar dolar; yabancıların DİBS stoku 13,0 milyar dolar. Göstergenin içinde TCMB'nin kendi işlemlerinden gelen kısım 24.12.2026 itibarıyla +21,7 milyar dolar (alım yönlü swap 15,7 + TL uzlaşmalı vadeli döviz satımı 9,8 − satım yönlü swap 3,8).</div>
     <div class="metrics" id="metrics"></div>
 
@@ -155,12 +160,30 @@
       Yatırım tavsiyesi değildir.</footer>
   </main>
 
-  <script src="assets/app.js?v=57"></script>
+  <script src="assets/app.js?v=58"></script>
   <script>
     (async () => {
       const D = await getJSON("data/carry.json");
       setUpdated(D.updated);
       setOzet(D.ozet_html);
+
+      // ── Merdiven tablosu: sayfanın ana rakamı adım adım ──
+      {
+        const H = D.hafta;
+        let i = -1;
+        for (let k = H.tarih.length - 1; k >= 0; k--) if (["manset", "haric", "al", "sat", "tlf"].every(a => H[a][k] != null)) { i = k; break; }
+        if (i >= 0 && Math.abs(H.manset[i] - H.al[i] - H.tlf[i] + H.sat[i] - H.haric[i]) < 0.06) {
+          const f = v => trNum(v, 1), g = H.tarih[i].slice(8, 10) + "." + H.tarih[i].slice(5, 7) + "." + H.tarih[i].slice(0, 4);
+          merdivenTablo("tMer", ["", g], [
+            { ad: "Gösterge: bankaların bilanço dışı YP pozisyonu", v: [f(H.manset[i])], nasil: "BDDK haftalık bülteninden; piyasada carry trade göstergesi olarak izlenir" },
+            { ad: "TCMB'nin alım yönlü swapları", v: [f(H.al[i])], nasil: "TCMB bankalardan döviz ya da altın alır, TL verir · düşülür" },
+            { ad: "TCMB'nin TL uzlaşmalı vadeli döviz satımı", v: [f(H.tlf[i])], nasil: "TCMB bankalara vadeli döviz satar · düşülür" },
+            { ad: "TCMB'nin satım yönlü swapları", v: [f(H.sat[i])], nasil: "TCMB bankalara döviz ya da altın verir, TL çeker · geri eklenir" },
+            { ad: "TCMB işlemleri ayıklanmış gösterge", v: [f(H.haric[i])], nasil: "1 − 2 − 3 + 4", kalin: true },
+          ]);
+          document.getElementById("secMer").style.display = "";
+        }
+      }
       const s = D.son, H = D.hafta, A = D.ay, G = D.gunluk, R = D.resmi || [];
       const el = id => document.getElementById(id);
       const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

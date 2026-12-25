@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -116,7 +116,7 @@
       Başka kurumların yayımladığı fon dolarizasyon oranları farklı tanımlar kullanır (ör. yalnız serbest döviz fonları ya da para piyasası fonları hariç); rakamlar birebir tutmaz.</footer>
   </main>
 
-  <script src="assets/app.js?v=57"></script>
+  <script src="assets/app.js?v=58"></script>
   <script>
     (async () => {
       const D = await getJSON("data/dolarizasyon.json");
@@ -127,7 +127,6 @@
       // ── Merdiven tabloları: oranın ve yılbaşından beri değişimin adım adım kuruluşu ──
       if (D.merdiven) {
         const R = D.merdiven, f = v => trNum(v, 1), isa = v => (v > 0 ? "+" : "") + trNum(v, 1);
-        const ara = t => '<tr><td colspan="6" style="text-align:left;font-weight:600;background:rgba(127,127,127,.10)">' + t + "</td></tr>";
         const AD = {
           gk_: ["Gerçek kişilerin mevduatı", "Hanehalkının bankalardaki döviz ve altın hesapları ÷ tüm mevduatı", 0],
           tk_: ["Tüzel kişilerin mevduatı", "Şirketlerin döviz ve altın hesapları ÷ tüm mevduatı", 0],
@@ -135,27 +134,20 @@
           fon: ["Yatırım fonları", "Fonların eurobond, yabancı hisse ve altın varlığı ÷ fon büyüklüğü (bankadaki döviz mevduatları hariç; onlar 3'ün içinde)", 0],
           bir: ["Mevduat + yatırım fonları", "3 + 4 · Birleşik oran", 1],
         };
-        let n = 0;
-        document.getElementById("tMer").innerHTML = '<table class="ozet"><thead><tr><th>#</th><th style="text-align:left">' + R.tarih +
-          '</th><th>Döviz + altın</th><th>Toplam</th><th>Oran (%)</th><th style="text-align:left">Nasıl bulunur</th></tr></thead><tbody>' +
-          R.satir.map(x => { const a = AD[x.ad], k = a[2] ? "<b>" : "", kk = a[2] ? "</b>" : ""; n++;
-            return (x.ad === "gk_" ? ara("Önce mevduat: iki kesim toplanır") : x.ad === "fon" ? ara("Sonra yatırım fonları eklenir") : "") +
-              "<tr><td>" + n + '</td><td style="text-align:left"><b>' + a[0] + "</b></td><td>" + k + f(x.yp) + kk + "</td><td>" + k + f(x.top) + kk + "</td><td>" + k + f(x.oran) + kk +
-              '</td><td style="text-align:left;white-space:normal">' + a[1] + "</td></tr>"; }).join("") + "</tbody></table>";
+        const sat1 = [];
+        R.satir.forEach(x => { const a = AD[x.ad];
+          if (x.ad === "gk_") sat1.push({ ara: "Önce mevduat: iki kesim toplanır" });
+          if (x.ad === "fon") sat1.push({ ara: "Sonra yatırım fonları eklenir" });
+          sat1.push({ ad: a[0], v: [f(x.yp), f(x.top), f(x.oran)], nasil: a[1], kalin: !!a[2] }); });
+        merdivenTablo("tMer", [R.tarih, "Döviz + altın", "Toplam", "Oran (%)"], sat1);
         const G2 = R.degisim;
-        if (G2) {
-          const sat = [
-            ["YP mevduat stoku, " + G2.bas_tarih, f(G2.bas), "Yıl başındaki düzey (yıl sonuna en yakın veri günü)"],
-            ["YP mevduat stoku, " + G2.son_tarih, f(G2.son), "Bugünkü düzey"],
-            ["Görünen değişim", isa(G2.ham), "2 − 1 · Dolar karşılığı stoktaki değişim"],
-            ["Fiyat etkisi (euro paritesi ve altın fiyatı)", isa(G2.etki), "Hiç alım satım olmasa da euro ve altın hesaplarının dolar karşılığı fiyatla değişir"],
-            ["Gerçek alım (+) / satım (−) · tahmin", isa(G2.arin), "3 − 4 · Fiyat etkisinden arındırılmış değişim"],
-          ];
-          document.getElementById("tMerD").innerHTML = '<table class="ozet"><thead><tr><th>#</th><th style="text-align:left">' + G2.yil +
-            ' yılında YP mevduat</th><th>Milyar USD</th><th style="text-align:left">Nasıl bulunur</th></tr></thead><tbody>' +
-            sat.map((r, i) => "<tr><td>" + (i + 1) + '</td><td style="text-align:left"><b>' + r[0] + "</b></td><td>" + (i === 4 ? "<b>" + r[1] + "</b>" : r[1]) +
-              '</td><td style="text-align:left;white-space:normal">' + r[2] + "</td></tr>").join("") + "</tbody></table>";
-        }
+        if (G2) merdivenTablo("tMerD", [G2.yil + " yılında YP mevduat", "Milyar USD"], [
+          { ad: "YP mevduat stoku, " + G2.bas_tarih, v: [f(G2.bas)], nasil: "Yıl başındaki düzey (yıl sonuna en yakın veri günü)" },
+          { ad: "YP mevduat stoku, " + G2.son_tarih, v: [f(G2.son)], nasil: "Bugünkü düzey" },
+          { ad: "Görünen değişim", v: [isa(G2.ham)], nasil: "2 − 1 · Dolar karşılığı stoktaki değişim" },
+          { ad: "Fiyat etkisi (euro paritesi ve altın fiyatı)", v: [isa(G2.etki)], nasil: "Hiç alım satım olmasa da euro ve altın hesaplarının dolar karşılığı fiyatla değişir" },
+          { ad: "Gerçek alım (+) / satım (−) · tahmin", v: [isa(G2.arin)], nasil: "3 − 4 · Fiyat etkisinden arındırılmış değişim", kalin: true },
+        ]);
         document.getElementById("secMer").style.display = "";
       }
       const tr = t => t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4);

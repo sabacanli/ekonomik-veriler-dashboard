@@ -207,6 +207,26 @@ function trNum(v, d, sign) {
   return (v < 0 ? "-" : (sign ? "+" : "")) + s;
 }
 
+/* ── Merdiven tablosu: bir rakamın adım adım nasıl bulunduğu ──
+   basliklar: [ad sütunu başlığı, değer sütunu başlıkları…]; satirlar: {ara: "bölüm başlığı"} ya da
+   {ad, v: [biçimlenmiş değerler…], nasil, kalin}. Numara, ara başlık dışındaki satırlara sırayla verilir. */
+function merdivenTablo(elId, basliklar, satirlar) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  let n = 0;
+  const nc = basliklar.length + 2;
+  el.innerHTML = '<table class="ozet merdiven"><thead><tr><th>#</th><th class="sol">' + basliklar[0] + "</th>" +
+    basliklar.slice(1).map(function (b) { return "<th>" + b + "</th>"; }).join("") + '<th class="sol">Nasıl bulunur</th></tr></thead><tbody>' +
+    satirlar.map(function (r) {
+      if (r.ara) return '<tr class="ara"><td colspan="' + nc + '">' + r.ara + "</td></tr>";
+      n++;
+      return "<tr" + (r.kalin ? ' class="sonuc"' : "") + "><td>" + n + '</td><td class="sol"><b>' + r.ad + "</b>" +
+        (r.nasil ? '<span class="acik-m">' + r.nasil + "</span>" : "") + "</td>" +
+        r.v.map(function (x) { return "<td>" + (x === null || x === undefined ? "" : x) + "</td>"; }).join("") +
+        '<td class="sol acik">' + (r.nasil || "") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+}
+
 /* ── JSON yükleme ── */
 async function getJSON(path) {
   const r = await fetch(path, { cache: "no-store" });

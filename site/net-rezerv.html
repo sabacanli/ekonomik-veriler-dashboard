@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=37">
+  <link rel="stylesheet" href="assets/style.css?v=38">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -149,7 +149,7 @@
       İstanbul Kıymetli Madenler Piyasası altın kapanışı (USD/ons, EVDS). Ekordion hesabıdır; TCMB'nin açıkladığı bir veri değildir.</footer>
   </main>
 
-  <script src="assets/app.js?v=57"></script>
+  <script src="assets/app.js?v=58"></script>
   <script>
     (async () => {
       const D = await getJSON("data/rezerv.json");
@@ -265,19 +265,16 @@
         if (k >= 0) {
           const g = a => S[a][k] / 1000, f = v => trNum(v, 1);
           const kamu = g("nur") - g("net_ur"), yi = g("net_ur") - g("net_yi"), yb = g("net_yi") - g("swap_haric_g");
-          const sat = [
-            ["Brüt rezerv", g("brut"), "TCMB'nin elindeki tüm döviz ve altın"],
-            ["Net rezerv — piyasa tanımı (kamu mevduatı dahil)", g("nur"), "Brüt − bankalara ve yurt dışına döviz yükümlülükleri; TCMB'nin açıkladığı resmî net rezerv"],
-            ["Net rezerv — kamu mevduatı düşülmüş", g("net_ur"), "2 − Hazine'nin TCMB'deki döviz mevduatı (" + f(kamu) + ")"],
-            ["Yalnız yurt içi swap hariç", g("net_yi"), "3 − yurt içi bankalarla swap (" + f(yi) + ")"],
-            ["Swap hariç — kamu mevduatı düşülmüş", g("swap_haric_g"), "4 − yabancı merkez bankalarıyla swap (" + f(yb) + ")"],
-            ["Swap hariç — kamu mevduatı dahil (piyasa tanımı)", g("swap_haric_nur"), "2 − yurt içi swap (" + f(yi) + ") − yabancı merkez bankalarıyla swap (" + f(yb) + "). Hazine mevduatı düşülmez; 5 numaradan farkı o kadardır (" + f(kamu) + ")"],
-          ];
-          document.getElementById("tTanim").innerHTML = '<table class="ozet"><thead><tr><th>#</th><th style="text-align:left">Rakam</th><th>' + S.tarih[k].split("-").reverse().join(".") +
-            '</th><th style="text-align:left">Nasıl bulunur</th></tr></thead><tbody>' +
-            sat.map((r, i) => (i === 0 || i === 5 ? '<tr><td colspan="4" style="text-align:left;font-weight:600;background:rgba(127,127,127,.10)">' +
-              (i === 0 ? "Adım adım: her satır bir öncekinden düşülerek bulunur" : "Ayrı hesap: kamu mevduatı düşülmeden, swaplar hariç") + "</td></tr>" : "") +
-              "<tr><td>" + (i + 1) + '</td><td style="text-align:left"><b>' + r[0] + "</b></td><td>" + f(r[1]) + '</td><td style="text-align:left;white-space:normal">' + r[2] + "</td></tr>").join("") + "</tbody></table>";
+          merdivenTablo("tTanim", ["Rakam", S.tarih[k].split("-").reverse().join(".")], [
+            { ara: "Adım adım: her satır bir öncekinden düşülerek bulunur" },
+            { ad: "Brüt rezerv", v: [f(g("brut"))], nasil: "TCMB'nin elindeki tüm döviz ve altın" },
+            { ad: "Net rezerv — piyasa tanımı (kamu mevduatı dahil)", v: [f(g("nur"))], nasil: "Brüt − bankalara ve yurt dışına döviz yükümlülükleri; TCMB'nin açıkladığı resmî net rezerv" },
+            { ad: "Net rezerv — kamu mevduatı düşülmüş", v: [f(g("net_ur"))], nasil: "2 − Hazine'nin TCMB'deki döviz mevduatı (" + f(kamu) + ")" },
+            { ad: "Yalnız yurt içi swap hariç", v: [f(g("net_yi"))], nasil: "3 − yurt içi bankalarla swap (" + f(yi) + ")" },
+            { ad: "Swap hariç — kamu mevduatı düşülmüş", v: [f(g("swap_haric_g"))], nasil: "4 − yabancı merkez bankalarıyla swap (" + f(yb) + ")" },
+            { ara: "Ayrı hesap: kamu mevduatı düşülmeden, swaplar hariç" },
+            { ad: "Swap hariç — kamu mevduatı dahil (piyasa tanımı)", v: [f(g("swap_haric_nur"))], nasil: "2 − yurt içi swap (" + f(yi) + ") − yabancı merkez bankalarıyla swap (" + f(yb) + "). Hazine mevduatı düşülmez; 5 numaradan farkı o kadardır (" + f(kamu) + ")" },
+          ]);
           document.getElementById("secTanim").style.display = "";
         }
       }

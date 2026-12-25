@@ -664,6 +664,19 @@ table.ozet th:first-child, table.ozet td:first-child { text-align: left; padding
 table.ozet td .ek { color: var(--muted); font-size: 12px; }
 table.ozet tr.top td { font-weight: 700; background: var(--panel2); border-bottom: 2px solid var(--border); }
 table.ozet td.vur { font-weight: 700; }
+table.ozet.merdiven { max-width: 940px; }
+table.ozet.merdiven th.sol, table.ozet.merdiven td.sol { text-align: left; }
+table.ozet.merdiven td.acik { white-space: normal; color: var(--muted); min-width: 220px; }
+table.ozet.merdiven tr.ara td { text-align: left; font-weight: 600; background: var(--panel2); padding-left: 8px; }
+table.ozet.merdiven tr.sonuc td { font-weight: 700; }
+table.ozet.merdiven tr.sonuc td.acik { font-weight: 400; }
+table.ozet.merdiven .acik-m { display: none; }
+@media (max-width: 760px) {
+  table.ozet.merdiven td.acik, table.ozet.merdiven th.sol:last-child { display: none; }
+  table.ozet.merdiven .acik-m { display: block; font-weight: 400; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 2px; }
+  table.ozet.merdiven td.sol { white-space: normal; }
+  table.ozet.merdiven td, table.ozet.merdiven th { padding-left: 5px; padding-right: 5px; }
+}
 table.ozet td.poz { color: var(--green); }
 table.ozet td.neg { color: var(--red); }
 .chart-card.apko table.ozet th { color: #55627A; border-bottom-color: #C9D2E0; }
