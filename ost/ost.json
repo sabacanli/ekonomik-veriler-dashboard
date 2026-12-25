@@ -22801,6 +22801,58 @@
    "bildirim": 1716891,
    "bildirim_tarihi": "2026-12-24",
    "eklendi": "2026-12-24"
+  },
+  "TRSQNBB12843": {
+   "isin": "TRSQNBB12843",
+   "ihracci": "QNB BANK A.Ş.",
+   "kod": "FIN",
+   "tur": "Tahvil",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2028-01-21",
+   "baslangic": "2026-12-25",
+   "gun": 392,
+   "tutar": 3260000000.0,
+   "para": "TRY",
+   "faiz_turu": "Değişken",
+   "referans": "TLREF",
+   "ek_getiri": 0.5,
+   "oran": null,
+   "kupon_sayisi": 12,
+   "kupon_sikligi": "Aylık",
+   "ilk_kupon": "2027-01-27",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "AA (tur) Durağan (Fitch Ratings)",
+   "bildirim": 1716970,
+   "bildirim_tarihi": "2026-12-25",
+   "eklendi": "2026-12-25"
+  },
+  "TRSAKBK12836": {
+   "isin": "TRSAKBK12836",
+   "ihracci": "AKBANK T.A.Ş.",
+   "kod": "AKBNK",
+   "tur": "Tahvil",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2028-01-19",
+   "baslangic": "2026-12-25",
+   "gun": 390,
+   "tutar": 5500000000.0,
+   "para": "TRY",
+   "faiz_turu": "Değişken",
+   "referans": "TLREF",
+   "ek_getiri": null,
+   "oran": null,
+   "kupon_sayisi": 4,
+   "kupon_sikligi": "3 Ayda Bir",
+   "ilk_kupon": "2027-03-26",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "AA-(tur)- Ulusal Uzun Vadeli Notu (Fitch Rating)",
+   "bildirim": 1716993,
+   "bildirim_tarihi": "2026-12-25",
+   "eklendi": "2026-12-25"
   }
  },
  "itfa": {
@@ -149088,24 +149140,6 @@
   }
  },
  "gorulen": [
-  1291503,
-  1291510,
-  1291511,
-  1291512,
-  1291513,
-  1291530,
-  1291588,
-  1291852,
-  1291908,
-  1291934,
-  1291940,
-  1291955,
-  1291957,
-  1291959,
-  1291987,
-  1291988,
-  1291999,
-  1292007,
   1292052,
   1292264,
   1292395,
@@ -155087,7 +155121,25 @@
   1716891,
   1716912,
   1716914,
-  1716917
+  1716917,
+  1716970,
+  1716983,
+  1716993,
+  1717064,
+  1717101,
+  1717138,
+  1717232,
+  1717237,
+  1717247,
+  1717314,
+  1717336,
+  1717337,
+  1717360,
+  1717365,
+  1717388,
+  1717396,
+  1717401,
+  1717464
  ],
  "son_gun": "2026-12-25",
  "bas": "2024-01-01",
@@ -159309,6 +159361,156 @@
    "para": "TRY",
    "nominal": 110600000.0,
    "son_tarih": "2026-12-23",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFBLLYA2638": {
+   "isin": "TRFBLLYA2638",
+   "olaylar": [
+    {
+     "bildirim": 1717232,
+     "tarih": "2026-12-25",
+     "eklendi": "2026-12-25",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "Sermaye Piyasası Kurulu'nun fon tasfiyesine dair 17.09.2026 tarihli kararları ile başlayan süreç sonrasında Sermaye Piyasası Kurulu'nun 20.10.2026 tarihli ve 73/1875 sayılı kararı ile faaliyetleri 21.10.2026 tarihinde geçici olarak durdurulan Şirketimizin 03 Temmuz 2026 tarihinde ihraç etmiş olduğu 737.000.000 TL nominal değerli TRFBLLYA2638 ISIN kodlu finansman bonosunun anapara ve kupon ödemesi/itfası gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-25",
+       "tutar": 150176278.99
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-25",
+       "tutar": 737000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-25",
+     "tutar": 150176278.99
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-25",
+     "tutar": 737000000.0
+    }
+   ],
+   "son": 1717232,
+   "ihracci": "BULLS YATIRIM MENKUL DEĞERLER A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-12-25",
+   "para": "TRY",
+   "nominal": 737000000.0,
+   "son_tarih": "2026-12-25",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFUSAK12729": {
+   "isin": "TRFUSAK12729",
+   "olaylar": [
+    {
+     "bildirim": 1717237,
+     "tarih": "2026-12-25",
+     "eklendi": "2026-12-25",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz tarafından ihraç edilmiş olan, TRFUSAK12729 ISIN Kodlu, 10.000.000 TL nominal değerli finansman bonosunun 25.12.2026 vadeli 7.kupon faiz ödemesi, şirketimizin mevcut konkordato süreci sebebiyle vade tarihinde gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "5. kupon",
+       "tarih": "2026-10-26",
+       "tutar": null
+      },
+      {
+       "ne": "6. kupon",
+       "tarih": "2026-11-25",
+       "tutar": null
+      },
+      {
+       "ne": "7. kupon",
+       "tarih": "2026-12-25",
+       "tutar": null
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "5. kupon",
+     "tarih": "2026-10-26",
+     "tutar": null
+    },
+    {
+     "ne": "6. kupon",
+     "tarih": "2026-11-25",
+     "tutar": null
+    },
+    {
+     "ne": "7. kupon",
+     "tarih": "2026-12-25",
+     "tutar": null
+    }
+   ],
+   "son": 1717237,
+   "ihracci": "UŞAK SERAMİK SANAYİ A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2027-01-21",
+   "para": "TRY",
+   "nominal": 10000000.0,
+   "son_tarih": "2026-12-25",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRFKYTRA2633": {
+   "isin": "TRFKYTRA2633",
+   "olaylar": [
+    {
+     "bildirim": 1717388,
+     "tarih": "2026-12-25",
+     "eklendi": "2026-12-25",
+     "konu": "Kupon'un Ödenememesi",
+     "neden": "Şirketimiz hakkında Ankara Batı 1.Asliye Ticaret Mahkemesi tarafından verilen 10.11.2026 tarihli karar ile geçici mühlet verilmiş olup, söz konusu finansman bonosunun ihracı geçici mühletten önce olmasından dolayı ödeme gerçekleştirilememiştir.",
+     "kalemler": [
+      {
+       "ne": "3. kupon",
+       "tarih": "2026-12-25",
+       "tutar": 21373600.0,
+       "tahmini": true
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-25",
+       "tutar": 50.2685
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "3. kupon",
+     "tarih": "2026-12-25",
+     "tutar": 21373600.0,
+     "tahmini": true
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-25",
+     "tutar": 50.2685
+    }
+   ],
+   "son": 1717388,
+   "ihracci": "KAYATUR FİLO KİRALAMA A.Ş.",
+   "firma": "",
+   "tur": "Finansman Bonosu",
+   "vade": "2026-12-25",
+   "para": "TRY",
+   "nominal": 200000000.0,
+   "son_tarih": "2026-12-25",
    "yapilandirma": false,
    "durum": "Ödenmedi"
   }
