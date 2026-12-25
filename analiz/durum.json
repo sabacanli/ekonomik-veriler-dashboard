@@ -331,6 +331,30 @@
     "hata": 0,
     "zamanlandi": null
    }
+  },
+  "2026-12-25-faiz-sabitken-kisa-vade-yukseldi-ters-egri-derinlesti": {
+   "yayin": {
+    "zaman": "25.12.2026 08:00",
+    "adet": 11,
+    "hata": 0,
+    "zamanlandi": "2026-12-25T16:00:00+03:00",
+    "kimlikler": [
+     "01a2ab92-83b1-70be-88ff-647c9cf97811",
+     "01a2ab92-8694-7110-99e1-583dde0f935f",
+     "01a2ab92-8993-708c-a838-b0cfc4daf09b",
+     "01a2ab92-8c7f-74b3-ab19-ad26d9a1108e",
+     "01a2ab92-8f67-78fc-877a-ae321c3d56f5",
+     "01a2ab92-9251-75e4-9889-27d4da1d99e9",
+     "01a2ab92-954d-72f1-983f-82f56ede4257",
+     "01a2ab92-9855-72cf-93b4-24576e99443d",
+     "01a2ab92-9b44-76bd-a78e-ae3de8541f88",
+     "01a2ab92-9e30-7be9-b790-521de501d7c8",
+     "01a2ab92-a121-76f0-b1b4-1ede1b5d3bc1"
+    ]
+   },
+   "onizleme": {
+    "zaman": "25.12.2026 08:00"
+   }
   }
  },
  "editor_sinama": [
