@@ -161,6 +161,18 @@
      "cikti": 1565
     }
    }
+  },
+  {
+   "zaman": "26.12.2026 00:06",
+   "sonuc": "1 sayı",
+   "usd": 0.011,
+   "modeller": {
+    "claude-haiku-5-5": {
+     "cagri": 3,
+     "girdi": 5949,
+     "cikti": 1060
+    }
+   }
   }
  ]
 }
