@@ -1,0 +1,342 @@
+{
+ "id": "2026-12-25-faiz-sabitken-kisa-vade-yukseldi-ters-egri-derinlesti",
+ "tur": "hafta-sonu",
+ "tarih": "2026-12-25",
+ "baslik": "Faiz sabitken kısa vade yükseldi, ters getiri eğrisi derinleşti",
+ "spot": "Politika faizi yüzde {pol} düzeyinde dururken TCMB'nin fiili fonlama maliyeti yüzde {aofm_son} oldu. Aynı dönemde iki yıllık tahvil faizi on yıllığa göre daha çok yükseldi ve kısa vadenin uzun vadeden yüksek olduğu ters eğri derinleşti. Getiri eğrisi nedir, Türkiye'de neden ters duruyor ve kısa uç neden kıpırdadı?",
+ "olgular": {
+  "pol": {
+   "seri": "politika",
+   "son": true,
+   "beklenen": 36,
+   "ondalik": 0
+  },
+  "aofm_son": {
+   "seri": "aofm",
+   "son": true,
+   "beklenen": 39,
+   "ondalik": 0
+  },
+  "aofm_once": {
+   "seri": "aofm",
+   "tarih": "2026-11-26",
+   "beklenen": 36,
+   "ondalik": 0
+  },
+  "aofm_ilk": {
+   "seri": "aofm",
+   "tarih": "2026-11-27",
+   "beklenen": 38.23,
+   "ondalik": 2
+  },
+  "aofm_fark": {
+   "hesap": "aofm_son - pol",
+   "beklenen": 3,
+   "ondalik": 0
+  },
+  "tlref_once": {
+   "seri": "tlref",
+   "tarih": "2026-11-20",
+   "beklenen": 35.7,
+   "ondalik": 2
+  },
+  "tlref_son": {
+   "seri": "tlref",
+   "son": true,
+   "beklenen": 38.99,
+   "ondalik": 2
+  },
+  "repo_son": {
+   "seri": "on_repo",
+   "son": true,
+   "beklenen": 38.99,
+   "ondalik": 2
+  },
+  "tr2y_son": {
+   "seri": "tr2y",
+   "son": true,
+   "beklenen": 38.15,
+   "ondalik": 2
+  },
+  "tr5y_son": {
+   "seri": "tr5y",
+   "son": true,
+   "beklenen": 36.27,
+   "ondalik": 2
+  },
+  "tr10y_son": {
+   "seri": "tr10y",
+   "son": true,
+   "beklenen": 34.63,
+   "ondalik": 2
+  },
+  "tr2y_ay": {
+   "seri": "tr2y",
+   "tarih": "2026-11-24",
+   "beklenen": 36.68,
+   "ondalik": 2
+  },
+  "tr5y_ay": {
+   "seri": "tr5y",
+   "tarih": "2026-11-24",
+   "beklenen": 36.37,
+   "ondalik": 2
+  },
+  "tr10y_ay": {
+   "seri": "tr10y",
+   "tarih": "2026-11-24",
+   "beklenen": 33.72,
+   "ondalik": 2
+  },
+  "tr2y_b": {
+   "seri": "tr2y",
+   "tarih": "2026-11-19",
+   "beklenen": 36.19,
+   "ondalik": 2
+  },
+  "tr2y_h1": {
+   "seri": "tr2y",
+   "tarih": "2026-11-20",
+   "beklenen": 36.37,
+   "ondalik": 2
+  },
+  "tr2y_h2": {
+   "seri": "tr2y",
+   "tarih": "2026-11-27",
+   "beklenen": 38.48,
+   "ondalik": 2
+  },
+  "d2y": {
+   "hesap": "tr2y_son - tr2y_ay",
+   "beklenen": 1.47,
+   "ondalik": 2
+  },
+  "d5y": {
+   "hesap": "tr5y_son - tr5y_ay",
+   "beklenen": -0.1,
+   "ondalik": 2
+  },
+  "d10y": {
+   "hesap": "tr10y_son - tr10y_ay",
+   "beklenen": 0.91,
+   "ondalik": 2
+  },
+  "fark_son": {
+   "hesap": "tr2y_son - tr10y_son",
+   "beklenen": 3.52,
+   "ondalik": 2
+  },
+  "fark_ay": {
+   "hesap": "tr2y_ay - tr10y_ay",
+   "beklenen": 2.96,
+   "ondalik": 2
+  },
+  "dfark": {
+   "hesap": "fark_son - fark_ay",
+   "beklenen": 0.56,
+   "ondalik": 2
+  },
+  "tufe": {
+   "seri": "tufe_yillik",
+   "son": true,
+   "beklenen": 30.08,
+   "ondalik": 2
+  },
+  "bek": {
+   "seri": "bek_piyasa",
+   "son": true,
+   "beklenen": 24.11,
+   "ondalik": 2
+  },
+  "bek_fark": {
+   "hesap": "tufe - bek",
+   "beklenen": 5.97,
+   "ondalik": 2
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Getiri eğrisi nedir?"
+  },
+  {
+   "tip": "p",
+   "metin": "Devletin farklı vadelerde borçlanırken ödediği faizleri yan yana dizip bir çizgiyle birleştirirseniz **getiri eğrisini** elde edersiniz. Soldaki uç kısa vadeyi, sağdaki uç uzun vadeyi gösterir. Çoğu ülkede eğri sağa doğru yükselir. Parasını daha uzun süre bağlayan yatırımcı, belirsizliğe katlandığı için daha yüksek faiz ister."
+  },
+  {
+   "tip": "p",
+   "metin": "Türkiye'de bugün tablo tersine. {tr2y_son:tarih} kapanışında iki yıllık tahvil faizi yüzde {tr2y_son}, beş yıllık tahvil faizi yüzde {tr5y_son}, on yıllık tahvil faizi yüzde {tr10y_son}. Vade uzadıkça faiz düşüyor. Buna **ters getiri eğrisi** denir."
+  },
+  {
+   "tip": "tablo",
+   "baslik": "Getiri eğrisi bir ayda nasıl değişti?",
+   "aciklama": "Yüzde ve puan · günlük kapanış · bir ay önce: {tr2y_ay:tarih}, son: {tr2y_son:tarih}",
+   "sutunlar": [
+    "Vade",
+    "Bir ay önce",
+    "Son",
+    "Değişim (puan)"
+   ],
+   "vurgu": 3,
+   "satirlar": [
+    [
+     "İki yıllık",
+     "{tr2y_ay}",
+     "{tr2y_son}",
+     "{d2y:+}"
+    ],
+    [
+     "Beş yıllık",
+     "{tr5y_ay}",
+     "{tr5y_son}",
+     "{d5y:+}"
+    ],
+    [
+     "On yıllık",
+     "{tr10y_ay}",
+     "{tr10y_son}",
+     "{d10y:+}"
+    ],
+    [
+     "İki yıllık eksi on yıllık",
+     "{fark_ay}",
+     "{fark_son}",
+     "{dfark:+}"
+    ]
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Eğri neden ters?"
+  },
+  {
+   "tip": "p",
+   "metin": "Uzun vadeli faiz kabaca iki parçadan oluşur: o süre boyunca beklenen kısa vadeli faizlerin ortalaması ve bunun üstüne eklenen bir risk payı. Yatırımcılar kısa vadeli faizin ileride düşeceğini düşünüyorsa, bugünkü uzun vadeli faiz kısa vadelinin altında kalabilir."
+  },
+  {
+   "tip": "p",
+   "metin": "Türkiye için olası açıklamalardan biri enflasyon beklentileri. Yıllık enflasyon {tufe:ay} döneminde yüzde {tufe}. TCMB'nin Piyasa Katılımcıları Anketi'nde on iki ay sonrası için beklenen enflasyon {bek:ay} itibarıyla yüzde {bek}. Bu, bugünkü oranın {bek_fark} puan altında. Piyasa enflasyonun gerilemesini bekliyorsa, faizlerin de zamanla inmesini bekleyebilir. Ters eğri bu beklentiyle uyumlu bir görüntü veriyor. Ancak veri yalnız beklentinin bugünkü enflasyonun altında olduğunu gösteriyor; eğrinin nedenini göstermiyor. Risk payı ya da tahvil arz ve talebi gibi etkenler de eğrinin biçimini belirleyebilir."
+  },
+  {
+   "tip": "p",
+   "metin": "Ders kitaplarında ters eğri çoğu zaman ekonomik yavaşlama beklentisiyle anılır. Yüksek enflasyondan çıkmaya çalışan bir ekonomide ise eğrinin ters durması, öncelikle bugünkü sıkı para politikasının kalıcı görülmediğini yansıtabilir. Eğri yalnız fiyatları gösterir, nedenini kendisi söylemez."
+  },
+  {
+   "tip": "h",
+   "metin": "Politika faizi sabitken kısa uç neden kıpırdadı?"
+  },
+  {
+   "tip": "p",
+   "metin": "Eğrinin en sol ucunda TCMB'nin belirlediği faizler var. **Politika faizi**, TCMB'nin bir hafta vadeli repo ihalelerinde uyguladığı orandır. Ekim'deki indirimden bu yana yüzde {pol} düzeyinde ve TCMB Aralık toplantısında da oranı değiştirmedi."
+  },
+  {
+   "tip": "p",
+   "metin": "Bankaların fiilen ödediği faiz ise başka bir göstergede görünüyor. TCMB'nin bankalara verdiği fonun **ağırlıklı ortalama maliyeti (AOFM)** {aofm_once:tarih} günü yüzde {aofm_once} idi. {aofm_ilk:tarih} günü yüzde {aofm_ilk} oldu, {aofm_son:tarih} itibarıyla yüzde {aofm_son}. AOFM politika faizinin üstüne çıktığında fonlama, bir hafta vadeli repodan daha pahalı bir kanaldan, örneğin gecelik borç verme penceresinden geliyor demektir. Bu, faiz kararı olmadan gerçekleşen fiili bir sıkılaşmadır."
+  },
+  {
+   "tip": "p",
+   "metin": "Gecelik piyasa faizleri de aynı yöne gitti. **TLREF**, yani bankalar arası gecelik işlemlerden hesaplanan referans faiz, {tlref_once:tarih} günü yüzde {tlref_once} idi. {tlref_son:tarih} itibarıyla yüzde {tlref_son}. Borsa İstanbul'daki gecelik repo faizi de yüzde {repo_son}."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Politika faizi sabit, fiili faizler yukarıda",
+   "aciklama": "Yüzde · günlük · işaret: AOFM'nin politika faizini aştığı ilk gün",
+   "cizim": "cizgi",
+   "bas": "2026-10-01",
+   "seriler": [
+    {
+     "seri": "politika",
+     "ad": "Politika faizi"
+    },
+    {
+     "seri": "aofm",
+     "ad": "AOFM"
+    },
+    {
+     "seri": "tlref",
+     "ad": "TLREF"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "aofm_ilk",
+     "ad": "AOFM politika faizini aştı"
+    }
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "İki yıllık tahvil faizi {tr2y_b:tarih} günü yüzde {tr2y_b} idi. {tr2y_h1:tarih} günü yüzde {tr2y_h1} oldu, {tr2y_h2:tarih} günü ise yüzde {tr2y_h2}. Yani yükseliş, gecelik faizler belirgin biçimde artmadan ve AOFM {aofm_ilk:tarih} günü politika faizini aşmadan önce başlamıştı. Bu yüzden iki yıllık faizdeki hareketi yalnız fonlama koşullarına bağlamak doğru olmaz; en sert artış ise gecelik faizlerin yükseldiği günlere denk geliyor. İki yıllık bir tahvil, önümüzdeki dönemin kısa vadeli faizlerine en duyarlı kâğıtlardan biri."
+  },
+  {
+   "tip": "h",
+   "metin": "Uzun uç daha az tepki verdi"
+  },
+  {
+   "tip": "p",
+   "metin": "Son bir ayda iki yıllık faiz yüzde {tr2y_ay} düzeyinden yüzde {tr2y_son} düzeyine {d2y:yon2}. Değişim {d2y:mutlak} puan. On yıllık faiz aynı dönemde {d10y:mutlak} puan {d10y:yon2}. Beş yıllık faiz ise {d5y:mutlak} puan {d5y:yon2}."
+  },
+  {
+   "tip": "p",
+   "metin": "Sonuçta iki yıllık ile on yıllık faiz arasındaki fark {fark_ay} puandan {fark_son} puana {dfark:yon}. Yani ters eğim derinleşti. Bu tablo, piyasanın yüksek kısa vadeli faizlerin bir süre daha sürebileceğini fiyatladığına, uzun vadede ise faizlerin ineceği görüşünü büyük ölçüde koruduğuna işaret ediyor olabilir."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Kısa uç uzun uçtan daha çok yükseldi",
+   "aciklama": "Yüzde · günlük kapanış · işaret: iki yıllık faizdeki sıçrama",
+   "cizim": "cizgi",
+   "bas": "2026-09-29",
+   "seriler": [
+    {
+     "seri": "tr2y",
+     "ad": "İki yıllık"
+    },
+    {
+     "seri": "tr5y",
+     "ad": "Beş yıllık"
+    },
+    {
+     "seri": "tr10y",
+     "ad": "On yıllık"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "tr2y_h2",
+     "ad": "Kısa uçta sıçrama"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "İzlenecek ilk gösterge AOFM ile politika faizi arasındaki fark. Şu an bu fark {aofm_fark} puan. Fark kapanırsa kısa uçta ne olacağı, bugünkü yükselişin ne kadarının fonlama koşullarına bağlı olduğu hakkında ipucu verebilir. İkinci gösterge iki yıllık ile on yıllık faiz arasındaki fark. Üçüncüsü enflasyon beklentileri; ters eğrinin olası açıklamalarından biri bu beklentiler."
+  },
+  {
+   "tip": "kutu",
+   "baslik": "Akılda kalsın",
+   "maddeler": [
+    "Getiri eğrisi farklı vadelerdeki faizleri yan yana koyar. Türkiye'de bugün kısa vade uzun vadeden yüksek, yani eğri ters.",
+    "Ters eğri, piyasanın faizlerin zamanla ineceğini düşündüğüne işaret edebilir; ama risk payı ve arz-talep gibi etkenler de eğrinin biçimini etkiler. Yıllık enflasyon yüzde {tufe}, on iki ay sonrası için beklenen yüzde {bek}.",
+    "Politika faizi yüzde {pol} düzeyinde sabitken fonlama maliyeti yüzde {aofm_son} oldu. İki yıllık faiz on yıllıktan daha çok yükseldi ve aradaki fark {fark_son} puan oldu."
+   ]
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "Borsa İstanbul (TLREF ve gecelik repo)",
+   "url": "https://www.borsaistanbul.com/"
+  },
+  {
+   "ad": "Ekordion Para Politikası sayfası",
+   "url": "https://ekordion.com.tr/para-politikasi.html"
+  }
+ ]
+}
