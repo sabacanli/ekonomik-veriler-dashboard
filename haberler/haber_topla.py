@@ -297,7 +297,8 @@ Dolar/TL kuralı: Dolar/TL, Merkez Bankası'nın yönettiği bir patikada her g�
 seviyesi doğal olarak o güne kadarki en yüksek seviyedir ve bunun haber değeri yoktur. Dolar/TL (ve aynı nedenle euro/TL, \
 gram altın TL fiyatı) için "rekor", "tarihî zirve", "en yüksek seviye", "rekor tazeledi/kırdı/yeniledi" gibi ifadeler KULLANMA; \
 yalnız "kur rekor kırdı" diyen haberi bu nedenle seçme, başka bir bilgi taşıyorsa rekor vurgusunu çıkarıp seviyeyi yaz. \
-Kurdan söz ederken seviyeyi ver; elinde aylık değişim varsa seviyeden hemen sonra onu da yaz."""
+Kurdan söz ederken seviyeyi ver; elinde aylık değişim varsa seviyeden hemen sonra onu "TL son bir ayda dolar karşısında \
+%X değer kaybetti" kalıbıyla yaz."""
 
 
 def kur_notu(piyasa, simdi, projeksiyon=True):
@@ -308,7 +309,8 @@ def kur_notu(piyasa, simdi, projeksiyon=True):
     if not s or s.get("deger") is None or s.get("ay_pct") is None:
         return None
     d, ay = float(s["deger"]), float(s["ay_pct"])
-    metin = f"Dolar/TL {tr_sayi(d, 2)}; son bir ayda %{tr_sayi(abs(ay), 1)} {'yükseldi' if ay > 0 else 'geriledi'}."
+    # ifade kullanıcı tercihi (27.12.2026): "yükseldi" değil, "TL … değer kaybetti"; rakam kurdaki aylık değişimdir
+    metin = f"Dolar/TL {tr_sayi(d, 2)}; TL son bir ayda dolar karşısında %{tr_sayi(abs(ay), 1)} değer {'kaybetti' if ay > 0 else 'kazandı'}."
     if not projeksiyon or not (0 < ay <= 8):
         return metin
     try:
