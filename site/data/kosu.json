@@ -2,10 +2,10 @@
  "cekim": {
   "Hazine Nakit": {
    "ilk": "27.12.2026 19:35",
-   "kosu": 1,
+   "kosu": 2,
    "neden": "HATA: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30) — dosyalar YAZILMADI, önceki veri duruyor",
    "ortam": "bulut",
-   "son": "27.12.2026 19:35"
+   "son": "28.12.2026 00:41"
   }
  },
  "kart": {},
