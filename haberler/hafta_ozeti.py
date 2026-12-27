@@ -115,6 +115,8 @@ Aynı gelişmeyi anlatan haberleri tek maddede birleştir.
 küresel (DXY, ABD 10 yıllık, petrol, altın) için haftanın resmini çiz.
 4. "gelecek_hafta": takvimdeki olaylardan masayı en çok ilgilendiren 3-5 tanesi için birer madde: gün adıyla \
 başla, ne açıklanacağını ve neden önemli olduğunu tek cümlede söyle. Takvimde olmayan olay ekleme."""
+SISTEM += ht.KUR_KURALI + """ Piyasa yorumunda dolar/TL için yalnız seviyeyi ve haftalık değişimi yaz; aylık değişim ve \
+"bu hız sürerse" hesabı yorumun sonuna ayrıca eklenecek, sen yazma."""
 
 SEMA = {
     "type": "object",
@@ -229,6 +231,10 @@ def main():
         "one_cikan": haberler[:12], "yabanci": yabanci, "veriler": veriler, "piyasa": piyasa, "takvim": takvim,
         "gunluk_ozetler": ozetler,
     }
+    kur = ht.kur_notu(piyasa, simdi)          # dolar/TL: seviye + aylık artış + bu hız sürerse ay/yıl sonu (kodla; haftada bir)
+    if kur:
+        kayit["kur_notu"] = kur
+        kayit["piyasa_yorumu"] = (kayit["piyasa_yorumu"] + " " + kur).strip()
     dunya = ht.dunya_bolumu(piyasa, simdi, haftalik=True)      # dünya borsalarının haftalık değişimi (cümleler kodla kurulur)
     if dunya:
         kayit["dunya"] = dunya

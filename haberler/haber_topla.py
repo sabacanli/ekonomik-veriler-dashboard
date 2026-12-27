@@ -288,6 +288,49 @@ def puanla(k, finans_kaynak):
     return toplam, kat
 
 
+# ── Dolar/TL anlatım kuralı (kullanıcı uyarısı, 27.12.2026) ────────────────────────────────────────────────────────────
+# Kur bir yıldır TCMB'nin yönettiği patikada her gün kademeli yükseliyor; her günün seviyesi doğal olarak en yükseğidir.
+# "Rekor" demek yanıltıcıdır. Doğru anlatım: seviye + aylık değişim; haftada bir de "bu hız sürerse" hesabı (kur_notu).
+KUR_KURALI = """
+
+Dolar/TL kuralı: Dolar/TL, Merkez Bankası'nın yönettiği bir patikada her gün kademeli olarak yükseliyor; bu yüzden her günün \
+seviyesi doğal olarak o güne kadarki en yüksek seviyedir ve bunun haber değeri yoktur. Dolar/TL (ve aynı nedenle euro/TL, \
+gram altın TL fiyatı) için "rekor", "tarihî zirve", "en yüksek seviye", "rekor tazeledi/kırdı/yeniledi" gibi ifadeler KULLANMA; \
+yalnız "kur rekor kırdı" diyen haberi bu nedenle seçme, başka bir bilgi taşıyorsa rekor vurgusunu çıkarıp seviyeyi yaz. \
+Kurdan söz ederken seviyeyi ver; elinde aylık değişim varsa seviyeden hemen sonra onu da yaz."""
+
+
+def kur_notu(piyasa, simdi, projeksiyon=True):
+    """Dolar/TL için kodla kurulan cümle: seviye + son bir aydaki artış (+ haftada bir: bu hız sürerse ay ve yıl sonu).
+    Rakam yapay zekâya yazdırılmaz. Veri yoksa ya da aylık değişim olağan dışıysa (≤0 ya da >%8) None döner — o zaman
+    'bu hızla' hesabı anlamsızdır. Hedef ay/yıl sonuna 7 günden az kalmışsa bir sonraki ay/yıl sonu alınır."""
+    s = next((x for x in (piyasa or {}).get("satirlar", []) if x.get("ad") == "USD/TRY"), None)
+    if not s or s.get("deger") is None or s.get("ay_pct") is None:
+        return None
+    d, ay = float(s["deger"]), float(s["ay_pct"])
+    metin = f"Dolar/TL {tr_sayi(d, 2)}; son bir ayda %{tr_sayi(abs(ay), 1)} {'yükseldi' if ay > 0 else 'geriledi'}."
+    if not projeksiyon or not (0 < ay <= 8):
+        return metin
+    try:
+        g, m = (int(x) for x in str(s.get("zaman", ""))[:5].split("."))
+        baz = dt.date(simdi.year, m, g)
+        if baz > simdi.date():
+            baz = dt.date(simdi.year - 1, m, g)
+    except Exception:
+        baz = simdi.date()
+    AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    bugun = simdi.date()
+    ay_sonu = (bugun.replace(day=1) + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
+    if (ay_sonu - bugun).days < 7:
+        ay_sonu = (ay_sonu + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
+    yil_sonu = dt.date(bugun.year, 12, 31)
+    if (yil_sonu - bugun).days < 7:
+        yil_sonu = dt.date(bugun.year + 1, 12, 31)
+    ileri = lambda hedef: d * (1 + ay / 100) ** ((hedef - baz).days / 30.44)
+    return (metin + f" Bu hız aynen sürerse kur {AYLAR[ay_sonu.month - 1]} sonunda yaklaşık {tr_sayi(ileri(ay_sonu), 1)}, "
+            f"{yil_sonu.year} sonunda yaklaşık {tr_sayi(ileri(yil_sonu), 0)} olur (basit hesaptır, tahmin değildir).")
+
+
 SISTEM = """Türkiye'de bir bankanın sabit getirili menkul kıymetler masası için günlük finans bülteni \
 editörüsün. Sana son 24 saatin haber başlıkları (kaynak ve varsa kısa açıklamayla) numaralı liste olarak verilecek.
 
@@ -304,6 +347,7 @@ bilgi başlık ve açıklamada yoksa uydurma, elindekiyle sınırlı kal.
 
 Kategoriler: para (Para Politikası & TCMB), maliye (Hazine, Bütçe & Maliye), banka (Bankacılık & Kredi), \
 piyasa (Piyasalar), makro (Makro Veriler), kuresel (Küresel Ekonomi), sirket (Şirketler & Sektörler)."""
+SISTEM += KUR_KURALI
 
 SEMA = {
     "type": "object",

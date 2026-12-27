@@ -60,6 +60,10 @@ Denetleyici rakamları denetler, yorumları denetleyemez. Bu yüzden:
 - Banka adı verme. Şu ibareler yazıya giremez: Aktifbank, Aktif Bank, Albaraka, HSBC.
 - Bir serinin neyi ölçmediğini biliyorsan söyle (ör. "bu rakam yalnız yabancıyı göstermez").
 - "İlk kez", "tarihte görülmemiş", "rekor" gibi iddiaları ancak bir `en` olgusuyla destekleyebiliyorsan yaz.
+- Dolar/TL (ve euro/TL, gram altın TL fiyatı) için "rekor", "tarihî zirve", "en yüksek seviye" YAZMA — `en` olgusu olsa bile.
+  Kur, Merkez Bankası'nın yönettiği patikada her gün kademeli yükseliyor; her günün seviyesi doğal olarak en yükseğidir, bunun
+  bilgi değeri yok. Kurdan söz ederken seviyeyi ver, olgularda aylık değişim varsa seviyeden hemen sonra onu yaz
+  ("dolar/TL 51,6; son bir ayda %1,9 yükseldi"). Bilgi değeri olan şey hızdır: aylık artış önceki aylara göre hızlandı mı, yavaşladı mı.
 
 ## 3. Konu seçimi
 
