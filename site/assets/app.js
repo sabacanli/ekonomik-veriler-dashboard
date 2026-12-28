@@ -64,6 +64,9 @@ const NAV = [
     { href: "ozel-sektor-tahvilleri.html", label: "Özel Sektör Tahvilleri" },
     { href: "fonlar.html", label: "Yatırım Fonları" },
   ] },
+  { group: "Dünya Ekonomileri", items: [
+    { href: "dunya.html", label: "Ülke Karşılaştırma" },
+  ] },
   { group: "Banka Bilanço Analizi", items: [      // grup adını kullanıcı koydu
     { href: "bddk.html", label: "BDDK Haftalık Veriler" },
     { href: "bankacilik.html", label: "Bankacılık Monitörü" },

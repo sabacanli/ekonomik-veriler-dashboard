@@ -860,6 +860,137 @@ def build_enflasyon_raporu():
         "ufuk_tanim": V["kontrol_ufku"], "raporlar": rapor_cikti, "yillar": yil_cikti})
 
 
+# ── Ülke Karşılaştırma (dunya.html) ──
+# Not ölçeği: küçük sayı = iyi not. S&P ve Fitch aynı harfleri kullanır; Moody's'in karşılığı aynı sıradadır.
+_NOT_SP = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-", "B+", "B", "B-", "CCC+", "CCC", "CCC-", "CC", "C", "D"]
+_NOT_MD = ["Aaa", "Aa1", "Aa2", "Aa3", "A1", "A2", "A3", "Baa1", "Baa2", "Baa3", "Ba1", "Ba2", "Ba3", "B1", "B2", "B3", "Caa1", "Caa2", "Caa3", "Ca", "C"]
+_NOT_ES = {"SD": "D", "RD": "D", "DDD": "D", "DD": "D"}
+_DUNYA_GOST = [      # (kimlik, ad, birim, ondalık, yüksek değer "iyi" mi? — yalnız sıralama yönü için; None = yön yok)
+    ("gsyh", "GSYH", "milyar USD", 0), ("kisi", "Kişi başı GSYH", "USD", 0), ("kisi_sagp", "Kişi başı GSYH (satın alma gücü paritesi)", "uluslararası dolar", 0),
+    ("buyume", "Reel büyüme", "%", 1), ("enf_son", "Yıl sonu enflasyon", "%", 1), ("enf_ort", "Yıllık ortalama enflasyon", "%", 1),
+    ("butce", "Genel devlet dengesi / GSYH", "%", 1), ("faizdisi", "Faiz dışı denge / GSYH", "%", 1), ("borc", "Brüt kamu borcu / GSYH", "%", 1),
+    ("cari", "Cari denge / GSYH", "%", 1), ("issizlik", "İşsizlik oranı", "%", 1), ("nufus", "Nüfus", "milyon", 1),
+]
+
+
+def _not_sira(kurulus, harf):
+    """Kredi notunun ölçekteki sırası (1 = en iyi). Tanınmayan not None döner; build_dunya bunu hata sayar."""
+    if harf is None:
+        return None
+    h = _NOT_ES.get(harf, harf)
+    olcek = _NOT_MD if kurulus == "moodys" else _NOT_SP
+    return olcek.index(h) + 1 if h in olcek else None
+
+
+def build_dunya():
+    """site/data/dunya.json — Ülke Karşılaştırma (dunya.html). Ham veri: dunya/dunya.json (dunya_fetch.py: IMF, Dünya Bankası,
+    TradingView) + dunya/elle.json (kredi notları ve asgari ücret; ELLE tutulur, kaynaklı). Burada yalnız sunuma dizilir ve
+    tutarlılığı denetlenir; reel faiz (10 yıllık faiz − son yıllık enflasyon) ve asgari ücretin dolar karşılığı bizim hesabımızdır."""
+    fp = BASE / "dunya" / "dunya.json"
+    if not fp.exists():          # yalnız eski bir depo kopyasında; canlıda dosya her veri koşusunda yenilenir
+        return
+    V = json.loads(fp.read_text(encoding="utf-8"))
+    E = json.loads((BASE / "dunya" / "elle.json").read_text(encoding="utf-8"))
+    U = V["ulkeler"]
+    kodlar = sorted(U, key=lambda k: locale_sira(U[k]["ad"]))
+    if len(kodlar) != 19 or "TUR" not in U:
+        raise RuntimeError("dunya: ülke listesi eksik")
+    W, T, TIC, P = V["weo"]["veri"], V["tufe"]["veri"], V["ticaret"]["veri"], V["piyasa"]["veri"]
+    yillar = W["yillar"]
+    for g, *_ in _DUNYA_GOST:
+        if set(W["seri"][g]) != set(U) or any(len(d) != len(yillar) for d in W["seri"][g].values()):
+            raise RuntimeError(f"dunya: {g} serisi ülke listesiyle ya da yıllarla tutmuyor")
+    if set(T["seri"]) != set(U) or set(TIC) != set(U):
+        raise RuntimeError("dunya: enflasyon ya da dış ticaret verisi ülke listesiyle tutmuyor")
+    # WEO'nun yayımlandığı yıl ve sonrası tahmindir (kaynak tarihi 'A/G/YYYY')
+    kt = W.get("kaynak_tarih") or ""
+    tahmin_bas = int(kt.split("/")[-1]) if kt.count("/") == 2 else yillar[-1] - 5
+    if not (yillar[0] < tahmin_bas <= yillar[-1]):
+        raise RuntimeError(f"dunya: tahmin başlangıcı anlaşılamadı ({kt})")
+    ay_ad = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    weo_surum = f"{ay_ad[9] if int(kt.split('/')[0]) >= 8 else ay_ad[3]} {tahmin_bas}" if kt.count("/") == 2 else str(tahmin_bas)
+
+    aylar = sorted({a for s in T["seri"].values() for a in s})
+    tufe = {"aylar": aylar, "seri": {u: [T["seri"][u].get(a) for a in aylar] for u in U},
+            "son": {u: {"donem": T["son"][u], "deger": T["seri"][u][T["son"][u]]} for u in U}, "ceyreklik_once": T.get("ceyreklik_once", {})}
+
+    piyasa = {}
+    for u in U:
+        t10, t2 = P["t10"].get(u), P["t2"].get(u)
+        k = P["kur"].get(U[u]["para"])
+        piyasa[u] = {"t10": t10, "t2": t2, "kur": k,
+                     "reel10": None if not t10 else round(t10["deger"] - tufe["son"][u]["deger"], 1)}
+
+    # Kredi notları (elle): her not ölçekte tanınmalı; görünüm üç değerden biri
+    notlar = {}
+    for u in U:
+        kayit = E["notlar"].get(u)
+        if kayit is None:
+            raise RuntimeError(f"dunya: {u} için kredi notu kaydı yok")
+        notlar[u] = {}
+        for kur in ("sp", "moodys", "fitch"):
+            n = kayit.get(kur) or {}
+            harf = n.get("not")
+            sira = _not_sira(kur, harf)
+            if harf is not None and sira is None:
+                raise RuntimeError(f"dunya: {u} {kur} notu ölçekte yok: {harf}")
+            if n.get("gorunum") not in (None, "pozitif", "durağan", "negatif"):
+                raise RuntimeError(f"dunya: {u} {kur} görünümü tanınmıyor: {n.get('gorunum')}")
+            notlar[u][kur] = {"not": harf, "sira": sira, "gorunum": n.get("gorunum"), "tarih": n.get("tarih"), "teyit": n.get("teyit"), "durum": n.get("durum")}
+
+    asgari = {}
+    for u in U:
+        a = E["asgari_ucret"].get(u)
+        if a is None:
+            raise RuntimeError(f"dunya: {u} için asgari ücret kaydı yok")
+        # Aylık dolar karşılığı: saatlik tutar ayda 173,33 saatle (haftada 40 saat), günlük tutar 30,4 günle aya çevrilir — bu çevrim TAHMİNdir
+        carpan = {"aylık": 1, "saatlik": 40 * 52 / 12, "günlük": 30.4}
+        usd = None
+        if a.get("tutar") is not None:
+            if a.get("donem") not in carpan or not (a["tutar"] > 0):
+                raise RuntimeError(f"dunya: {u} asgari ücret dönemi ya da tutarı tanınmıyor")
+            kur = 1.0 if a["para"] == "USD" else (P["kur"].get(a["para"]) or {}).get("deger")
+            if kur:
+                usd = round(a["tutar"] * carpan[a["donem"]] / kur)
+        asgari[u] = {k: a.get(k) for k in ("ulusal", "tutar", "para", "donem", "yururluk", "aciklama", "kaynak")}
+        asgari[u].update(usd_aylik=usd, cevrim=a.get("donem") in ("saatlik", "günlük"))
+
+    # Özet: Türkiye'nin 19 ülke içindeki yeri (bu yılın IMF tahmini ve güncel veriler)
+    i = yillar.index(min(max(datetime.now().year, yillar[0]), yillar[-1]))
+    yil = yillar[i]
+
+    def sira(deger, buyukten=True):      # Türkiye'nin sırası (1 = en büyük)
+        d = sorted((v for v in deger.values() if v is not None), reverse=buyukten)
+        return d.index(deger["TUR"]) + 1
+
+    g = {k: {u: W["seri"][k][u][i] for u in U} for k, *_ in _DUNYA_GOST}
+    enf = {u: tufe["son"][u]["deger"] for u in U}
+    en_enf = max(enf, key=enf.get)
+    t10 = {u: piyasa[u]["t10"]["deger"] for u in U if piyasa[u]["t10"]}
+    ozet = (f"G20'nin 19 ülkesi içinde Türkiye, {yil} IMF tahminine göre <b>{ht(g['gsyh']['TUR'] / 1000, 2)} trilyon USD</b> GSYH ile "
+            f"<b>{sira(g['gsyh'])}.</b>, kişi başı <b>{ht(g['kisi']['TUR'], 0)} USD</b> ile {sira(g['kisi'])}. sırada. "
+            f"Son yıllık enflasyonda <b>{sira(enf)}.</b> (%{ht(enf['TUR'])}; en yüksek {U[en_enf]['ad']} %{ht(enf[en_enf])}), "
+            f"10 yıllık tahvil faizinde {len(t10)} ülke içinde <b>{sira(t10)}.</b> (%{ht(t10['TUR'], 2)}). "
+            f"Kamu borcu/GSYH <b>%{ht(g['borc']['TUR'])}</b> ile en düşükten {sira(g['borc'], False)}., "
+            f"büyüme tahmini %{ht(g['buyume']['TUR'])} ile {sira(g['buyume'])}. sırada.")
+    gunc = lambda ad: V[ad]["guncelleme"]
+    dump("dunya.json", {
+        "updated": damga(), "ozet_html": ozet,
+        "ulkeler": [{"kod": k, **U[k]} for k in kodlar], "yillar": yillar, "tahmin_bas": tahmin_bas, "weo_surum": weo_surum, "ozet_yil": yil,
+        "gostergeler": [{"id": a, "ad": b, "birim": c, "ondalik": d} for a, b, c, d in _DUNYA_GOST],
+        "seri": {k: W["seri"][k] for k, *_ in _DUNYA_GOST}, "tufe": tufe, "ticaret": TIC, "piyasa": piyasa,
+        "notlar": notlar, "asgari": asgari, "elle_tarih": E.get("guncelleme"),
+        "guncelleme": {"weo": gunc("weo"), "tufe": gunc("tufe"), "ticaret": gunc("ticaret"), "piyasa": gunc("piyasa")},
+        "sira": {"gsyh": sira(g["gsyh"]), "kisi": sira(g["kisi"]), "enf": sira(enf), "t10": sira(t10), "t10_adet": len(t10),
+                 "borc": sira(g["borc"], False), "buyume": sira(g["buyume"])}})
+
+
+def locale_sira(ad):
+    """Türkçe alfabe sırası için anahtar (Ç, Ğ, İ, Ö, Ş, Ü yerinde sıralansın)."""
+    alfabe = "aAbBcCçÇdDeEfFgGğĞhHıIiİjJkKlLmMnNoOöÖpPqQrRsSşŞtTuUüÜvVwWxXyYzZ"
+    return [alfabe.index(c) if c in alfabe else 999 for c in ad]
+
+
 def build_ic_borc():
     """site/data/ic_borc.json — İç Borç Stoku (ic-borc.html). Ham veri: ic borc/ic_borc.json (ic_borc_fetch.py; HMB "Merkezi
     Yönetim İç Borç Stoku DİBS Listesi"). Tür tablosu, önceki yıl sonuyla karşılaştırma, yıllara göre bileşim, kâğıt listesi.
@@ -2960,6 +3091,16 @@ def build_home():
                 "kontrol ufkundaki hedef ile gerçekleşme arasındaki fark.", "enflasyon-raporu.html")
         except Exception as e:
             koru("enflasyon-raporu.html", e)
+    if (DATA / "dunya.json").exists():      # listenin SONUNA. Kart metni yalnız IMF görünümü yenilenince (yılda iki kez) değişir: piyasa verisi karta girmez
+        try:
+            dn = json.loads((DATA / "dunya.json").read_text(encoding="utf-8"))
+            ds = dn["sira"]
+            add("🌍", "Ülke Karşılaştırma",
+                f"G20'nin 19 ülkesi yan yana: büyüme, enflasyon, bütçe, kamu borcu, cari denge, tahvil faizleri, kredi notları, dış ticaret ve "
+                f"asgari ücret. IMF'nin {dn['weo_surum']} görünümüne göre Türkiye {dn['ozet_yil']} GSYH'sinde <b>{ds['gsyh']}.</b>, "
+                f"kişi başı gelirde {ds['kisi']}., büyüme tahmininde {ds['buyume']}. sırada.", "dunya.html")
+        except Exception as e:
+            koru("dunya.html", e)
     HOME_SORUN = dict(sorun)
     HOME_DENENEN = [c["link"] for c in cards if c.get("link")] + [l for l in sorun if all(c.get("link") != l for c in cards)]
     paket = {"updated": damga(), "cards": cards}
@@ -2970,7 +3111,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "resmi-gazete.html", "yillik-takvim.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "enflasyon-raporu.html", "tcmb-stok.html", "dth.html", "dolarizasyon.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "resmi-gazete.html", "yillik-takvim.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "enflasyon-raporu.html", "dunya.html", "tcmb-stok.html", "dth.html", "dolarizasyon.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html", "ic-borc.html", "reel-ekonomi.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html", "ozel-sektor-tahvilleri.html", "fonlar.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
@@ -2997,9 +3138,9 @@ def ozet_gom():
             "nakit.html": "nakit.json", "ic-borc.html": "ic_borc.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
             "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json",
-            "carry-trade.html": "carry.json", "enflasyon-raporu.html": "enflasyon_raporu.json", "haftalik.html": "haftalik.json", "reel-ekonomi.html": "reel.json", "dolarizasyon.html": "dolarizasyon.json"}
+            "carry-trade.html": "carry.json", "enflasyon-raporu.html": "enflasyon_raporu.json", "dunya.html": "dunya.json", "haftalik.html": "haftalik.json", "reel-ekonomi.html": "reel.json", "dolarizasyon.html": "dolarizasyon.json"}
     for sayfa, js in esle.items():
-        if js in ("reel.json", "dolarizasyon.json", "enflasyon_raporu.json") and not (DATA / js).exists():      # paket kurulmadıysa (reel.xlsx yok) gömülecek özet de yok
+        if js in ("reel.json", "dolarizasyon.json", "enflasyon_raporu.json", "dunya.json") and not (DATA / js).exists():      # paket kurulmadıysa (reel.xlsx yok) gömülecek özet de yok
             continue
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
@@ -3042,7 +3183,7 @@ def main():
                 ("dolarizasyon", build_dolarizasyon),
                 ("reel", build_reel), ("takip", build_takip),             # enflasyondan sonra: reel konut fiyatı yıllık TÜFE'yi oradan okur
                 ("butce", build_butce), ("nakit", build_nakit), ("ic_borc", build_ic_borc),
-                ("enflasyon_raporu", build_enflasyon_raporu),      # enflasyondan sonra: yıl sonu gerçekleşmesini oradan okur
+                ("enflasyon_raporu", build_enflasyon_raporu), ("dunya", build_dunya),      # enflasyondan sonra: yıl sonu gerçekleşmesini oradan okur
                 ("rezerv", build_rezerv), ("kredi", build_kredi),
                 ("mevduat", build_mevduat), ("cari", build_cari),
                 ("bddk", build_bddk), ("hazine", build_hazine),

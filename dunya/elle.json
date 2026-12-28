@@ -1,0 +1,772 @@
+{
+ "_aciklama": "ELLE tutulur. Kredi notları: uzun vadeli yabancı para cinsinden ülke notu; 'tarih' notun ya da görünümün son DEĞİŞTİĞİ gün, 'teyit' bulunabilen son teyit. S&P ve Moody's iki derleyici kaynakta karşılaştırıldı; Fitch için countryeconomy ESKİ (2019-2023'te kalmış), kullanılmaz. Asgari ücret: brüt, ulusal yasal tutar; ulusal=false ise gösterilen tutarın ne olduğu açıklamada yazar. Güncellerken 'guncelleme' tarihini de değiştir.",
+ "guncelleme": "2026-12-28",
+ "notlar": {
+  "ARG": {
+   "sp": {
+    "not": "B-",
+    "gorunum": "durağan",
+    "tarih": "2026-06-10",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/argentina",
+     "https://tradingeconomics.com/argentina/rating"
+    ]
+   },
+   "moodys": {
+    "not": "B3",
+    "gorunum": "pozitif",
+    "tarih": "2026-07-21",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/argentina",
+     "https://tradingeconomics.com/argentina/rating"
+    ]
+   },
+   "fitch": {
+    "not": "B-",
+    "gorunum": "durağan",
+    "tarih": "2026-05-05",
+    "teyit": null,
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "AUS": {
+   "sp": {
+    "not": "AAA",
+    "gorunum": "durağan",
+    "tarih": "2021-06-06",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/australia",
+     "https://tradingeconomics.com/australia/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aaa",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-08-18",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/australia",
+     "https://tradingeconomics.com/australia/rating"
+    ]
+   },
+   "fitch": {
+    "not": "AAA",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-10-09",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "BRA": {
+   "sp": {
+    "not": "BB",
+    "gorunum": "durağan",
+    "tarih": "2023-12-19",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/brazil",
+     "https://tradingeconomics.com/brazil/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Ba1",
+    "gorunum": "durağan",
+    "tarih": "2025-05-30",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/brazil",
+     "https://tradingeconomics.com/brazil/rating"
+    ]
+   },
+   "fitch": {
+    "not": "BB",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-06-16",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "CAN": {
+   "sp": {
+    "not": "AAA",
+    "gorunum": "durağan",
+    "tarih": "2002-07-29",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/canada",
+     "https://tradingeconomics.com/canada/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aaa",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2025-10-31",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/canada",
+     "https://tradingeconomics.com/canada/rating"
+    ]
+   },
+   "fitch": {
+    "not": "AA+",
+    "gorunum": "durağan",
+    "tarih": "2020-06-24",
+    "teyit": "2026-07-14",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "CHN": {
+   "sp": {
+    "not": "A+",
+    "gorunum": "durağan",
+    "tarih": "2017-09-21",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/china",
+     "https://tradingeconomics.com/china/rating"
+    ]
+   },
+   "moodys": {
+    "not": "A1",
+    "gorunum": "durağan",
+    "tarih": "2026-04-27",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/china",
+     "https://tradingeconomics.com/china/rating"
+    ]
+   },
+   "fitch": {
+    "not": "A",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-06-15",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "FRA": {
+   "sp": {
+    "not": "A+",
+    "gorunum": "negatif",
+    "tarih": "2026-11-27",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/france",
+     "https://tradingeconomics.com/france/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aa3",
+    "gorunum": "negatif",
+    "tarih": "2025-10-24",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/france",
+     "https://tradingeconomics.com/france/rating"
+    ]
+   },
+   "fitch": {
+    "not": "A+",
+    "gorunum": "negatif",
+    "tarih": "2026-10-30",
+    "teyit": null,
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "DEU": {
+   "sp": {
+    "not": "AAA",
+    "gorunum": "durağan",
+    "tarih": "2012-01-13",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/germany",
+     "https://tradingeconomics.com/germany/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aaa",
+    "gorunum": "durağan",
+    "tarih": "2014-02-28",
+    "teyit": "2025-05-09",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/germany",
+     "https://tradingeconomics.com/germany/rating"
+    ]
+   },
+   "fitch": {
+    "not": "AAA",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-11-13",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "IND": {
+   "sp": {
+    "not": "BBB",
+    "gorunum": "durağan",
+    "tarih": "2025-08-14",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/india",
+     "https://tradingeconomics.com/india/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Baa3",
+    "gorunum": "durağan",
+    "tarih": "2021-10-05",
+    "teyit": "2025-09-29",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/india",
+     "https://tradingeconomics.com/india/rating"
+    ]
+   },
+   "fitch": {
+    "not": "BBB-",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-08-11",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "IDN": {
+   "sp": {
+    "not": "BBB",
+    "gorunum": "durağan",
+    "tarih": "2022-04-27",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/indonesia",
+     "https://tradingeconomics.com/indonesia/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Baa2",
+    "gorunum": "negatif",
+    "tarih": "2026-02-05",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/indonesia",
+     "https://tradingeconomics.com/indonesia/rating"
+    ]
+   },
+   "fitch": {
+    "not": "BBB",
+    "gorunum": "negatif",
+    "tarih": "2026-03-03",
+    "teyit": null,
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "ITA": {
+   "sp": {
+    "not": "BBB+",
+    "gorunum": "pozitif",
+    "tarih": "2026-01-30",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/italy",
+     "https://tradingeconomics.com/italy/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Baa2",
+    "gorunum": "durağan",
+    "tarih": "2025-11-21",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/italy",
+     "https://tradingeconomics.com/italy/rating"
+    ]
+   },
+   "fitch": {
+    "not": "BBB+",
+    "gorunum": "durağan",
+    "tarih": "2025-09-19",
+    "teyit": "2026-09-11",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "JPN": {
+   "sp": {
+    "not": "A+",
+    "gorunum": "durağan",
+    "tarih": "2020-06-09",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/japan",
+     "https://tradingeconomics.com/japan/rating"
+    ]
+   },
+   "moodys": {
+    "not": "A1",
+    "gorunum": "durağan",
+    "tarih": "2014-12-01",
+    "teyit": "2025-10-27",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/japan",
+     "https://tradingeconomics.com/japan/rating"
+    ]
+   },
+   "fitch": {
+    "not": "A",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-01-19",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "MEX": {
+   "sp": {
+    "not": "BBB",
+    "gorunum": "negatif",
+    "tarih": "2026-05-12",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/mexico",
+     "https://tradingeconomics.com/mexico/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Baa3",
+    "gorunum": "durağan",
+    "tarih": "2026-05-20",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/mexico",
+     "https://tradingeconomics.com/mexico/rating"
+    ]
+   },
+   "fitch": {
+    "not": "BBB-",
+    "gorunum": "durağan",
+    "tarih": "2020-04-15",
+    "teyit": "2026-04-10",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "SAU": {
+   "sp": {
+    "not": "A+",
+    "gorunum": "durağan",
+    "tarih": "2025-03-14",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/saudi-arabia",
+     "https://tradingeconomics.com/saudi-arabia/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aa3",
+    "gorunum": "durağan",
+    "tarih": "2024-11-22",
+    "teyit": "2026-05-22",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/saudi-arabia",
+     "https://tradingeconomics.com/saudi-arabia/rating"
+    ]
+   },
+   "fitch": {
+    "not": "A+",
+    "gorunum": "durağan",
+    "tarih": "2023-04-05",
+    "teyit": "2026-07-10",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "ZAF": {
+   "sp": {
+    "not": "BB+",
+    "gorunum": "durağan",
+    "tarih": "2026-11-27",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/south-africa",
+     "https://tradingeconomics.com/south-africa/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Ba2",
+    "gorunum": "pozitif",
+    "tarih": "2026-05-22",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/south-africa",
+     "https://tradingeconomics.com/south-africa/rating"
+    ]
+   },
+   "fitch": {
+    "not": "BB",
+    "gorunum": "durağan",
+    "tarih": "2026-06-05",
+    "teyit": null,
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "KOR": {
+   "sp": {
+    "not": "AA",
+    "gorunum": "durağan",
+    "tarih": "2016-08-08",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/south-korea",
+     "https://tradingeconomics.com/south-korea/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aa2",
+    "gorunum": "durağan",
+    "tarih": "2015-12-18",
+    "teyit": "2026-02-12",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/south-korea",
+     "https://tradingeconomics.com/south-korea/rating"
+    ]
+   },
+   "fitch": {
+    "not": "AA-",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-01-30",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "TUR": {
+   "sp": {
+    "not": "BB-",
+    "gorunum": "durağan",
+    "tarih": "2024-11-01",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/turkey",
+     "https://tradingeconomics.com/turkey/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Ba3",
+    "gorunum": "durağan",
+    "tarih": "2025-07-25",
+    "teyit": "2026-07-16",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/turkey",
+     "https://tradingeconomics.com/turkey/rating"
+    ]
+   },
+   "fitch": {
+    "not": "BB-",
+    "gorunum": "durağan",
+    "tarih": "2026-04-10",
+    "teyit": "2026-07-17",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "GBR": {
+   "sp": {
+    "not": "AA",
+    "gorunum": "durağan",
+    "tarih": "2023-04-21",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/uk",
+     "https://tradingeconomics.com/united-kingdom/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aa3",
+    "gorunum": "durağan",
+    "tarih": "2023-10-20",
+    "teyit": "2025-11-21",
+    "kaynak": [
+     "https://countryeconomy.com/ratings/uk",
+     "https://tradingeconomics.com/united-kingdom/rating"
+    ]
+   },
+   "fitch": {
+    "not": "AA-",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-08-14",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "USA": {
+   "sp": {
+    "not": "AA+",
+    "gorunum": "durağan",
+    "tarih": "2013-06-10",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/usa",
+     "https://tradingeconomics.com/united-states/rating"
+    ]
+   },
+   "moodys": {
+    "not": "Aa1",
+    "gorunum": "durağan",
+    "tarih": "2025-05-16",
+    "teyit": null,
+    "kaynak": [
+     "https://countryeconomy.com/ratings/usa",
+     "https://tradingeconomics.com/united-states/rating"
+    ]
+   },
+   "fitch": {
+    "not": "AA+",
+    "gorunum": "durağan",
+    "tarih": null,
+    "teyit": "2026-08-13",
+    "kaynak": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  },
+  "RUS": {
+   "sp": {
+    "not": null,
+    "gorunum": null,
+    "durum": "geri çekildi",
+    "tarih": "2022-04-08",
+    "teyit": null,
+    "kaynak": [
+     "https://tradingeconomics.com/russia/rating",
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   },
+   "moodys": {
+    "not": null,
+    "gorunum": null,
+    "durum": "geri çekildi",
+    "tarih": "2022-03-31",
+    "teyit": null,
+    "kaynak": [
+     "https://tradingeconomics.com/russia/rating",
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   },
+   "fitch": {
+    "not": null,
+    "gorunum": null,
+    "durum": "geri çekildi",
+    "tarih": "2022-03-25",
+    "teyit": null,
+    "kaynak": [
+     "https://tradingeconomics.com/russia/rating",
+     "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating"
+    ]
+   }
+  }
+ },
+ "asgari_ucret": {
+  "TUR": {
+   "ulusal": true,
+   "tutar": 33030.0,
+   "para": "TRY",
+   "donem": "aylık",
+   "yururluk": "2026-01-01",
+   "aciklama": "Brüt; net 28.075,50 TL.",
+   "kaynak": "https://www.csgb.gov.tr/adsp/haberler/23122025/"
+  },
+  "ARG": {
+   "ulusal": true,
+   "tutar": 406400,
+   "para": "ARS",
+   "donem": "aylık",
+   "yururluk": "2026-12-01",
+   "aciklama": "Asgari, hayati ve hareketli ücret; her ay artan takvimle belirlenir.",
+   "kaynak": "https://www.canal26.com/economia/2026/11/30/confirmado-por-la-resolucion-42026-el-salario-minimo-vital-y-movil-aumenta-7600-en-diciembre-de-2026-y-supera-los-400000/"
+  },
+  "AUS": {
+   "ulusal": true,
+   "tutar": 26.44,
+   "para": "AUD",
+   "donem": "saatlik",
+   "yururluk": "2026-07-01",
+   "aciklama": "Haftalık 1.004,90 AUD (38 saat).",
+   "kaynak": "https://www.fairwork.gov.au/about-us/workplace-laws/annual-wage-review/annual-wage-review-2026"
+  },
+  "BRA": {
+   "ulusal": true,
+   "tutar": 1621.0,
+   "para": "BRL",
+   "donem": "aylık",
+   "yururluk": "2026-01-01",
+   "aciklama": "",
+   "kaynak": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm"
+  },
+  "CAN": {
+   "ulusal": false,
+   "tutar": 18.15,
+   "para": "CAD",
+   "donem": "saatlik",
+   "yururluk": "2026-04-01",
+   "aciklama": "Ulusal asgari ücret yok, eyaletler belirler. Gösterilen: federal düzenlemeye tabi işyerlerindeki federal oran.",
+   "kaynak": "https://www.canada.ca/en/employment-social-development/news/2026/03/government-of-canada-raises-the-federal-minimum-wage.html"
+  },
+  "CHN": {
+   "ulusal": false,
+   "tutar": 2740,
+   "para": "CNY",
+   "donem": "aylık",
+   "yururluk": null,
+   "aciklama": "Ulusal asgari ücret yok, eyaletler ve şehirler belirler. Gösterilen: en yüksek bölgesel tutar (Şanghay).",
+   "kaynak": "https://tradingeconomics.com/china/minimum-wages"
+  },
+  "FRA": {
+   "ulusal": true,
+   "tutar": 1897.35,
+   "para": "EUR",
+   "donem": "aylık",
+   "yururluk": "2026-12-01",
+   "aciklama": "Saatlik 12,51 EUR (haftada 35 saat).",
+   "kaynak": "https://www.service-public.gouv.fr/particuliers/actualites/A17008?lang=fr"
+  },
+  "DEU": {
+   "ulusal": true,
+   "tutar": 13.9,
+   "para": "EUR",
+   "donem": "saatlik",
+   "yururluk": "2026-01-01",
+   "aciklama": "1 Ocak 2027'den itibaren 14,60 EUR.",
+   "kaynak": "https://www.gesetze-im-internet.de/milov5/BJNR10C0A0025.html"
+  },
+  "IND": {
+   "ulusal": false,
+   "tutar": null,
+   "para": "INR",
+   "donem": null,
+   "yururluk": null,
+   "aciklama": "Ulusal asgari ücret yok; eyaletler ve merkez, meslek ve bölgeye göre belirler.",
+   "kaynak": "https://prsindia.org/billtrack/code-on-wages-central-rules-2026"
+  },
+  "IDN": {
+   "ulusal": false,
+   "tutar": 5729876,
+   "para": "IDR",
+   "donem": "aylık",
+   "yururluk": "2026-01-01",
+   "aciklama": "Ulusal asgari ücret yok, eyaletler ve ilçeler belirler. Gösterilen: en yüksek eyalet tutarı (Cakarta).",
+   "kaynak": "https://katadata.co.id/berita/industri/6affd7c065718/upah-minimum-provinsi-dki-jakarta-2027-naik-7-1-jadi-rp-6-13-juta"
+  },
+  "ITA": {
+   "ulusal": false,
+   "tutar": null,
+   "para": "EUR",
+   "donem": null,
+   "yururluk": null,
+   "aciklama": "Yasal asgari ücret yok; taban ücretler sektörel toplu sözleşmelerle belirlenir.",
+   "kaynak": "https://www.eurofound.europa.eu/en/countries/italy/minimum-wage"
+  },
+  "JPN": {
+   "ulusal": false,
+   "tutar": 1177,
+   "para": "JPY",
+   "donem": "saatlik",
+   "yururluk": "2026-10-01",
+   "aciklama": "Ulusal asgari ücret yok, 47 il ayrı belirler. Gösterilen: illerin ağırlıklı ortalaması (2026 mali yılı).",
+   "kaynak": "https://www.rodo.co.jp/column/225344/"
+  },
+  "MEX": {
+   "ulusal": true,
+   "tutar": 315.04,
+   "para": "MXN",
+   "donem": "günlük",
+   "yururluk": "2026-01-01",
+   "aciklama": "Genel bölge; kuzey sınır bölgesinde daha yüksek ayrı tutar var.",
+   "kaynak": "https://idconline.mx/laboral/2026/12/21/salarios-minimos-2027-oficializan-nuevos-montos"
+  },
+  "RUS": {
+   "ulusal": true,
+   "tutar": 27093,
+   "para": "RUB",
+   "donem": "aylık",
+   "yururluk": "2026-01-01",
+   "aciklama": "Federal taban; bölgeler daha yükseğini belirleyebilir.",
+   "kaynak": "https://kontur.ru/articles/4948"
+  },
+  "SAU": {
+   "ulusal": false,
+   "tutar": 4000,
+   "para": "SAR",
+   "donem": "aylık",
+   "yururluk": null,
+   "aciklama": "Genel yasal asgari ücret yok. Gösterilen: Suudi vatandaşların istihdam kotasında tam sayılması için ücret eşiği; yabancı işçilere uygulanmaz.",
+   "kaynak": "https://saudigazette.com.sa/article/665725/saudi-arabia/saudi-arabia-to-raise-minimum-wage-threshold-to-sr5000-on-april-2027-and-sr6000-on-april-2028"
+  },
+  "ZAF": {
+   "ulusal": true,
+   "tutar": 30.23,
+   "para": "ZAR",
+   "donem": "saatlik",
+   "yururluk": "2026-03-01",
+   "aciklama": "",
+   "kaynak": "https://www.sanews.gov.za/south-africa/national-minimum-wage-rise-r3023-hour-march"
+  },
+  "KOR": {
+   "ulusal": true,
+   "tutar": 10320,
+   "para": "KRW",
+   "donem": "saatlik",
+   "yururluk": "2026-01-01",
+   "aciklama": "1 Ocak 2027'den itibaren 10.700 KRW.",
+   "kaynak": "https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19744"
+  },
+  "GBR": {
+   "ulusal": true,
+   "tutar": 12.71,
+   "para": "GBP",
+   "donem": "saatlik",
+   "yururluk": "2026-04-01",
+   "aciklama": "21 yaş ve üstü; 1 Nisan 2027'den itibaren 13,21 GBP.",
+   "kaynak": "https://www.gov.uk/national-minimum-wage-rates"
+  },
+  "USA": {
+   "ulusal": false,
+   "tutar": 7.25,
+   "para": "USD",
+   "donem": "saatlik",
+   "yururluk": "2009-07-24",
+   "aciklama": "Federal taban; eyaletlerin çoğu daha yüksek kendi asgari ücretini uygular.",
+   "kaynak": "https://www.dol.gov/agencies/whd/minimum-wage"
+  }
+ }
+}

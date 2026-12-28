@@ -73,6 +73,22 @@
    "onem": "normal",
    "ne": "TCMB 2027-I Enflasyon Raporu 11.02.2027'de yayımlanır. Raporun 3. bölümündeki '3.2 Orta Vadeli Görünüm' metninden yıl sonu tahminleri (orta nokta / aralık) ve ara hedefler 'enflasyon raporu/tahminler.json' dosyasına yeni kayıt olarak eklenir (rakam yalnız metinden; grafikten okunmaz; kaynak = raporun TCMB sayfası), ardından `python3 site_export.py` ve sayfa (enflasyon-raporu.html) kontrol edilir. İş yinelenir: yapılınca bu kayıttaki tarih ve başlık bir sonraki rapora çekilir — 2027-II 13.05.2027, 2027-III 12.08.2027, 2027-IV 18.11.2027, 2028-I 10.02.2028.",
    "soz": "yeni enflasyon raporunu tahminler sayfasına işle"
+  },
+  {
+   "ad": "Ülke Karşılaştırma: asgari ücretleri yenile (yılbaşı)",
+   "son": "2027-01-08",
+   "once": 3,
+   "onem": "normal",
+   "ne": "1 Ocak 2027'de birçok ülkede asgari ücret değişir (Türkiye, Almanya 14,60 EUR, Brezilya, Meksika, Rusya, Güney Kore 10.700 KRW, Arjantin aylık takvim, Endonezya/Cakarta). 'dunya/elle.json' içindeki asgari_ucret kayıtları RESMÎ kaynaktan (bakanlık / resmî gazete) okunarak güncellenir, 'guncelleme' tarihi değiştirilir, `python3 site_export.py` çalıştırılıp dunya.html kontrol edilir. Türkiye 2027 tutarı Bakanlık sayfasından teyit edilmeden yazılmaz. Birleşik Krallık 1 Nisan, Avustralya 1 Temmuz, Güney Afrika 1 Mart'ta değişir.",
+   "soz": "ülke karşılaştırma sayfasındaki asgari ücretleri güncelle"
+  },
+  {
+   "ad": "Ülke Karşılaştırma: kredi notlarını gözden geçir",
+   "son": "2027-01-29",
+   "once": 3,
+   "onem": "normal",
+   "ne": "'dunya/elle.json' içindeki 19 ülkenin S&P / Moody's / Fitch notları ve görünümleri elle tutulur. Ayda bir gözden geçirilir: S&P ve Moody's için countryeconomy.com/ratings/<ülke> ile tradingeconomics.com/<ülke>/rating karşılaştırılır; Fitch için countryeconomy ESKİ olduğundan Wikipedia 'List of countries by credit rating' + basın/resmî duyuru kullanılır. Değişen not varsa tarihiyle işlenir, 'guncelleme' tarihi değiştirilir, site_export çalıştırılır. Türkiye'nin 2027 değerlendirme takvimi açıklanınca o günlerin ertesinde ayrıca bakılır. İş yinelenir: yapılınca tarih bir ay ileri alınır.",
+   "soz": "ülke karşılaştırma sayfasındaki kredi notlarını gözden geçir"
   }
  ]
 }

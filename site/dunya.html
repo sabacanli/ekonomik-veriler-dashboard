@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ülke Karşılaştırma — G20 Ekonomileri Yan Yana | Ekordion</title>
+  <meta name="description" content="G20'nin 19 ülkesi yan yana: büyüme, enflasyon, bütçe dengesi, kamu borcu, cari denge, 10 yıllık tahvil faizleri, kredi notları, dış ticaret ve asgari ücret. IMF tahminleriyle, Türkiye'nin sıralamadaki yeri.">
+  <link rel="canonical" href="https://ekordion.com.tr/dunya.html">
+  <meta property="og:title" content="Ülke Karşılaştırma — G20 Ekonomileri Yan Yana | Ekordion">
+  <meta property="og:description" content="G20'nin 19 ülkesi yan yana: büyüme, enflasyon, bütçe dengesi, kamu borcu, cari denge, 10 yıllık tahvil faizleri, kredi notları, dış ticaret ve asgari ücret. IMF tahminleriyle, Türkiye'nin sıralamadaki yeri.">
+  <meta property="og:url" content="https://ekordion.com.tr/dunya.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ekordion">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://ekordion.com.tr/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem("ekordion-tema")==="koyu")document.documentElement.setAttribute("data-theme","koyu")}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=38">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+  <button id="menuBtn">☰</button>
+  <div id="overlay"></div>
+  <aside id="sidebar"></aside>
+
+  <main>
+    <h1 class="page-title">Ülke Karşılaştırma</h1>
+    <div class="update-info" id="updated"></div>
+    <div class="info-box" id="ozet">📋 G20'nin 19 ülkesi içinde Türkiye, 2026 IMF tahminine göre 1,82 trilyon USD GSYH ile 15., kişi başı 21.079 USD ile 11. sırada. Son yıllık enflasyonda 2. (%29,8; en yüksek Arjantin %31,9), 10 yıllık tahvil faizinde 17 ülke içinde 1. (%34,68). Kamu borcu/GSYH %22,5 ile en düşükten 2., büyüme tahmini %2,7 ile 5. sırada.</div>
+    <div class="metrics" id="metrics"></div>
+
+    <section class="chart-card" id="secTablo">
+      <h3>Ülke karşılaştırma tablosu</h3>
+      <p class="cap" id="capTablo">G20'nin 19 ülkesi · Sütun başlığına tıklayınca tablo o göstergeye göre sıralanır</p>
+      <div class="range" id="yilSec"></div>
+      <div class="table-wrap" id="tAna"></div>
+    </section>
+
+    <section class="chart-card" id="secSira">
+      <h3>Gösterge sıralaması</h3>
+      <p class="cap" id="capSira">Seçilen göstergede 19 ülke, büyükten küçüğe</p>
+      <div class="dn-ctl"><select class="sel" id="siraGost" aria-label="Gösterge"></select><div class="range" id="siraYil"></div></div>
+      <div id="chSira"></div>
+    </section>
+
+    <section class="chart-card" id="secZaman">
+      <h3>Zaman içinde karşılaştırma</h3>
+      <p class="cap" id="capZaman">Ülkeleri aşağıdan açıp kapatın</p>
+      <div class="dn-ctl"><select class="sel" id="zamanGost" aria-label="Gösterge"></select></div>
+      <div class="chips" id="ulkeSec"></div>
+      <div id="chZaman"></div>
+    </section>
+
+    <section class="chart-card" id="secPiyasa">
+      <h3>Tahvil faizleri ve kurlar</h3>
+      <p class="cap" id="capPiyasa">Devlet tahvili faizi, % · Değişimler baz puan · Reel faiz: 10 yıllık faiz eksi son yıllık enflasyon</p>
+      <div class="table-wrap" id="tPiyasa"></div>
+    </section>
+
+    <section class="chart-card" id="secNot">
+      <h3>Kredi notları</h3>
+      <p class="cap" id="capNot">Uzun vadeli yabancı para cinsinden ülke notu ve görünümü</p>
+      <div class="table-wrap" id="tNot"></div>
+    </section>
+
+    <section class="chart-card" id="secTicaret">
+      <h3>Dış ticaret</h3>
+      <p class="cap">Mal ve hizmet ihracatı ve ithalatı · milyar USD ve GSYH'ye oran · Her ülkenin son verisi olan yıl</p>
+      <div class="table-wrap" id="tTicaret"></div>
+    </section>
+
+    <section class="chart-card" id="secAsgari">
+      <h3>Asgari ücret</h3>
+      <p class="cap" id="capAsgari">Brüt yasal asgari ücret, yerel para biriminde · Aylık dolar karşılığı güncel kurla bizim hesabımız · ≈ tahmin: saatlik tutar ayda 173 saat (haftada 40), günlük tutar 30,4 günle aya çevrildi · * ulusal asgari ücret değil, açıklamaya bakın</p>
+      <div class="table-wrap" id="tAsgari"></div>
+    </section>
+
+    <footer id="dipnot">Kaynak: IMF Dünya Ekonomik Görünümü (yıllık göstergeler ve tahminler), IMF Tüketici Fiyat Endeksi (aylık enflasyon),
+      Dünya Bankası (dış ticaret), TradingView (tahvil faizleri ve kurlar). Kredi notları ve asgari ücret elle derlenir.
+      IMF verisinde raporun yayımlandığı yıl ve sonrası tahmindir; tabloda (t) ile gösterilir. Bütçe dengesi ve borç genel devlet
+      tanımıyladır (merkezi yönetim, yerel yönetimler ve sosyal güvenlik birlikte); ülkelerin kendi açıkladığı merkezi yönetim
+      rakamlarından farklı olabilir. Reel faiz, 10 yıllık tahvil faizinden son yıllık enflasyonun çıkarılmasıyla bulunur; beklenen
+      enflasyona göre hesaplanan reel faizle aynı şey değildir. Arjantin ve Suudi Arabistan'ın 10 yıllık yerel para tahvil
+      göstergesi veri kaynağında yok. Ülkeler: G20'nin 19 üye ülkesi (Avrupa Birliği ve Afrika Birliği ayrıca gösterilmez).</footer>
+  </main>
+
+  <style>
+    .dn-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 10px 0 8px; }
+    .dn-ctl .range { margin: 0; }
+    .dn-ctl select.sel { max-width: 100%; min-width: 0; }
+    .dn-ctl { max-width: 100%; }
+    table.dn { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    table.dn th { color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; line-height: 1.3;
+      padding: 8px 10px; text-align: right; border-bottom: 2px solid var(--border); vertical-align: bottom; white-space: nowrap; }
+    table.dn th.sirala { cursor: pointer; user-select: none; }
+    table.dn th.sirala:hover, table.dn th.secili { color: var(--text); }
+    table.dn th small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 11px; }
+    table.dn td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; color: var(--text); }
+    table.dn th:first-child, table.dn td:first-child { text-align: left; padding-left: 4px; position: sticky; left: 0; background: var(--panel); z-index: 1; }
+    table.dn tr.tr td { font-weight: 700; background: var(--panel2); }
+    table.dn tr.tr td:first-child { background: var(--panel2); }
+    table.dn td .ek, table.dn td.ek { color: var(--muted); font-size: 12px; }
+    table.dn td.sol, table.dn th.sol { text-align: left; }
+    table.dn td.acik { white-space: normal; min-width: 240px; text-align: left; color: var(--muted); font-size: 12.5px; }
+    .dn-by { margin-right: 6px; }
+    .dn-arti { color: #2E7D5B; } .dn-eksi { color: #C8323C; }
+    .dn-rozet { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; border: 1px solid var(--border); color: var(--muted); }
+    .dn-rozet.yy { border-color: #2E7D5B; color: #2E7D5B; }
+  </style>
+  <script src="assets/app.js?v=60"></script>
+  <script>
+    (async () => {
+      const D = await getJSON("data/dunya.json");
+      setUpdated(D.updated);
+      setOzet(D.ozet_html);
+      const U = D.ulkeler, KOD = U.map(u => u.kod), AD = Object.fromEntries(U.map(u => [u.kod, u]));
+      const Y = D.yillar, TB = D.tahmin_bas;
+      const bayrak = k => '<span class="dn-by">' + String.fromCodePoint.apply(null, AD[k].iso2.split("").map(c => 127397 + c.charCodeAt(0))) + "</span>";
+      const adH = k => bayrak(k) + AD[k].ad;
+      const trT = t => t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4);
+      const AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+      const ayAd = a => AY[+a.slice(5, 7) - 1] + " " + a.slice(0, 4);
+      const sayi = (v, d, isaret) => (v === null || v === undefined) ? '<span class="ek">—</span>' : trNum(v, d, isaret);
+      const renkli = (v, d) => (v === null || v === undefined) ? '<span class="ek">—</span>' : '<span class="' + (v > 0 ? "dn-arti" : v < 0 ? "dn-eksi" : "") + '">' + trNum(v, d, true) + "</span>";
+      const G = Object.fromEntries(D.gostergeler.map(g => [g.id, g]));
+      const weo = (g, k, yil) => D.seri[g][k][Y.indexOf(yil)];
+      const yEt = y => y + (y >= TB ? " (t)" : "");
+
+      // ── Kartlar ──
+      const S = D.sira, tr = D.piyasa.TUR;
+      setMetrics([
+        ["GSYH sırası (" + D.ozet_yil + ")", S.gsyh + ". / 19", trNum(weo("gsyh", "TUR", D.ozet_yil) / 1000, 2) + " trilyon USD", "flat"],
+        ["Kişi başı GSYH sırası", S.kisi + ". / 19", trNum(weo("kisi", "TUR", D.ozet_yil), 0) + " USD", "flat"],
+        ["Enflasyon sırası", S.enf + ". / 19", "%" + trNum(D.tufe.son.TUR.deger, 1) + " · " + ayAd(D.tufe.son.TUR.donem), "flat"],
+        ["10 yıllık faiz sırası", S.t10 + ". / " + S.t10_adet, "%" + trNum(tr.t10.deger, 2), "flat"],
+        ["Kamu borcu / GSYH", "%" + trNum(weo("borc", "TUR", D.ozet_yil), 1), "en düşükten " + S.borc + ".", "flat"],
+        ["Büyüme sırası (" + D.ozet_yil + ")", S.buyume + ". / 19", "%" + trNum(weo("buyume", "TUR", D.ozet_yil), 1) + " · IMF tahmini", "flat"],
+      ]);
+
+      // ── 1) Ana tablo ──
+      let anaYil = D.ozet_yil, sutun = "gsyh", azalan = true;
+      const notKisa = k => { const n = D.notlar[k].sp; return n.not ? n.not : null; };
+      const SUT = [
+        { id: "gsyh", b: "GSYH", a: "mlr USD", v: k => weo("gsyh", k, anaYil), d: 0 },
+        { id: "kisi", b: "Kişi başı", a: "USD", v: k => weo("kisi", k, anaYil), d: 0 },
+        { id: "buyume", b: "Büyüme", a: "%", v: k => weo("buyume", k, anaYil), d: 1 },
+        { id: "enf", b: "Enflasyon", a: "son, yıllık %", v: k => D.tufe.son[k].deger, d: 1, sabit: true },
+        { id: "butce", b: "Bütçe", a: "GSYH %", v: k => weo("butce", k, anaYil), d: 1, renk: true },
+        { id: "borc", b: "Kamu borcu", a: "GSYH %", v: k => weo("borc", k, anaYil), d: 1 },
+        { id: "cari", b: "Cari denge", a: "GSYH %", v: k => weo("cari", k, anaYil), d: 1, renk: true },
+        { id: "issizlik", b: "İşsizlik", a: "%", v: k => weo("issizlik", k, anaYil), d: 1 },
+        { id: "t10", b: "10Y faiz", a: "güncel %", v: k => D.piyasa[k].t10 ? D.piyasa[k].t10.deger : null, d: 2, sabit: true },
+        { id: "not", b: "S&P notu", a: "", v: k => D.notlar[k].sp.sira === null ? null : -D.notlar[k].sp.sira, yaz: k => notKisa(k) || '<span class="ek">—</span>', sabit: true },
+      ];
+      function anaCiz() {
+        const s = SUT.find(x => x.id === sutun);
+        const sirali = KOD.slice().sort((a, b) => {
+          const x = s.v(a), y = s.v(b);
+          if (x === null && y === null) return 0;
+          if (x === null) return 1;
+          if (y === null) return -1;
+          return azalan ? y - x : x - y;
+        });
+        let h = '<table class="dn"><thead><tr><th>Ülke</th>' + SUT.map(c => '<th class="sirala' + (c.id === sutun ? " secili" : "") + '" data-s="' + c.id + '">' +
+          c.b + (c.id === sutun ? (azalan ? " ▼" : " ▲") : "") + "<small>" + (c.a || "&nbsp;") + "</small></th>").join("") + "</tr></thead><tbody>";
+        sirali.forEach(k => {
+          h += '<tr' + (k === "TUR" ? ' class="tr"' : "") + "><td>" + adH(k) + "</td>" + SUT.map(c => {
+            const v = c.v(k);
+            return "<td>" + (c.yaz ? c.yaz(k) : c.renk ? renkli(v, c.d) : sayi(v, c.d)) + "</td>";
+          }).join("") + "</tr>";
+        });
+        const kap = document.getElementById("tAna");
+        kap.innerHTML = h + "</tbody></table>";
+        kap.querySelectorAll("th.sirala").forEach(th => th.onclick = () => {
+          if (sutun === th.dataset.s) azalan = !azalan; else { sutun = th.dataset.s; azalan = true; }
+          anaCiz();
+        });
+        document.getElementById("capTablo").textContent = "G20'nin 19 ülkesi · " + yEt(anaYil) + " · IMF " + D.weo_surum +
+          " görünümü · Enflasyon, 10 yıllık faiz ve not günceldir, yıla göre değişmez · Sütun başlığına tıklayınca sıralanır";
+      }
+      const yilSecenek = [TB - 1, TB, TB + 1].filter(y => Y.indexOf(y) >= 0).map(y => [yEt(y), y]);
+      rangeCtl(document.getElementById("yilSec"), yilSecenek, anaYil, y => { anaYil = y; anaCiz(); });
+      anaCiz();
+
+      // ── 2) Gösterge sıralaması (yatay çubuk) ──
+      const EK = [
+        { id: "enf_guncel", ad: "Son yıllık enflasyon (aylık veri)", birim: "%", ondalik: 1, v: k => D.tufe.son[k].deger },
+        { id: "t10", ad: "10 yıllık tahvil faizi (güncel)", birim: "%", ondalik: 2, v: k => D.piyasa[k].t10 ? D.piyasa[k].t10.deger : null },
+        { id: "reel10", ad: "Reel faiz: 10 yıllık faiz − son enflasyon", birim: "puan", ondalik: 1, v: k => D.piyasa[k].reel10 },
+        { id: "ihracat_gsyh", ad: "İhracat / GSYH (son yıl)", birim: "%", ondalik: 1, v: k => D.ticaret[k].ihracat_gsyh },
+        { id: "ithalat_gsyh", ad: "İthalat / GSYH (son yıl)", birim: "%", ondalik: 1, v: k => D.ticaret[k].ithalat_gsyh },
+      ];
+      const sg = document.getElementById("siraGost");
+      sg.innerHTML = D.gostergeler.map(g => '<option value="' + g.id + '">' + g.ad + " (" + g.birim + ")</option>").join("") +
+        '<optgroup label="Güncel veriler">' + EK.map(g => '<option value="' + g.id + '">' + g.ad + "</option>").join("") + "</optgroup>";
+      sg.value = "buyume";
+      let siraYil = D.ozet_yil;
+      const DAR = window.innerWidth < 760;
+      // Çubuk ucundaki rakam eksene ya da ülke adına binmesin: eksen iki yanda rakam kadar boşluk bırakır
+      const aralik = v => { const mn = Math.min(0, Math.min.apply(null, v)), mx = Math.max(0, Math.max.apply(null, v)), pay = (mx - mn) * (DAR ? 0.3 : 0.1) || 1;
+        return [mn < 0 ? mn - pay : 0, mx > 0 ? mx + pay : 0]; };
+      function siraCiz() {
+        const ek = EK.find(e => e.id === sg.value), g = ek || G[sg.value];
+        document.getElementById("siraYil").style.display = ek ? "none" : "";
+        const veri = KOD.map(k => [k, ek ? ek.v(k) : weo(g.id, k, siraYil)]).filter(x => x[1] !== null && x[1] !== undefined).sort((a, b) => a[1] - b[1]);
+        draw("chSira", [{
+          type: "bar", orientation: "h", y: veri.map(x => AD[x[0]].ad), x: veri.map(x => x[1]),
+          marker: { color: veri.map(x => x[0] === "TUR" ? C.red : PAL.mor) },
+          text: veri.map(x => trNum(x[1], g.ondalik)), textposition: "outside", cliponaxis: false,
+          hovertemplate: "%{y}: %{text} " + g.birim + "<extra></extra>",
+        }], { height: 26 * veri.length + 70, showlegend: false, margin: { l: DAR ? 112 : 128, r: DAR ? 14 : 30, t: 8, b: 34 },
+              xaxis: { fixedrange: true, zeroline: true, range: aralik(veri.map(x => x[1])) }, yaxis: { fixedrange: true, showgrid: false, tickfont: { size: 12.5 } } });
+        document.getElementById("capSira").textContent = g.ad + " · " + g.birim + (ek ? "" : " · " + yEt(siraYil) + " · IMF " + D.weo_surum + " görünümü") +
+          (veri.length < KOD.length ? " · " + (KOD.length - veri.length) + " ülkede veri yok" : "");
+      }
+      sg.onchange = siraCiz;
+      rangeCtl(document.getElementById("siraYil"), (DAR ? [TB - 1, TB, TB + 1] : [TB - 2, TB - 1, TB, TB + 1, Y[Y.length - 1]]).filter(y => Y.indexOf(y) >= 0).map(y => [yEt(y), y]), siraYil,
+        y => { siraYil = y; siraCiz(); });
+      siraCiz();
+
+      // ── 3) Zaman içinde ──
+      const RENK = [C.red, PAL.lacivert, PAL.mor, PAL.turuncu, PAL.yesil, PAL.gri, PAL.sari, PAL.cyan, "#7A5C99", "#3E8E9C", "#C46A4A", "#8FA35A"];
+      let secili = ["TUR", "ARG", "ZAF", "BRA", "MEX"];
+      try { const k = JSON.parse(sessionStorage.getItem("ekordion-dunya-ulke") || "null"); if (Array.isArray(k) && k.length && k.every(x => AD[x])) secili = k; } catch (e) {}
+      const zg = document.getElementById("zamanGost");
+      zg.innerHTML = '<option value="tufe">Aylık enflasyon (yıllık %, son 5 yıl)</option>' +
+        D.gostergeler.map(g => '<option value="' + g.id + '">' + g.ad + " (" + g.birim + ")</option>").join("");
+      zg.value = "tufe";
+      const renkOf = k => k === "TUR" ? C.red : RENK[1 + (secili.filter(x => x !== "TUR").indexOf(k) % (RENK.length - 1))];
+      function chipCiz() {
+        const kap = document.getElementById("ulkeSec");
+        kap.innerHTML = KOD.map(k => '<button class="chip' + (secili.indexOf(k) >= 0 ? " active" : "") + '" data-k="' + k + '">' + AD[k].ad + "</button>").join("");
+        kap.querySelectorAll("button").forEach(b => b.onclick = () => {
+          const k = b.dataset.k, i = secili.indexOf(k);
+          if (i >= 0) { if (secili.length > 1) secili.splice(i, 1); } else secili.push(k);
+          try { sessionStorage.setItem("ekordion-dunya-ulke", JSON.stringify(secili)); } catch (e) {}
+          chipCiz(); zamanCiz();
+        });
+      }
+      function zamanCiz() {
+        const aylik = zg.value === "tufe", g = aylik ? { ad: "Aylık enflasyon", birim: "%", ondalik: 1 } : G[zg.value];
+        const x = aylik ? D.tufe.aylar.map(a => a + "-01") : Y;
+        const iz = secili.map(k => ({
+          type: "scatter", mode: "lines", name: AD[k].ad, x: x, y: aylik ? D.tufe.seri[k] : D.seri[g.id][k], connectgaps: aylik,
+          line: { color: renkOf(k), width: k === "TUR" ? 3 : 2 },
+          hovertemplate: (aylik ? "%{x|%m.%Y}" : "%{x}") + ": %{y:,." + g.ondalik + "f}<extra>" + AD[k].ad + "</extra>",
+        }));
+        const duzen = { height: 440, hovermode: "x unified", yaxis: { zeroline: true }, xaxis: aylik ? { type: "date" } : { dtick: 5 } };
+        if (!aylik) {
+          duzen.shapes = [{ type: "rect", xref: "x", yref: "paper", x0: TB - 0.5, x1: Y[Y.length - 1] + 0.5, y0: 0, y1: 1,
+            fillcolor: ACIK_TEMA ? "rgba(28,48,68,0.05)" : "rgba(255,255,255,0.05)", line: { width: 0 }, layer: "below" }];
+          duzen.annotations = [{ xref: "x", yref: "paper", x: TB - 0.3, y: 1, xanchor: "left", yanchor: "top", showarrow: false, text: "IMF tahmini",
+            font: { size: 11.5, color: ACIK_TEMA ? "#6B7686" : "#9AA4B2" } }];
+        }
+        draw("chZaman", iz, duzen);
+        document.getElementById("capZaman").textContent = g.ad + " · " + g.birim + (aylik ? " · Kaynak: IMF aylık tüketici fiyatları" :
+          " · " + Y[0] + "–" + Y[Y.length - 1] + " · gölgeli bölüm IMF " + D.weo_surum + " tahmini") + " · Ülkeleri aşağıdan açıp kapatın";
+      }
+      zg.onchange = zamanCiz;
+      chipCiz(); zamanCiz();
+
+      // ── 4) Tahvil faizleri ve kurlar ──
+      const bp = v => (v === null || v === undefined) ? '<span class="ek">—</span>' : '<span class="' + (v > 0 ? "dn-eksi" : v < 0 ? "dn-arti" : "") + '">' + trNum(v, 0, true) + "</span>";
+      const pSira = KOD.slice().sort((a, b) => (D.piyasa[b].t10 ? D.piyasa[b].t10.deger : -99) - (D.piyasa[a].t10 ? D.piyasa[a].t10.deger : -99));
+      let p = '<table class="dn"><thead><tr><th>Ülke</th><th>10 yıllık<small>%</small></th><th>1 ay<small>baz puan</small></th><th>Yılbaşından<small>baz puan</small></th>' +
+        '<th>2 yıllık<small>%</small></th><th>Enflasyon<small>son, yıllık %</small></th><th>Reel faiz<small>puan</small></th>' +
+        '<th>Dolar kuru<small>yerel para</small></th><th>Kur, yılbaşından<small>% (artı: yerel para değer kaybı)</small></th></tr></thead><tbody>';
+      pSira.forEach(k => {
+        const q = D.piyasa[k], e = D.tufe.son[k];
+        p += "<tr" + (k === "TUR" ? ' class="tr"' : "") + "><td>" + adH(k) + "</td><td>" + (q.t10 ? trNum(q.t10.deger, 2) : '<span class="ek">—</span>') + "</td><td>" +
+          bp(q.t10 && q.t10.ay_bp) + "</td><td>" + bp(q.t10 && q.t10.ytd_bp) + "</td><td>" + (q.t2 ? trNum(q.t2.deger, 2) : '<span class="ek">—</span>') +
+          "</td><td>" + trNum(e.deger, 1) + ' <span class="ek">' + ayAd(e.donem) + "</span></td><td>" + (q.reel10 === null ? '<span class="ek">—</span>' : renkli(q.reel10, 1)) +
+          "</td><td>" + (q.kur ? trNum(q.kur.deger, q.kur.deger >= 100 ? 0 : q.kur.deger >= 10 ? 2 : 4) + ' <span class="ek">' + AD[k].para + "</span>" : '<span class="ek">—</span>') +
+          "</td><td>" + (q.kur ? sayi(q.kur.ytd, 1, true) : '<span class="ek">—</span>') + "</td></tr>";
+      });
+      document.getElementById("tPiyasa").innerHTML = p + "</tbody></table>";
+      document.getElementById("capPiyasa").textContent = "Devlet tahvili faizi, % · Değişimler baz puan · Reel faiz: 10 yıllık faiz eksi son yıllık enflasyon (hesap bize ait) · Piyasa verisi: " +
+        trT(D.guncelleme.piyasa) + " " + D.guncelleme.piyasa.slice(11);
+
+      // ── 5) Kredi notları ──
+      const gor = { pozitif: "▲ pozitif", "durağan": "● durağan", negatif: "▼ negatif" };
+      const notH = n => n.not ? "<b>" + n.not + "</b>" + (n.gorunum ? ' <span class="ek">' + gor[n.gorunum] + "</span>" : "") + (n.tarih ? '<br><span class="ek">' + trT(n.tarih) + "</span>" : n.teyit ? '<br><span class="ek">teyit ' + trT(n.teyit) + "</span>" : "")
+        : '<span class="ek">' + (n.durum || "—") + "</span>";
+      const nSira = KOD.slice().sort((a, b) => (D.notlar[a].sp.sira || 99) - (D.notlar[b].sp.sira || 99));
+      let nh = '<table class="dn"><thead><tr><th>Ülke</th><th>S&amp;P</th><th>Moody\'s</th><th>Fitch</th><th class="sol">Sınıf</th></tr></thead><tbody>';
+      nSira.forEach(k => {
+        const n = D.notlar[k], sir = [n.sp.sira, n.moodys.sira, n.fitch.sira].filter(x => x !== null);
+        const yy = sir.length ? sir.filter(x => x <= 10).length : null;      // BBB- / Baa3 ve üstü: yatırım yapılabilir
+        nh += "<tr" + (k === "TUR" ? ' class="tr"' : "") + "><td>" + adH(k) + "</td><td>" + notH(n.sp) + "</td><td>" + notH(n.moodys) + "</td><td>" + notH(n.fitch) +
+          '</td><td class="sol">' + (yy === null ? '<span class="ek">not yok</span>' : yy === sir.length ? '<span class="dn-rozet yy">yatırım yapılabilir</span>' :
+            yy === 0 ? '<span class="dn-rozet">spekülatif</span>' : '<span class="dn-rozet">kuruluşlar ayrışıyor</span>') + "</td></tr>";
+      });
+      document.getElementById("tNot").innerHTML = nh + "</tbody></table>";
+      document.getElementById("capNot").textContent = "Uzun vadeli yabancı para cinsinden ülke notu ve görünümü · Tarih: notun ya da görünümün son değiştiği gün; bulunamadıysa son teyit · Elle derlenir, son gözden geçirme: " +
+        (D.elle_tarih ? trT(D.elle_tarih) : "—");
+
+      // ── 6) Dış ticaret ──
+      const tSira = KOD.slice().sort((a, b) => D.ticaret[b].ihracat - D.ticaret[a].ihracat);
+      let th = '<table class="dn"><thead><tr><th>Ülke</th><th>Yıl</th><th>İhracat<small>mlr USD</small></th><th>İthalat<small>mlr USD</small></th><th>Denge<small>mlr USD</small></th>' +
+        "<th>İhracat<small>GSYH %</small></th><th>İthalat<small>GSYH %</small></th></tr></thead><tbody>";
+      tSira.forEach(k => {
+        const t = D.ticaret[k];
+        th += "<tr" + (k === "TUR" ? ' class="tr"' : "") + "><td>" + adH(k) + "</td><td>" + t.yil + "</td><td>" + trNum(t.ihracat, 0) + "</td><td>" + trNum(t.ithalat, 0) +
+          "</td><td>" + renkli(Math.round((t.ihracat - t.ithalat) * 10) / 10, 0) + "</td><td>" + trNum(t.ihracat_gsyh, 1) + "</td><td>" + trNum(t.ithalat_gsyh, 1) + "</td></tr>";
+      });
+      document.getElementById("tTicaret").innerHTML = th + "</tbody></table>";
+
+      // ── 7) Asgari ücret ──
+      const aSira = KOD.slice().sort((a, b) => (D.asgari[b].usd_aylik || -1) - (D.asgari[a].usd_aylik || -1));
+      let ah = '<table class="dn"><thead><tr><th>Ülke</th><th>Tutar<small>yerel para</small></th><th>Dönem</th><th>Aylık karşılığı<small>USD, güncel kurla</small></th>' +
+        '<th>Yürürlük</th><th class="sol">Açıklama</th></tr></thead><tbody>';
+      aSira.forEach(k => {
+        const a = D.asgari[k];
+        ah += "<tr" + (k === "TUR" ? ' class="tr"' : "") + "><td>" + adH(k) + "</td><td>" + (a.tutar !== null && a.tutar !== undefined ? trNum(a.tutar, a.tutar % 1 ? 2 : 0) + ' <span class="ek">' + a.para + "</span>" : '<span class="ek">—</span>') +
+          "</td><td>" + (a.donem || '<span class="ek">—</span>') + "</td><td>" + (a.usd_aylik === null ? '<span class="ek">—</span>' : (a.cevrim ? '<span class="ek">≈</span> ' : "") + trNum(a.usd_aylik, 0)) +
+          (a.ulusal ? "" : ' <span class="ek">*</span>') +
+          "</td><td>" + (a.yururluk ? trT(a.yururluk) : '<span class="ek">—</span>') + '</td><td class="acik">' + (a.aciklama || "") + "</td></tr>";
+      });
+      document.getElementById("tAsgari").innerHTML = ah + "</tbody></table>";
+    })().catch(e => setOzet("Veri yüklenemedi: " + e.message));
+  </script>
+</body>
+</html>

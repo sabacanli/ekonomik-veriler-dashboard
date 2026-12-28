@@ -46,6 +46,7 @@ MODULLER = [
     ("Finans Hesabı Kalemleri", "cari acik/finans_hesabi_fetch.py"),                        # TCMB aylık: yurt dışı varlık edinimi, net hata noksan, kredi çevirme
     ("Reel Ekonomi", "reel ekonomi/reel_fetch.py"),                                         # TÜİK + TCMB aylık (EVDS)
     ("Takipteki Alacaklar", "bddk haftalik/takip_cek.py"),                                  # BDDK haftalık (JSON servisi)
+    ("Ülke Karşılaştırma", "dunya/dunya_fetch.py"),                                         # IMF + Dünya Bankası + TradingView (anahtarsız)
     ("Bütçe", "butce/butce_fetch.py"),
     ("Hazine Nakit", "hazine nakit/nakit_fetch.py"),
     ("İç Borç Stoku", "ic borc/ic_borc_fetch.py"),                                          # HMB DİBS listesi; aylık yenilenir
