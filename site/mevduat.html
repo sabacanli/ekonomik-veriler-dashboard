@@ -53,15 +53,23 @@
     </section>
 
     <section class="chart-card" id="sec3">
-      <h3>TL Mevduat Faizleri — Stok</h3>
+      <h3>TL Mevduat Faizleri — Vade Dilimleri (Stok)</h3>
       <p class="cap" id="capS1">% · Aylık — mevcut mevduat portföyünün ağırlıklı ortalama faizi, vade dilimleriyle</p>
       <button class="btn apko-btn" data-sec="sec3">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec3">🖼 Resim olarak kopyala</button>
       <div id="ch3"></div>
     </section>
 
+    <section class="chart-card" id="sec6">
+      <h3>Döviz Mevduat Faizleri — Toplam (Stok)</h3>
+      <p class="cap" id="capS4">% · Aylık — USD ve EUR mevduatta mevcut portföyün ağırlıklı ortalama faizi (vadesiz hariç)</p>
+      <button class="btn apko-btn" data-sec="sec6">🖨 Beyaz zemin (sunum)</button>
+      <button class="btn resim-btn" data-sec="sec6">🖼 Resim olarak kopyala</button>
+      <div id="ch6"></div>
+    </section>
+
     <section class="chart-card" id="sec4">
-      <h3>USD Mevduat Faizleri — Stok</h3>
+      <h3>USD Mevduat Faizleri — Vade Dilimleri (Stok)</h3>
       <p class="cap" id="capS2">% · Aylık — vade dilimleriyle</p>
       <button class="btn apko-btn" data-sec="sec4">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec4">🖼 Resim olarak kopyala</button>
@@ -69,7 +77,7 @@
     </section>
 
     <section class="chart-card" id="sec5">
-      <h3>EUR Mevduat Faizleri — Stok</h3>
+      <h3>EUR Mevduat Faizleri — Vade Dilimleri (Stok)</h3>
       <p class="cap" id="capS3">% · Aylık — vade dilimleriyle</p>
       <button class="btn apko-btn" data-sec="sec5">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec5">🖼 Resim olarak kopyala</button>
@@ -104,10 +112,11 @@
           "% · Aylık — mevcut mevduat portföyünün ağırlıklı ortalama faizi, vade dilimleriyle" + not;
         document.getElementById("capS2").textContent = "% · Aylık — vade dilimleriyle" + not;
         document.getElementById("capS3").textContent = "% · Aylık — vade dilimleriyle" + not;
+        document.getElementById("capS4").textContent = "% · Aylık — USD ve EUR mevduatta mevcut portföyün ağırlıklı ortalama faizi (vadesiz hariç)" + not;
       }
 
       let N = 52;                                     // akım penceresi (hafta)
-      const TEMA = { sec1: false, sec2: false, sec3: false, sec4: false, sec5: false };
+      const TEMA = { sec1: false, sec2: false, sec3: false, sec4: false, sec5: false, sec6: false };
 
       // Vade dilimi renkleri — üç para biriminde aynı
       const stokSeri = g => [
@@ -128,12 +137,15 @@
           [S.toplam_usd, "USD", C.green], [S.toplam_eur, "EUR", PAL.mor],
         ], S.tarih, N, 320, TEMA.sec2),
         sec3: () => K && cokSerili("ch3", stokSeri(K.tl), K.tarih, ayPenceresi(), 430, TEMA.sec3),
+        sec6: () => K && cokSerili("ch6", [
+          [K.usd.toplam, "USD", C.green], [K.eur.toplam, "EUR", PAL.mor],
+        ], K.tarih, ayPenceresi(), 320, TEMA.sec6),
         sec4: () => K && cokSerili("ch4", stokSeri(K.usd), K.tarih, ayPenceresi(), 380, TEMA.sec4),
         sec5: () => K && cokSerili("ch5", stokSeri(K.eur), K.tarih, ayPenceresi(), 380, TEMA.sec5),
       };
       // akım penceresi hafta cinsinden; stok aylık — yaklaşık karşılığı
       function ayPenceresi() { return N > 5000 ? 99999 : Math.max(6, Math.round(N / 4.33)); }
-      function render() { CIZ.sec1(); CIZ.sec2(); CIZ.sec3(); CIZ.sec4(); CIZ.sec5(); }
+      function render() { CIZ.sec1(); CIZ.sec2(); CIZ.sec3(); CIZ.sec6(); CIZ.sec4(); CIZ.sec5(); }
 
       rangeCtl(document.getElementById("range"),
         [["6 Ay", 26], ["1 Yıl", 52], ["5 Yıl", 260], ["Tümü", 9999]], 52,
