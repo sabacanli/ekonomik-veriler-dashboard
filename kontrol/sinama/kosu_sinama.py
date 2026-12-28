@@ -66,7 +66,7 @@ for k in ("SINAMA_API_KEY", "BULTEN_ALICILAR"):
     os.environ.pop(k)
 
 print("\n■ 3  site_export.main(): düşen paket önceki hâliyle kalır, öbürleri yazılır, kayda geçer")
-ADLAR = ["banka_kar", "duzenleme", "tcmb_stok", "dth", "enflasyon", "butce", "nakit", "rezerv", "kredi", "mevduat", "cari", "bddk",
+ADLAR = ["banka_kar", "duzenleme", "tcmb_stok", "dth", "enflasyon", "butce", "nakit", "enflasyon_raporu", "rezerv", "kredi", "mevduat", "cari", "bddk",
          "hazine", "tcmb_alim", "tcmb_faiz", "rezerv_ozet", "tahvil", "piyasa_defter", "carry", "atolye", "haftalik", "home"]
 D2 = d / "data"
 D2.mkdir()
@@ -117,7 +117,7 @@ def surum(ad):
 
 
 kod, metin, K = kos("olağan koşu")
-sina(kod == 0 and all(surum(a) == "yeni" for a in ADLAR), "çıkış 0, 21 paket yazıldı", f"kod {kod}")
+sina(kod == 0 and all(surum(a) == "yeni" for a in ADLAR), "çıkış 0, 22 paket yazıldı", f"kod {kod}")
 sina(sira == ADLAR and sira[-1] == "home", "sıra doğru, ana sayfa en sonda", str(sira))
 sina((D2 / "kosu.json").exists() and K == {"cekim": {}, "paket": {}, "kart": {}}, "kosu.json oluştu, kayıt boş", str(K))
 bos_mt = (D2 / "kosu.json").stat().st_mtime_ns

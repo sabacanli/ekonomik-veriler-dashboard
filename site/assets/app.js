@@ -35,6 +35,7 @@ const NAV = [
   { group: "TCMB ve Para Politikası", items: [
     { href: "tcmb-faiz.html", label: "Para Politikası & Beklentiler" },
     { href: "ppk-metin.html", label: "PPK Metin Karşılaştırma" },
+    { href: "enflasyon-raporu.html", label: "Enflasyon Raporu Tahminleri" },
     { href: "net-rezerv.html", label: "TCMB Rezervleri" },
     { href: "tcmb-alim.html", label: "TCMB Doğrudan Alım" },
   ] },

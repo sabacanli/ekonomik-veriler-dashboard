@@ -65,6 +65,14 @@
    "onem": "normal",
    "ne": "TÜİK 2027 ulusal veri yayımlama takvimi 21.12.2026'da henüz boştu; bu yüzden 2027 Takvimi'ndeki veri günleri çizelgesinde yalnız ABD verileri var. Takvim yayımlanınca Türkiye TÜFE (ve istenirse büyüme) günleri çizelgeye satır olarak eklenir ve kullanıcıya yeni çıktı verilir.",
    "soz": "2027 takvimine Türkiye TÜFE günlerini ekle"
+  },
+  {
+   "ad": "Enflasyon Raporu Tahminleri: yeni rapor (2027-I, 11 Şubat)",
+   "son": "2027-02-11",
+   "once": 1,
+   "onem": "normal",
+   "ne": "TCMB 2027-I Enflasyon Raporu 11.02.2027'de yayımlanır. Raporun 3. bölümündeki '3.2 Orta Vadeli Görünüm' metninden yıl sonu tahminleri (orta nokta / aralık) ve ara hedefler 'enflasyon raporu/tahminler.json' dosyasına yeni kayıt olarak eklenir (rakam yalnız metinden; grafikten okunmaz; kaynak = raporun TCMB sayfası), ardından `python3 site_export.py` ve sayfa (enflasyon-raporu.html) kontrol edilir. İş yinelenir: yapılınca bu kayıttaki tarih ve başlık bir sonraki rapora çekilir — 2027-II 13.05.2027, 2027-III 12.08.2027, 2027-IV 18.11.2027, 2028-I 10.02.2028.",
+   "soz": "yeni enflasyon raporunu tahminler sayfasına işle"
   }
  ]
 }

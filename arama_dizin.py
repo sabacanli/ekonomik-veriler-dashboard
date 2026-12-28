@@ -36,6 +36,7 @@ EK = {
     "bddk.html": {"anahtar": "haftalık bülten kredi mevduat takipteki menkul devlet tahvili"},
     "bankacilik.html": {"anahtar": "aylık sektör kârlılık sermaye yeterliliği takipteki NPL özkaynak net faiz marjı"},
     "hazine.html": {"anahtar": "ihale DİBS borçlanma faiz teklif itfa ROT"},
+    "enflasyon-raporu.html": {"anahtar": "TCMB enflasyon raporu yıl sonu tahmin ara hedef kontrol ufku sapma tahmin aralığı"},
     "ic-borc.html": {"anahtar": "DİBS stok vade yabancı payı TLREF TÜFE endeksli"},
     "reel-ekonomi.html": {"anahtar": "sanayi üretimi perakende kapasite kullanım KKO RKGE güven işsizlik konut satışları konut fiyat endeksi KFE büyüme öncü gösterge kart harcamaları tüketim"},
     "dolarizasyon.html": {"anahtar": "dolarizasyon YP mevduat payı DTH günlük BDDK döviz altın fon eurobond serbest döviz fonu TEFAS parite arındırılmış"},

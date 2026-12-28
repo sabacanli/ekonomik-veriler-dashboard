@@ -739,6 +739,127 @@ def build_takip():
     })
 
 
+def build_enflasyon_raporu():
+    """site/data/enflasyon_raporu.json — Enflasyon Raporu Tahminleri (enflasyon-raporu.html). Kaynak: enflasyon raporu/tahminler.json
+    (ELLE tutulur; TCMB Enflasyon Raporlarının 3.2 bölüm metni). Gerçekleşmeler TÜİK'ten (site/data/enflasyon.json, Aralık yıllık
+    TÜFE) kendiliğinden gelir. Hesaplar bize aittir: kontrol ufku = yayım tarihinden 12–24 ay sonrası (TCMB'nin 2025-III tanımı);
+    hedef = açıklanmışsa ara hedef, yoksa tahminin orta noktası; sonuç = gerçekleşme, henüz yoksa son rapordaki tahmin;
+    sapma = sonuç − hedef. Veri tutarsızsa paket yazılmaz (önceki sürüm yayında kalır)."""
+    V = json.loads((BASE / "enflasyon raporu" / "tahminler.json").read_text(encoding="utf-8"))
+    R = V["raporlar"]
+    if len(R) < 14:
+        raise RuntimeError("enflasyon_raporu: rapor listesi kısalmış")
+    roma = {"I": 1, "II": 2, "III": 3, "IV": 4}
+
+    def ay_ekle(t, n):      # t: 'YYYY-AA-GG'
+        y, a, g = int(t[:4]), int(t[5:7]), int(t[8:10])
+        a0 = (a - 1) + n
+        y, a = y + a0 // 12, a0 % 12 + 1
+        son = [31, 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][a - 1]
+        return f"{y:04d}-{a:02d}-{min(g, son):02d}"
+
+    onceki = None
+    for r in R:
+        yil, c = r["rapor"].split("-")
+        if c not in roma or r["yayin"][:4] != yil or (int(r["yayin"][5:7]) - 1) // 3 + 1 != roma[c]:
+            raise RuntimeError(f"enflasyon_raporu: {r['rapor']} adı yayım tarihiyle ({r['yayin']}) tutmuyor")
+        if onceki and not (r["yayin"] > onceki["yayin"]):
+            raise RuntimeError(f"enflasyon_raporu: {r['rapor']} sırada değil")
+        if not r["kaynak"].startswith("https://www.tcmb.gov.tr/"):
+            raise RuntimeError(f"enflasyon_raporu: {r['rapor']} kaynağı TCMB değil")
+        ys = sorted(r["yillar"])
+        if len(ys) < 3 or ys[0] != yil or [int(x) for x in ys] != list(range(int(yil), int(yil) + len(ys))):
+            raise RuntimeError(f"enflasyon_raporu: {r['rapor']} yılları eksik ya da sırasız")
+        for y, k in r["yillar"].items():
+            if set(k) != {"tahmin", "alt", "ust", "ara_hedef"}:
+                raise RuntimeError(f"enflasyon_raporu: {r['rapor']} {y} alanları eksik")
+            for v in k.values():
+                if v is not None and not (0 < v < 100):
+                    raise RuntimeError(f"enflasyon_raporu: {r['rapor']} {y} olağan dışı değer {v}")
+            if (k["alt"] is None) != (k["ust"] is None) or (k["alt"] is not None and not k["alt"] < k["ust"]):
+                raise RuntimeError(f"enflasyon_raporu: {r['rapor']} {y} aralığı bozuk")
+            if k["tahmin"] is not None and k["alt"] is not None and not (k["alt"] <= k["tahmin"] <= k["ust"]):
+                raise RuntimeError(f"enflasyon_raporu: {r['rapor']} {y} tahmini aralığının dışında")
+            if k["tahmin"] is None and k["alt"] is None and k["ara_hedef"] is None:
+                raise RuntimeError(f"enflasyon_raporu: {r['rapor']} {y} için hiç rakam yok")
+        onceki = r
+
+    # Gerçekleşen yıl sonu enflasyonu: TÜİK Aralık yıllık TÜFE (enflasyon paketinden; yeni Aralık verisi gelince kendiliğinden girer)
+    E = json.loads((DATA / "enflasyon.json").read_text(encoding="utf-8"))["genel"]
+    gercek = {t[:4]: round(float(v), 1) for t, v in zip(E["tarih"], E["yillik"]) if t[5:7] == "12" and v is not None}
+    yillar = sorted({y for r in R for y in r["yillar"]})
+    for y in yillar:
+        if int(y) < int(R[-1]["yayin"][:4]) and y not in gercek:
+            raise RuntimeError(f"enflasyon_raporu: {y} yıl sonu gerçekleşmesi enflasyon paketinde yok")
+
+    def hedef(k):
+        return k["ara_hedef"] if k["ara_hedef"] is not None else k["tahmin"]
+
+    def orta(k):      # grafikteki tahmin noktası: TCMB'nin yazdığı orta nokta; yalnız aralık verdiyse aralığın ortası (hesap=True)
+        if k["tahmin"] is not None:
+            return k["tahmin"], False
+        if k["alt"] is not None:
+            return (k["alt"] + k["ust"]) / 2, True
+        return None, False
+
+    son = R[-1]
+    sonuc = {}      # yıl → (değer, tahmin mi?)
+    for y in yillar:
+        if y in gercek:
+            sonuc[y] = (gercek[y], False)
+        elif y in son["yillar"] and son["yillar"][y]["tahmin"] is not None:
+            sonuc[y] = (son["yillar"][y]["tahmin"], True)
+
+    a1, a2 = V["kontrol_ufku"]["ay_alt"], V["kontrol_ufku"]["ay_ust"]
+    rapor_cikti, onceki = [], None
+    for r in R:
+        bas, bit = ay_ekle(r["yayin"], a1), ay_ekle(r["yayin"], a2)
+        ufuk = [y for y in r["yillar"] if bas <= f"{y}-12-31" <= bit]
+        if len(ufuk) != 1 or hedef(r["yillar"][ufuk[0]]) is None or ufuk[0] not in sonuc:
+            raise RuntimeError(f"enflasyon_raporu: {r['rapor']} kontrol ufkundaki yıl bulunamadı")
+        uy = ufuk[0]
+        yy = {}
+        for y, k in r["yillar"].items():
+            o, hesap = orta(k)
+            h = hedef(k)
+            oh = hedef(onceki["yillar"][y]) if onceki and y in onceki["yillar"] else None
+            yy[y] = dict(k, hedef=h, orta=o, orta_hesap=hesap, artti=bool(h is not None and oh is not None and h > oh + 1e-9))
+        h = yy[uy]["hedef"]
+        rapor_cikti.append({"rapor": r["rapor"], "yayin": r["yayin"], "kaynak": r["kaynak"], "ufuk": [bas, bit], "ufuk_yil": uy,
+                            "hedef": h, "sonuc": sonuc[uy][0], "sonuc_tahmin": sonuc[uy][1], "sapma": round(sonuc[uy][0] - h, 1), "yillar": yy})
+        onceki = r
+
+    yil_cikti = []
+    for y in yillar:
+        seri = [dict(rapor=r["rapor"], **{a: r["yillar"][y][a] for a in ("orta", "orta_hesap", "alt", "ust", "ara_hedef", "hedef")})
+                for r in rapor_cikti if y in r["yillar"]]
+        ilk = next((x for x in seri if x["hedef"] is not None), None)
+        if len(seri) < 2 or ilk is None or y not in sonuc:      # yalnız son raporda görünen uzak yıl (örn. 2029): panel açılmaz
+            continue
+        yil_cikti.append({"yil": y, "gercek": gercek.get(y), "sonuc": sonuc[y][0], "sonuc_tahmin": sonuc[y][1], "ilk_rapor": ilk["rapor"],
+                          "ilk_hedef": ilk["hedef"], "sapma": round(sonuc[y][0] - ilk["hedef"], 1), "seri": seri})
+
+    sy = lambda v: ht(v, 0 if float(v) == int(v) else 1)
+    trt = lambda t: f"{t[8:10]}.{t[5:7]}.{t[:4]}"
+    sk = son["yillar"]
+    ty = [y for y in sorted(sk) if sk[y]["tahmin"] is not None]
+    ah = [y for y in sorted(sk) if sk[y]["ara_hedef"] is not None]
+    biten = [x for x in yil_cikti if not x["sonuc_tahmin"]]
+    ozet = (f"TCMB'nin son Enflasyon Raporu'nda ({son['rapor']}, {trt(son['yayin'])}) yıl sonu enflasyon tahmini "
+            + ", ".join(f"{y} için <b>%{sy(sk[y]['tahmin'])}</b>" for y in ty)
+            + "; ara hedefler " + ", ".join(f"{y} için %{sy(sk[y]['ara_hedef'])}" for y in ah) + ". "
+            + f"{R[0]['rapor']} raporundan bu yana {len(R)} rapor yayımlandı. Sonuçlanan yıllarda gerçekleşme, o yıl için verilen ilk tahminin "
+            + ", ".join(f"{x['yil']} için {ht(x['sapma'], 1)} puan" for x in biten) + " üzerinde kaldı.")
+    if any(x["sapma"] <= 0 for x in biten):      # cümle 'üzerinde kaldı' diyor; tersi olursa metin elden geçmeli
+        raise RuntimeError("enflasyon_raporu: özet cümlesi gerçekleşmenin tahminin altında kaldığı yıl için yazılmadı")
+    dump("enflasyon_raporu.json", {
+        "updated": f"{son['rapor']} raporu ({trt(son['yayin'])})", "ozet_html": ozet,
+        "son": {"rapor": son["rapor"], "yayin": son["yayin"], "adet": len(R), "tahmin": {y: sk[y]["tahmin"] for y in ty},
+                "ara_hedef": {y: sk[y]["ara_hedef"] for y in ah}},
+        "gercek": {y: gercek[y] for y in yillar if y in gercek}, "sonuc": {y: {"deger": v[0], "tahmin": v[1]} for y, v in sonuc.items()},
+        "ufuk_tanim": V["kontrol_ufku"], "raporlar": rapor_cikti, "yillar": yil_cikti})
+
+
 def build_ic_borc():
     """site/data/ic_borc.json — İç Borç Stoku (ic-borc.html). Ham veri: ic borc/ic_borc.json (ic_borc_fetch.py; HMB "Merkezi
     Yönetim İç Borç Stoku DİBS Listesi"). Tür tablosu, önceki yıl sonuyla karşılaştırma, yıllara göre bileşim, kâğıt listesi.
@@ -2827,6 +2948,18 @@ def build_home():
                 f"(yıllık %{ht(rs['konut_yillik'])}); konut fiyatları reel olarak yıllık %{ht(rs['kfe_reel'])}.", "reel-ekonomi.html")
         except Exception as e:
             koru("reel-ekonomi.html", e)
+    if (DATA / "enflasyon_raporu.json").exists():      # listenin SONUNA (sıra menüden okunur). Kart yalnız yeni raporda ya da yeni yıl sonu verisinde değişir
+        try:
+            er = json.loads((DATA / "enflasyon_raporu.json").read_text(encoding="utf-8"))
+            es = er["son"]
+            esy = lambda v: ht(v, 0 if float(v) == int(v) else 1)
+            add("🎯", "Enflasyon Raporu Tahminleri",
+                f"TCMB'nin {es['rapor']} Enflasyon Raporu'nda yıl sonu enflasyon tahmini "
+                + ", ".join(f"{y} için <b>%{esy(v)}</b>" for y, v in es["tahmin"].items())
+                + f". {er['raporlar'][0]['rapor']} raporundan bu yana {es['adet']} raporda tahminlerin ve ara hedeflerin nasıl değiştiği, "
+                "kontrol ufkundaki hedef ile gerçekleşme arasındaki fark.", "enflasyon-raporu.html")
+        except Exception as e:
+            koru("enflasyon-raporu.html", e)
     HOME_SORUN = dict(sorun)
     HOME_DENENEN = [c["link"] for c in cards if c.get("link")] + [l for l in sorun if all(c.get("link") != l for c in cards)]
     paket = {"updated": damga(), "cards": cards}
@@ -2837,7 +2970,7 @@ def build_home():
 
 def build_sitemap():
     """site/sitemap.xml — her export'ta taze lastmod ile yazılır (SEO)."""
-    sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "resmi-gazete.html", "yillik-takvim.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "tcmb-stok.html", "dth.html", "dolarizasyon.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
+    sayfalar = ["", "gundem.html", "haftalik.html", "analiz.html", "abone.html", "piyasa-defteri.html", "duzenlemeler.html", "resmi-gazete.html", "yillik-takvim.html", "atolye.html", "tcmb-faiz.html", "ppk-metin.html", "enflasyon-raporu.html", "tcmb-stok.html", "dth.html", "dolarizasyon.html", "carry-trade.html", "enflasyon.html", "net-rezerv.html",
                 "cari.html", "kredi.html", "mevduat.html", "butce.html", "nakit.html", "ic-borc.html", "reel-ekonomi.html",
                 "bddk.html", "bankacilik.html", "banka-kar.html", "banka-turev.html", "hazine.html", "tcmb-alim.html", "ozel-sektor-tahvilleri.html", "fonlar.html",
                 "hesap-kredi.html", "hesap-mevduat.html", "hesap-maas.html", "hesap-tahvil.html"]
@@ -2864,9 +2997,9 @@ def ozet_gom():
             "nakit.html": "nakit.json", "ic-borc.html": "ic_borc.json", "bddk.html": "bddk.json", "bankacilik.html": "bankacilik.json", "banka-kar.html": "banka_kar.json", "banka-turev.html": "banka_turev.json",
             "hazine.html": "hazine.json", "tcmb-alim.html": "tcmb_alim.json",
             "tcmb-faiz.html": "tcmb_faiz.json", "duzenlemeler.html": "duzenleme.json", "atolye.html": "atolye.json", "ppk-metin.html": "ppk_metin.json", "piyasa-defteri.html": "piyasa_defter.json",
-            "carry-trade.html": "carry.json", "haftalik.html": "haftalik.json", "reel-ekonomi.html": "reel.json", "dolarizasyon.html": "dolarizasyon.json"}
+            "carry-trade.html": "carry.json", "enflasyon-raporu.html": "enflasyon_raporu.json", "haftalik.html": "haftalik.json", "reel-ekonomi.html": "reel.json", "dolarizasyon.html": "dolarizasyon.json"}
     for sayfa, js in esle.items():
-        if js in ("reel.json", "dolarizasyon.json") and not (DATA / js).exists():      # paket kurulmadıysa (reel.xlsx yok) gömülecek özet de yok
+        if js in ("reel.json", "dolarizasyon.json", "enflasyon_raporu.json") and not (DATA / js).exists():      # paket kurulmadıysa (reel.xlsx yok) gömülecek özet de yok
             continue
         try:
             d = json.loads((DATA / js).read_text(encoding="utf-8"))
@@ -2909,6 +3042,7 @@ def main():
                 ("dolarizasyon", build_dolarizasyon),
                 ("reel", build_reel), ("takip", build_takip),             # enflasyondan sonra: reel konut fiyatı yıllık TÜFE'yi oradan okur
                 ("butce", build_butce), ("nakit", build_nakit), ("ic_borc", build_ic_borc),
+                ("enflasyon_raporu", build_enflasyon_raporu),      # enflasyondan sonra: yıl sonu gerçekleşmesini oradan okur
                 ("rezerv", build_rezerv), ("kredi", build_kredi),
                 ("mevduat", build_mevduat), ("cari", build_cari),
                 ("bddk", build_bddk), ("hazine", build_hazine),
