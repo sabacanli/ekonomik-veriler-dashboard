@@ -53,16 +53,16 @@
     </section>
 
     <section class="chart-card" id="sec3">
-      <h3>Bireysel Kredi Faizleri — Stok</h3>
-      <p class="cap" id="capS1">% · Aylık — mevcut kredi portföyünün ağırlıklı ortalama faizi</p>
+      <h3>TL Kredi Faizleri — Stok</h3>
+      <p class="cap" id="capS1">% · Aylık — mevcut TL kredi portföyünün ağırlıklı ortalama faizi: ihtiyaç, konut, taşıt ve ticari</p>
       <button class="btn apko-btn" data-sec="sec3">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec3">🖼 Resim olarak kopyala</button>
       <div id="ch3"></div>
     </section>
 
     <section class="chart-card" id="sec4">
-      <h3>Ticari Kredi Faizleri — Stok (TL · USD · EUR)</h3>
-      <p class="cap" id="capS2">% · Aylık — mevcut portföy ortalaması</p>
+      <h3>Ticari Kredi Faizleri — Döviz Cinsi (Stok)</h3>
+      <p class="cap" id="capS2">% · Aylık — USD ve EUR cinsinden ticari kredilerde mevcut portföy ortalaması</p>
       <button class="btn apko-btn" data-sec="sec4">🖨 Beyaz zemin (sunum)</button>
       <button class="btn resim-btn" data-sec="sec4">🖼 Resim olarak kopyala</button>
       <div id="ch4"></div>
@@ -93,9 +93,9 @@
       const S = D.seri, K = D.stok;
       if (K && document.getElementById("capS1")) {
         document.getElementById("capS1").textContent =
-          "% · Aylık — mevcut kredi portföyünün ağırlıklı ortalama faizi · Son dönem: " + D.stok_donem;
+          "% · Aylık — mevcut TL kredi portföyünün ağırlıklı ortalama faizi: ihtiyaç, konut, taşıt ve ticari · Son dönem: " + D.stok_donem;
         document.getElementById("capS2").textContent =
-          "% · Aylık — mevcut portföy ortalaması · Son dönem: " + D.stok_donem;
+          "% · Aylık — USD ve EUR cinsinden ticari kredilerde mevcut portföy ortalaması · Son dönem: " + D.stok_donem;
       }
 
       let N = 52;                                     // akım penceresi (hafta)
@@ -112,11 +112,10 @@
         ], S.tarih, N, 320, TEMA.sec2),
         sec3: () => K && cokSerili("ch3", [
           [K.ihtiyac, "İhtiyaç", C.amber, 2.5], [K.ihtiyac_kmh, "İhtiyaç (KMH dahil)", PAL.mor],
-          [K.konut, "Konut", C.toplam], [K.tasit, "Taşıt", C.dolayli],
+          [K.konut, "Konut", C.toplam], [K.tasit, "Taşıt", C.dolayli], [K.ticari, "Ticari", C.euro],
         ], K.tarih, ayPenceresi(), 420, TEMA.sec3),
         sec4: () => K && cokSerili("ch4", [
-          [K.ticari, "Ticari (TL)", C.euro, 2.5], [K.ticari_usd, "Ticari (USD)", C.green],
-          [K.ticari_eur, "Ticari (EUR)", PAL.mor],
+          [K.ticari_usd, "Ticari (USD)", C.green], [K.ticari_eur, "Ticari (EUR)", PAL.mor],
         ], K.tarih, ayPenceresi(), 360, TEMA.sec4),
       };
       // akım penceresi hafta cinsinden; stok aylık — yaklaşık karşılığı
