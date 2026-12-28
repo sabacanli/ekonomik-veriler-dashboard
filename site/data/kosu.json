@@ -2,10 +2,10 @@
  "cekim": {
   "İç Borç Stoku": {
    "ilk": "28.12.2026 20:16",
-   "kosu": 1,
-   "neden": "HATA: İç borç stoku YAZILMADI — ReadTimeout: HTTPSConnectionPool(host='www.hmb.gov.tr', port=443): Read timed out. (read timeout=30)",
+   "kosu": 2,
+   "neden": "HATA: İç borç stoku YAZILMADI — ReadTimeout: HTTPSConnectionPool(host='ms.hmb.gov.tr', port=443): Read timed out. (read timeout=90)",
    "ortam": "bulut",
-   "son": "28.12.2026 20:16"
+   "son": "29.12.2026 00:49"
   }
  },
  "kart": {},
