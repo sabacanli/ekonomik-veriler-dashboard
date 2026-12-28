@@ -128,5 +128,15 @@
   "cikti": 39314,
   "usd": 2.179,
   "sonuc": "yayimlandi"
+ },
+ {
+  "zaman": "28.12.2026 07:53",
+  "tur": "haftanin-analizi",
+  "model": "claude-opus-5-5",
+  "cagri": 7,
+  "girdi": 353170,
+  "cikti": 28283,
+  "usd": 1.978,
+  "sonuc": "yayimlandi"
  }
 ]

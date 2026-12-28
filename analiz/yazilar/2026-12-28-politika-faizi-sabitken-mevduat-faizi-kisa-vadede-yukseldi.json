@@ -1,0 +1,292 @@
+{
+ "id": "2026-12-28-politika-faizi-sabitken-mevduat-faizi-kisa-vadede-yukseldi",
+ "tur": "haftanin-analizi",
+ "tarih": "2026-12-28",
+ "baslik": "Politika faizi sabitken mevduat faizi kısa vadede yükseldi",
+ "spot": "Yeni açılan TL mevduatın faizi {mev_son:tarih} haftasında yüzde {mev_son} oldu. Bu düzey, {mev_once:tarih} haftasındaki dipten {mev_d} puan yukarıda. Politika faizi yüzde {pol} düzeyinde dururken artış en çok üç ve altı aya kadar vadelerde görüldü.",
+ "olgular": {
+  "mev_son": {
+   "seri": "mevduat_faizi",
+   "son": true,
+   "beklenen": 44.07,
+   "ondalik": 2
+  },
+  "mev_once": {
+   "seri": "mevduat_faizi",
+   "tarih": "2026-11-20",
+   "beklenen": 41.62,
+   "ondalik": 2
+  },
+  "mev_dip": {
+   "seri": "mevduat_faizi",
+   "en": "dusuk",
+   "bas": "2024-12-01",
+   "beklenen": 41.62,
+   "ondalik": 2
+  },
+  "mev_ilk": {
+   "seri": "mevduat_faizi",
+   "tarih": "2026-11-27",
+   "beklenen": 42.35,
+   "ondalik": 2
+  },
+  "mev_d": {
+   "hesap": "mev_son - mev_once",
+   "beklenen": 2.45,
+   "ondalik": 2
+  },
+  "pol": {
+   "seri": "politika",
+   "son": true,
+   "beklenen": 36,
+   "ondalik": 0
+  },
+  "fark_pol": {
+   "hesap": "mev_son - pol",
+   "beklenen": 8.07,
+   "ondalik": 1
+  },
+  "aofm_son": {
+   "seri": "aofm",
+   "son": true,
+   "beklenen": 39,
+   "ondalik": 0
+  },
+  "aofm_once": {
+   "seri": "aofm",
+   "tarih": "2026-11-20",
+   "beklenen": 36,
+   "ondalik": 0
+  },
+  "aofm_ilk": {
+   "seri": "aofm",
+   "tarih": "2026-11-27",
+   "beklenen": 38.23,
+   "ondalik": 2
+  },
+  "aofm_d": {
+   "hesap": "aofm_son - aofm_once",
+   "beklenen": 3,
+   "ondalik": 0
+  },
+  "m1_son": {
+   "seri": "mevduat_faizi_1ay",
+   "son": true,
+   "beklenen": 43.59,
+   "ondalik": 2
+  },
+  "m1_once": {
+   "seri": "mevduat_faizi_1ay",
+   "tarih": "2026-11-20",
+   "beklenen": 41.45,
+   "ondalik": 2
+  },
+  "m1_d": {
+   "hesap": "m1_son - m1_once",
+   "beklenen": 2.14,
+   "ondalik": 2
+  },
+  "m3_son": {
+   "seri": "mevduat_faizi_3ay",
+   "son": true,
+   "beklenen": 44.97,
+   "ondalik": 2
+  },
+  "m3_once": {
+   "seri": "mevduat_faizi_3ay",
+   "tarih": "2026-11-20",
+   "beklenen": 42.05,
+   "ondalik": 2
+  },
+  "m3_d": {
+   "hesap": "m3_son - m3_once",
+   "beklenen": 2.92,
+   "ondalik": 2
+  },
+  "m6_son": {
+   "seri": "mevduat_faizi_6ay",
+   "son": true,
+   "beklenen": 44.81,
+   "ondalik": 2
+  },
+  "m6_once": {
+   "seri": "mevduat_faizi_6ay",
+   "tarih": "2026-11-20",
+   "beklenen": 41.11,
+   "ondalik": 2
+  },
+  "m6_d": {
+   "hesap": "m6_son - m6_once",
+   "beklenen": 3.7,
+   "ondalik": 2
+  },
+  "y1_son": {
+   "seri": "mevduat_faizi_1yil",
+   "son": true,
+   "beklenen": 40.58,
+   "ondalik": 2
+  },
+  "y1_once": {
+   "seri": "mevduat_faizi_1yil",
+   "tarih": "2026-11-20",
+   "beklenen": 40.59,
+   "ondalik": 2
+  },
+  "y1_d": {
+   "hesap": "y1_son - y1_once",
+   "beklenen": -0.01,
+   "ondalik": 2
+  },
+  "pay_son": {
+   "seri": "tl_mevduat_payi",
+   "son": true,
+   "beklenen": 61.59,
+   "ondalik": 2
+  },
+  "pay_once": {
+   "seri": "tl_mevduat_payi",
+   "tarih": "2026-11-20",
+   "beklenen": 61.77,
+   "ondalik": 2
+  },
+  "dth4": {
+   "seri": "dth_degisim_4hafta",
+   "son": true,
+   "beklenen": 2.733,
+   "ondalik": 1
+  },
+  "kt_son": {
+   "seri": "kredi_faizi_ticari",
+   "son": true,
+   "beklenen": 50.56,
+   "ondalik": 2
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Ne oldu?"
+  },
+  {
+   "tip": "p",
+   "metin": "Bankaların yeni açılan TL mevduata ödediği ortalama faiz {mev_son:tarih} haftasında yüzde {mev_son} oldu. Bu oran {mev_dip:tarih} haftasında yüzde {mev_dip} ile son iki yılın en düşük düzeyine inmişti. Dört haftada artış {mev_d} puan. Politika faizi aynı dönemde yüzde {pol} düzeyinde kaldı; mevduat faizi artık politika faizinin {fark_pol} puan üstünde."
+  },
+  {
+   "tip": "p",
+   "metin": "Bu veri yeni açılan mevduatın faizini gösterir ve yaklaşık bir hafta gecikmeyle yayımlanır. Son gözlem, son günlerdeki gelişmeleri henüz kapsamıyor olabilir."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "Mevduat faizi, fonlama maliyeti ve politika faizi",
+   "aciklama": "% · mevduat haftalık, diğerleri günlük",
+   "cizim": "cizgi",
+   "bas": "2026-07-01",
+   "seriler": [
+    {
+     "seri": "mevduat_faizi",
+     "ad": "TL mevduat faizi"
+    },
+    {
+     "seri": "aofm",
+     "ad": "AOFM"
+    },
+    {
+     "seri": "politika",
+     "ad": "Politika faizi"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "mev_dip",
+     "ad": "Mevduat faizinde dip"
+    }
+   ]
+  },
+  {
+   "tip": "h",
+   "metin": "Artış hangi vadede?"
+  },
+  {
+   "tip": "p",
+   "metin": "Yükseliş vadeler arasında eşit dağılmadı. Altı aya kadar vadede faiz {m6_d:mutlak} puan, üç aya kadar vadede {m3_d:mutlak} puan {m3_d:yon2}. Bir aya kadar vadede artış {m1_d:mutlak} puanda kaldı. Bir yıla kadar vadede ise faiz yüzde {y1_son}; dört hafta önce de yüzde {y1_once} idi."
+  },
+  {
+   "tip": "tablo",
+   "baslik": "Vadeye göre yeni TL mevduat faizi",
+   "aciklama": "% · {m1_once:tarih} ve {m1_son:tarih} haftaları · değişim puan",
+   "sutunlar": [
+    "Vade",
+    "Dört hafta önce",
+    "Son hafta",
+    "Değişim"
+   ],
+   "vurgu": 3,
+   "satirlar": [
+    [
+     "Bir aya kadar",
+     "{m1_once}",
+     "{m1_son}",
+     "{m1_d:+}"
+    ],
+    [
+     "Üç aya kadar",
+     "{m3_once}",
+     "{m3_son}",
+     "{m3_d:+}"
+    ],
+    [
+     "Altı aya kadar",
+     "{m6_once}",
+     "{m6_son}",
+     "{m6_d:+}"
+    ],
+    [
+     "Bir yıla kadar",
+     "{y1_once}",
+     "{y1_son}",
+     "{y1_d:+}"
+    ],
+    [
+     "Tüm vadeler",
+     "{mev_once}",
+     "{mev_son}",
+     "{mev_d:+}"
+    ]
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "Bir yıl vadeli seri haftadan haftaya oynak. Bu yüzden bu vadedeki değişim seçilen başlangıç haftasına göre farklı çıkabilir; tek haftalık karşılaştırma yerine eğilime bakmak gerekiyor."
+  },
+  {
+   "tip": "h",
+   "metin": "Neden önemli?"
+  },
+  {
+   "tip": "p",
+   "metin": "Mevduat faizi bankaların TL kaynak maliyetinin ana kalemi. Ağırlıklı ortalama fonlama maliyeti (AOFM), yani bankaların TCMB'den borçlandığı ortalama faiz, {aofm_once:tarih} günü yüzde {aofm_once} idi; {aofm_ilk:tarih} günü yüzde {aofm_ilk} oldu ve {aofm_son:tarih} itibarıyla yüzde {aofm_son}. Mevduat faizindeki artış ise ilk olarak {mev_ilk:tarih} haftalık gözleminde görülüyor: yüzde {mev_ilk}. Haftalık veri, iki hareketten hangisinin önce başladığını ayırt etmeye yetmiyor."
+  },
+  {
+   "tip": "p",
+   "metin": "TL mevduatın toplam mevduattaki payı {pay_once:tarih} haftasında yüzde {pay_once}, {pay_son:tarih} haftasında yüzde {pay_son} oldu. Bu pay kurdaki değişimden de etkilenir; tek başına tasarruf sahibinin tercihini göstermez. Parite etkisinden arındırılmış döviz mevduatı ise {dth4:tarih} haftasına kadarki dört haftada {dth4} milyar dolar {dth4:yon}."
+  },
+  {
+   "tip": "h",
+   "metin": "Bundan sonra neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "İlk soru, kısa vadedeki artışın yeni yılda sürüp sürmediği. İkincisi AOFM: fonlama maliyeti politika faizine dönerse mevduat faizinin de aynı yönde hareket edip etmediği izlenmeli. Üçüncüsü kredi faizleri. TL ticari kredi faizi {kt_son:tarih} haftasında yüzde {kt_son} oldu; seri oynak olduğu için mevduattaki artışın krediye geçip geçmediğini görmek birkaç haftalık veri gerektiriyor."
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "Ekordion Mevduat Faizleri",
+   "url": "https://ekordion.com.tr/mevduat-faizleri.html"
+  }
+ ]
+}
