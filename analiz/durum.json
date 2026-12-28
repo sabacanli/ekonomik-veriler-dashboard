@@ -371,6 +371,31 @@
    "onizleme": {
     "zaman": "25.12.2026 08:00"
    }
+  },
+  "2026-12-28-politika-faizi-sabitken-mevduat-faizi-kisa-vadede-yukseldi": {
+   "yayin": {
+    "zaman": "28.12.2026 07:58",
+    "adet": 12,
+    "hata": 0,
+    "zamanlandi": "2026-12-28T12:00:00+03:00",
+    "kimlikler": [
+     "01a2bb03-6eff-79f6-8d1d-fc6d7bec4fd4",
+     "01a2bb03-719c-755f-9377-a43ba3286851",
+     "01a2bb03-743b-7c60-8856-52c1b670cb23",
+     "01a2bb03-76d7-7861-a390-305770f55b23",
+     "01a2bb03-797a-7d54-a513-fdf8d499903f",
+     "01a2bb03-7c1d-793d-875f-47c4b452dbdf",
+     "01a2bb03-7ec4-7b5e-aa89-a1498bcbd6fb",
+     "01a2bb03-8168-7d93-bf19-c1a3547a57d0",
+     "01a2bb03-840c-7a8c-988f-7c5b7e61d0ae",
+     "01a2bb03-86b0-72b2-a964-db5720ee60a0",
+     "01a2bb03-8958-7ec7-83fc-74fcf8d6676a",
+     "01a2bb03-8bfa-7dcb-b354-8628594be244"
+    ]
+   },
+   "onizleme": {
+    "zaman": "28.12.2026 07:58"
+   }
   }
  },
  "editor_sinama": [
