@@ -68,6 +68,16 @@ sina(all(P["piyasa"][k]["reel10"] is None for k in kod if k not in t10), "faizi 
 sina(P["piyasa"]["USA"]["kur"] is None and all(P["piyasa"][k]["kur"] for k in kod if k != "USA"), "ABD dışında her ülkede dolar kuru")
 sina(all(abs(P["ticaret"][k]["ihracat_gsyh"] / P["ticaret"][k]["ithalat_gsyh"] - P["ticaret"][k]["ihracat"] / P["ticaret"][k]["ithalat"]) < 0.02 for k in kod),
      "ihracat/ithalat oranı iki ölçüde de aynı")
+pol = {k: P["piyasa"][k]["politika"] for k in kod}
+sina(sum(v is not None for v in pol.values()) >= 17 and pol["TUR"] and pol["ARG"] is None, "politika faizi en az 17 ülkede; Arjantin boş")
+sina(all(abs(v["reel"] - (v["deger"] - P["tufe"]["son"][k]["deger"])) < 0.06 for k, v in pol.items() if v), "reel politika faizi = politika faizi − son enflasyon")
+sina(pol["DEU"]["deger"] == pol["FRA"]["deger"] == pol["ITA"]["deger"] and pol["DEU"]["ecb"] and not pol["TUR"]["ecb"], "Almanya, Fransa, İtalya aynı (Avrupa Merkez Bankası) faizi taşır")
+sina(all(len(d) == len(P["politika"]["aylar"]) for d in P["politika"]["seri"].values() if d) and P["politika"]["seri"]["ARG"] is None, "aylık politika faizi dizileri ay sayısı kadar")
+sina(P["politika"]["seri"]["TUR"][-1] == pol["TUR"]["deger"], "aylık dizinin son değeri güncel politika faizi")
+eski_ham = copy.deepcopy(HAM); eski_ham.pop("politika")
+P0, h0 = kur(ham=eski_ham)
+sina(P0 is not None and P0["politika"] is None and P0["piyasa"]["TUR"]["politika"] is None, "politika bölümü olmayan ham dosyayla da paket kurulur", h0 or "")
+kur()
 n = P["notlar"]
 sina(all(n[k][a]["sira"] is not None for k in kod if k != "RUS" for a in ("sp", "moodys", "fitch")), "Rusya dışında her not ölçekte")
 sina(all(n["RUS"][a]["not"] is None and n["RUS"][a]["durum"] == "geri çekildi" for a in ("sp", "moodys", "fitch")), "Rusya: notlar geri çekildi")
@@ -131,6 +141,7 @@ bozuk("asgari ücret kaydı eksik ülke", lambda v: v["asgari_ucret"].pop("ARG")
 bozuk("tanınmayan asgari ücret dönemi", lambda v: v["asgari_ucret"]["TUR"].update(donem="yıllık"))
 bozuk("ülkesi eksik gösterge", lambda v: v["weo"]["veri"]["seri"]["borc"].pop("TUR"), ham=True)
 bozuk("yıl sayısı tutmayan dizi", lambda v: v["weo"]["veri"]["seri"]["buyume"]["ARG"].pop(), ham=True)
+bozuk("politika faizinde eksik ülke", lambda v: v["politika"]["veri"].pop("USA"), ham=True)
 bozuk("enflasyonu eksik ülke", lambda v: v["tufe"]["veri"]["seri"].pop("BRA"), ham=True)
 
 print("\n■ D  Kayıt yerleri")

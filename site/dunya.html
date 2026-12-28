@@ -58,8 +58,8 @@
     </section>
 
     <section class="chart-card" id="secPiyasa">
-      <h3>Tahvil faizleri ve kurlar</h3>
-      <p class="cap" id="capPiyasa">Devlet tahvili faizi, % · Değişimler baz puan · Reel faiz: 10 yıllık faiz eksi son yıllık enflasyon</p>
+      <h3>Politika faizi, tahvil faizleri ve kurlar</h3>
+      <p class="cap" id="capPiyasa">Değişimler baz puan · Reel faiz: faiz eksi son yıllık enflasyon</p>
       <div class="table-wrap" id="tPiyasa"></div>
     </section>
 
@@ -82,10 +82,10 @@
     </section>
 
     <footer id="dipnot">Kaynak: IMF Dünya Ekonomik Görünümü (yıllık göstergeler ve tahminler), IMF Tüketici Fiyat Endeksi (aylık enflasyon),
-      Dünya Bankası (dış ticaret), TradingView (tahvil faizleri ve kurlar). Kredi notları ve asgari ücret elle derlenir.
+      Dünya Bankası (dış ticaret), TradingView (tahvil faizleri ve kurlar), BIS (politika faizleri; ABD'de hedef aralığın orta noktası; Arjantin'de politika faizi Temmuz 2025'ten beri yok). Kredi notları ve asgari ücret elle derlenir.
       IMF verisinde raporun yayımlandığı yıl ve sonrası tahmindir; tabloda (t) ile gösterilir. Bütçe dengesi ve borç genel devlet
       tanımıyladır (merkezi yönetim, yerel yönetimler ve sosyal güvenlik birlikte); ülkelerin kendi açıkladığı merkezi yönetim
-      rakamlarından farklı olabilir. Reel faiz, 10 yıllık tahvil faizinden son yıllık enflasyonun çıkarılmasıyla bulunur; beklenen
+      rakamlarından farklı olabilir. Reel faiz, politika faizinden ya da 10 yıllık tahvil faizinden son yıllık enflasyonun çıkarılmasıyla bulunur; beklenen
       enflasyona göre hesaplanan reel faizle aynı şey değildir. Arjantin ve Suudi Arabistan'ın 10 yıllık yerel para tahvil
       göstergesi veri kaynağında yok. Ülkeler: G20'nin 19 üye ülkesi (Avrupa Birliği ve Afrika Birliği ayrıca gösterilmez).</footer>
   </main>
@@ -155,6 +155,7 @@
         { id: "borc", b: "Kamu borcu", a: "GSYH %", v: k => weo("borc", k, anaYil), d: 1 },
         { id: "cari", b: "Cari denge", a: "GSYH %", v: k => weo("cari", k, anaYil), d: 1, renk: true },
         { id: "issizlik", b: "İşsizlik", a: "%", v: k => weo("issizlik", k, anaYil), d: 1 },
+        { id: "pol", b: "Politika faizi", a: "güncel %", v: k => D.piyasa[k].politika ? D.piyasa[k].politika.deger : null, d: 2, sabit: true },
         { id: "t10", b: "10Y faiz", a: "güncel %", v: k => D.piyasa[k].t10 ? D.piyasa[k].t10.deger : null, d: 2, sabit: true },
         { id: "not", b: "S&P notu", a: "", v: k => D.notlar[k].sp.sira === null ? null : -D.notlar[k].sp.sira, yaz: k => notKisa(k) || '<span class="ek">—</span>', sabit: true },
       ];
@@ -191,6 +192,8 @@
       // ── 2) Gösterge sıralaması (yatay çubuk) ──
       const EK = [
         { id: "enf_guncel", ad: "Son yıllık enflasyon (aylık veri)", birim: "%", ondalik: 1, v: k => D.tufe.son[k].deger },
+        { id: "pol", ad: "Politika faizi (güncel)", birim: "%", ondalik: 2, v: k => D.piyasa[k].politika ? D.piyasa[k].politika.deger : null },
+        { id: "polreel", ad: "Reel politika faizi: politika faizi − son enflasyon", birim: "puan", ondalik: 1, v: k => D.piyasa[k].politika ? D.piyasa[k].politika.reel : null },
         { id: "t10", ad: "10 yıllık tahvil faizi (güncel)", birim: "%", ondalik: 2, v: k => D.piyasa[k].t10 ? D.piyasa[k].t10.deger : null },
         { id: "reel10", ad: "Reel faiz: 10 yıllık faiz − son enflasyon", birim: "puan", ondalik: 1, v: k => D.piyasa[k].reel10 },
         { id: "ihracat_gsyh", ad: "İhracat / GSYH (son yıl)", birim: "%", ondalik: 1, v: k => D.ticaret[k].ihracat_gsyh },
@@ -229,7 +232,7 @@
       let secili = ["TUR", "ARG", "ZAF", "BRA", "MEX"];
       try { const k = JSON.parse(sessionStorage.getItem("ekordion-dunya-ulke") || "null"); if (Array.isArray(k) && k.length && k.every(x => AD[x])) secili = k; } catch (e) {}
       const zg = document.getElementById("zamanGost");
-      zg.innerHTML = '<option value="tufe">Aylık enflasyon (yıllık %, son 5 yıl)</option>' +
+      zg.innerHTML = '<option value="tufe">Aylık enflasyon (yıllık %, son 5 yıl)</option>' + (D.politika ? '<option value="pol">Politika faizi (%, ay sonu)</option>' : "") +
         D.gostergeler.map(g => '<option value="' + g.id + '">' + g.ad + " (" + g.birim + ")</option>").join("");
       zg.value = "tufe";
       const renkOf = k => k === "TUR" ? C.red : RENK[1 + (secili.filter(x => x !== "TUR").indexOf(k) % (RENK.length - 1))];
@@ -244,11 +247,13 @@
         });
       }
       function zamanCiz() {
-        const aylik = zg.value === "tufe", g = aylik ? { ad: "Aylık enflasyon", birim: "%", ondalik: 1 } : G[zg.value];
-        const x = aylik ? D.tufe.aylar.map(a => a + "-01") : Y;
-        const iz = secili.map(k => ({
-          type: "scatter", mode: "lines", name: AD[k].ad, x: x, y: aylik ? D.tufe.seri[k] : D.seri[g.id][k], connectgaps: aylik,
-          line: { color: renkOf(k), width: k === "TUR" ? 3 : 2 },
+        const pol = zg.value === "pol", aylik = zg.value === "tufe" || pol;
+        const g = pol ? { ad: "Politika faizi", birim: "%", ondalik: 2 } : aylik ? { ad: "Aylık enflasyon", birim: "%", ondalik: 1 } : G[zg.value];
+        const AS = pol ? D.politika : D.tufe;
+        const x = aylik ? AS.aylar.map(a => a + "-01") : Y;
+        const iz = secili.filter(k => !pol || AS.seri[k]).map(k => ({
+          type: "scatter", mode: "lines", name: AD[k].ad, x: x, y: aylik ? AS.seri[k] : D.seri[g.id][k], connectgaps: aylik,
+          line: { color: renkOf(k), width: k === "TUR" ? 3 : 2, shape: pol ? "hv" : "linear" },
           hovertemplate: (aylik ? "%{x|%m.%Y}" : "%{x}") + ": %{y:,." + g.ondalik + "f}<extra>" + AD[k].ad + "</extra>",
         }));
         const duzen = { height: 440, hovermode: "x unified", yaxis: { zeroline: true }, xaxis: aylik ? { type: "date" } : { dtick: 5 } };
@@ -259,7 +264,8 @@
             font: { size: 11.5, color: ACIK_TEMA ? "#6B7686" : "#9AA4B2" } }];
         }
         draw("chZaman", iz, duzen);
-        document.getElementById("capZaman").textContent = g.ad + " · " + g.birim + (aylik ? " · Kaynak: IMF aylık tüketici fiyatları" :
+        document.getElementById("capZaman").textContent = g.ad + " · " + g.birim + (pol ? " · Kaynak: BIS · Almanya, Fransa ve İtalya için Avrupa Merkez Bankası faizi" + (secili.some(k => !AS.seri[k]) ? " · Arjantin'de politika faizi yok" : "") :
+          aylik ? " · Kaynak: IMF aylık tüketici fiyatları" :
           " · " + Y[0] + "–" + Y[Y.length - 1] + " · gölgeli bölüm IMF " + D.weo_surum + " tahmini") + " · Ülkeleri aşağıdan açıp kapatın";
       }
       zg.onchange = zamanCiz;
@@ -267,21 +273,24 @@
 
       // ── 4) Tahvil faizleri ve kurlar ──
       const bp = v => (v === null || v === undefined) ? '<span class="ek">—</span>' : '<span class="' + (v > 0 ? "dn-eksi" : v < 0 ? "dn-arti" : "") + '">' + trNum(v, 0, true) + "</span>";
-      const pSira = KOD.slice().sort((a, b) => (D.piyasa[b].t10 ? D.piyasa[b].t10.deger : -99) - (D.piyasa[a].t10 ? D.piyasa[a].t10.deger : -99));
-      let p = '<table class="dn"><thead><tr><th>Ülke</th><th>10 yıllık<small>%</small></th><th>1 ay<small>baz puan</small></th><th>Yılbaşından<small>baz puan</small></th>' +
-        '<th>2 yıllık<small>%</small></th><th>Enflasyon<small>son, yıllık %</small></th><th>Reel faiz<small>puan</small></th>' +
+      const pDeg = k => D.piyasa[k].politika ? D.piyasa[k].politika.deger : D.piyasa[k].t10 ? D.piyasa[k].t10.deger - 1000 : -9999;
+      const pSira = KOD.slice().sort((a, b) => pDeg(b) - pDeg(a));
+      let p = '<table class="dn"><thead><tr><th>Ülke</th><th>Politika faizi<small>%</small></th><th>Yılbaşından<small>baz puan</small></th><th>Reel politika<small>puan</small></th><th>10 yıllık<small>%</small></th><th>1 ay<small>baz puan</small></th><th>Yılbaşından<small>baz puan</small></th>' +
+        '<th>2 yıllık<small>%</small></th><th>Enflasyon<small>son, yıllık %</small></th><th>Reel 10 yıllık<small>puan</small></th>' +
         '<th>Dolar kuru<small>yerel para</small></th><th>Kur, yılbaşından<small>% (artı: yerel para değer kaybı)</small></th></tr></thead><tbody>';
       pSira.forEach(k => {
         const q = D.piyasa[k], e = D.tufe.son[k];
-        p += "<tr" + (k === "TUR" ? ' class="tr"' : "") + "><td>" + adH(k) + "</td><td>" + (q.t10 ? trNum(q.t10.deger, 2) : '<span class="ek">—</span>') + "</td><td>" +
+        p += "<tr" + (k === "TUR" ? ' class="tr"' : "") + "><td>" + adH(k) + "</td><td>" + (q.politika ? trNum(q.politika.deger, 2) + (q.politika.ecb ? ' <span class="ek">AMB</span>' : "") : '<span class="ek">—</span>') + "</td><td>" +
+          bp(q.politika && q.politika.ytd_bp) + "</td><td>" + (q.politika ? renkli(q.politika.reel, 1) : '<span class="ek">—</span>') +
+          "</td><td>" + (q.t10 ? trNum(q.t10.deger, 2) : '<span class="ek">—</span>') + "</td><td>" +
           bp(q.t10 && q.t10.ay_bp) + "</td><td>" + bp(q.t10 && q.t10.ytd_bp) + "</td><td>" + (q.t2 ? trNum(q.t2.deger, 2) : '<span class="ek">—</span>') +
           "</td><td>" + trNum(e.deger, 1) + ' <span class="ek">' + ayAd(e.donem) + "</span></td><td>" + (q.reel10 === null ? '<span class="ek">—</span>' : renkli(q.reel10, 1)) +
           "</td><td>" + (q.kur ? trNum(q.kur.deger, q.kur.deger >= 100 ? 0 : q.kur.deger >= 10 ? 2 : 4) + ' <span class="ek">' + AD[k].para + "</span>" : '<span class="ek">—</span>') +
           "</td><td>" + (q.kur ? sayi(q.kur.ytd, 1, true) : '<span class="ek">—</span>') + "</td></tr>";
       });
       document.getElementById("tPiyasa").innerHTML = p + "</tbody></table>";
-      document.getElementById("capPiyasa").textContent = "Devlet tahvili faizi, % · Değişimler baz puan · Reel faiz: 10 yıllık faiz eksi son yıllık enflasyon (hesap bize ait) · Piyasa verisi: " +
-        trT(D.guncelleme.piyasa) + " " + D.guncelleme.piyasa.slice(11);
+      document.getElementById("capPiyasa").textContent = "Değişimler baz puan · Reel faiz: faiz eksi son yıllık enflasyon (hesap bize ait) · AMB: Avrupa Merkez Bankası faizi · Tahvil ve kur verisi: " +
+        trT(D.guncelleme.piyasa) + " " + D.guncelleme.piyasa.slice(11) + (D.piyasa.TUR.politika ? " · Politika faizi: BIS, son gözlem " + trT(D.piyasa.TUR.politika.tarih) + " (haftada bir yenilenir)" : "");
 
       // ── 5) Kredi notları ──
       const gor = { pozitif: "▲ pozitif", "durağan": "● durağan", negatif: "▼ negatif" };

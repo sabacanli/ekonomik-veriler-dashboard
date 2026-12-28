@@ -6,6 +6,8 @@ Kaynaklar (hepsi anahtarsız, resmî ya da açık servis):
   tufe     IMF Tüketici Fiyat Endeksi (aylık): yıllık enflasyon, son 5 yıl
   ticaret  Dünya Bankası: mal ve hizmet ihracatı / ithalatı (USD ve GSYH'ye oran), son yıl
   piyasa   TradingView: 10 ve 2 yıllık devlet tahvili faizi, dolar kuru (seviye + değişim)
+  politika BIS: merkez bankası politika faizi (günlük toplu dosya; BIS haftada bir yeniler). Almanya, Fransa, İtalya = Euro
+           Bölgesi (ECB). Arjantin'de politika faizi Temmuz 2025'ten beri yok (seri orada biter): boş kalır.
 
 Kural (ya hep ya hiç, bölüm bölüm): bir bölüm ancak 19 ülkenin hepsi için denetimden geçerse yazılır; geçemeyen bölümün
 ÖNCEKİ verisi dosyada kalır ve betik 1 ile biter (hangi bölümün kaldığını yazar). Hiçbir bölüm geriye gitmez. Dosya en
@@ -14,8 +16,11 @@ sonda, tek seferde yazılır.
     python3 dunya/dunya_fetch.py            # çek, denetle, dunya/dunya.json'u yaz
     python3 dunya/dunya_fetch.py --kuru     # çek, denetle, YAZMA
 """
+import csv
 import datetime as dt
+import io
 import json
+import zipfile
 import sys
 from pathlib import Path
 
@@ -188,7 +193,59 @@ def cek_piyasa():
     return {"t10": t10, "t2": t2, "kur": kur}
 
 
-BOLUMLER = [("weo", cek_weo), ("tufe", cek_tufe), ("ticaret", cek_ticaret), ("piyasa", cek_piyasa)]
+POLITIKA_BOS = {"ARG"}       # politika faizi kalmayan ülke: seri eskiyse boş bırakılır, başka ülkede eski seri bölümü durdurur
+POLITIKA_BAS = "2010-01"
+
+
+def cek_politika():
+    r = requests.get("https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip", headers=UA, timeout=300)
+    r.raise_for_status()
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    alan = {v[1]: u for u, v in ULKELER.items()}      # ISO2 → ISO3
+    euro = [u for u, v in ULKELER.items() if v[2] == "EUR"]
+    gun = {}
+    with z.open(z.namelist()[0]) as ham:
+        okur = csv.reader(io.TextIOWrapper(ham, encoding="utf-8"))
+        bas = [b.split(":")[0] for b in next(okur)]
+        i_f, i_a, i_t, i_v = (bas.index(k) for k in ("FREQ", "REF_AREA", "TIME_PERIOD", "OBS_VALUE"))
+        for s in okur:
+            if not s[i_f].startswith("D") or s[i_t] < POLITIKA_BAS or s[i_v] in ("", "NaN"):
+                continue
+            k = s[i_a].split(":")[0]
+            for u in (euro if k == "XM" else [alan[k]] if k in alan else []):
+                gun.setdefault(u, {})[s[i_t]] = float(s[i_v])
+    bugun = dt.date.today()
+    cikti = {}
+    for u in KOD:
+        g = gun.get(u) or {}
+        son = max(g) if g else None
+        yas = (bugun - dt.date.fromisoformat(son)).days if son else None
+        if son is None or yas > 120:
+            if u in POLITIKA_BOS:
+                cikti[u] = None
+                continue
+            raise Kaldi(f"politika: {u} serisi yok ya da eski (son gözlem {son})")
+        if any(not (-2 <= v <= 150) for v in g.values()):
+            raise Kaldi(f"politika: {u} olağan dışı değer")
+        ay = {}
+        for t in sorted(g):      # ay sonu değeri: ayın son gözlemi
+            ay[t[:7]] = g[t]
+
+        def once(gun_sayisi):      # o tarihteki (ya da hemen öncesindeki) değer
+            sinir = (dt.date.fromisoformat(son) - dt.timedelta(days=gun_sayisi)).isoformat()
+            t = [x for x in g if x <= sinir]
+            return g[max(t)] if t else None
+        yilbasi = [x for x in g if x < f"{son[:4]}-01-01"]
+        degisim = [t for t in sorted(g) if g[t] != g[son]]      # son değişiklik: bugünkü değerin ilk görüldüğü gün
+        cikti[u] = {"deger": g[son], "tarih": son, "degisti": min(x for x in g if not degisim or x > degisim[-1]),
+                    "onceki": g[degisim[-1]] if degisim else None, "yil_once": once(365),
+                    "yilbasi": g[max(yilbasi)] if yilbasi else None, "aylik": ay, "ecb": u in euro}
+    if sum(v is not None for v in cikti.values()) < 17 or not cikti.get("TUR") or not cikti.get("USA"):
+        raise Kaldi("politika: yeterli ülke gelmedi")
+    return cikti
+
+
+BOLUMLER = [("weo", cek_weo), ("tufe", cek_tufe), ("ticaret", cek_ticaret), ("piyasa", cek_piyasa), ("politika", cek_politika)]
 
 
 def main():

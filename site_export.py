@@ -914,11 +914,22 @@ def build_dunya():
     tufe = {"aylar": aylar, "seri": {u: [T["seri"][u].get(a) for a in aylar] for u in U},
             "son": {u: {"donem": T["son"][u], "deger": T["seri"][u][T["son"][u]]} for u in U}, "ceyreklik_once": T.get("ceyreklik_once", {})}
 
+    # Politika faizi (BIS): bölüm eski bir ham dosyada yoksa sayfa onsuz kurulur. Aylık dizi = ay sonu değeri
+    POL = (V.get("politika") or {}).get("veri") or {}
+    if POL and (set(POL) != set(U) or not POL.get("TUR")):
+        raise RuntimeError("dunya: politika faizi verisi ülke listesiyle tutmuyor")
+    pol_ay = sorted({a for v in POL.values() if v for a in v["aylik"]})
+    politika_seri = {"aylar": pol_ay, "seri": {u: [POL[u]["aylik"].get(a) for a in pol_ay] if POL.get(u) else None for u in U}} if POL else None
     piyasa = {}
     for u in U:
         t10, t2 = P["t10"].get(u), P["t2"].get(u)
         k = P["kur"].get(U[u]["para"])
-        piyasa[u] = {"t10": t10, "t2": t2, "kur": k,
+        pf = POL.get(u)
+        if pf:      # değişimler baz puan; reel politika faizi = politika faizi − son yıllık enflasyon (bizim hesabımız)
+            bp = lambda eski: None if eski is None else round((pf["deger"] - eski) * 100)
+            pf = {"deger": pf["deger"], "tarih": pf["tarih"], "onceki": pf["onceki"], "ytd_bp": bp(pf["yilbasi"]), "yil_bp": bp(pf["yil_once"]),
+                  "ecb": pf["ecb"], "reel": round(pf["deger"] - tufe["son"][u]["deger"], 1)}
+        piyasa[u] = {"t10": t10, "t2": t2, "kur": k, "politika": pf,
                      "reel10": None if not t10 else round(t10["deger"] - tufe["son"][u]["deger"], 1)}
 
     # Kredi notları (elle): her not ölçekte tanınmalı; görünüm üç değerden biri
@@ -978,9 +989,10 @@ def build_dunya():
         "updated": damga(), "ozet_html": ozet,
         "ulkeler": [{"kod": k, **U[k]} for k in kodlar], "yillar": yillar, "tahmin_bas": tahmin_bas, "weo_surum": weo_surum, "ozet_yil": yil,
         "gostergeler": [{"id": a, "ad": b, "birim": c, "ondalik": d} for a, b, c, d in _DUNYA_GOST],
-        "seri": {k: W["seri"][k] for k, *_ in _DUNYA_GOST}, "tufe": tufe, "ticaret": TIC, "piyasa": piyasa,
+        "seri": {k: W["seri"][k] for k, *_ in _DUNYA_GOST}, "tufe": tufe, "ticaret": TIC, "piyasa": piyasa, "politika": politika_seri,
         "notlar": notlar, "asgari": asgari, "elle_tarih": E.get("guncelleme"),
-        "guncelleme": {"weo": gunc("weo"), "tufe": gunc("tufe"), "ticaret": gunc("ticaret"), "piyasa": gunc("piyasa")},
+        "guncelleme": {"weo": gunc("weo"), "tufe": gunc("tufe"), "ticaret": gunc("ticaret"), "piyasa": gunc("piyasa"),
+                       "politika": gunc("politika") if POL else None},
         "sira": {"gsyh": sira(g["gsyh"]), "kisi": sira(g["kisi"]), "enf": sira(enf), "t10": sira(t10), "t10_adet": len(t10),
                  "borc": sira(g["borc"], False), "buyume": sira(g["buyume"])}})
 
