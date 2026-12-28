@@ -36,7 +36,7 @@ EK = {
     "bddk.html": {"anahtar": "haftalık bülten kredi mevduat takipteki menkul devlet tahvili"},
     "bankacilik.html": {"anahtar": "aylık sektör kârlılık sermaye yeterliliği takipteki NPL özkaynak net faiz marjı"},
     "hazine.html": {"anahtar": "ihale DİBS borçlanma faiz teklif itfa ROT"},
-    "dunya.html": {"anahtar": "G20 ülke karşılaştırma dünya IMF büyüme enflasyon kamu borcu bütçe açığı cari denge kredi notu rating tahvil faizi asgari ücret ihracat ithalat Arjantin Güney Afrika Brezilya"},
+    "dunya.html": {"anahtar": "G20 ülke karşılaştırma dünya IMF büyüme enflasyon kamu borcu bütçe açığı cari denge kredi notu rating tahvil faizi asgari ücret ihracat ithalat Arjantin Güney Afrika Brezilya Polonya Macaristan Çekya Romanya Şili Kolombiya Peru Malezya Tayland Filipinler Vietnam İspanya Hollanda İsviçre İsveç Norveç Portekiz politika faizi gelişen ülkeler"},
     "enflasyon-raporu.html": {"anahtar": "TCMB enflasyon raporu yıl sonu tahmin ara hedef kontrol ufku sapma tahmin aralığı"},
     "ic-borc.html": {"anahtar": "DİBS stok vade yabancı payı TLREF TÜFE endeksli"},
     "reel-ekonomi.html": {"anahtar": "sanayi üretimi perakende kapasite kullanım KKO RKGE güven işsizlik konut satışları konut fiyat endeksi KFE büyüme öncü gösterge kart harcamaları tüketim"},

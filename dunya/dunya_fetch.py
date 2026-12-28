@@ -39,7 +39,16 @@ ULKELER = {
     "RUS": ("Rusya", "RU", "RUB", "RU"), "SAU": ("Suudi Arabistan", "SA", "SAR", "SA"), "ZAF": ("Güney Afrika", "ZA", "ZAR", "ZA"),
     "KOR": ("Güney Kore", "KR", "KRW", "KR"), "TUR": ("Türkiye", "TR", "TRY", "TR"), "GBR": ("Birleşik Krallık", "GB", "GBP", "GB"),
     "USA": ("ABD", "US", "USD", "US"),
+    # 28.12.2026'da eklenenler: gelişen ülke eşleri ve gelişmiş Avrupa'nın kalanı
+    "POL": ("Polonya", "PL", "PLN", "PL"), "HUN": ("Macaristan", "HU", "HUF", "HU"), "CZE": ("Çekya", "CZ", "CZK", "CZ"),
+    "ROU": ("Romanya", "RO", "RON", "RO"), "CHL": ("Şili", "CL", "CLP", "CL"), "COL": ("Kolombiya", "CO", "COP", "CO"),
+    "PER": ("Peru", "PE", "PEN", "PE"), "MYS": ("Malezya", "MY", "MYR", "MY"), "THA": ("Tayland", "TH", "THB", "TH"),
+    "PHL": ("Filipinler", "PH", "PHP", "PH"), "VNM": ("Vietnam", "VN", "VND", "VN"), "ESP": ("İspanya", "ES", "EUR", "ES"),
+    "NLD": ("Hollanda", "NL", "EUR", "NL"), "CHE": ("İsviçre", "CH", "CHF", "CH"), "SWE": ("İsveç", "SE", "SEK", "SE"),
+    "NOR": ("Norveç", "NO", "NOK", "NO"), "PRT": ("Portekiz", "PT", "EUR", "PT"),
 }
+G20 = {"ARG", "AUS", "BRA", "CAN", "CHN", "FRA", "DEU", "IND", "IDN", "ITA", "JPN", "MEX", "RUS", "SAU", "ZAF", "KOR", "TUR", "GBR", "USA"}
+GELISMIS = {"AUS", "CAN", "FRA", "DEU", "ITA", "JPN", "KOR", "GBR", "USA", "ESP", "NLD", "CHE", "SWE", "NOR", "PRT", "CZE"}      # IMF sınıflaması (gelişmiş ekonomiler)
 KOD = sorted(ULKELER)
 
 # IMF WEO göstergesi → (bizdeki ad, bölen, olağan alt sınır, olağan üst sınır)
@@ -47,11 +56,11 @@ WEO = {
     "NGDP_RPCH": ("buyume", 1, -30, 30), "NGDPD": ("gsyh", 1e9, 50, 60000), "NGDPDPC": ("kisi", 1, 500, 200000),
     "PPPPC": ("kisi_sagp", 1, 1000, 250000), "PCPIPCH": ("enf_ort", 1, -5, 400), "PCPIEPCH": ("enf_son", 1, -5, 400),
     "GGXCNL_NGDP": ("butce", 1, -25, 25), "GGXONLB_NGDP": ("faizdisi", 1, -25, 25), "GGXWDG_NGDP": ("borc", 1, 1, 400),
-    "BCA_NGDPD": ("cari", 1, -30, 40), "LUR": ("issizlik", 1, 0.5, 45), "LP": ("nufus", 1e6, 10, 2000),
+    "BCA_NGDPD": ("cari", 1, -30, 40), "LUR": ("issizlik", 1, 0.5, 45), "LP": ("nufus", 1e6, 1, 2000),
 }
 WEO_BAS = 2000
 WEO_BOS = {("SAU", "LUR")}      # IMF'nin yayımlamadığı bilinen boşluklar (Suudi Arabistan işsizlik oranı); başka boşluk bölümü durdurur
-EN_AZ_ULKE_10Y = 15          # TradingView'de Arjantin ve Suudi Arabistan'ın 10 yıllık göstergesi yok
+EN_AZ_ULKE_10Y = len(ULKELER) - 4          # TradingView'de Arjantin ve Suudi Arabistan'ın 10 yıllık göstergesi yok
 
 
 class Kaldi(Exception):
@@ -193,7 +202,7 @@ def cek_piyasa():
     return {"t10": t10, "t2": t2, "kur": kur}
 
 
-POLITIKA_BOS = {"ARG"}       # politika faizi kalmayan ülke: seri eskiyse boş bırakılır, başka ülkede eski seri bölümü durdurur
+POLITIKA_BOS = {"ARG", "VNM"}      # Vietnam BIS veri setinde yok       # politika faizi kalmayan ülke: seri eskiyse boş bırakılır, başka ülkede eski seri bölümü durdurur
 POLITIKA_BAS = "2010-01"
 
 
@@ -240,7 +249,7 @@ def cek_politika():
         cikti[u] = {"deger": g[son], "tarih": son, "degisti": min(x for x in g if not degisim or x > degisim[-1]),
                     "onceki": g[degisim[-1]] if degisim else None, "yil_once": once(365),
                     "yilbasi": g[max(yilbasi)] if yilbasi else None, "aylik": ay, "ecb": u in euro}
-    if sum(v is not None for v in cikti.values()) < 17 or not cikti.get("TUR") or not cikti.get("USA"):
+    if sum(v is not None for v in cikti.values()) < len(KOD) - len(POLITIKA_BOS) or not cikti.get("TUR") or not cikti.get("USA"):
         raise Kaldi("politika: yeterli ülke gelmedi")
     return cikti
 
@@ -254,7 +263,7 @@ def main():
         eski = json.loads(DOSYA.read_text(encoding="utf-8"))
     except Exception:      # noqa: BLE001 — ilk koşu
         eski = {}
-    yeni = {"ulkeler": {u: {"ad": v[0], "iso2": v[1], "para": v[2]} for u, v in ULKELER.items()}}
+    yeni = {"ulkeler": {u: {"ad": v[0], "iso2": v[1], "para": v[2], "g20": u in G20, "gelismis": u in GELISMIS} for u, v in ULKELER.items()}}
     simdi = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%Y-%m-%d %H:%M")
     kalan = []
     for ad, fn in BOLUMLER:

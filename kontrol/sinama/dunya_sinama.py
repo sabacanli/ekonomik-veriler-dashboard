@@ -44,8 +44,9 @@ print("■ A  Depodaki veriyle paket")
 P, hata = kur()
 sina(P is not None, "paket kuruldu", hata or "")
 kod = [u["kod"] for u in P["ulkeler"]]
-sina(len(kod) == 19 and len(set(kod)) == 19 and {"TUR", "ARG", "ZAF", "USA", "SAU"} <= set(kod), "19 ülke, yinelenen yok")
-sina([u["ad"] for u in P["ulkeler"]][:2] == ["ABD", "Almanya"] and P["ulkeler"][-1]["ad"] == "Türkiye", "ülkeler Türkçe alfabe sırasında")
+sina(len(kod) == 36 and len(set(kod)) == 36 and {"TUR", "ARG", "ZAF", "USA", "SAU", "POL", "ESP"} <= set(kod), "36 ülke, yinelenen yok")
+sina(sum(1 for u in P["ulkeler"] if u["g20"]) == 19 and P["sira"]["adet"] == 36, "19'u G20 üyesi; sıralamalar 36 ülke içinde")
+sina([u["ad"] for u in P["ulkeler"]][:2] == ["ABD", "Almanya"] and [u["ad"] for u in P["ulkeler"]][-2:] == ["Türkiye", "Vietnam"], "ülkeler Türkçe alfabe sırasında")
 sina(P["yillar"][0] == 2000 and P["yillar"] == list(range(2000, P["yillar"][-1] + 1)), "yıllar kesintisiz")
 sina(P["yillar"][0] < P["tahmin_bas"] <= P["yillar"][-1] and P["ozet_yil"] in P["yillar"], "tahmin başlangıcı ve özet yılı yıl dizisinde")
 sina(all(set(P["seri"][g["id"]]) == set(kod) and all(len(d) == len(P["yillar"]) for d in P["seri"][g["id"]].values()) for g in P["gostergeler"]),
@@ -62,16 +63,16 @@ sina(all(len(P["tufe"]["seri"][k]) == len(P["tufe"]["aylar"]) for k in kod), "ay
 sina(all(P["tufe"]["seri"][k][P["tufe"]["aylar"].index(P["tufe"]["son"][k]["donem"])] == P["tufe"]["son"][k]["deger"] for k in kod),
      "son enflasyon değeri dizideki son gözlem")
 t10 = [k for k in kod if P["piyasa"][k]["t10"]]
-sina(len(t10) == P["sira"]["t10_adet"] >= 15 and "TUR" in t10, "10 yıllık faiz en az 15 ülkede")
+sina(len(t10) == P["sira"]["t10_adet"] >= len(kod) - 4 and "TUR" in t10, "10 yıllık faiz en çok 4 ülkede eksik")
 sina(all(abs(P["piyasa"][k]["reel10"] - (P["piyasa"][k]["t10"]["deger"] - P["tufe"]["son"][k]["deger"])) < 0.06 for k in t10), "reel faiz = 10 yıllık faiz − son enflasyon")
 sina(all(P["piyasa"][k]["reel10"] is None for k in kod if k not in t10), "faizi olmayan ülkede reel faiz boş")
 sina(P["piyasa"]["USA"]["kur"] is None and all(P["piyasa"][k]["kur"] for k in kod if k != "USA"), "ABD dışında her ülkede dolar kuru")
 sina(all(abs(P["ticaret"][k]["ihracat_gsyh"] / P["ticaret"][k]["ithalat_gsyh"] - P["ticaret"][k]["ihracat"] / P["ticaret"][k]["ithalat"]) < 0.02 for k in kod),
      "ihracat/ithalat oranı iki ölçüde de aynı")
 pol = {k: P["piyasa"][k]["politika"] for k in kod}
-sina(sum(v is not None for v in pol.values()) >= 17 and pol["TUR"] and pol["ARG"] is None, "politika faizi en az 17 ülkede; Arjantin boş")
+sina(sum(v is not None for v in pol.values()) == len(kod) - 2 and pol["TUR"] and pol["ARG"] is None and pol["VNM"] is None, "politika faizi Arjantin ve Vietnam dışında her ülkede")
 sina(all(abs(v["reel"] - (v["deger"] - P["tufe"]["son"][k]["deger"])) < 0.06 for k, v in pol.items() if v), "reel politika faizi = politika faizi − son enflasyon")
-sina(pol["DEU"]["deger"] == pol["FRA"]["deger"] == pol["ITA"]["deger"] and pol["DEU"]["ecb"] and not pol["TUR"]["ecb"], "Almanya, Fransa, İtalya aynı (Avrupa Merkez Bankası) faizi taşır")
+sina(pol["DEU"]["deger"] == pol["FRA"]["deger"] == pol["ITA"]["deger"] == pol["ESP"]["deger"] and pol["DEU"]["ecb"] and not pol["TUR"]["ecb"], "Almanya, Fransa, İtalya aynı (Avrupa Merkez Bankası) faizi taşır")
 sina(all(len(d) == len(P["politika"]["aylar"]) for d in P["politika"]["seri"].values() if d) and P["politika"]["seri"]["ARG"] is None, "aylık politika faizi dizileri ay sayısı kadar")
 sina(P["politika"]["seri"]["TUR"][-1] == pol["TUR"]["deger"], "aylık dizinin son değeri güncel politika faizi")
 eski_ham = copy.deepcopy(HAM); eski_ham.pop("politika")
@@ -122,7 +123,7 @@ sys.argv = ["dunya_fetch.py", "--kuru"]
 iyi = sakla
 cek()
 sina(json.loads(f.DOSYA.read_text(encoding="utf-8")) == sonra, "kuru koşu dosyaya dokunmaz")
-sina(len(f.KOD) == 19 and set(f.KOD) == set(kod), "çekim betiğinin ülke listesi paketle aynı")
+sina(len(f.KOD) == 36 and set(f.KOD) == set(kod), "çekim betiğinin ülke listesi paketle aynı")
 
 print("\n■ C  Bozuk girişte paket yazılmaz")
 

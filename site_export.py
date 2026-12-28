@@ -893,7 +893,7 @@ def build_dunya():
     E = json.loads((BASE / "dunya" / "elle.json").read_text(encoding="utf-8"))
     U = V["ulkeler"]
     kodlar = sorted(U, key=lambda k: locale_sira(U[k]["ad"]))
-    if len(kodlar) != 19 or "TUR" not in U:
+    if len(kodlar) < 19 or "TUR" not in U or sum(1 for v in U.values() if v.get("g20")) != 19:
         raise RuntimeError("dunya: ülke listesi eksik")
     W, T, TIC, P = V["weo"]["veri"], V["tufe"]["veri"], V["ticaret"]["veri"], V["piyasa"]["veri"]
     yillar = W["yillar"]
@@ -962,11 +962,11 @@ def build_dunya():
                 raise RuntimeError(f"dunya: {u} asgari ücret dönemi ya da tutarı tanınmıyor")
             kur = 1.0 if a["para"] == "USD" else (P["kur"].get(a["para"]) or {}).get("deger")
             if kur:
-                usd = round(a["tutar"] * carpan[a["donem"]] / kur)
+                usd = round(a["tutar"] * carpan[a["donem"]] * (a.get("maas_sayisi") or 12) / 12 / kur)      # yılda 14 maaş ödeyen ülke: 12 aya yayılır
         asgari[u] = {k: a.get(k) for k in ("ulusal", "tutar", "para", "donem", "yururluk", "aciklama", "kaynak")}
-        asgari[u].update(usd_aylik=usd, cevrim=a.get("donem") in ("saatlik", "günlük"))
+        asgari[u].update(usd_aylik=usd, cevrim=a.get("donem") in ("saatlik", "günlük"), maas_sayisi=a.get("maas_sayisi"))
 
-    # Özet: Türkiye'nin 19 ülke içindeki yeri (bu yılın IMF tahmini ve güncel veriler)
+    # Özet: Türkiye'nin sayfadaki bütün ülkeler içindeki yeri (bu yılın IMF tahmini ve güncel veriler)
     i = yillar.index(min(max(datetime.now().year, yillar[0]), yillar[-1]))
     yil = yillar[i]
 
@@ -978,7 +978,8 @@ def build_dunya():
     enf = {u: tufe["son"][u]["deger"] for u in U}
     en_enf = max(enf, key=enf.get)
     t10 = {u: piyasa[u]["t10"]["deger"] for u in U if piyasa[u]["t10"]}
-    ozet = (f"G20'nin 19 ülkesi içinde Türkiye, {yil} IMF tahminine göre <b>{ht(g['gsyh']['TUR'] / 1000, 2)} trilyon USD</b> GSYH ile "
+    N = len(kodlar)
+    ozet = (f"Karşılaştırılan {N} ülke içinde Türkiye, {yil} IMF tahminine göre <b>{ht(g['gsyh']['TUR'] / 1000, 2)} trilyon USD</b> GSYH ile "
             f"<b>{sira(g['gsyh'])}.</b>, kişi başı <b>{ht(g['kisi']['TUR'], 0)} USD</b> ile {sira(g['kisi'])}. sırada. "
             f"Son yıllık enflasyonda <b>{sira(enf)}.</b> (%{ht(enf['TUR'])}; en yüksek {U[en_enf]['ad']} %{ht(enf[en_enf])}), "
             f"10 yıllık tahvil faizinde {len(t10)} ülke içinde <b>{sira(t10)}.</b> (%{ht(t10['TUR'], 2)}). "
@@ -993,7 +994,7 @@ def build_dunya():
         "notlar": notlar, "asgari": asgari, "elle_tarih": E.get("guncelleme"),
         "guncelleme": {"weo": gunc("weo"), "tufe": gunc("tufe"), "ticaret": gunc("ticaret"), "piyasa": gunc("piyasa"),
                        "politika": gunc("politika") if POL else None},
-        "sira": {"gsyh": sira(g["gsyh"]), "kisi": sira(g["kisi"]), "enf": sira(enf), "t10": sira(t10), "t10_adet": len(t10),
+        "sira": {"adet": N, "gsyh": sira(g["gsyh"]), "kisi": sira(g["kisi"]), "enf": sira(enf), "t10": sira(t10), "t10_adet": len(t10),
                  "borc": sira(g["borc"], False), "buyume": sira(g["buyume"])}})
 
 
@@ -3108,7 +3109,7 @@ def build_home():
             dn = json.loads((DATA / "dunya.json").read_text(encoding="utf-8"))
             ds = dn["sira"]
             add("🌍", "Ülke Karşılaştırma",
-                f"G20'nin 19 ülkesi yan yana: büyüme, enflasyon, bütçe, kamu borcu, cari denge, tahvil faizleri, kredi notları, dış ticaret ve "
+                f"{ds['adet']} ülke yan yana (G20 ülkeleri, gelişen ülke eşleri ve Avrupa): büyüme, enflasyon, bütçe, kamu borcu, cari denge, tahvil faizleri, kredi notları, dış ticaret ve "
                 f"asgari ücret. IMF'nin {dn['weo_surum']} görünümüne göre Türkiye {dn['ozet_yil']} GSYH'sinde <b>{ds['gsyh']}.</b>, "
                 f"kişi başı gelirde {ds['kisi']}., büyüme tahmininde {ds['buyume']}. sırada.", "dunya.html")
         except Exception as e:
