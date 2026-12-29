@@ -149478,16 +149478,6 @@
   }
  },
  "gorulen": [
-  1295246,
-  1295250,
-  1295256,
-  1295272,
-  1295294,
-  1295302,
-  1295315,
-  1295355,
-  1295476,
-  1295524,
   1295796,
   1295835,
   1295851,
@@ -155477,7 +155467,17 @@
   1718887,
   1718894,
   1718897,
-  1718951
+  1718951,
+  1718960,
+  1718961,
+  1718962,
+  1718963,
+  1718965,
+  1718966,
+  1718967,
+  1718968,
+  1718969,
+  1718970
  ],
  "son_gun": "2026-12-29",
  "bas": "2024-01-01",
@@ -158664,6 +158664,20 @@
        "tutar": 81500000.0
       }
      ]
+    },
+    {
+     "bildirim": 1718969,
+     "tarih": "2026-12-29",
+     "eklendi": "2026-12-29",
+     "konu": "Taksitli İtfa",
+     "neden": "TRPTMF2A2622 ISIN Kodlu menkul kıymetin kupon ödemesi yapılmış olup; anapara ödemesi, fon hesabında yeterli bakiyenin oluşmaması nedeniyle 02.12.2026 tarihinde yapılamamıştır. Sermaye Piyasası Kurulu'nun 16.11.2026 tarihli olurları çerçevesinde kısmi ödeme yapılmıştır.",
+     "kalemler": [
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-02",
+       "tutar": 81500000.0
+      }
+     ]
     }
    ],
    "acik": [
@@ -158673,7 +158687,7 @@
      "tutar": 81500000.0
     }
    ],
-   "son": 1718341,
+   "son": 1718969,
    "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
    "firma": "",
    "tur": "Varlığa Dayalı Menkul Kıymet",
@@ -159863,6 +159877,98 @@
    "para": "TRY",
    "nominal": 200000000.0,
    "son_tarih": "2026-12-25",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMKTA2617": {
+   "isin": "TRPTMKTA2617",
+   "olaylar": [
+    {
+     "bildirim": 1718962,
+     "tarih": "2026-12-29",
+     "eklendi": "2026-12-29",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTA2617 ISIN Kodlu menkul kıymetin anapara ve faiz itfa ödemeleri,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-29",
+       "tutar": 22768764.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-29",
+       "tutar": 76000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-29",
+     "tutar": 22768764.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-29",
+     "tutar": 76000000.0
+    }
+   ],
+   "son": 1718962,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-12-29",
+   "para": "TRY",
+   "nominal": 76000000.0,
+   "son_tarih": "2026-12-29",
+   "yapilandirma": false,
+   "durum": "Ödenmedi"
+  },
+  "TRPTMKTA2633": {
+   "isin": "TRPTMKTA2633",
+   "olaylar": [
+    {
+     "bildirim": 1718965,
+     "tarih": "2026-12-29",
+     "eklendi": "2026-12-29",
+     "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTA2633 ISIN Kodlu menkul kıymetin anapara ve faiz itfa ödemeleri,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-29",
+       "tutar": 12382192.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-29",
+       "tutar": 75000000.0
+      }
+     ]
+    }
+   ],
+   "acik": [
+    {
+     "ne": "1. kupon",
+     "tarih": "2026-12-29",
+     "tutar": 12382192.0
+    },
+    {
+     "ne": "Anapara",
+     "tarih": "2026-12-29",
+     "tutar": 75000000.0
+    }
+   ],
+   "son": 1718965,
+   "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
+   "firma": "",
+   "tur": "Varlığa Dayalı Menkul Kıymet",
+   "vade": "2026-12-29",
+   "para": "TRY",
+   "nominal": 75000000.0,
+   "son_tarih": "2026-12-29",
    "yapilandirma": false,
    "durum": "Ödenmedi"
   }
