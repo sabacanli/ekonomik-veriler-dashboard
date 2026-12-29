@@ -403,6 +403,7 @@ def paket_kur(defter, bugun):
             + f"; önümüzdeki 30 günde <b>{len(yakin)}</b> kıymet itfa oluyor.")
     return {"updated": simdi().strftime("%d.%m.%Y %H:%M"), "bas": defter.get("bas"), "son_gun": defter.get("son_gun"), "ozet_html": ozet,
             "egri_gun": max(egri) if egri else None,
+            "egri_son": [[g, y] for g, y in egri[max(egri)]] if egri else [],      # son günün Hazine eğrisi (kalan gün, yıllık bileşik %): sayfadaki "Kurum eğrileri" grafiği
             "sorun": sorun_paketi(defter), "kiymetler": L, "itfa": sorted((yayin_kaydi(k, egri, adlar) for k in itfa.values()), key=lambda k: (k["vade"], k["bildirim"] or 0), reverse=True)}
 
 

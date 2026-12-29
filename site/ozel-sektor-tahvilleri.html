@@ -37,6 +37,9 @@
     .ost-suzgec .chips { margin-bottom: 0; }
     .ost-ara, .ost-sec { width: 100%; max-width: 420px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
                background: var(--panel); color: var(--text); font: inherit; font-size: 13.5px; }
+    #egriSecili .chip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+    #egriSecili .chip.bos { opacity: .55; } #egriSecili .chip.sil { color: var(--muted); }
+    #tEgri table { min-width: 760px; }
     .ost-sayac { color: var(--muted); font-size: 12.5px; margin: 8px 0 10px; }
     .ost-t table { min-width: 1130px; }
     .ost-t .fark-art { color: #D40031; } .ost-t .fark-eks { color: #2E7D5B; }
@@ -76,6 +79,7 @@
       <button type="button" class="chip" data-s="itfa" role="tab">İtfa olanlar</button>
       <button type="button" class="chip" data-s="sorun" role="tab">Ödenmeyenler</button>
       <button type="button" class="chip" data-s="firma" role="tab">İhraççı geçmişi</button>
+      <button type="button" class="chip" data-s="egri" role="tab">Kurum eğrileri</button>
       <button type="button" class="chip" data-s="faiz" role="tab">Faiz ve spreadler</button>
     </div>
 
@@ -156,6 +160,23 @@
         <h3>En çok ihraç yapanlar</h3>
         <p class="cap">Son 12 ayda bildirilen TL cinsi ihraç tutarına göre ilk 25 firma — satıra tıklayınca geçmişi açılır</p>
         <div class="table-wrap ost-t" id="t-sira"></div>
+      </section>
+    </div>
+
+    <div id="s-egri" class="ost-bolum" hidden>
+      <section class="chart-card">
+        <h3>Kurum eğrileri — vadeye göre ihraç maliyeti</h3>
+        <p class="cap">Seçtiğiniz kurumların son dönemde yaptığı ihraçlar, vadelerine göre dizilir: yatay eksen ihracın vadesi, dikey eksen maliyeti. Çizgi her vadedeki en yeni ihraçtan geçer; soluk noktalar aynı dönemdeki daha eski ihraçlardır.
+          Bunlar ikincil piyasa fiyatı değil, ihraç anındaki faizlerdir. İstediğiniz kadar kurum ekleyip çıkarabilirsiniz.</p>
+        <div class="ost-suzgec">
+          <div class="lbl">Kurum ekle</div><div><input class="ost-ara" id="egriAra" list="egriListe" placeholder="kurum adı yazın ya da seçin…" autocomplete="off" aria-label="Eğriye kurum ekle"><datalist id="egriListe"></datalist></div>
+          <div class="lbl">Seçili</div><div class="chips" id="egriSecili"></div>
+          <div class="lbl">Gösterge</div><div><div class="range" id="egriOlcu"></div></div>
+          <div class="lbl">Dönem</div><div><div class="range" id="egriDonem"></div></div>
+        </div>
+        <p class="cap" id="capEgri"></p>
+        <div id="chEgri"></div>
+        <div class="table-wrap ost-t" id="tEgri" style="margin-top:14px"></div>
       </section>
     </div>
 
@@ -271,7 +292,7 @@
       const sekmeAc = (ad, itme) => {
         document.querySelectorAll("#sekmeler .chip").forEach(b => b.classList.toggle("active", b.dataset.s === ad));
         document.querySelectorAll(".ost-bolum").forEach(b => { b.hidden = b.id !== "s-" + ad; });
-        if (!cizildi[ad]) { cizildi[ad] = true; ({ guncel: cizGuncel, itfa: () => listeKur("itfa", I), sorun: cizSorun, firma: cizFirmaSekme, faiz: cizFaiz })[ad](); }
+        if (!cizildi[ad]) { cizildi[ad] = true; ({ guncel: cizGuncel, itfa: () => listeKur("itfa", I), sorun: cizSorun, firma: cizFirmaSekme, faiz: cizFaiz, egri: cizEgri })[ad](); }
         else window.dispatchEvent(new Event("resize"));
         if (itme !== false) history.replaceState(null, "", "#" + ad + (ad === "firma" && seciliFirma ? "=" + encodeURIComponent(seciliFirma) : ""));
       };
@@ -469,6 +490,65 @@
         cizFirma();
       };
 
+      // ── Kurum eğrileri (kullanıcı isteği, 29.12.2026): seçilen kurumların ihraçları vadeye göre; ihraç anındaki faizler ──
+      const cizEgri = () => {
+        const basitK = (y, g) => g >= 365 ? y : (Math.pow(1 + y / 100, g / 365) - 1) * 365 / g * 100;      // ost/egri.py basit_karsilik ile aynı
+        const tlrefli = k => spreadli(k) && ref(k) === "TLREF";
+        const OLCU = { 1: { ad: "Faiz", sec: farkli, y: k => k.basit, eksen: "Yıllık basit faiz, %", yaz: v => "%" + trNum(v, 2), acik: "Sabit faizli ve iskontolu ihraçların aynı vadede basit faizi. Kesikli çizgi Hazine eğrisinin bugünkü hâlidir; eski ihraçları kendi günündeki Hazine'yle karşılaştırmak için “Hazine farkı”nı seçin." },
+                       2: { ad: "Hazine farkı", sec: farkli, y: k => k.fark, eksen: "Hazine eğrisine fark, yüzde puan", yaz: v => isaretli(v, 2) + " puan", acik: "Sabit faizli ve iskontolu ihraçların, ihraç günü aynı vadedeki Hazine getirisine farkı (basit faiz, yüzde puan)." },
+                       3: { ad: "TLREF ek getirisi", sec: tlrefli, y: k => k.ek_getiri, eksen: "TLREF üzerine ek getiri, yüzde puan", yaz: v => "TLREF + %" + trNum(v, 2), acik: "TLREF'e endeksli değişken faizli ihraçlarda TLREF üzerine verilen ek getiri." } };
+        const aday = k => k.gun > 0 && k.yas >= 0 && (farkli(k) || tlrefli(k));
+        const sayim = new Map();
+        TLH.filter(k => aday(k) && k.yas <= 365).forEach(k => sayim.set(k.firma, (sayim.get(k.firma) || 0) + 1));
+        const ADAY = [...sayim.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+        $("egriListe").innerHTML = ADAY.map(f => '<option value="' + esc(f) + '">').join("");
+        const RENK = [PAL.kirmizi, PAL.lacivert, PAL.yesil, PAL.turuncu, PAL.mor, PAL.cyan, PAL.sari, PAL.pembe, PAL.gri];
+        let olcu = 1, donem = 30, secili = [];
+        try { secili = (JSON.parse(sessionStorage.getItem("ost-egri") || "[]") || []).filter(f => sayim.has(f)); } catch (e) {}
+        if (!secili.length) {                                  // varsayılan: son 90 günde en az iki ayrı vadede sabit/iskontolu ihraç yapan, en çok ihraçlı dört kurum
+          const m = new Map();
+          TLH.filter(k => farkli(k) && k.gun > 0 && k.yas >= 0 && k.yas <= 90).forEach(k => { if (!m.has(k.firma)) m.set(k.firma, []); m.get(k.firma).push(k.gun); });
+          secili = [...m.entries()].filter(e => new Set(e[1]).size >= 2).sort((a, b) => b[1].length - a[1].length).slice(0, 4).map(e => e[0]);
+        }
+        const renk = f => RENK[secili.indexOf(f) % RENK.length];
+        const noktalar = f => TLH.filter(k => k.firma === f && k.gun > 0 && k.yas >= 0 && k.yas <= donem && OLCU[olcu].sec(k));
+        const ciz = () => {
+          try { sessionStorage.setItem("ost-egri", JSON.stringify(secili)); } catch (e) {}
+          const O = OLCU[olcu], iz = [], satir = [];
+          let xMax = 0;
+          secili.forEach(f => {
+            const P = noktalar(f).sort((a, b) => a.yas - b.yas);          // en yeni önce
+            const yeni = new Map(); P.forEach(k => { if (!yeni.has(k.gun)) yeni.set(k.gun, k); });
+            const cizgi = [...yeni.values()].sort((a, b) => a.gun - b.gun), eski = P.filter(k => yeni.get(k.gun) !== k);
+            const ipucu = k => ipucuK(k) + "<br><b>" + O.yaz(O.y(k)) + "</b>" + (olcu === 1 ? " · Hazine farkı " + isaretli(k.fark, 1) : olcu === 2 ? " · faiz %" + trNum(k.basit, 2) : "");
+            P.forEach(k => { xMax = Math.max(xMax, k.gun); satir.push(k); });
+            if (eski.length) iz.push({ type: "scatter", mode: "markers", name: f, legendgroup: f, showlegend: false, x: eski.map(k => k.gun), y: eski.map(O.y), text: eski.map(ipucu), marker: { color: renk(f), size: 7, opacity: 0.35 }, hovertemplate: "%{text}<extra></extra>" });
+            if (cizgi.length) iz.push({ type: "scatter", mode: "lines+markers", name: f, legendgroup: f, x: cizgi.map(k => k.gun), y: cizgi.map(O.y), text: cizgi.map(ipucu), line: { color: renk(f), width: 2.2 }, marker: { color: renk(f), size: 9 }, hovertemplate: "%{text}<extra></extra>" });
+          });
+          $("egriSecili").innerHTML = secili.map(f => '<button type="button" class="chip' + (noktalar(f).length ? "" : " bos") + '" data-f="' + esc(f) + '" title="Çıkarmak için tıklayın"><i style="background:' + renk(f) + '"></i>' + esc(f) + (noktalar(f).length ? "" : " (bu dönemde yok)") + " ×</button>").join("") +
+            (secili.length ? '<button type="button" class="chip sil" data-temizle="1">Hepsini çıkar</button>' : '<span class="soluk" style="color:var(--muted);font-size:13px;padding-top:7px">Yukarıdan kurum ekleyin.</span>');
+          if (olcu === 1 && (D.egri_son || []).length && xMax) {
+            const H = D.egri_son.filter(p => p[0] <= Math.max(xMax * 1.25, 200));
+            iz.push({ type: "scatter", mode: "lines", name: "Hazine (" + trT(D.egri_gun) + ")", x: H.map(p => p[0]), y: H.map(p => basitK(p[1], p[0])), line: { color: C.text || "#1A2233", width: 2.4, dash: "dot" }, hovertemplate: "%{x} gün: <b>%%{y:.2f}</b><extra>Hazine, basit</extra>" });
+          }
+          $("capEgri").textContent = O.acik + (donem ? " Son " + donem + " gündeki ihraçlar." : "");
+          if (!iz.length) { $("chEgri").innerHTML = '<p class="cap">Seçili kurumların bu dönemde bu göstergeye giren ihracı yok. Dönemi uzatın ya da göstergeyi değiştirin.</p>'; $("tEgri").innerHTML = ""; return; }
+          $("chEgri").innerHTML = "";
+          draw("chEgri", iz, { height: 460, xaxis: { title: { text: "İhraç vadesi, gün" }, type: "linear", rangemode: "tozero" }, yaxis: { title: { text: O.eksen }, zeroline: olcu !== 1 }, legend: { orientation: "h", y: 1.14 }, hovermode: "closest" });
+          satir.sort((a, b) => secili.indexOf(a.firma) - secili.indexOf(b.firma) || a.gun - b.gun || a.yas - b.yas);
+          $("tEgri").innerHTML = '<table><thead><tr><th class="l">Kurum</th><th class="l">İhraç bild.</th><th class="l">Tür</th><th class="r">Tutar (mn)</th><th class="r">Vade (gün)</th><th class="l">Faiz</th><th class="r">' + (olcu === 3 ? "Ek getiri" : "Basit faiz") + '</th>' + (olcu === 3 ? "" : '<th class="r">Hazine farkı</th>') + "</tr></thead><tbody>" +
+            satir.map(k => '<tr><td class="ad"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:' + renk(k.firma) + '"></i>' + esc(k.firma) + "</td><td>" + trT(k.t0) + "</td><td>" + esc(k.tur) + '</td><td class="r">' + tutarYazi(k) + '</td><td class="r">' + k.gun + "</td><td>" + faizYazi(k) + '</td><td class="r">' +
+              (olcu === 3 ? "%" + trNum(k.ek_getiri, 2) : "%" + trNum(k.basit, 2)) + "</td>" + (olcu === 3 ? "" : '<td class="r">' + farkYazi(k) + "</td>") + "</tr>").join("") + "</tbody></table>";
+        };
+        const ekle = () => { const v = $("egriAra").value.trim(), f = ADAY.find(a => a === v) || ADAY.find(a => kucuk(a) === kucuk(v)); if (f) { if (!secili.includes(f)) secili.push(f); $("egriAra").value = ""; ciz(); } };
+        $("egriAra").addEventListener("change", ekle);
+        $("egriAra").addEventListener("input", () => { if (ADAY.includes($("egriAra").value)) ekle(); });
+        $("egriSecili").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.temizle) secili = []; else secili = secili.filter(f => f !== b.dataset.f); ciz(); });
+        rangeCtl($("egriOlcu"), [["Faiz", 1], ["Hazine farkı", 2], ["TLREF ek getirisi", 3]], 1, v => { olcu = v; ciz(); });
+        rangeCtl($("egriDonem"), [["30 gün", 30], ["90 gün", 90], ["6 ay", 182], ["1 yıl", 365]], 30, v => { donem = v; ciz(); });
+        ciz();
+      };
+
       // ── Faiz ve spreadler ──
       const cizFaiz = () => {
         const ipucu = ipucuK;
@@ -552,7 +632,7 @@
       // ── Açılış: adres çubuğundaki sekme / firma ──
       const h = decodeURIComponent(location.hash.slice(1));
       if (h.startsWith("firma=")) { firmaSec(h.slice(6)); sekmeAc("firma", false); }
-      else sekmeAc(["guncel", "itfa", "sorun", "firma", "faiz"].includes(h) ? h : "guncel", false);
+      else sekmeAc(["guncel", "itfa", "sorun", "firma", "faiz", "egri"].includes(h) ? h : "guncel", false);
     })();
   </script>
 </body>
