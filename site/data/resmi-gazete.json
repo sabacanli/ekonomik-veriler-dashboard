@@ -1,7 +1,22 @@
 {
- "guncelleme": "29.12.2026 00:07",
- "ozet_html": "<b>29 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>1 karar</b> var. Öne çıkan: İcra e-satışında bedeli yatırmayan ihale alıcısına teklifin %5&#x27;i oranında idari para cezası getirildi.",
+ "guncelleme": "30.12.2026 00:08",
+ "ozet_html": "<b>30 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>4 karar</b> var. Öne çıkan: TOBB Yüksek Disiplin Kurulu üyelerinin 4 yıllık seçim süresi yönetmelikten çıkarıldı, seçim Kanunun 85. maddesine bağlandı.",
  "gunler": [
+  {
+   "kimlik": "2026-12-30",
+   "tarih": "2026-12-30",
+   "sayi": "33476",
+   "mukerrer": null,
+   "toplam": 18,
+   "adet": 4,
+   "basliklar": [
+    "TOBB Yüksek Disiplin Kurulu üyelerinin 4 yıllık seçim süresi yönetmelikten çıkarıldı, seçim Kanunun 85. maddesine bağlandı",
+    "TOBB Genel Kurulu görev dönemi Kanunun 85. maddesine bağlandı, olağan toplantı yılbaşından Mayıs sonuna kadar yapılabilecek",
+    "TOBB organlarının 4 yıllık görev süresi kaldırıldı; seçim takvimi ocak-mayıs dönemine yayıldı",
+    "Helal Akreditasyon Kurumu idari para cezalarının alt ve üst limitleri 2027 için %27,83 artırıldı"
+   ],
+   "onem": 2
+  },
   {
    "kimlik": "2026-12-29",
    "tarih": "2026-12-29",
