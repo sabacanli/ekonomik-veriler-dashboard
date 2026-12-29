@@ -39,7 +39,12 @@
                background: var(--panel); color: var(--text); font: inherit; font-size: 13.5px; }
     #egriSecili .chip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
     #egriSecili .chip.bos { opacity: .55; } #egriSecili .chip.sil { color: var(--muted); }
-    #tEgri table { min-width: 760px; }
+    #tEgri table.egri-t { max-width: 860px; min-width: 620px; }
+    #tEgri .egri-t th.sol, #tEgri .egri-t td.sol { text-align: left; padding-left: 18px; }
+    #tEgri .egri-t td.sol { color: var(--muted); }
+    #tEgri .egri-t i.nk { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+    #tEgri .egri-t i.nk.bos { background: transparent; }
+    #tEgri .egri-t tr.once td { color: var(--muted); } #tEgri .egri-t tr.once td.vur { font-weight: 400; }
     .ost-sayac { color: var(--muted); font-size: 12.5px; margin: 8px 0 10px; }
     .ost-t table { min-width: 1130px; }
     .ost-t .fark-art { color: #D40031; } .ost-t .fark-eks { color: #2E7D5B; }
@@ -166,7 +171,7 @@
     <div id="s-egri" class="ost-bolum" hidden>
       <section class="chart-card">
         <h3>Kurum eğrileri — vadeye göre ihraç maliyeti</h3>
-        <p class="cap">Seçtiğiniz kurumların son dönemde yaptığı ihraçlar, vadelerine göre dizilir: yatay eksen ihracın vadesi, dikey eksen maliyeti. Çizgi her vadedeki en yeni ihraçtan geçer; soluk noktalar aynı dönemdeki daha eski ihraçlardır.
+        <p class="cap">Seçtiğiniz kurumların son dönemde yaptığı ihraçlar, vadelerine göre dizilir: yatay eksen ihracın vadesi, dikey eksen maliyeti. Her kurum için her vadede yalnız en yeni ihraç çizilir (birbirine bir haftadan yakın vadeler tek nokta sayılır); daha eski ihraçlar alttaki tabloda soluk satır olarak durur.
           Bunlar ikincil piyasa fiyatı değil, ihraç anındaki faizlerdir. İstediğiniz kadar kurum ekleyip çıkarabilirsiniz.</p>
         <div class="ost-suzgec">
           <div class="lbl">Kurum ekle</div><div><input class="ost-ara" id="egriAra" list="egriListe" placeholder="kurum adı yazın ya da seçin…" autocomplete="off" aria-label="Eğriye kurum ekle"><datalist id="egriListe"></datalist></div>
@@ -176,7 +181,7 @@
         </div>
         <p class="cap" id="capEgri"></p>
         <div id="chEgri"></div>
-        <div class="table-wrap ost-t" id="tEgri" style="margin-top:14px"></div>
+        <div class="table-wrap" id="tEgri" style="margin-top:14px"></div>
       </section>
     </div>
 
@@ -514,15 +519,19 @@
         const noktalar = f => TLH.filter(k => k.firma === f && k.gun > 0 && k.yas >= 0 && k.yas <= donem && OLCU[olcu].sec(k));
         const ciz = () => {
           try { sessionStorage.setItem("ost-egri", JSON.stringify(secili)); } catch (e) {}
-          const O = OLCU[olcu], iz = [], satir = [];
+          const O = OLCU[olcu], iz = [], satir = [], egride = new Set();
           let xMax = 0;
           secili.forEach(f => {
             const P = noktalar(f).sort((a, b) => a.yas - b.yas);          // en yeni önce
-            const yeni = new Map(); P.forEach(k => { if (!yeni.has(k.gun)) yeni.set(k.gun, k); });
-            const cizgi = [...yeni.values()].sort((a, b) => a.gun - b.gun), eski = P.filter(k => yeni.get(k.gun) !== k);
+            // Vade grubu: birbirine 7 günden yakın vadeler tek nokta sayılır (90, 91, 98 gün ayrı günlerde ihraç edilince çizgi zikzak yapıyordu);
+            // her gruptan yalnız en yeni ihraç çizilir, eskileri grafiğe girmez (tabloda "önceki" olarak kalır) — kullanıcı uyarısı, 29.12.2026
+            const grup = new Map(); let bas = null;
+            [...new Set(P.map(k => k.gun))].sort((a, b) => a - b).forEach(g => { if (bas === null || g - bas > 7) bas = g; grup.set(g, bas); });
+            const yeni = new Map(); P.forEach(k => { const g = grup.get(k.gun); if (!yeni.has(g)) yeni.set(g, k); });
+            const cizgi = [...yeni.values()].sort((a, b) => a.gun - b.gun);
+            cizgi.forEach(k => egride.add(k));
             const ipucu = k => ipucuK(k) + "<br><b>" + O.yaz(O.y(k)) + "</b>" + (olcu === 1 ? " · Hazine farkı " + isaretli(k.fark, 1) : olcu === 2 ? " · faiz %" + trNum(k.basit, 2) : "");
             P.forEach(k => { xMax = Math.max(xMax, k.gun); satir.push(k); });
-            if (eski.length) iz.push({ type: "scatter", mode: "markers", name: f, legendgroup: f, showlegend: false, x: eski.map(k => k.gun), y: eski.map(O.y), text: eski.map(ipucu), marker: { color: renk(f), size: 7, opacity: 0.35 }, hovertemplate: "%{text}<extra></extra>" });
             if (cizgi.length) iz.push({ type: "scatter", mode: "lines+markers", name: f, legendgroup: f, x: cizgi.map(k => k.gun), y: cizgi.map(O.y), text: cizgi.map(ipucu), line: { color: renk(f), width: 2.2 }, marker: { color: renk(f), size: 9 }, hovertemplate: "%{text}<extra></extra>" });
           });
           $("egriSecili").innerHTML = secili.map(f => '<button type="button" class="chip' + (noktalar(f).length ? "" : " bos") + '" data-f="' + esc(f) + '" title="Çıkarmak için tıklayın"><i style="background:' + renk(f) + '"></i>' + esc(f) + (noktalar(f).length ? "" : " (bu dönemde yok)") + " ×</button>").join("") +
@@ -535,10 +544,17 @@
           if (!iz.length) { $("chEgri").innerHTML = '<p class="cap">Seçili kurumların bu dönemde bu göstergeye giren ihracı yok. Dönemi uzatın ya da göstergeyi değiştirin.</p>'; $("tEgri").innerHTML = ""; return; }
           $("chEgri").innerHTML = "";
           draw("chEgri", iz, { height: 460, xaxis: { title: { text: "İhraç vadesi, gün" }, type: "linear", rangemode: "tozero" }, yaxis: { title: { text: O.eksen }, zeroline: olcu !== 1 }, legend: { orientation: "h", y: 1.14 }, hovermode: "closest" });
-          satir.sort((a, b) => secili.indexOf(a.firma) - secili.indexOf(b.firma) || a.gun - b.gun || a.yas - b.yas);
-          $("tEgri").innerHTML = '<table><thead><tr><th class="l">Kurum</th><th class="l">İhraç bild.</th><th class="l">Tür</th><th class="r">Tutar (mn)</th><th class="r">Vade (gün)</th><th class="l">Faiz</th><th class="r">' + (olcu === 3 ? "Ek getiri" : "Basit faiz") + '</th>' + (olcu === 3 ? "" : '<th class="r">Hazine farkı</th>') + "</tr></thead><tbody>" +
-            satir.map(k => '<tr><td class="ad"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:' + renk(k.firma) + '"></i>' + esc(k.firma) + "</td><td>" + trT(k.t0) + "</td><td>" + esc(k.tur) + '</td><td class="r">' + tutarYazi(k) + '</td><td class="r">' + k.gun + "</td><td>" + faizYazi(k) + '</td><td class="r">' +
-              (olcu === 3 ? "%" + trNum(k.ek_getiri, 2) : "%" + trNum(k.basit, 2)) + "</td>" + (olcu === 3 ? "" : '<td class="r">' + farkYazi(k) + "</td>") + "</tr>").join("") + "</tbody></table>";
+          // Tablo: kurum başlığı altında ihraçlar; eğrideki ihraç dolu nokta, aynı vade grubundaki önceki ihraçlar soluk
+          const sut = olcu === 3 ? 5 : 6;
+          $("tEgri").innerHTML = '<table class="ozet egri-t"><thead><tr><th>İhraç tarihi</th><th>Vade (gün)</th><th>' + (olcu === 3 ? "TLREF + ek getiri" : "Faiz (basit)") + "</th>" + (olcu === 3 ? "" : "<th>Hazine farkı</th>") + '<th>Tutar (mn TL)</th><th class="sol">Tür · ilan edilen faiz</th></tr></thead><tbody>' +
+            secili.map(f => {
+              const R = satir.filter(k => k.firma === f).sort((a, b) => a.gun - b.gun || a.yas - b.yas);
+              if (!R.length) return "";
+              return '<tr class="top"><td colspan="' + sut + '"><i class="nk" style="background:' + renk(f) + '"></i>' + esc(f) + "</td></tr>" +
+                R.map(k => '<tr' + (egride.has(k) ? "" : ' class="once"') + "><td>" + (egride.has(k) ? '<i class="nk" style="background:' + renk(f) + '"></i>' : '<i class="nk bos"></i>') + trT(k.t0) + "</td><td>" + k.gun + '</td><td class="vur">' +
+                  (olcu === 3 ? "%" + trNum(k.ek_getiri, 2) : "%" + trNum(k.basit, 2)) + "</td>" + (olcu === 3 ? "" : "<td>" + farkYazi(k) + "</td>") + "<td>" + tutarYazi(k) + '</td><td class="sol">' + esc(k.tur) + " · " + faizYazi(k) + "</td></tr>").join("");
+            }).join("") + "</tbody></table>" +
+            '<p class="cap" style="margin-top:8px">Renkli noktalı satırlar grafikte çizilen ihraçlardır. Soluk satırlar aynı vadedeki daha eski ihraçlardır; grafiğe girmez.</p>';
         };
         const ekle = () => { const v = $("egriAra").value.trim(), f = ADAY.find(a => a === v) || ADAY.find(a => kucuk(a) === kucuk(v)); if (f) { if (!secili.includes(f)) secili.push(f); $("egriAra").value = ""; ciz(); } };
         $("egriAra").addEventListener("change", ekle);
