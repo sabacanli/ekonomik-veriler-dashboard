@@ -454,29 +454,26 @@
         $("capFirma").textContent = "Aylara göre ihraç tutarı (TL cinsi, milyar TL) ve ihraçların tamamı — en yeni üstte";
         $("t-firma").innerHTML = '<table class="heat"><thead><tr><th class="l">İhraç bild.</th><th class="l">ISIN</th><th class="l">Tür</th><th class="r">Tutar (mn)</th><th class="r">Vade</th><th class="l">Durum</th><th class="l">Faiz</th><th class="r">Hazine farkı</th><th class="l">Kupon</th><th class="l">Derecelendirme</th></tr></thead><tbody>' +
           L.map(k => satir(k, false, true)).join("") + "</tbody></table>";
-        // Maliyet karşılaştırması: kurumun kendi ihraçları (nokta) ve aynı türdeki diğer kurumların aylık ortancası (çizgi)
+        // Maliyet karşılaştırması: kurumun aylık ortancası ile aynı türdeki diğer kurumların aylık ortancası, iki çizgi (ihraç başına balon anlaşılmıyordu — kullanıcı uyarısı, 29.12.2026)
         const ks = (() => { const m = new Map(); L.forEach(k => m.set(kesimAd(k), (m.get(kesimAd(k)) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1])[0][0]; })();
         const emsal = TLH.filter(k => kesimAd(k) === ks && k.firma !== seciliFirma);
-        const boyutK = k => Math.max(7, Math.min(20, 5 + Math.sqrt((k.tutar || 0) / 1e8) * 2.2));
         $("firmaKiyas").hidden = !(fk.length || sp.length);
         $("chFirmaFark").innerHTML = ""; $("chFirmaEk").innerHTML = ""; $("capFirmaFark").hidden = !fk.length; $("capFirmaEk").hidden = !sp.length;
-        $("capKiyas").innerHTML = "Noktalar bu kurumun ihraçları; çizgi aynı türdeki diğer kurumların (<b>" + esc(ks) + "</b>) aylık ortancası." +
+        $("capKiyas").innerHTML = "Renkli çizgi bu kurumun o ayki ihraçlarının ortancası; gri çizgi aynı türdeki diğer kurumların (<b>" + esc(ks) + "</b>) ortancası. Tek tek ihraçlar alttaki tabloda." +
           (fk.length ? " Hazine farkı: ihracın faizi − ihraç günü aynı vadedeki Hazine getirisi; ikisi de aynı vadede basit faiz, yüzde puan." : "") + (sp.length ? " Ek getiri: TLREF ya da TLREFK üzerine verilen oran, yüzde puan." : "");
         if (fk.length) {
-          const eo = aylikOrtanca(emsal.filter(farkli), k => k.fark, 3);
+          const eo = aylikOrtanca(emsal.filter(farkli), k => k.fark, 3), ko = aylikOrtanca(fk, k => k.fark, 1);
           draw("chFirmaFark", [
             { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b><extra>" + esc(ks) + "</extra>" },
-            { type: "scatter", mode: "markers", name: "Bu kurum — Hazine farkı", x: fk.map(k => k.t0), y: fk.map(k => k.fark), text: fk.map(k => ipucuK(k) + "<br>basit %" + trNum(k.basit, 2) + " · Hazine %" + trNum(k.hazine_basit, 2)),
-              marker: { color: PAL.kirmizi, size: fk.map(boyutK), opacity: .75, line: { width: 0 } }, hovertemplate: "%{text}<br><b>%{y:+.2f} puan</b><extra></extra>" },
+            { type: "scatter", mode: "lines+markers", name: "Bu kurum", x: ko.map(a => a.ay + "-15"), y: ko.map(a => a.ort), text: ko.map(a => a.n + " ihraç"), line: { color: PAL.kirmizi, width: 2.4 }, marker: { color: PAL.kirmizi, size: 7 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b> · %{text}<extra>Bu kurum</extra>" },
           ], { height: 330, yaxis: { title: { text: "yüzde puan" }, zeroline: true }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
         }
         if (sp.length) {
           $("capFirmaEk").textContent = ref(sp[0]) + " üzerine ek getiri — değişken faizli ihraçlar";
-          const r0 = ref(sp[0]), kendi = sp.filter(k => ref(k) === r0), eo = aylikOrtanca(emsal.filter(k => spreadli(k) && ref(k) === r0), k => k.ek_getiri, 3);
+          const r0 = ref(sp[0]), kendi = sp.filter(k => ref(k) === r0), eo = aylikOrtanca(emsal.filter(k => spreadli(k) && ref(k) === r0), k => k.ek_getiri, 3), ko = aylikOrtanca(kendi, k => k.ek_getiri, 1);
           draw("chFirmaEk", [
             { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>" + r0 + " + %%{y:.2f}</b><extra>" + esc(ks) + "</extra>" },
-            { type: "scatter", mode: "markers", name: "Bu kurum — " + r0 + " ek getirisi", x: kendi.map(k => k.t0), y: kendi.map(k => k.ek_getiri), text: kendi.map(ipucuK),
-              marker: { color: PAL.lacivert, size: kendi.map(boyutK), opacity: .75, line: { width: 0 } }, hovertemplate: "%{text}<br><b>" + r0 + " + %%{y:.2f}</b><extra></extra>" },
+            { type: "scatter", mode: "lines+markers", name: "Bu kurum", x: ko.map(a => a.ay + "-15"), y: ko.map(a => a.ort), text: ko.map(a => a.n + " ihraç"), line: { color: PAL.lacivert, width: 2.4 }, marker: { color: PAL.lacivert, size: 7 }, hovertemplate: "%{x|%B %Y}: <b>" + r0 + " + %%{y:.2f}</b> · %{text}<extra>Bu kurum</extra>" },
           ], { height: 320, yaxis: { title: { text: "yüzde puan" }, rangemode: "tozero" }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
         }
       };
