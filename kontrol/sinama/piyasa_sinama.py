@@ -260,7 +260,7 @@ for s in D2["piyasa"]["satirlar"]:
     if s["ad"] == "2 yıllık gösterge tahvil":
         s["degisim"], s["degisim_pct"] = None, None
 h2, m2 = bg.html_yap(copy.deepcopy(D2)), bg.metin_yap(copy.deepcopy(D2))
-sina("2 yıllık gösterge tahvil: " in m2 and "(—)" in [x for x in m2.splitlines() if "2 yıllık gösterge tahvil" in x][0], "değişimi boş faiz satırı düz metinde '—'", [x for x in m2.splitlines() if "2 yıllık" in x][0])
+sina("2 yıllık gösterge tahvil: " in m2 and "(gün —" in [x for x in m2.splitlines() if "2 yıllık gösterge tahvil" in x][0], "değişimi boş faiz satırı düz metinde '—'", [x for x in m2.splitlines() if "2 yıllık" in x][0])
 D3 = json.loads(gunler[-1].read_text(encoding="utf-8"))
 D3["piyasa"] = None
 h3, m3 = bg.html_yap(copy.deepcopy(D3)), bg.metin_yap(copy.deepcopy(D3))

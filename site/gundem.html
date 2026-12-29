@@ -30,6 +30,7 @@
     table.rakam td.up { color: #2E7D5B; font-weight: 600; }
     table.rakam td.down { color: #D40031; font-weight: 600; }
     table.rakam .birim { color: var(--muted); font-size: 12px; font-weight: 400; }
+    table.rakam tr.grup td { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent, #C77700); padding-top: 12px; }
     #takvimBugun li b, #takvimHafta li b { font-weight: 700; }
   </style>
 </head>
@@ -41,7 +42,7 @@
   <main>
     <h1 class="page-title">Finans Gündemi</h1>
     <div class="update-info" id="updated"></div>
-    <div class="info-box" id="ozet">📰 29.12.2026 finans gündemi — son 24 saatte 16 kaynaktan 53 haber: TÜİK verisine göre ekonomik güven endeksi aralıkta %2,6 gerileyerek 95,9'a indi ve yaklaşık 2,5 yılın en düşük seviyesine düştü; endeks 4 aydır geriliyor. · ABD'nin Küba'ya hava saldırısı ve Trump'ın çip ihracatı kısıtlamalarına ilişkin ikircikli tutumu küresel piyasaları yılın son haftasına negatif başlattı; Brent 90,88 dolara yükseldi, BIST 100 %0,27 düşüşle 11.043,34 puandan kapandı. · Fed'in 2027'de faiz artırımına devam edeceği beklentisiyle altın baskı altında kaldı; Goldman Sachs Fed için beklediği artırım sayısını ikiye çıkardı, gram altın 6.000 TL civarında, kilogram altın 6,02 milyon TL'ye geriledi. · TCMB toplam rezervlerinin 25 Aralık haftasında 4 milyar dolar artarak 147,3 milyar dolara, 6 haftanın zirvesine çıktığı tahmin ediliyor. · SPK, tasfiyesine karar verilen 131 fonun 123'ünde 444.995 yatırımcıya toplam 199,5 milyar TL ödeme yapıldığını duyurdu.</div>
+    <div class="info-box" id="ozet">📰 29.12.2026 finans gündemi — son 24 saatte 16 kaynaktan 53 haber: TÜİK verisine göre ekonomik güven endeksi aralıkta %2,6 gerileyerek 95,9'a indi ve yaklaşık 2,5 yılın en düşük seviyesine düştü; endeks 4 aydır geriliyor. · ABD'nin Küba'ya hava saldırısı ve Trump'ın çip ihracatı kısıtlamalarına ilişkin ikircikli tutumu küresel piyasaları yılın son haftasına negatif başlattı; Brent 90,88 dolara yükseldi, BIST 100 %0,27 düşüşle 11.043,34 puandan kapandı. · Fed'in 2027'de faiz artırımına devam edeceği beklentisiyle altın baskı altında kaldı; Goldman Sachs Fed için beklediği artırım sayısını ikiye çıkardı, gram altın 6.000 TL civarında. · TCMB toplam rezervlerinin 25 Aralık haftasında 4 milyar dolar artarak 147,3 milyar dolara, 6 haftanın zirvesine çıktığı tahmin ediliyor. · SPK, tasfiyesine karar verilen 131 fonun 123'ünde 444.995 yatırımcıya toplam 199,5 milyar TL ödeme yapıldığını duyurdu.</div>
 
     <div class="chips" id="gunler"></div>
 
@@ -55,6 +56,11 @@
       <h3 id="h3Piyasa">💹 Günün Rakamları</h3>
       <p class="cap" id="capPiyasa"></p>
       <div class="table-wrap"><table class="heat rakam" id="tblPiyasa"></table></div>
+    </section>
+    <section class="chart-card" id="secMakro" style="display:none">
+      <h3>🧭 Makro Görünüm</h3>
+      <p class="cap">Başlıca göstergelerde son veri; bir önce açıklanan veri, bir ay önce, geçen yıl sonu ve bir yıl önceki değerle yan yana · Değişim değil, o tarihteki değer gösterilir · Kaynak: TÜİK, TCMB</p>
+      <div class="table-wrap"><table class="heat rakam" id="tblMakro"></table></div>
     </section>
 
     <section class="chart-card" id="secTakvim" style="display:none">
@@ -110,7 +116,10 @@
       const $ = id => document.getElementById(id);
 
       function rakamTablo(satirlar, haftalik) {
-        const bas = haftalik ? ["Gösterge", "Son", "Hafta", "Ay", "Yılbaşı"] : ["Gösterge", "Son", "Değişim"];
+        const bas = haftalik ? ["Gösterge", "Son", "Hafta", "Ay", "Yılbaşı"] : ["Gösterge", "Son", "Gün", "Ay", "Yıl"];
+        const say = v => typeof v === "number" && isFinite(v);
+        // günlük tabloda ay / yıl: fiyatlarda yüzde; faizlerde puan (yüzde değişimden geri hesaplanır)
+        const donem = (s, v) => !say(v) ? null : (s.tur !== "faiz" ? v : (say(s.deger) && v > -100 ? Math.round((s.deger - s.deger / (1 + v / 100)) * 100) / 100 : null));
         const hucre = (v, metin) => '<td class="num' + (!v ? "" : (v > 0 ? " up" : " down")) + '">' + metin + "</td>";
         const pct = (v, d) => (v === null || v === undefined ? "—" : trNum(v, d, true) + "%");
         return "<tr>" + bas.map(b => "<th>" + b + "</th>").join("") + "</tr>" + satirlar.map(s => {
@@ -123,10 +132,24 @@
             h += hucre(s.ay_pct, pct(s.ay_pct, 1)) + hucre(s.ytd_pct, pct(s.ytd_pct, 1));
           } else {
             const v = faiz ? s.degisim : s.degisim_pct;
-            h += hucre(v, v === null || v === undefined ? "—" : trNum(v, 2, true) + (faiz ? " puan" : "%"));
+            h += hucre(v, v === null || v === undefined ? "—" : trNum(v, 2, true) + (faiz ? " p" : "%"));
+            [s.ay_pct, s.yil_pct].forEach(x => { const d = donem(s, x); h += hucre(d, d === null ? "—" : trNum(d, faiz ? 2 : 1, true) + (faiz ? " p" : "%")); });
           }
           return h + "</tr>";
         }).join("");
+      }
+      function makroTablo(M) {                      // makro görünüm: düzeyler — son · önceki · 1 ay önce · geçen yıl sonu · 1 yıl önce
+        const say = v => typeof v === "number" && isFinite(v);
+        let grup = null;
+        return "<tr>" + ["Gösterge", "Dönem", "Son", "Önceki", "1 ay önce", M.yilsonu, "1 yıl önce"].map(b => "<th>" + esc(b) + "</th>").join("") + "</tr>" +
+          M.satirlar.map(r => {
+            let h = "";
+            if (r.grup !== grup) { grup = r.grup; h += '<tr class="grup"><td colspan="7">' + esc(grup || "") + "</td></tr>"; }
+            const o = r.ondalik === undefined ? 1 : r.ondalik, f = v => say(v) ? trNum(v, o) : "—";
+            return h + '<tr><td class="lbl">' + esc(r.ad) + (r.birim && r.birim !== "%" ? ' <span class="birim">' + esc(r.birim) + "</span>" : "") +
+              '</td><td class="num birim">' + esc(r.donem) + '</td><td class="num"><b>' + f(r.son) + "</b></td>" +
+              [r.onceki, r.ay, r.yilsonu, r.yil].map(v => '<td class="num">' + f(v) + "</td>").join("") + "</tr>";
+          }).join("");
       }
       const BOLGE_SIRA = ["ABD", "Avrupa", "Asya", "Emtia ve Enerji", "Küresel"];
       function yabanciListe(liste, grupla) {       // grupla: bölge başlıklarıyla (bölgesi yazılmamış eski kayıt varsa düz liste)
@@ -201,11 +224,14 @@
         $("h3Piyasa").textContent = "💹 Günün Rakamları";
         $("secPiyasa").style.display = P && P.satirlar && P.satirlar.length ? "" : "none";
         if (P && P.satirlar && P.satirlar.length) {
-          $("capPiyasa").textContent = "Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı, değişim bir önceki kapanışa göre; TLREF, TCMB'nin yayımladığı son değer (bir iş günü gecikebilir) · " +
+          $("capPiyasa").textContent = "Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı · Gün: bir önceki kapanışa göre, Ay: son bir ay, Yıl: son 12 ay; faizlerde değişim puan (p), diğerlerinde yüzde · TLREF, TCMB'nin yayımladığı son değer (bir iş günü gecikebilir) · " +
             P.updated + " · Kaynak: TradingView, TCMB EVDS, Yahoo Finance" +
             (P.eksik && P.eksik.length ? " · Alınamayan göstergeler: " + P.eksik.join(", ") : "");
           $("tblPiyasa").innerHTML = rakamTablo(P.satirlar, false);
         }
+        const M = D.makro, makroVar = M && M.satirlar && M.satirlar.length && M.yilsonu;
+        $("secMakro").style.display = makroVar ? "" : "none";
+        if (makroVar) $("tblMakro").innerHTML = makroTablo(M);
 
         const T = D.takvim;
         $("h3Takvim").textContent = "📅 Bugün Takvimde";
@@ -260,6 +286,7 @@
 
         const P = H.piyasa;
         $("h3Piyasa").textContent = "💹 Piyasalarda Hafta";
+        $("secMakro").style.display = "none";
         $("secPiyasa").style.display = P && P.satirlar && P.satirlar.length ? "" : "none";
         if (P && P.satirlar && P.satirlar.length) {
           $("capPiyasa").textContent = (H.piyasa_yorumu ? H.piyasa_yorumu + " · " : "") +

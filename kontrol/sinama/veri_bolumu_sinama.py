@@ -160,5 +160,66 @@ with tempfile.TemporaryDirectory() as td:
     D0["rezerv_takip"] = None
     bak("bölüm yoksa bülten onsuz kurulur", "Rezerv ve Döviz Takibi" not in bg.html_yap(D0))
 
+# ── Makro görünüm tablosu, günlük tabloda ay/yıl sütunları, altın birimi, öne çıkan sayısı (29.12.2026) ──────────────────
+import datetime as _dt
+with tempfile.TemporaryDirectory() as td:
+    td = pathlib.Path(td)
+    gunler = [(_dt.date(2025, 11, 1) + _dt.timedelta(days=i)) for i in range(420)]            # 01.11.2025 → 25.12.2026
+    aylar = [f"{y}-{m:02d}-01" for y in (2025, 2026) for m in range(1, 13)][:23]              # Oca 2025 → Kas 2026
+    (td / "g.json").write_text(json.dumps({"s": {"t": [g.isoformat() for g in gunler], "d": [float(i) for i in range(420)]}}))
+    (td / "a.json").write_text(json.dumps({"s": {"t": aylar + ["2026-12-01"], "d": [float(i) for i in range(23)] + [None]}}))
+    (td / "c.json").write_text(json.dumps({"s": {"t": ["2025-Ç3", "2025-Ç4", "2026-Ç1", "2026-Ç2", "2026-Ç3"], "d": [3.9, 3.5, 2.6, 2.2, 3.0]}}))
+    tanim = lambda dosya, frekans: {"dosya": dosya, "t": "s.t", "d": "s.d", "ondalik": 1, "birim": "%", "frekans": frekans}
+    eski_liste, eski_az = ht.MAKRO_SATIR, ht.MAKRO_EN_AZ
+    ht.MAKRO_SATIR = [("G", "günlük", None, tanim("g.json", "günlük")), ("G", "aylık", None, tanim("a.json", "aylık")),
+                      ("G", "çeyrek", None, tanim("c.json", "çeyreklik")), ("G", "yok", None, tanim("yok.json", "aylık")),
+                      ("G", "katalogdan", "kim", None), ("G", "katalogda yok", "bilinmeyen", None)]
+    (td / "kat.json").write_text(json.dumps({"seriler": [{"id": "kim", "dosya": "g.json", "t": "s.t", "d": "s.d", "carpan": 0.5, "ondalik": 2, "birim": "x", "frekans": "günlük"}]}))
+    ht.MAKRO_EN_AZ = 3
+    simdi = _dt.datetime(2026, 12, 29, 7, 50, tzinfo=ht.TR)
+    M = ht.makro_bolumu(simdi, td, td / "kat.json")
+    R = {r["ad"]: r for r in (M or {}).get("satirlar", [])}
+    bak("makro: okunamayan ve katalogda olmayan satır atlanır, kalanlar gelir", set(R) == {"günlük", "aylık", "çeyrek", "katalogdan"}, str(set(R)))
+    g = R.get("günlük", {})
+    bak("makro günlük: son, önceki, bir ay önce, yıl sonu, bir yıl önce", (g.get("son"), g.get("onceki"), g.get("ay"), g.get("yilsonu"), g.get("yil")) == (419.0, 418.0, 389.0, 60.0, 54.0), str(g))
+    a = R.get("aylık", {})
+    bak("makro aylık: sondaki boş değer atlanır, dönem etiketi ay adıyla", a.get("donem") == "Kas 2026" and a.get("son") == 22.0 and a.get("ay") == 21.0 and a.get("yilsonu") == 11.0 and a.get("yil") == 10.0, str(a))
+    c = R.get("çeyrek", {})
+    bak("makro çeyreklik: dönem, önceki çeyrek, yıl sonu çeyreği, geçen yılın aynı çeyreği; 'bir ay önce' boş",
+        (c.get("donem"), c.get("son"), c.get("onceki"), c.get("ay"), c.get("yilsonu"), c.get("yil")) == ("2026 Ç3", 3.0, 2.2, None, 3.5, 3.9), str(c))
+    bak("makro: katalogdaki çarpan ve ondalık uygulanır", R.get("katalogdan", {}).get("son") == 209.5 and R.get("katalogdan", {}).get("ondalik") == 2)
+    bak("makro: yıl sonu etiketi", (M or {}).get("yilsonu") == "2025 sonu")
+    bak("makro: bayat seri tabloya girmez", "günlük" not in {r["ad"] for r in (ht.makro_bolumu(_dt.datetime(2027, 9, 1, tzinfo=ht.TR), td, td / "kat.json") or {"satirlar": []})["satirlar"]})
+    ht.MAKRO_EN_AZ = 9
+    bak("makro: az gösterge okunduysa tablo hiç konmaz", ht.makro_bolumu(simdi, td, td / "kat.json") is None)
+    ht.MAKRO_SATIR, ht.MAKRO_EN_AZ = eski_liste, eski_az
+    bak("makro: gerçek listede kimlikler yinelenmez, her satırın kimliği ya da açık tanımı var",
+        len({a for _, a, _, _ in ht.MAKRO_SATIR}) == len(ht.MAKRO_SATIR) and all(k or t for _, _, k, t in ht.MAKRO_SATIR))
+    atolye = {s["id"] for s in json.loads((KOK / "site" / "data" / "atolye.json").read_text(encoding="utf-8"))["seriler"]}
+    bak("makro: kullanılan atölye kimlikleri katalogda var", all(k in atolye for _, _, k, _ in ht.MAKRO_SATIR if k), str([k for _, _, k, _ in ht.MAKRO_SATIR if k and k not in atolye]))
+
+    D0 = {"tarih": "2026-12-29", "sayilar": {"secilen": 0, "kaynak": 0}, "pencere_saat": 24, "kategoriler": [], "makro": {**M, "satirlar": M["satirlar"] + M["satirlar"][:1]},      # geçerlilik alt sınırı 5 satır
+          "piyasa": {"satirlar": [{"ad": "USD/TRY", "tur": "fiyat", "birim": "", "ondalik": 4, "deger": 51.0, "degisim_pct": 0.1, "ay_pct": 1.9, "yil_pct": 20.6},
+                                  {"ad": "2 yıllık", "tur": "faiz", "birim": "%", "ondalik": 2, "deger": 38.0, "degisim": -0.01, "ay_pct": 0.93, "yil_pct": 10.05},
+                                  {"ad": "Eski kayıt", "tur": "fiyat", "birim": "", "ondalik": 2, "deger": 10.0, "degisim_pct": 0.5}]}}
+    H, T = bg.html_yap(D0), bg.metin_yap(D0)
+    bak("bülten: makro tablo HTML ve düz metinde", "Makro Görünüm" in H and "2025 SONU" in H.upper() and "MAKRO GÖRÜNÜM" in T and "çeyrek (2026 Ç3): 3,0 · 2,2 · — · 3,5 · 3,9" in T)
+    bak("bülten: günlük tabloda Gün / Ay / Yıl başlıkları", all(f">{b}</th>" in H for b in ("Gün", "Ay", "Yıl")))
+    bak("bülten: fiyatta ay ve yıl yüzde", "+1,9%" in H and "+20,6%" in H and "ay +1,9% · yıl +20,6%" in T)
+    bak("bülten: faizde ay ve yıl puana çevrilir", bg.donem_degisimi(D0["piyasa"]["satirlar"][1], "ay_pct") == 0.35 and bg.donem_degisimi(D0["piyasa"]["satirlar"][1], "yil_pct") == 3.47 and "+3,47 p" in H)
+    bak("bülten: yıllık değişimi olmayan eski kayıtta hücre boş, tablo bozulmaz", bg.donem_degisimi(D0["piyasa"]["satirlar"][2], "yil_pct") is None and "Eski kayıt" in H)
+    D0["makro"] = {"yilsonu": "2025 sonu", "satirlar": [{"ad": "x", "son": None, "donem": "a"}] * 6}
+    bak("bülten: bozuk makro bölümü konmaz", "Makro Görünüm" not in bg.html_yap(D0) and "MAKRO" not in bg.metin_yap(D0))
+    D0["makro"] = None
+    bak("bülten: makro yoksa bülten onsuz kurulur", "Makro Görünüm" not in bg.html_yap(D0))
+
+t = ht.altin_birimi_temizle
+bak("altın: kilogram geçen yan cümle çıkarılır", t("Altın baskı altında kaldı, gram altın 6.000 TL civarında, kilogram altın 6,02 milyon TL'ye geriledi.") == "Altın baskı altında kaldı, gram altın 6.000 TL civarında.")
+bak("altın: yalnız kilogramdan söz eden madde düşer", t("Kilogram altın 6,02 milyon TL'ye geriledi.") == "")
+bak("altın: gram ve ons olduğu gibi kalır", t("Ons altın 3.600 dolar, gram altın 6.000 TL.") == "Ons altın 3.600 dolar, gram altın 6.000 TL.")
+bak("altın: altınla ilgisiz 'kilo' geçen cümleye dokunulmaz", t("Buğdayın kilosu 14 TL oldu.") == "Buğdayın kilosu 14 TL oldu.")
+bak("altın: kural istemlerde yazılı", "gram altın" in ht.SISTEM and "Kilogram" in ht.SISTEM and "kilogram" in ht.YABANCI_SISTEM)
+bak("öne çıkanlar: üst sınır 10, istemde 10 maddeye kadar", ht.OZET_AZAMI == 10 and "10 maddeye kadar" in ht.SISTEM and "3-5" not in ht.SISTEM)
+
 print(f"\nSONUÇ: {'hepsi geçti' if not kalan else str(kalan) + ' DENETİM KALDI'} ({gecen + kalan} denetim)")
 sys.exit(1 if kalan else 0)

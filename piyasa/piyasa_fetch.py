@@ -5,7 +5,7 @@ Kaynak: TradingView tarayıcı uç noktası (tek POST, gecikmeli/kapanış veris
   kur (USD/TRY, EUR/TRY), BIST 100, Türkiye 2-5-10 yıllık gösterge tahvil faizleri, ABD 10 yıllık,
   dolar endeksi (DXY), Brent, altın (ons). Yedek: yfinance (tahvil faizleri hariç).
 TLREF: EVDS (TP.BISTTLREF.ORAN) — EVDS_API_KEY varsa eklenir.
-Her satır: {ad, deger, degisim (mutlak), degisim_pct, hafta_pct, ay_pct, ytd_pct, birim, tur ('fiyat'|'faiz'), zaman}
+Her satır: {ad, deger, degisim (mutlak), degisim_pct, hafta_pct, ay_pct, ytd_pct, yil_pct (son 12 ay), birim, tur ('fiyat'|'faiz'), zaman}
 Faiz satırlarında ayrıca hafta_puan (haftalık mutlak değişim, puan) — haftalık bülten tablosu için.
 'zaman' TR saatiyle son bar zamanıdır.
 
@@ -61,7 +61,7 @@ SATIRLAR = [
 def tradingview():
     r = requests.post("https://scanner.tradingview.com/global/scan", headers={**UA, "Content-Type": "application/json"},
                       json={"symbols": {"tickers": [s[1] for s in SATIRLAR]},
-                            "columns": ["close", "change", "change_abs", "time", "Perf.W", "Perf.1M", "Perf.YTD"]}, timeout=30)
+                            "columns": ["close", "change", "change_abs", "time", "Perf.W", "Perf.1M", "Perf.YTD", "Perf.Y"]}, timeout=30)
     r.raise_for_status()
     veri = {x["s"]: x["d"] for x in r.json().get("data", [])}
     out = {}
@@ -74,7 +74,7 @@ def tradingview():
         son = float(d[0])
         out[ad] = {"deger": round(son, ond), "degisim": None if d[2] is None else round(float(d[2]), ond),
                    "degisim_pct": pct(d[1]), "hafta_pct": pct(d[4]), "ay_pct": pct(d[5]), "ytd_pct": pct(d[6]),
-                   "zaman": zaman, "kaynak": "TradingView"}
+                   "yil_pct": pct(d[7]) if len(d) > 7 else None, "zaman": zaman, "kaynak": "TradingView"}
         if tur == "faiz" and d[4] is not None:
             out[ad]["hafta_puan"] = round(son - son / (1 + float(d[4]) / 100), ond)
     return out
@@ -192,7 +192,7 @@ def yfinance_yedek(eksik):
             if len(h) < 2:
                 continue
             son, onceki = float(h["Close"].iloc[-1]), float(h["Close"].iloc[-2])
-            uzun = yf.Ticker(ys).history(period="1y", interval="1d").dropna(subset=["Close"])["Close"]
+            uzun = yf.Ticker(ys).history(period="2y", interval="1d").dropna(subset=["Close"])["Close"]
             def perf(n_gun=None, yilbasi=False):
                 try:
                     if yilbasi:
@@ -205,7 +205,7 @@ def yfinance_yedek(eksik):
                     return None
             out[ad] = {"deger": round(son, ond), "degisim": round(son - onceki, ond),
                        "degisim_pct": round((son / onceki - 1) * 100, 2),
-                       "hafta_pct": perf(5), "ay_pct": perf(21), "ytd_pct": perf(yilbasi=True),
+                       "hafta_pct": perf(5), "ay_pct": perf(21), "ytd_pct": perf(yilbasi=True), "yil_pct": perf(252),
                        "zaman": h.index[-1].strftime("%d.%m") + " kapanış", "kaynak": "Yahoo Finance"}
             if tur == "faiz" and out[ad]["hafta_pct"] is not None:
                 out[ad]["hafta_puan"] = round(son - son / (1 + out[ad]["hafta_pct"] / 100), ond)
@@ -233,11 +233,14 @@ def tlref():
     yil = t1[-4:]
     onceki_yil = [v for t, v in items if t[-4:] < yil]
     hafta = geri(5)
+    gun = lambda t: dt.datetime.strptime(t, "%d-%m-%Y").date()
+    yil_once = [v for t, v in items if gun(t) <= gun(t1) - dt.timedelta(days=365)]      # bir yıl önceki son değer
     return {"deger": round(v1, 2), "degisim": round(v1 - v0, 2), "degisim_pct": None,
             "hafta_pct": None if not hafta else round((v1 / hafta - 1) * 100, 2),
             "hafta_puan": None if not hafta else round(v1 - hafta, 2),
             "ay_pct": None if not geri(21) else round((v1 / geri(21) - 1) * 100, 2),
             "ytd_pct": None if not onceki_yil else round((v1 / onceki_yil[-1] - 1) * 100, 2),
+            "yil_pct": None if not yil_once else round((v1 / yil_once[-1] - 1) * 100, 2),
             "zaman": t1[:5], "kaynak": "TCMB EVDS"}
 
 

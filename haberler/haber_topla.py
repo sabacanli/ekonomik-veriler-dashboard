@@ -301,6 +301,12 @@ Kurdan söz ederken seviyeyi ver; elinde aylık değişim varsa seviyeden hemen 
 %X değer kaybetti" kalıbıyla yaz."""
 
 
+KUR_KURALI += """
+
+Altın kuralı: Altından yalnız iki birimle söz et: gram altın (TL) ve ons altın (dolar). Kilogram altın, külçe fiyatı, \
+çeyrek altın gibi başka birimlerdeki fiyatları yazma; haberde yalnız böyle bir fiyat varsa o rakamı hiç kullanma."""
+
+
 def kur_notu(piyasa, simdi, projeksiyon=True):
     """Dolar/TL için kodla kurulan cümle: seviye + son bir aydaki artış (+ haftada bir: bu hız sürerse ay ve yıl sonu).
     Rakam yapay zekâya yazdırılmaz. Veri yoksa ya da aylık değişim olağan dışıysa (≤0 ya da >%8) None döner — o zaman
@@ -344,12 +350,16 @@ haberlerini, "ne zaman/nasıl yapılır" türü tıklama içeriklerini ve reklam
 2. Seçtiğin her haber için kategori, 1-5 arası önem (5 = piyasayı bugün fiilen etkileyen gelişme) ve haberin \
 ne söylediğini kendi cümlenle anlatan tek cümlelik (en çok 25 kelime) Türkçe özet yaz. Başlığı kopyalama; \
 bilgi başlık ve açıklamada yoksa uydurma, elindekiyle sınırlı kal.
-3. "gunun_ozeti" alanına günün en önemli 3-5 gelişmesini, her biri tek cümle olacak şekilde yaz. Birden \
-çok haber aynı gelişmeyi anlatıyorsa tek maddede birleştir. Rakam varsa koru.
+3. "gunun_ozeti" alanına günün en önemli gelişmelerini, her biri tek cümle olacak şekilde yaz. Sayı sabit değil: \
+sakin günde 5 madde yeter; finans açısından önemli haberin çok olduğu günde 10 maddeye kadar çık. Önemini 4 ya da 5 \
+verdiğin her gelişme burada yer almalı — büyük bir şirketin borç yapılandırması, temerrüdü, büyük ihracı ya da \
+birleşmesi gibi kredi ve sermaye piyasasını ilgilendiren şirket haberleri dahil. Sayıyı doldurmak için önemsiz \
+haber ekleme. Birden çok haber aynı gelişmeyi anlatıyorsa tek maddede birleştir. Rakam varsa koru. Önem sırasıyla yaz.
 
 Kategoriler: para (Para Politikası & TCMB), maliye (Hazine, Bütçe & Maliye), banka (Bankacılık & Kredi), \
 piyasa (Piyasalar), makro (Makro Veriler), kuresel (Küresel Ekonomi), sirket (Şirketler & Sektörler)."""
 SISTEM += KUR_KURALI
+OZET_AZAMI = 10                      # günün öne çıkanları: en çok 10 madde (29.12.2026'ya kadar 5'ti)
 
 SEMA = {
     "type": "object",
@@ -423,7 +433,8 @@ tek cümlelik Türkçe özet (en çok 30 kelime; başlık ve açıklamada olmaya
 "ABD" (Fed, ABD verileri, Wall Street, ABD şirketleri ve siyaseti), "Avrupa" (ECB, İngiltere dahil Avrupa ekonomileri \
 ve şirketleri), "Asya" (Çin, Japonya, Hindistan ve diğer Asya), "Emtia ve Enerji" (petrol, doğal gaz, altın, metaller, \
 tarım ürünleri, OPEC), "Küresel" (birden çok bölgeyi ilgilendiren, gelişen piyasalar, Orta Doğu, jeopolitik, kripto). \
-Bölgeler arasında denge gözet ama önemli haberi olmayan bölgeye zorla haber koyma. Sıralama: en çok yankı bulandan başla."""
+Bölgeler arasında denge gözet ama önemli haberi olmayan bölgeye zorla haber koyma. Sıralama: en çok yankı bulandan başla. \
+Altından yalnız ons altın (dolar) ve gram altın (TL) olarak söz et; kilogram ya da başka birimdeki fiyatı yazma."""
 
 YABANCI_SEMA = {
     "type": "object",
@@ -542,7 +553,9 @@ def sec(kumeler, finans_kaynak):
             secim = [(aday[s["id"]], s["kategori"], max(1, min(5, s["onem"])), s["ozet"].strip())
                      for s in v["secilenler"] if 0 <= s["id"] < len(aday)]
             if secim:
-                return "ai", [m.strip() for m in v["gunun_ozeti"] if m.strip()][:5], secim
+                secim = [(k, kat, onem, altin_birimi_temizle(oz)) for k, kat, onem, oz in secim]
+                maddeler = [altin_birimi_temizle(m.strip()) for m in v["gunun_ozeti"] if m.strip()]
+                return "ai", [m for m in maddeler if m][:OZET_AZAMI], secim
             print("  ~ Claude hiçbir haber seçmedi — anahtar kelime moduna düşülüyor")
         except anthropic.RateLimitError as e:
             print(f"  ~ Claude oran sınırı ({e.message}) — anahtar kelime moduna düşülüyor")
@@ -726,6 +739,143 @@ def piyasa_bolumu(bugun=None):
         print(f"  ~ günün rakamları bugün çekilememiş (eldeki dosya {str(d.get('updated', '?'))[:16]} tarihli) — tablo bu sayıya konmadı")
         return None
     return d
+
+
+# ── Makro görünüm tablosu (29.12.2026, kullanıcı isteği) ────────────────────────────────────────────────────────────────
+# Günün Rakamları'nın altında: başlıca makro göstergelerde son veri, bir önceki veri, bir ay önce, geçen yıl sonu ve
+# bir yıl önce yan yana. Rakamlar sitedeki veri paketlerinden KODLA okunur (yapay zekâ rakam yazmaz); seri tanımları
+# Grafik Atölyesi kataloğundan (atolye.json) gelir, katalogda olmayanlar burada açık yolla yazılır.
+# Okunamayan gösterge satır olarak hiç konmaz; karşılaştırma noktası yoksa hücre boş (None) kalır — uydurma yok.
+ATOLYE_JSON = BASE / "site" / "data" / "atolye.json"
+VERI_DIR = BASE / "site" / "data"
+MAKRO_SATIR = [      # (grup, görünen ad, atölye kimliği | None, açık tanım | None)
+    ("Enflasyon ve büyüme", "TÜFE, yıllık", "tufe_yillik", None),
+    ("Enflasyon ve büyüme", "TÜFE, aylık", "tufe_aylik", None),
+    ("Enflasyon ve büyüme", "Enflasyon beklentisi, 12 ay sonrası", "bek_piyasa", None),
+    ("Enflasyon ve büyüme", "GSYH, yıllık", "gsyh_buyume", None),
+    ("Enflasyon ve büyüme", "Sanayi üretimi, yıllık", None,
+     {"dosya": "reel.json", "t": "aylik.tarih", "d": "aylik.sanayi_yillik", "ondalik": 1, "birim": "%", "frekans": "aylık"}),
+    ("Enflasyon ve büyüme", "Perakende satış hacmi, yıllık", None,
+     {"dosya": "reel.json", "t": "aylik.tarih", "d": "aylik.perakende_yillik", "ondalik": 1, "birim": "%", "frekans": "aylık"}),
+    ("Enflasyon ve büyüme", "İşsizlik oranı", None,
+     {"dosya": "reel.json", "t": "aylik.tarih", "d": "aylik.issizlik", "ondalik": 1, "birim": "%", "frekans": "aylık"}),
+    ("Faizler ve kredi", "Politika faizi", "politika", None),
+    ("Faizler ve kredi", "TCMB fonlama maliyeti", "aofm", None),
+    ("Faizler ve kredi", "TL mevduat faizi", "mevduat_faizi", None),
+    ("Faizler ve kredi", "TL ticari kredi faizi", "kredi_faizi_ticari", None),
+    ("Faizler ve kredi", "İhtiyaç kredisi faizi", "kredi_faizi_ihtiyac", None),
+    ("Faizler ve kredi", "Kredi büyümesi (13 hafta, yıllıklandırılmış)", "kredi_buyume", None),
+    ("Rezerv ve dış denge", "TCMB brüt rezerv", "rezerv_brut", None),
+    ("Rezerv ve dış denge", "Swap hariç net rezerv", "rezerv_swap_haric_piyasa", None),
+    ("Rezerv ve dış denge", "Cari denge, 12 aylık", "cari_12ay", None),
+    ("Rezerv ve dış denge", "Kısa vadeli dış borç", None,
+     {"dosya": "cari.json", "t": "kvdb.tarih", "d": "kvdb.toplam", "ondalik": 1, "birim": "milyar USD", "frekans": "aylık"}),
+]
+MAKRO_EN_AZ = 8                      # bundan az gösterge okunabildiyse tablo hiç konmaz
+_AY_KISA = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+
+
+def _yol(o, yol):
+    for p in yol.split("."):
+        o = o[p]
+    return o
+
+
+def _ay_geri(g, n):
+    """g tarihinden n ay öncesi (gün ay sonunu aşarsa ay sonuna çekilir)."""
+    y, m = divmod(g.year * 12 + g.month - 1 - n, 12)
+    m += 1
+    son = ((dt.date(y + (m == 12), m % 12 + 1, 1)) - dt.timedelta(days=1)).day
+    return dt.date(y, m, min(g.day, son))
+
+
+def _makro_tarih(g):
+    g = str(g)
+    m = re.fullmatch(r"(\d{4})-[ÇQ]([1-4])", g)           # çeyrek: 2026-Ç3 → çeyreğin son ayı
+    return dt.date(int(m.group(1)), int(m.group(2)) * 3, 1) if m else dt.date.fromisoformat(g[:10])
+
+
+def makro_satir(seri, frekans):
+    """seri: [(tarih, değer)] boşlar ayıklanmış, artan. → son / önceki / bir ay önce / geçen yıl sonu / bir yıl önce.
+    Günlük ve haftalık serilerde hedef güne en yakın ÖNCEKİ gözlem alınır (en çok 10 gün geriden); aylıkta tam o ay,
+    çeyreklikte tam o çeyrek aranır — tutmayan hücre boş kalır."""
+    (g0, v0) = seri[-1]
+    sik = frekans in ("günlük", "haftalık")
+
+    def bul(hedef):
+        if sik:
+            a = [(g, v) for g, v in seri if g <= hedef]
+            return a[-1] if a and (hedef - a[-1][0]).days <= 10 else None
+        return next(((g, v) for g, v in seri if (g.year, g.month) == (hedef.year, hedef.month)), None)
+
+    onceki = seri[-2] if len(seri) > 1 else None
+    ay = None if frekans == "çeyreklik" else bul(_ay_geri(g0, 1))
+    yil = bul(_ay_geri(g0, 12))
+    yilsonu = bul(dt.date(g0.year - 1, 12, 31))
+    if not sik and g0.month == 12:                # aralık verisi geldiyse "geçen yıl sonu" bir önceki aralıktır (= bir yıl önce)
+        yilsonu = yil
+    return g0, v0, onceki, ay, yilsonu, yil
+
+
+def makro_donem(g, frekans):
+    if frekans == "aylık":
+        return f"{_AY_KISA[g.month - 1]} {g.year}"
+    if frekans == "çeyreklik":
+        return f"{g.year} Ç{(g.month - 1) // 3 + 1}"
+    return g.strftime("%d.%m.%Y")
+
+
+def makro_bolumu(simdi=None, veri_dir=None, katalog=None):
+    """→ {"yilsonu": "2025 sonu", "satirlar": [{grup, ad, birim, ondalik, donem, son, onceki, ay, yilsonu, yil}]} | None"""
+    veri_dir = Path(veri_dir or VERI_DIR)
+    try:
+        kat = {s["id"]: s for s in json.loads(Path(katalog or ATOLYE_JSON).read_text(encoding="utf-8"))["seriler"]}
+    except Exception:
+        kat = {}
+    simdi = simdi or dt.datetime.now(TR)
+    dosyalar, out = {}, []
+    for grup, ad, kimlik, tanim in MAKRO_SATIR:
+        t = tanim or kat.get(kimlik)
+        if not t:
+            continue
+        try:
+            if t["dosya"] not in dosyalar:
+                dosyalar[t["dosya"]] = json.loads((veri_dir / t["dosya"]).read_text(encoding="utf-8"))
+            D = dosyalar[t["dosya"]]
+            c = t.get("carpan", 1) or 1
+            seri = [(_makro_tarih(g), float(v) * c) for g, v in zip(_yol(D, t["t"]), _yol(D, t["d"]))
+                    if g and isinstance(v, (int, float)) and v == v]
+            seri.sort()
+            if not seri or (simdi.date() - seri[-1][0]).days > 200:          # bayat seri (ör. kaynağı kopmuş) tabloya girmez
+                continue
+            g0, v0, onceki, ay, yilsonu, yil = makro_satir(seri, t["frekans"])
+            ond = t.get("ondalik", 1)
+            y = lambda x: None if x is None else round(x[1], ond)
+            out.append({"grup": grup, "ad": ad, "birim": t.get("birim", ""), "ondalik": ond, "frekans": t["frekans"],
+                        "donem": makro_donem(g0, t["frekans"]), "tarih": g0.isoformat(), "son": round(v0, ond),
+                        "onceki": y(onceki), "ay": y(ay), "yilsonu": y(yilsonu), "yil": y(yil)})
+        except Exception as e:
+            print(f"  ~ makro tablo: {ad} okunamadı ({type(e).__name__})")
+    if len(out) < MAKRO_EN_AZ:
+        return None
+    return {"yilsonu": f"{max(dt.date.fromisoformat(s['tarih']).year for s in out) - 1} sonu", "satirlar": out}
+
+
+# ── Altın birimi (29.12.2026, kullanıcı uyarısı) ────────────────────────────────────────────────────────────────────────
+# Masada altın yalnız gram (TL) ve ons (dolar) olarak konuşulur; "kilogram altın" kullanılan bir birim değildir.
+# İstem kuralına ek olarak kodla da denetlenir: kilogramdan söz eden yan cümle metinden çıkarılır.
+_KILO = re.compile(r"(?i)\b(kilogram|kilo|kg)\b")
+
+
+def altin_birimi_temizle(metin):
+    if not metin or not _KILO.search(metin) or "altın" not in metin.lower():
+        return metin
+    parcalar = re.split(r"(?<=[,;])\s+", metin.strip())
+    kalan = [p for p in parcalar if not (_KILO.search(p) and ("altın" in p.lower() or len(parcalar) > 1))]
+    if not kalan:
+        return ""
+    yeni = " ".join(kalan).rstrip(",; ")
+    return yeni if yeni.endswith((".", "!", "?")) else yeni + "."
 
 
 # ── Dünya piyasaları paragrafı (07.12.2026) ─────────────────────────────────────────────────────────────────────────────
@@ -938,7 +1088,9 @@ def main():
     print(f"  dünkü ödenmeme bildirimleri: {'yok' if odenmeyenler is None else odenmeyenler['adet']}")
     rezerv_takip = rezerv_takip_bolumu(gun)
     print(f"  rezerv ve döviz takibi: {'yok' if rezerv_takip is None else rezerv_takip['tarih']}")
-    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "ihraclar": ihraclar, "odenmeyenler": odenmeyenler, "rezerv_takip": rezerv_takip,
+    makro = makro_bolumu(simdi)
+    print(f"  makro görünüm tablosu: {'yok' if makro is None else str(len(makro['satirlar'])) + ' gösterge'}")
+    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "makro": makro, "ihraclar": ihraclar, "odenmeyenler": odenmeyenler, "rezerv_takip": rezerv_takip,
                                                          "yabanci": yabanci, "yabanci_sayilar": yabanci_sayilar, "dunya": dunya})
     print(f"  {len(hepsi)} haber → {len(kumeler)} küme → {len(secim)} seçildi · mod: {mod}")
     print(f"Kaydedildi: site/data/haber/{gun}.json + index.json")

@@ -246,23 +246,13 @@ def html_yap(D):
         P.append("</ol>")
     PZ = D.get("piyasa")
     if PZ and PZ.get("satirlar"):
-        P.append('<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 6px;">Günün Rakamları</div>'
-                 '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13.5px;">')
-        for s in PZ["satirlar"]:
-            if s.get("tur") == "faiz":
-                dg = "—" if s.get("degisim") is None else trn(s["degisim"], 2, True) + " puan"
-                yon = s.get("degisim")
-            else:
-                dg = "—" if s.get("degisim_pct") is None else trn(s["degisim_pct"], 2, True) + "%"
-                yon = s.get("degisim_pct")
-            renk = "#8A93A6" if not yon else ("#2E7D5B" if yon > 0 else "#C0392B")
-            birim = f' <span style="color:#8A93A6;font-size:12px;">{esc(s["birim"])}</span>' if s.get("birim") else ""
-            P.append(f'<tr><td style="padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;">{esc(s["ad"])}</td>'
-                     f'<td align="right" style="padding:6px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;font-weight:700;white-space:nowrap;">{trn(s["deger"], s.get("ondalik", 2))}{birim}</td>'
-                     f'<td align="right" style="padding:6px 0 6px 14px;border-bottom:1px solid #EEF1F6;color:{renk};white-space:nowrap;width:84px;">{dg}</td></tr>')
-        P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı, değişim bir önceki kapanışa göre. '
+        P.append('<div style="font-size:16px;font-weight:700;color:#1A2233;margin:18px 0 6px;">Günün Rakamları</div>')
+        P.append(rakam_tablo_html(PZ["satirlar"], False)[:-len("</table>")])
+        P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Sabah itibarıyla son değerler; tahvil faizleri önceki gün kapanışı. Gün: bir önceki kapanışa göre, Ay: son bir ay, Yıl: son 12 ay; faizlerde değişim puan (p), diğerlerinde yüzde. '
                  'TLREF, TCMB’nin yayımladığı son değerdir (bir iş günü gecikebilir). '
                  'Kaynak: TradingView, TCMB EVDS, Yahoo Finance.' + (" " + esc(eksik_notu(PZ)) if eksik_notu(PZ) else "") + '</div>')
+    if makro_gecerli(D.get("makro")):
+        P.append(makro_html(D["makro"]))
     if rezerv_takip_gecerli(D.get("rezerv_takip")):
         P.append(rezerv_takip_html(D["rezerv_takip"]))
     T = D.get("takvim")
@@ -336,10 +326,15 @@ def metin_yap(D):
         for s in PZ["satirlar"]:
             dg = (trn(s["degisim"], 2, True) + " puan") if s.get("tur") == "faiz" and s.get("degisim") is not None else \
                  (trn(s["degisim_pct"], 2, True) + "%" if s.get("degisim_pct") is not None else "—")
-            S.append(f"  {s['ad']}: {trn(s['deger'], s.get('ondalik', 2))} {s.get('birim', '')} ({dg})".rstrip())
+            fz = s.get("tur") == "faiz"
+            ek = "".join(f" · {e} {trn(v, 2 if fz else 1, True)}{' puan' if fz else '%'}"
+                         for e, k in (("ay", "ay_pct"), ("yıl", "yil_pct")) for v in [donem_degisimi(s, k)] if v is not None)
+            S.append(f"  {s['ad']}: {trn(s['deger'], s.get('ondalik', 2))} {s.get('birim', '')}".rstrip() + f" (gün {dg}{ek})")
         if eksik_notu(PZ):
             S.append("  " + eksik_notu(PZ))
         S.append("")
+    if makro_gecerli(D.get("makro")):
+        makro_metin(S, D["makro"])
     if rezerv_takip_gecerli(D.get("rezerv_takip")):
         rezerv_takip_metin(S, D["rezerv_takip"])
     T = D.get("takvim")
@@ -385,10 +380,9 @@ def rakam_tablo_html(satirlar, haftalik):
         renk = "#8A93A6" if not v else ("#2E7D5B" if v > 0 else "#C0392B")
         return f'<td style="{hucre}color:{renk};">{metin}</td>'
     P = ['<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13.5px;">']
-    if haftalik:
-        P.append('<tr>' + ''.join(f'<th style="{hucre}color:#8A93A6;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;'
+    P.append('<tr>' + ''.join(f'<th style="{hucre}color:#8A93A6;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;'
                                   f'{"text-align:left;padding-left:0;" if i == 0 else ""}">{b}</th>'
-                                  for i, b in enumerate(["Gösterge", "Son", "Hafta", "Ay", "Yılbaşı"])) + '</tr>')
+                                  for i, b in enumerate(["Gösterge", "Son", "Hafta", "Ay", "Yılbaşı"] if haftalik else ["Gösterge", "Son", "Gün", "Ay", "Yıl"])) + '</tr>')
     for r in satirlar:
         faiz = r.get("tur") == "faiz"
         birim = f' <span style="color:#8A93A6;font-size:12px;">{esc(r["birim"])}</span>' if r.get("birim") else ""
@@ -402,10 +396,72 @@ def rakam_tablo_html(satirlar, haftalik):
             satir += renkli(r.get("ytd_pct"), "—" if r.get("ytd_pct") is None else trn(r["ytd_pct"], 1, True) + "%")
         else:
             v = r.get("degisim") if faiz else r.get("degisim_pct")
-            satir += renkli(v, "—" if v is None else (trn(v, 2, True) + (" puan" if faiz else "%")))
+            satir += renkli(v, "—" if v is None else (trn(v, 2, True) + (" p" if faiz else "%")))
+            for k in ("ay_pct", "yil_pct"):
+                v = donem_degisimi(r, k)
+                satir += renkli(v, "—" if v is None else (trn(v, 2 if faiz else 1, True) + (" p" if faiz else "%")))
         P.append(satir + "</tr>")
     P.append("</table>")
     return "".join(P)
+
+
+def _say(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+
+
+def donem_degisimi(r, anahtar):
+    """Günlük tabloda ay / yıl sütunu: fiyatlarda yüzde değişim; faizlerde PUAN (yüzde değişimden geri hesaplanır)."""
+    v = r.get(anahtar)
+    if not _say(v):
+        return None
+    if r.get("tur") != "faiz":
+        return v
+    if not _say(r.get("deger")) or v <= -100:
+        return None
+    return round(r["deger"] - r["deger"] / (1 + v / 100), 2)
+
+
+MAKRO_BASLIK = "Makro Görünüm"
+
+
+def makro_gecerli(M):
+    return bool(isinstance(M, dict) and isinstance(M.get("satirlar"), list) and len(M["satirlar"]) >= 5 and M.get("yilsonu")
+                and all(isinstance(r, dict) and r.get("ad") and _say(r.get("son")) and r.get("donem") for r in M["satirlar"]))
+
+
+def makro_html(M):
+    """Başlıca makro göstergeler: son veri · önceki veri · bir ay önce · geçen yıl sonu · bir yıl önce (düzeyler)."""
+    hucre = 'padding:5px 0 5px 8px;border-bottom:1px solid #EEF1F6;white-space:nowrap;text-align:right;'
+    P = [f'<div style="font-size:16px;font-weight:700;color:#1A2233;margin:20px 0 6px;">{MAKRO_BASLIK}</div>'
+         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:12.5px;">'
+         '<tr>' + ''.join(f'<th style="{hucre}color:#8A93A6;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;'
+                          f'{"text-align:left;padding-left:0;" if i == 0 else ""}">{esc(b)}</th>'
+                          for i, b in enumerate(["Gösterge", "Son", "Önceki", "1 ay önce", M["yilsonu"], "1 yıl önce"])) + '</tr>']
+    grup = None
+    for r in M["satirlar"]:
+        if r.get("grup") != grup:
+            grup = r.get("grup")
+            P.append(f'<tr><td colspan="6" style="padding:9px 0 3px;color:#C77700;font-size:11px;font-weight:700;text-transform:uppercase;'
+                     f'letter-spacing:.5px;border-bottom:1px solid #EEF1F6;">{esc(grup or "")}</td></tr>')
+        o = r.get("ondalik", 1)
+        h = lambda v: trn(v, o) if _say(v) else "—"
+        birim = "" if r.get("birim") in ("%", "", None) else " · " + r["birim"]
+        P.append(f'<tr><td style="padding:5px 0;border-bottom:1px solid #EEF1F6;color:#1A2233;">{esc(r["ad"])}'
+                 f'<div style="color:#8A93A6;font-size:10.5px;">{esc(r["donem"] + birim)}</div></td>'
+                 f'<td style="{hucre}color:#1A2233;font-weight:700;">{trn(r["son"], o)}</td>'
+                 + "".join(f'<td style="{hucre}color:#5B6577;">{h(r.get(k))}</td>' for k in ("onceki", "ay", "yilsonu", "yil")) + '</tr>')
+    P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:5px 0 0;">Değişim değil, o tarihteki değer gösterilir: oranlar yüzde, '
+             'rezerv ve dış denge milyar dolar. Önceki: bir önce açıklanan veri. Kaynak: TÜİK, TCMB.</div>')
+    return "".join(P)
+
+
+def makro_metin(S, M):
+    S.append(MAKRO_BASLIK.upper() + f" (son · önceki · 1 ay önce · {M['yilsonu']} · 1 yıl önce)")
+    for r in M["satirlar"]:
+        o = r.get("ondalik", 1)
+        h = lambda v: trn(v, o) if _say(v) else "—"
+        S.append(f"  {r['ad']} ({r['donem']}): {trn(r['son'], o)} · " + " · ".join(h(r.get(k)) for k in ("onceki", "ay", "yilsonu", "yil")))
+    S.append("")
 
 
 # ── Haftanın Veri Özeti tablosu (Pazar "Haftaya Bakış") ──
