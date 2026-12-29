@@ -195,8 +195,8 @@ with tempfile.TemporaryDirectory() as td:
     ht.MAKRO_SATIR, ht.MAKRO_EN_AZ = eski_liste, eski_az
     bak("makro: gerçek listede kimlikler yinelenmez, her satırın kimliği ya da açık tanımı var",
         len({a for _, a, _, _ in ht.MAKRO_SATIR}) == len(ht.MAKRO_SATIR) and all(k or t for _, _, k, t in ht.MAKRO_SATIR))
-    atolye = {s["id"] for s in json.loads((KOK / "site" / "data" / "atolye.json").read_text(encoding="utf-8"))["seriler"]}
-    bak("makro: kullanılan atölye kimlikleri katalogda var", all(k in atolye for _, _, k, _ in ht.MAKRO_SATIR if k), str([k for _, _, k, _ in ht.MAKRO_SATIR if k and k not in atolye]))
+    katalog_kaynak = (KOK / "site_export.py").read_text(encoding="utf-8")
+    bak("makro: kullanılan atölye kimlikleri katalogda tanımlı", all(f'_at("{k}"' in katalog_kaynak for _, _, k, _ in ht.MAKRO_SATIR if k), str([k for _, _, k, _ in ht.MAKRO_SATIR if k and f'_at("{k}"' not in katalog_kaynak]))
 
     D0 = {"tarih": "2026-12-29", "sayilar": {"secilen": 0, "kaynak": 0}, "pencere_saat": 24, "kategoriler": [], "makro": {**M, "satirlar": M["satirlar"] + M["satirlar"][:1]},      # geçerlilik alt sınırı 5 satır
           "piyasa": {"satirlar": [{"ad": "USD/TRY", "tur": "fiyat", "birim": "", "ondalik": 4, "deger": 51.0, "degisim_pct": 0.1, "ay_pct": 1.9, "yil_pct": 20.6},

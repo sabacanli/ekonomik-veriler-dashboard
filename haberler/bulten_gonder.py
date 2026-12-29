@@ -253,6 +253,8 @@ def html_yap(D):
                  'Kaynak: TradingView, TCMB EVDS, Yahoo Finance.' + (" " + esc(eksik_notu(PZ)) if eksik_notu(PZ) else "") + '</div>')
     if makro_gecerli(D.get("makro")):
         P.append(makro_html(D["makro"]))
+    if makro_gecerli(D.get("makro_abd")):
+        P.append(makro_html(D["makro_abd"], MAKRO_ABD_BASLIK, MAKRO_ABD_DIPNOT))
     if rezerv_takip_gecerli(D.get("rezerv_takip")):
         P.append(rezerv_takip_html(D["rezerv_takip"]))
     T = D.get("takvim")
@@ -335,6 +337,8 @@ def metin_yap(D):
         S.append("")
     if makro_gecerli(D.get("makro")):
         makro_metin(S, D["makro"])
+    if makro_gecerli(D.get("makro_abd")):
+        makro_metin(S, D["makro_abd"], MAKRO_ABD_BASLIK)
     if rezerv_takip_gecerli(D.get("rezerv_takip")):
         rezerv_takip_metin(S, D["rezerv_takip"])
     T = D.get("takvim")
@@ -422,6 +426,11 @@ def donem_degisimi(r, anahtar):
 
 
 MAKRO_BASLIK = "Makro Görünüm"
+MAKRO_ABD_BASLIK = "ABD Makro Görünüm"
+MAKRO_DIPNOT = ("Değişim değil, o tarihteki değer gösterilir: oranlar yüzde, rezerv, dış ticaret ve borç milyar dolar. "
+                "Önceki: bir önce açıklanan veri. Kaynak: TÜİK, TCMB, HMB.")
+MAKRO_ABD_DIPNOT = ("Değişim değil, o tarihteki değer gösterilir. Yayımlanmayan ayın (Ekim 2025) karşılığı boş kalır. "
+                    "Kaynak: BLS, BEA, Census, Fed (FRED üzerinden).")
 
 
 def makro_gecerli(M):
@@ -429,10 +438,10 @@ def makro_gecerli(M):
                 and all(isinstance(r, dict) and r.get("ad") and _say(r.get("son")) and r.get("donem") for r in M["satirlar"]))
 
 
-def makro_html(M):
+def makro_html(M, baslik=MAKRO_BASLIK, dipnot=MAKRO_DIPNOT):
     """Başlıca makro göstergeler: son veri · önceki veri · bir ay önce · geçen yıl sonu · bir yıl önce (düzeyler)."""
     hucre = 'padding:5px 0 5px 8px;border-bottom:1px solid #EEF1F6;white-space:nowrap;text-align:right;'
-    P = [f'<div style="font-size:16px;font-weight:700;color:#1A2233;margin:20px 0 6px;">{MAKRO_BASLIK}</div>'
+    P = [f'<div style="font-size:16px;font-weight:700;color:#1A2233;margin:20px 0 6px;">{esc(baslik)}</div>'
          '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:12.5px;">'
          '<tr>' + ''.join(f'<th style="{hucre}color:#8A93A6;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;'
                           f'{"text-align:left;padding-left:0;" if i == 0 else ""}">{esc(b)}</th>'
@@ -450,13 +459,12 @@ def makro_html(M):
                  f'<div style="color:#8A93A6;font-size:10.5px;">{esc(r["donem"] + birim)}</div></td>'
                  f'<td style="{hucre}color:#1A2233;font-weight:700;">{trn(r["son"], o)}</td>'
                  + "".join(f'<td style="{hucre}color:#5B6577;">{h(r.get(k))}</td>' for k in ("onceki", "ay", "yilsonu", "yil")) + '</tr>')
-    P.append('</table><div style="font-size:11.5px;color:#8A93A6;margin:5px 0 0;">Değişim değil, o tarihteki değer gösterilir: oranlar yüzde, '
-             'rezerv ve dış denge milyar dolar. Önceki: bir önce açıklanan veri. Kaynak: TÜİK, TCMB.</div>')
+    P.append(f'</table><div style="font-size:11.5px;color:#8A93A6;margin:5px 0 0;">{esc(dipnot)}</div>')
     return "".join(P)
 
 
-def makro_metin(S, M):
-    S.append(MAKRO_BASLIK.upper() + f" (son · önceki · 1 ay önce · {M['yilsonu']} · 1 yıl önce)")
+def makro_metin(S, M, baslik=MAKRO_BASLIK):
+    S.append(tr_buyuk(baslik) + f" (son · önceki · 1 ay önce · {M['yilsonu']} · 1 yıl önce)")
     for r in M["satirlar"]:
         o = r.get("ondalik", 1)
         h = lambda v: trn(v, o) if _say(v) else "—"

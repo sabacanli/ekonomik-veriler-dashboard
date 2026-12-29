@@ -59,8 +59,13 @@
     </section>
     <section class="chart-card" id="secMakro" style="display:none">
       <h3>🧭 Makro Görünüm</h3>
-      <p class="cap">Başlıca göstergelerde son veri; bir önce açıklanan veri, bir ay önce, geçen yıl sonu ve bir yıl önceki değerle yan yana · Değişim değil, o tarihteki değer gösterilir · Kaynak: TÜİK, TCMB</p>
+      <p class="cap">Başlıca göstergelerde son veri; bir önce açıklanan veri, bir ay önce, geçen yıl sonu ve bir yıl önceki değerle yan yana · Değişim değil, o tarihteki değer gösterilir · Kaynak: TÜİK, TCMB, HMB</p>
       <div class="table-wrap"><table class="heat rakam" id="tblMakro"></table></div>
+    </section>
+    <section class="chart-card" id="secMakroAbd" style="display:none">
+      <h3>🇺🇸 ABD Makro Görünüm</h3>
+      <p class="cap">ABD'nin başlıca göstergelerinde son veri; önceki veri, bir ay önce, geçen yıl sonu ve bir yıl önceki değerle yan yana · Yayımlanmayan ayın (Ekim 2025) karşılığı boş kalır · Kaynak: BLS, BEA, Census, Fed (FRED üzerinden)</p>
+      <div class="table-wrap"><table class="heat rakam" id="tblMakroAbd"></table></div>
     </section>
 
     <section class="chart-card" id="secTakvim" style="display:none">
@@ -232,6 +237,9 @@
         const M = D.makro, makroVar = M && M.satirlar && M.satirlar.length && M.yilsonu;
         $("secMakro").style.display = makroVar ? "" : "none";
         if (makroVar) $("tblMakro").innerHTML = makroTablo(M);
+        const MA = D.makro_abd, abdVar = MA && MA.satirlar && MA.satirlar.length && MA.yilsonu;
+        $("secMakroAbd").style.display = abdVar ? "" : "none";
+        if (abdVar) $("tblMakroAbd").innerHTML = makroTablo(MA);
 
         const T = D.takvim;
         $("h3Takvim").textContent = "📅 Bugün Takvimde";
@@ -287,6 +295,7 @@
         const P = H.piyasa;
         $("h3Piyasa").textContent = "💹 Piyasalarda Hafta";
         $("secMakro").style.display = "none";
+        $("secMakroAbd").style.display = "none";
         $("secPiyasa").style.display = P && P.satirlar && P.satirlar.length ? "" : "none";
         if (P && P.satirlar && P.satirlar.length) {
           $("capPiyasa").textContent = (H.piyasa_yorumu ? H.piyasa_yorumu + " · " : "") +

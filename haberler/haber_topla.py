@@ -751,6 +751,8 @@ VERI_DIR = BASE / "site" / "data"
 MAKRO_SATIR = [      # (grup, görünen ad, atölye kimliği | None, açık tanım | None)
     ("Enflasyon ve büyüme", "TÜFE, yıllık", "tufe_yillik", None),
     ("Enflasyon ve büyüme", "TÜFE, aylık", "tufe_aylik", None),
+    ("Enflasyon ve büyüme", "Çekirdek enflasyon (C), yıllık", "cekirdek_c_yillik", None),
+    ("Enflasyon ve büyüme", "Yİ-ÜFE, yıllık", "yiufe_yillik", None),
     ("Enflasyon ve büyüme", "Enflasyon beklentisi, 12 ay sonrası", "bek_piyasa", None),
     ("Enflasyon ve büyüme", "GSYH, yıllık", "gsyh_buyume", None),
     ("Enflasyon ve büyüme", "Sanayi üretimi, yıllık", None,
@@ -768,9 +770,34 @@ MAKRO_SATIR = [      # (grup, görünen ad, atölye kimliği | None, açık tan�
     ("Rezerv ve dış denge", "TCMB brüt rezerv", "rezerv_brut", None),
     ("Rezerv ve dış denge", "Swap hariç net rezerv", "rezerv_swap_haric_piyasa", None),
     ("Rezerv ve dış denge", "Cari denge, 12 aylık", "cari_12ay", None),
+    ("Rezerv ve dış denge", "İhracat, 12 aylık", "ihracat_12ay", None),
+    ("Rezerv ve dış denge", "İthalat, 12 aylık", "ithalat_12ay", None),
+    ("Rezerv ve dış denge", "Dış ticaret dengesi, 12 aylık", "dis_ticaret_dengesi_12ay", None),
+    ("Rezerv ve dış denge", "Turizm geliri, 12 aylık", "turizm_12ay", None),
     ("Rezerv ve dış denge", "Kısa vadeli dış borç", None,
      {"dosya": "cari.json", "t": "kvdb.tarih", "d": "kvdb.toplam", "ondalik": 1, "birim": "milyar USD", "frekans": "aylık"}),
+    ("Rezerv ve dış denge", "Brüt dış borç", "dis_borc_brut", None),
 ]
+
+
+def _abd(ad, bolum, alan, ondalik, birim, frekans, grup):
+    t = {"aylik": "tarih", "ceyrek": "donem", "gunluk": "tarih"}[bolum]
+    return (grup, ad, None, {"dosya": "makro.json", "t": f"abd.{bolum}.{t}", "d": f"abd.{bolum}.{alan}", "ondalik": ondalik, "birim": birim, "frekans": frekans})
+
+
+MAKRO_ABD = [      # ABD tablosu (29.12.2026): seriler makro.json'da (makro/makro_fetch.py — FRED)
+    _abd("TÜFE, yıllık", "aylik", "tufe_yillik", 1, "%", "aylık", "Enflasyon"),
+    _abd("Çekirdek TÜFE, yıllık", "aylik", "cekirdek_yillik", 1, "%", "aylık", "Enflasyon"),
+    _abd("PCE, yıllık", "aylik", "pce_yillik", 1, "%", "aylık", "Enflasyon"),
+    _abd("Çekirdek PCE, yıllık", "aylik", "cekirdek_pce_yillik", 1, "%", "aylık", "Enflasyon"),
+    _abd("GSYH, çeyreklik (yıllıklandırılmış)", "ceyrek", "gsyh_ceyreklik", 1, "%", "çeyreklik", "Büyüme ve istihdam"),
+    _abd("GSYH, yıllık", "ceyrek", "gsyh_yillik", 1, "%", "çeyreklik", "Büyüme ve istihdam"),
+    _abd("İşsizlik oranı", "aylik", "issizlik", 1, "%", "aylık", "Büyüme ve istihdam"),
+    _abd("Tarım dışı istihdam, aylık değişim", "aylik", "istihdam_degisim", 0, "bin kişi", "aylık", "Büyüme ve istihdam"),
+    _abd("Perakende satışlar, yıllık", "aylik", "perakende_yillik", 1, "%", "aylık", "Büyüme ve istihdam"),
+    _abd("Fed faizi, üst bant", "gunluk", "fed_ust", 2, "%", "günlük", "Para politikası"),
+]
+MAKRO_ABD_EN_AZ = 6
 MAKRO_EN_AZ = 8                      # bundan az gösterge okunabildiyse tablo hiç konmaz
 _AY_KISA = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
@@ -825,8 +852,9 @@ def makro_donem(g, frekans):
     return g.strftime("%d.%m.%Y")
 
 
-def makro_bolumu(simdi=None, veri_dir=None, katalog=None):
-    """→ {"yilsonu": "2025 sonu", "satirlar": [{grup, ad, birim, ondalik, donem, son, onceki, ay, yilsonu, yil}]} | None"""
+def makro_bolumu(simdi=None, veri_dir=None, katalog=None, liste=None, en_az=None):
+    """→ {"yilsonu": "2025 sonu", "satirlar": [{grup, ad, birim, ondalik, donem, son, onceki, ay, yilsonu, yil}]} | None
+    liste verilmezse Türkiye tablosu (MAKRO_SATIR); ABD tablosu için liste=MAKRO_ABD, en_az=MAKRO_ABD_EN_AZ."""
     veri_dir = Path(veri_dir or VERI_DIR)
     try:
         kat = {s["id"]: s for s in json.loads(Path(katalog or ATOLYE_JSON).read_text(encoding="utf-8"))["seriler"]}
@@ -834,7 +862,7 @@ def makro_bolumu(simdi=None, veri_dir=None, katalog=None):
         kat = {}
     simdi = simdi or dt.datetime.now(TR)
     dosyalar, out = {}, []
-    for grup, ad, kimlik, tanim in MAKRO_SATIR:
+    for grup, ad, kimlik, tanim in (MAKRO_SATIR if liste is None else liste):
         t = tanim or kat.get(kimlik)
         if not t:
             continue
@@ -846,7 +874,7 @@ def makro_bolumu(simdi=None, veri_dir=None, katalog=None):
             seri = [(_makro_tarih(g), float(v) * c) for g, v in zip(_yol(D, t["t"]), _yol(D, t["d"]))
                     if g and isinstance(v, (int, float)) and v == v]
             seri.sort()
-            if not seri or (simdi.date() - seri[-1][0]).days > 200:          # bayat seri (ör. kaynağı kopmuş) tabloya girmez
+            if not seri or (simdi.date() - seri[-1][0]).days > (320 if t["frekans"] == "çeyreklik" else 200):      # bayat seri (ör. kaynağı kopmuş) tabloya girmez
                 continue
             g0, v0, onceki, ay, yilsonu, yil = makro_satir(seri, t["frekans"])
             ond = t.get("ondalik", 1)
@@ -856,7 +884,7 @@ def makro_bolumu(simdi=None, veri_dir=None, katalog=None):
                         "onceki": y(onceki), "ay": y(ay), "yilsonu": y(yilsonu), "yil": y(yil)})
         except Exception as e:
             print(f"  ~ makro tablo: {ad} okunamadı ({type(e).__name__})")
-    if len(out) < MAKRO_EN_AZ:
+    if len(out) < (MAKRO_EN_AZ if en_az is None else en_az):
         return None
     return {"yilsonu": f"{max(dt.date.fromisoformat(s['tarih']).year for s in out) - 1} sonu", "satirlar": out}
 
@@ -1089,8 +1117,10 @@ def main():
     rezerv_takip = rezerv_takip_bolumu(gun)
     print(f"  rezerv ve döviz takibi: {'yok' if rezerv_takip is None else rezerv_takip['tarih']}")
     makro = makro_bolumu(simdi)
-    print(f"  makro görünüm tablosu: {'yok' if makro is None else str(len(makro['satirlar'])) + ' gösterge'}")
-    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "makro": makro, "ihraclar": ihraclar, "odenmeyenler": odenmeyenler, "rezerv_takip": rezerv_takip,
+    makro_abd = makro_bolumu(simdi, liste=MAKRO_ABD, en_az=MAKRO_ABD_EN_AZ)
+    print(f"  makro görünüm tablosu: {'yok' if makro is None else str(len(makro['satirlar'])) + ' gösterge'} · "
+          f"ABD: {'yok' if makro_abd is None else str(len(makro_abd['satirlar'])) + ' gösterge'}")
+    yaz(gun, simdi, a.saat, mod, ozet, secim, sayilar, ek={"veriler": veriler, "takvim": takvim, "piyasa": piyasa, "makro": makro, "makro_abd": makro_abd, "ihraclar": ihraclar, "odenmeyenler": odenmeyenler, "rezerv_takip": rezerv_takip,
                                                          "yabanci": yabanci, "yabanci_sayilar": yabanci_sayilar, "dunya": dunya})
     print(f"  {len(hepsi)} haber → {len(kumeler)} küme → {len(secim)} seçildi · mod: {mod}")
     print(f"Kaydedildi: site/data/haber/{gun}.json + index.json")

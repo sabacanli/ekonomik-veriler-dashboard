@@ -2451,7 +2451,7 @@ _AT_SAYFA = {"tcmb-faiz.html": "Para Politikası & Beklentiler", "enflasyon.html
              "cari.html": "Cari Denge", "butce.html": "Bütçe Dengesi", "nakit.html": "Hazine Nakit Gerçekleşmeleri",
              "kredi.html": "Kredi Faizleri", "mevduat.html": "Mevduat Faizleri", "dth.html": "Yabancı Para Hareketi",
              "tcmb-stok.html": "Yabancı Menkul Kıymet Stoku", "tcmb-alim.html": "TCMB Doğrudan Alım", "hazine.html": "Hazine İhale Verileri",
-             "bankacilik.html": "Bankacılık Monitörü", "piyasa-defteri.html": "Piyasa Defteri", "carry-trade.html": "Carry Trade Monitörü"}
+             "bankacilik.html": "Bankacılık Monitörü", "piyasa-defteri.html": "Piyasa Defteri", "carry-trade.html": "Carry Trade Monitörü", "gundem.html": "Finans Gündemi"}
 
 
 def _at(kid, ad, uzun, grup, birim, ondalik, tur, frekans, kaynak, sayfa, dosya, t, d, carpan=1, nt="", cizim=""):
@@ -2585,6 +2585,19 @@ def _at_katalog():
                              "bankacilik.html", B, "seri.tarih", f"seri.S.{kod}", carpan))
     except Exception as e:
         print(f"  ~ atölye: bankacılık serileri eklenemedi ({e})")
+    # Makro Görünüm tablosunun ek serileri (29.12.2026) — kataloğun SONUNA; ABD serileri tabloda, atölyede değil
+    MK, G = "makro.json", "gundem.html"
+    if (DATA / MK).exists():
+        s += [
+            _at("cekirdek_c_yillik", "Çekirdek enflasyon (C), yıllık", "Özel kapsamlı TÜFE göstergesi C: enerji, gıda ve alkolsüz içecekler, alkollü içkiler, tütün ve altın hariç — yıllık değişim", "enflasyon", "%", 2, "oran", "aylık", "TÜİK", G, MK, "tr.aylik.tarih", "tr.aylik.cekirdek_c_yillik"),
+            _at("yiufe_yillik", "Yİ-ÜFE yıllık", "Yurt içi üretici fiyat endeksi, yıllık değişim", "enflasyon", "%", 2, "oran", "aylık", "TÜİK", G, MK, "tr.aylik.tarih", "tr.aylik.yiufe_yillik"),
+            _at("yiufe_aylik", "Yİ-ÜFE aylık", "Yurt içi üretici fiyat endeksi, aylık değişim", "enflasyon", "%", 2, "oran", "aylık", "TÜİK", G, MK, "tr.aylik.tarih", "tr.aylik.yiufe_aylik"),
+            _at("ihracat_12ay", "İhracat (12 aylık)", "İhracat, genel ticaret sistemi, 12 aylık toplam", "rezerv", "milyar USD", 1, "akim", "aylık", "TÜİK", G, MK, "tr.aylik.tarih", "tr.aylik.ihracat_12"),
+            _at("ithalat_12ay", "İthalat (12 aylık)", "İthalat, genel ticaret sistemi, 12 aylık toplam", "rezerv", "milyar USD", 1, "akim", "aylık", "TÜİK", G, MK, "tr.aylik.tarih", "tr.aylik.ithalat_12"),
+            _at("dis_ticaret_dengesi_12ay", "Dış ticaret dengesi (12 aylık)", "İhracat eksi ithalat, genel ticaret sistemi, 12 aylık toplam", "rezerv", "milyar USD", 1, "akim", "aylık", "TÜİK", G, MK, "tr.aylik.tarih", "tr.aylik.dt_denge_12", nt="eksi değer: açık"),
+            _at("turizm_12ay", "Turizm geliri (12 aylık)", "Turizm geliri, 12 aylık toplam", "rezerv", "milyar USD", 1, "akim", "aylık", "TÜİK", G, MK, "tr.aylik.tarih", "tr.aylik.turizm_12"),
+            _at("dis_borc_brut", "Brüt dış borç stoku", "Türkiye brüt dış borç stoku — tüm sektörler", "rezerv", "milyar USD", 1, "duzey", "çeyreklik", "HMB", G, MK, "tr.ceyrek.donem", "tr.ceyrek.dis_borc"),
+        ]
     return s
 
 
@@ -2633,6 +2646,82 @@ def _at_seri(s, onbellek, oku=None):
     if any(a[0] >= b[0] for a, b in zip(cift, cift[1:])):
         raise ValueError("tarihler sıralı değil")
     return cift
+
+
+def build_makro():
+    """site/data/makro.json — Makro Görünüm tablosunun ek serileri (bülten + gundem.html) ve Grafik Atölyesi.
+    Ham veri: makro/makro.json (makro_fetch.py; tr: EVDS, abd: FRED). Burada yalnız türetilir: endekslerden yıllık/aylık
+    değişim, aylık akımlardan 12 aylık toplam. Penceresinde boş gözlem olan değer BOŞ kalır (ör. EVDS'nin bozuk Ekim 2024
+    ihracatını içeren 12 aylık toplamlar; ABD'nin yayımlanmayan Ekim 2025 TÜFE'sine dayanan yıllık değişimler)."""
+    fp = BASE / "makro" / "makro.json"
+    if not fp.exists():
+        print("  ~ makro/makro.json yok — makro paketi kurulmadı")
+        return
+    H = json.loads(fp.read_text(encoding="utf-8"))
+
+    def seri(bolum, ad):
+        s = H[bolum][ad]
+        if len(s["t"]) != len(s["d"]) or len(s["t"]) < 10:
+            raise RuntimeError(f"makro: {bolum}.{ad} serisi bozuk")
+        return dict(zip(s["t"], s["d"]))
+
+    def aylar(*seriler):
+        t = sorted({k for s in seriler for k in s})
+        a, b = pd.Timestamp(t[0]), pd.Timestamp(t[-1])
+        return [x.strftime("%Y-%m-%d") for x in pd.date_range(a, b, freq="MS")]
+
+    def geri(t, n):
+        return (pd.Timestamp(t) - pd.DateOffset(months=n)).strftime("%Y-%m-%d")
+
+    def degisim(s, T, n, ond=2):          # n ay öncesine göre yüzde değişim
+        return [None if s.get(t) is None or s.get(geri(t, n)) is None else round((s[t] / s[geri(t, n)] - 1) * 100, ond) for t in T]
+
+    def toplam12(s, T, bolen):
+        out = []
+        for t in T:
+            p = [s.get(geri(t, i)) for i in range(12)]
+            out.append(None if any(v is None for v in p) else round(sum(p) / bolen, 1))
+        return out
+
+    def ceyrek(s):
+        t = sorted(s)
+        return t, [f"{x[:4]}-Ç{(int(x[5:7]) - 1) // 3 + 1}" for x in t]
+
+    ck, yu, ih, it, tu, db = (seri("tr", k) for k in ("cekirdek_c", "yiufe", "ihracat", "ithalat", "turizm", "dis_borc"))
+    T = aylar(ck, yu, ih, it, tu)
+    ih12, it12 = toplam12(ih, T, 1e6), toplam12(it, T, 1e6)
+    net = {t: None if ih.get(t) is None or it.get(t) is None else ih[t] - it[t] for t in T}          # denge yuvarlanmamış farktan
+    tq, dq = ceyrek(db)
+    tr = {"aylik": {"tarih": T, "cekirdek_c_yillik": degisim(ck, T, 12), "yiufe_yillik": degisim(yu, T, 12), "yiufe_aylik": degisim(yu, T, 1),
+                    "ihracat_12": ih12, "ithalat_12": it12,
+                    "dt_denge_12": toplam12(net, T, 1e6),
+                    "turizm_12": toplam12(tu, T, 1e6)},
+          "ceyrek": {"donem": dq, "dis_borc": [round(db[t] / 1000, 1) for t in tq]}}
+
+    cp, cc, pc, pcc, iss, per, ist = (seri("abd", k) for k in ("tufe", "cekirdek", "pce", "cekirdek_pce", "issizlik", "perakende", "istihdam"))
+    A = aylar(cp, cc, pc, pcc, iss, per, ist)
+    gq, gy, fed = seri("abd", "gsyh_ceyreklik"), seri("abd", "gsyh_yillik"), seri("abd", "fed_ust")
+    tg, dg = ceyrek(gq)
+    if sorted(gy) != tg:
+        raise RuntimeError("makro: ABD GSYH serilerinin çeyrekleri tutmuyor")
+    ft = sorted(fed)
+    abd = {"aylik": {"tarih": A, "tufe_yillik": degisim(cp, A, 12, 1), "cekirdek_yillik": degisim(cc, A, 12, 1),
+                     "pce_yillik": degisim(pc, A, 12, 1), "cekirdek_pce_yillik": degisim(pcc, A, 12, 1),
+                     "issizlik": [iss.get(t) for t in A], "perakende_yillik": degisim(per, A, 12, 1),
+                     "istihdam_degisim": [None if ist.get(t) is None or ist.get(geri(t, 1)) is None else round(ist[t] - ist[geri(t, 1)]) for t in A]},
+           "ceyrek": {"donem": dg, "gsyh_ceyreklik": [gq[t] for t in tg], "gsyh_yillik": [gy[t] for t in tg]},
+           "gunluk": {"tarih": ft, "fed_ust": [fed[t] for t in ft]}}
+    for ad, dizi in (("çekirdek C", tr["aylik"]["cekirdek_c_yillik"]), ("Yİ-ÜFE", tr["aylik"]["yiufe_yillik"]), ("ihracat", ih12), ("ithalat", it12),
+                     ("turizm", tr["aylik"]["turizm_12"]), ("ABD TÜFE", abd["aylik"]["tufe_yillik"]), ("ABD çekirdek PCE", abd["aylik"]["cekirdek_pce_yillik"])):
+        if sum(v is not None for v in dizi) < 12:
+            raise RuntimeError(f"makro: {ad} için yeterli hesaplanmış değer yok")
+    son = lambda dizi: next(v for v in reversed(dizi) if v is not None)
+    dump("makro.json", {
+        "updated": damga(), "kaynak_guncelleme": H.get("guncelleme"),
+        "ozet_html": (f"Çekirdek enflasyon (C) <b>%{ht(son(tr['aylik']['cekirdek_c_yillik']), 2)}</b>, Yİ-ÜFE <b>%{ht(son(tr['aylik']['yiufe_yillik']), 2)}</b>; "
+                      f"12 aylık ihracat <b>{ht(son(ih12), 1)}</b>, ithalat <b>{ht(son(it12), 1)}</b> milyar USD."),
+        "tr": tr, "abd": abd,
+    })
 
 
 def build_atolye():
@@ -3204,6 +3293,7 @@ def main():
                 ("rezerv_ozet", build_rezerv_ozet),   # rezerv, dolarizasyon ve tcmb_faiz paketlerinden sonra: üçünü de okur
                 ("tahvil", build_tahvil),         # faiz ve mevduat paketlerinden sonra: TLREF ve USD faizini onlardan okur
                 ("piyasa_defter", build_piyasa_defter), ("carry", build_carry),
+                ("makro", build_makro),           # Makro Görünüm tablosunun ek serileri (bülten, gundem.html) + atölye
                 ("atolye", build_atolye),         # öbür paketlerin yazdığı dosyaları okur
                 ("haftalik", build_haftalik),     # öbür paketlerin yazdığı dosyaları okur; açıklama defterini ilerletir
                 # Ana sayfa EN SONDA: kartlar öbür paketlerin bu koşuda yazdığı dosyalardan kurulur. Eskiden üçüncü sıradaydı;
