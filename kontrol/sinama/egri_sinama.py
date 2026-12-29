@@ -213,7 +213,7 @@ baska = {**kay(isin="TR9", bildirim=7, bildirim_tarihi=gun(-2)), "firma": "BAŞK
 yeni = {**kay(isin="TR2"), "firma": "ÖRNEK FAKTORİNG A.Ş.", "fark": 6.04}
 c = ht.ihrac_kiyasi(yeni, [eski, once, baska, yeni])
 sina(c == f"önceki ihracında Hazine + 8,4 puan ({'.'.join(reversed(gun(-20).split('-')))})", "bülten: aynı kurumun bir önceki ihracıyla karşılaştırma", c)
-sina(ht.ihrac_spread(yeni) == "Hazine + 6,0 puan" and ht.ihrac_spread({**yeni, "fark": -1.26}) == "Hazine − 1,3 puan" and ht.ihrac_spread(dg(isin="TR9", ek_getiri=1.0)) == ""
+sina(ht.ihrac_spread(yeni) == "Hazine + 6,0 puan" and ht.ihrac_spread({**yeni, "fark": -1.26}) == "Hazine − 1,3 puan" and ht.ihrac_spread({"referans": "TLREF", "ek_getiri": 1.0}) == ""
      and ht.ihrac_kiyasi({**yeni, "fark": -1.26}, [yeni]) == "", "bülten: spread faizin yanına yazılır (eksi fark '−'); değişken faizlide yok; önceki ihraç yoksa kıyas cümlesi yok")
 dg = lambda **k: {**kay(faiz_turu="Değişken", referans="TLREF", oran=None, **k), "firma": "ÖRNEK FAKTORİNG A.Ş."}
 c = ht.ihrac_kiyasi(dg(isin="TR5", ek_getiri=1.75), [dg(isin="TR4", ek_getiri=2.5, bildirim=3, bildirim_tarihi=gun(-40)), {**dg(isin="TR3", ek_getiri=9.0, bildirim=4, bildirim_tarihi=gun(-10)), "referans": "TLREFK"}])
