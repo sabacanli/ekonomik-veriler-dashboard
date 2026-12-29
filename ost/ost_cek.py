@@ -29,6 +29,8 @@ from pathlib import Path
 
 DIZIN = Path(__file__).resolve().parent
 KOK = DIZIN.parent
+sys.path.insert(0, str(DIZIN))
+import egri as EG  # noqa: E402  (Hazine eğrisine fark, kurum adı ve kesim — ağa çıkmaz)
 DEFTER = DIZIN / "ost.json"
 PAKET = KOK / "site" / "data" / "ost.json"
 TR = dt.timezone(dt.timedelta(hours=3))
@@ -336,12 +338,31 @@ def denetle(k):
 
 
 # ───────────────────────── defter ve paket ─────────────────────────
-def yayin_kaydi(k):
+def firma_adlari(kayitlar):
+    """Aynı kurumun farklı yazımları tek ada bağlanır ("... ANONİM ŞİRKETİ" / "... A.Ş.", büyük-küçük harf): anahtar → en sık
+    kullanılan yazım (eşitlikte en son bildirimdeki). Kira sertifikalarında kurum, fon kullanıcısıdır."""
+    say = {}
+    for k in sorted(kayitlar, key=lambda k: (k.get("bildirim_tarihi") or "", k.get("bildirim") or 0)):
+        ad = (k.get("fon_kullanici") or k.get("ihracci") or "").strip()
+        if ad:
+            s = say.setdefault(EG.firma_anahtari(ad), {})
+            s[ad] = s.get(ad, 0) + 1
+    return {a: max(reversed(list(s)), key=lambda ad: s[ad]) for a, s in say.items()}
+
+
+def yayin_kaydi(k, egri=None, adlar=None):
     """Sayfaya giden kayıt. Bazı ihraççılar ek getiriyi yüzde yerine baz puan yazar (KAP'ta "325" = %3,25; "100" = %1,00):
-    30'un üstündeki ek getiri baz puan sayılıp 100'e bölünür ve "ek_bp" ile işaretlenir. Defterdeki ham değer değişmez."""
+    30'un üstündeki ek getiri baz puan sayılıp 100'e bölünür ve "ek_bp" ile işaretlenir. Defterdeki ham değer değişmez.
+    Eklenen alanlar (29.12.2026): firma (kurumun tek yazımı), kesim (kurum türü) ve sabit faizli / iskontolu ihraçlarda
+    bilesik, hazine, fark (ost/egri.py: yıllık bileşik getiri, aynı vadedeki Hazine getirisi, ikisinin farkı)."""
+    out = dict(k)
     if k.get("ek_getiri") is not None and k["ek_getiri"] >= 30:
-        return {**k, "ek_getiri": round(k["ek_getiri"] / 100, 4), "ek_bp": True}
-    return k
+        out.update(ek_getiri=round(k["ek_getiri"] / 100, 4), ek_bp=True)
+    ad = (k.get("fon_kullanici") or k.get("ihracci") or "").strip()
+    out["firma"] = (adlar or {}).get(EG.firma_anahtari(ad), ad)
+    out["kesim"] = EG.kesim(k)
+    out.update(EG.fark_alanlari(k, egri))
+    return out
 
 
 def sorun_paketi(defter):
@@ -368,19 +389,21 @@ def paket_kur(defter, bugun):
         else:
             acik[isin] = k
     defter["kiymetler"], defter["itfa"] = acik, itfa           # itfa olanlar silinmez: sayfanın "İtfa olanlar" sekmesi ve ihraççı geçmişi (kullanıcı isteği)
-    L = sorted((yayin_kaydi(k) for k in acik.values()), key=lambda k: (k["bildirim_tarihi"] or "", k["bildirim"] or 0), reverse=True)
+    egri, adlar = EG.egri_yukle(), firma_adlari(list(acik.values()) + list(itfa.values()))
+    L = sorted((yayin_kaydi(k, egri, adlar) for k in acik.values()), key=lambda k: (k["bildirim_tarihi"] or "", k["bildirim"] or 0), reverse=True)
     try_toplam = sum(k["tutar"] or 0 for k in L if k["para"] == "TRY")
     hafta = (dt.date.fromisoformat(bugun) - dt.timedelta(days=7)).isoformat()
     yeni = [k for k in L if (k["bildirim_tarihi"] or "") > hafta]
     ay30 = (dt.date.fromisoformat(bugun) + dt.timedelta(days=30)).isoformat()
     yakin = [k for k in L if k["vade"] <= ay30]
     mlr = lambda v: f"{v / 1e9:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")      # 1234.5 → "1.234,5"
-    ozet = (f"Vadesi gelmemiş <b>{len(L)}</b> özel sektör tahvili, bonosu ve kira sertifikası, <b>{len({k.get('fon_kullanici') or k['ihracci'] for k in L})}</b> ihraççı; "
+    ozet = (f"Vadesi gelmemiş <b>{len(L)}</b> özel sektör tahvili, bonosu ve kira sertifikası, <b>{len({k['firma'] for k in L})}</b> ihraççı; "
             f"TL cinsi toplam nominal <b>{mlr(try_toplam)} milyar TL</b>. Son 7 günde <b>{len(yeni)}</b> yeni ihraç"
             + (f" ({mlr(sum(k['tutar'] or 0 for k in yeni if k['para'] == 'TRY'))} milyar TL)" if yeni else "")
             + f"; önümüzdeki 30 günde <b>{len(yakin)}</b> kıymet itfa oluyor.")
     return {"updated": simdi().strftime("%d.%m.%Y %H:%M"), "bas": defter.get("bas"), "son_gun": defter.get("son_gun"), "ozet_html": ozet,
-            "sorun": sorun_paketi(defter), "kiymetler": L, "itfa": sorted((yayin_kaydi(k) for k in itfa.values()), key=lambda k: (k["vade"], k["bildirim"] or 0), reverse=True)}
+            "egri_gun": max(egri) if egri else None,
+            "sorun": sorun_paketi(defter), "kiymetler": L, "itfa": sorted((yayin_kaydi(k, egri, adlar) for k in itfa.values()), key=lambda k: (k["vade"], k["bildirim"] or 0), reverse=True)}
 
 
 def main():

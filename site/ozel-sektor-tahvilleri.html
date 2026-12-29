@@ -38,7 +38,10 @@
     .ost-ara, .ost-sec { width: 100%; max-width: 420px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
                background: var(--panel); color: var(--text); font: inherit; font-size: 13.5px; }
     .ost-sayac { color: var(--muted); font-size: 12.5px; margin: 8px 0 10px; }
-    .ost-t table { min-width: 1040px; }
+    .ost-t table { min-width: 1130px; }
+    .ost-t .fark-art { color: #D40031; } .ost-t .fark-eks { color: #2E7D5B; }
+    #tFarkKesim table { min-width: 820px; } #tFarkKesim td, #tFarkKesim th { text-align: right; white-space: nowrap; } #tFarkKesim td:first-child, #tFarkKesim th:first-child { text-align: left; }
+    #tFarkKesim th.grp { text-align: center; border-bottom: 1px solid var(--border); } #tFarkKesim tr.top td { font-weight: 700; }
     .ost-t th { white-space: nowrap; } .ost-t th[data-s] { cursor: pointer; user-select: none; }
     .ost-t th.sec::after { content: " ▾"; } .ost-t th.sec.art::after { content: " ▴"; }
     .ost-t td { white-space: nowrap; } .ost-t td.ad { white-space: normal; min-width: 190px; }
@@ -139,6 +142,14 @@
         <div class="metrics" id="firmaMetrik" style="margin-top:14px"></div>
         <div id="chFirma"></div>
         <p class="cap" id="capFirma" style="margin-top:6px"></p>
+        <div id="firmaKiyas" hidden>
+          <h3 style="margin-top:24px">Maliyet karşılaştırması</h3>
+          <p class="cap" id="capKiyas"></p>
+          <p class="cap" id="capFirmaFark" style="margin:14px 0 0;font-weight:600" hidden>Hazine eğrisine fark — sabit faizli ve iskontolu ihraçlar</p>
+          <div id="chFirmaFark"></div>
+          <p class="cap" id="capFirmaEk" style="margin:14px 0 0;font-weight:600" hidden></p>
+          <div id="chFirmaEk"></div>
+        </div>
         <div class="table-wrap ost-t" id="t-firma"></div>
       </section>
       <section class="chart-card">
@@ -149,6 +160,19 @@
     </div>
 
     <div id="s-faiz" class="ost-bolum" hidden>
+      <section class="chart-card">
+        <h3>Hazine eğrisine fark — sabit faizli ve iskontolu ihraçlar</h3>
+        <p class="cap">İskontolu, tek kuponlu, 3 ya da 6 ayda bir kuponlu kâğıtların ilan edilen oranları doğrudan karşılaştırılamaz. Her ihraç önce yıllık bileşik getiriye çevrilir, sonra ihraç günü aynı vadedeki Hazine getirisiyle karşılaştırılır. Fark yüzde puandır.</p>
+        <div class="table-wrap" id="tMerFark"></div>
+        <p class="cap" style="margin-top:18px">Kurum türüne göre aylık ortanca fark (ayda en az üç ihraç olan türler). Değişken faizli ihraçlar bu hesaba girmez; onların ek getirisi aşağıdadır.</p>
+        <div class="range" id="rangeFark"></div>
+        <div id="chFark"></div>
+      </section>
+      <section class="chart-card">
+        <h3>Kurum türüne göre Hazine farkı — şimdi ve önce</h3>
+        <p class="cap">Sabit faizli ve iskontolu TL ihraçlar; ortanca fark, yüzde puan. Son 90 gün, ondan önceki 90 gün ve bir yıl önceki aynı 90 gün yan yana; vade, son 90 gündeki ihraçların ortanca vadesidir. Bir kurumun kendi geçmişi için: İhraççı geçmişi sekmesi.</p>
+        <div class="table-wrap" id="tFarkKesim"></div>
+      </section>
       <section class="chart-card">
         <h3>İhraç faizleri — sabit ve iskontolu kıymetler</h3>
         <p class="cap">Her nokta bir ihraç: yıllık basit oran, % (TL cinsi). Çizgiler: aylık tutar ağırlıklı ortalama ve TLREF. Noktanın üzerine gelince ihraççı, tutar ve vade görünür.</p>
@@ -166,7 +190,7 @@
         <div class="table-wrap" id="tSpread"></div>
       </section>
       <section class="chart-card">
-        <h3>İhraççı türüne göre ek getiri — son 6 ay</h3>
+        <h3>Kurum türüne göre ek getiri — son 6 ay</h3>
         <p class="cap">TLREF ve TLREFK'ya endeksli ihraçlar; tutar ağırlıklı ortalama ek getiri, yüzde puan</p>
         <div class="table-wrap" id="tKesim"></div>
       </section>
@@ -177,7 +201,11 @@
       özel sektör tahvilleri, finansman bonoları ve kira sertifikaları. Yurt dışı ihraçlar (eurobond, MTN) kapsam dışıdır. Kayıtlar <span id="basT"></span>
       tarihinden beri KAP'a bildirilen ihraçları içerir; daha önce ihraç edilmiş uzun vadeli kıymetler yer almayabilir. Vade tarihi gelen
       kıymet "İtfa olanlar" sekmesine geçer; erken itfa ve geri alımlar izlenmez. Ek getiri, ihraç anında ilan edilen orandır (baz puan olarak bildirilenler yüzdeye çevrilmiştir); değişken faizli
-      kıymetlerde güncel kupon oranı için ihraççının KAP bildirimlerine bakınız. TLREF: BIST. Her akşam güncellenir. Yatırım tavsiyesi değildir.</footer>
+      kıymetlerde güncel kupon oranı için ihraççının KAP bildirimlerine bakınız. TLREF: BIST.
+      Hazine farkı: ihracın yıllık bileşik getirisi ile valör günü aynı vadedeki Hazine getirisi arasındaki fark (yüzde puan). Hazine eğrisi, TCMB'nin her gün yayımladığı
+      DİBS gösterge değerlerinden (EVDS), TL cinsi sabit kuponlu ve kuponsuz senetlerle kurulur; iki kıymet arasındaki vadeler doğrusal bulunur, tek günlük sıçramalar ayıklanır.
+      Çok kuponlu ihraçlarda kupon dönemleri eşit sayılır. Yıldızlı (*) farklarda ihraç vadesi eğrinin en kısa ya da en uzun noktasının dışındadır ya da o günün eğrisi henüz yoktur.
+      Değişken faizli ihraçlar, yapılandırılmış borçlanma araçları ve itibari değerinden farklı fiyatla satılan kuponlular bu hesaba girmez. Her akşam güncellenir. Yatırım tavsiyesi değildir.</footer>
   </main>
 
   <script src="assets/app.js?v=60"></script>
@@ -194,7 +222,7 @@
       const bugun = new Date(); bugun.setHours(0, 0, 0, 0);
       const gunFark = t => Math.round((new Date(t + "T00:00:00") - bugun) / 864e5);
       const zengin = (k, itfa) => Object.assign({}, k, { itfa: itfa, kalan: gunFark(k.vade), yas: -gunFark(k.bildirim_tarihi || k.vade),
-        firma: (k.fon_kullanici || k.ihracci || "").trim(), t0: k.bildirim_tarihi || k.baslangic || k.vade });
+        firma: (k.firma || k.fon_kullanici || k.ihracci || "").trim(), t0: k.bildirim_tarihi || k.baslangic || k.vade });
       const K = (D.kiymetler || []).map(k => zengin(k, false)), I = (D.itfa || []).map(k => zengin(k, true)), HEPSI = K.concat(I);
       const faizSinif = k => /değişken/i.test(k.faiz_turu) || k.referans ? "Değişken" : /[iİ]skonto/i.test(k.faiz_turu) ? "İskontolu" : /sabit/i.test(k.faiz_turu) ? "Sabit" : "Diğer";
       const faizYazi = k => {
@@ -209,6 +237,18 @@
       const ref = k => (k.referans || "").toUpperCase().replace(/\s+/g, "");
       const spreadli = k => (ref(k) === "TLREF" || ref(k) === "TLREFK") && k.ek_getiri !== null && k.ek_getiri !== undefined && k.ek_getiri > -5 && k.ek_getiri < 30;
       const sabitli = k => faizSinif(k) !== "Değişken" && k.oran > 0 && k.oran < 150;
+      // Hazine eğrisine fark (ost/egri.py; kullanıcı isteği, 29.12.2026): yıllık bileşik getiri − aynı vadedeki Hazine getirisi
+      const farkli = k => typeof k.fark === "number" && k.para === "TRY";
+      const isaretli = (v, n) => trNum(v, n === undefined ? 1 : n, true);
+      const FARK_NOT = { "kısa": "vade, eğrinin en kısa noktasından kısa: en kısa Hazine kâğıdının getirisi kullanıldı", "uzun": "vade, eğrinin en uzun noktasından uzun: en uzun Hazine kâğıdının getirisi kullanıldı",
+        "geçici": "ihraç gününün eğrisi henüz yok: son eğriyle hesaplandı, eğri gelince düzelir" };
+      const farkYazi = k => farkli(k) ? '<span class="' + (k.fark >= 0 ? "" : "fark-eks") + '" title="Yıllık bileşik %' + trNum(k.bilesik, 2) + " · aynı vadede Hazine %" + trNum(k.hazine, 2) +
+        (k.fark_not ? " · " + FARK_NOT[k.fark_not] : "") + '">' + isaretli(k.fark) + (k.fark_not ? "*" : "") + "</span>" : '<span class="soluk">—</span>';
+      const ortanca = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+      const kesimAd = k => k.kesim || "Reel sektör ve diğer";
+      const aylikOrtanca = (a, f, enAz) => { const m = new Map(); a.forEach(k => { const ay = k.t0.slice(0, 7); if (!m.has(ay)) m.set(ay, []); m.get(ay).push(f(k)); });
+        return [...m.entries()].filter(e => e[1].length >= (enAz || 1)).sort().map(([ay, v]) => ({ ay: ay, n: v.length, ort: ortanca(v) })); };
+      const ipucuK = k => esc(k.firma) + "<br>" + trT(k.t0) + " · " + esc(k.tur) + "<br>" + tutarYazi(k) + " mn TL · " + (k.gun || "?") + " gün · vade " + trT(k.vade);
       const son7 = TLH.filter(k => k.yas < 7 && k.yas >= 0), ay30 = TL.filter(k => k.kalan <= 30);
       const s30 = TLH.filter(k => k.yas <= 30 && k.yas >= 0);
       setMetrics([
@@ -293,6 +333,7 @@
         ["tur", "Tür", "l", k => k.tur], ["tutar", "Tutar (mn)", "r", k => (k.para === "TRY" ? 1 : 1e-6) * (k.tutar || 0)], ["vade", "Vade", "r", k => k.vade],
         itfa ? ["gun", "Vade (gün)", "r", k => k.gun || 0] : ["kalan", "Kalan gün", "r", k => k.kalan],
         ["faiz", "Faiz", "l", k => faizSinif(k) + String(1e6 + (faizSinif(k) === "Değişken" ? (k.ek_getiri || 0) : (k.oran || 0)) * 100).padStart(12, "0")],
+        ["fark", "Hazine farkı", "r", k => farkli(k) ? k.fark : -1e9],
         ["kupon", "Kupon", "l", k => k.kupon_sayisi], ["derece", "Derecelendirme", "l", k => k.derece || "~"],
       ];
       const satir = (k, itfaSutun, durumlu) => "<tr" + (durumlu && k.itfa ? ' class="itfa"' : "") + ">" +
@@ -306,6 +347,7 @@
         (durumlu ? '<td class="l">' + (k.itfa ? "İtfa oldu" : '<span class="' + (k.kalan <= 30 ? "yakin" : "") + '">' + k.kalan + " gün</span>") + "</td>"
           : itfaSutun ? '<td class="r">' + (k.gun || "—") + "</td>" : '<td class="r' + (k.kalan <= 30 ? " yakin" : "") + '">' + k.kalan + "</td>") +
         '<td class="l">' + faizYazi(k) + "</td>" +
+        '<td class="r">' + farkYazi(k) + "</td>" +
         '<td class="l">' + (k.kupon_sayisi ? k.kupon_sayisi + ' <span class="soluk">' + esc(k.kupon_sikligi || "") + "</span>" : '<span class="soluk">kuponsuz</span>') + "</td>" +
         '<td class="l soluk" title="' + esc(k.derece) + '">' + esc((k.derece || "—").slice(0, 34)) + ((k.derece || "").length > 34 ? "…" : "") + "</td></tr>";
       const firmaTikla = el => el.addEventListener("click", e => { const b = e.target.closest("button.fir"); if (b) { firmaSec(b.dataset.f); sekmeAc("firma"); window.scrollTo({ top: $("sekmeler").offsetTop - 10 }); } });
@@ -369,20 +411,47 @@
         if (!L.length) { $("firmaMetrik").innerHTML = ""; $("chFirma").innerHTML = ""; $("t-firma").innerHTML = '<p class="cap">Yukarıdan bir firma seçin ya da aşağıdaki sıralamadan birine tıklayın.</p>'; $("capFirma").textContent = ""; return; }
         const tl = L.filter(k => k.para === "TRY"), acik = tl.filter(k => !k.itfa);
         const sp = tl.filter(spreadli).sort((a, b) => (a.t0 < b.t0 ? 1 : -1)), sb = tl.filter(sabitli).sort((a, b) => (a.t0 < b.t0 ? 1 : -1));
+        const fk = tl.filter(farkli).sort((a, b) => (a.t0 < b.t0 ? 1 : -1));
         $("firmaMetrik").innerHTML = [
           ["Toplam ihraç", L.length + " kıymet", trNum(top(tl) / 1e9, 2) + " milyar TL", ""],
           ["Vadesi gelmemiş", acik.length + " kıymet", trNum(top(acik) / 1e9, 2) + " milyar TL", ""],
           ["Son ihraç", trT(L[0].t0), esc(L[0].tur) + " · " + faizYazi(L[0]), ""],
           ["Son ek getiri", sp.length ? esc(ref(sp[0])) + " + %" + trNum(sp[0].ek_getiri, 2) : "—", sp.length ? trT(sp[0].t0) : "değişken faizli ihraç yok", ""],
           ["Son sabit/iskontolu oran", sb.length ? "%" + trNum(sb[0].oran, 2) : "—", sb.length ? trT(sb[0].t0) + " · " + (sb[0].gun || "?") + " gün" : "", ""],
+          ["Son Hazine farkı", fk.length ? isaretli(fk[0].fark) + " puan" : "—", fk.length ? trT(fk[0].t0) + (fk[1] ? " · önceki " + isaretli(fk[1].fark) + " (" + trT(fk[1].t0) + ")" : " · ilk ihraç") : "sabit faizli / iskontolu ihraç yok", ""],
         ].map(r => '<div class="metric"><div class="lbl">' + r[0] + '</div><div class="val">' + r[1] + '</div><div class="dlt flat">' + r[2] + "</div></div>").join("");
         const aylar = [...new Set(tl.map(k => k.t0.slice(0, 7)))].sort();
         const tumAy = []; if (aylar.length) { let [y, a] = aylar[0].split("-").map(Number); const [y1, a1] = [bugun.getFullYear(), bugun.getMonth() + 1]; while (y < y1 || (y === y1 && a <= a1)) { tumAy.push(y + "-" + String(a).padStart(2, "0")); a++; if (a > 12) { a = 1; y++; } } }
         const izler = TURLER3.map(t => ({ type: "bar", name: t[0], x: tumAy.map(ayAd), y: tumAy.map(m => top(tl.filter(k => k.t0.slice(0, 7) === m && t[1](k))) / 1e9), marker: { color: t[2] }, hovertemplate: "%{x}: %{y:.2f} milyar TL<extra>" + t[0] + "</extra>" })).filter(z => z.y.some(v => v > 0));
         draw("chFirma", izler, { barmode: "stack", height: 300, xaxis: { type: "category" }, yaxis: { title: { text: "milyar TL" } }, legend: { orientation: "h", y: 1.14 }, showlegend: true });
         $("capFirma").textContent = "Aylara göre ihraç tutarı (TL cinsi, milyar TL) ve ihraçların tamamı — en yeni üstte";
-        $("t-firma").innerHTML = '<table class="heat"><thead><tr><th class="l">İhraç bild.</th><th class="l">ISIN</th><th class="l">Tür</th><th class="r">Tutar (mn)</th><th class="r">Vade</th><th class="l">Durum</th><th class="l">Faiz</th><th class="l">Kupon</th><th class="l">Derecelendirme</th></tr></thead><tbody>' +
+        $("t-firma").innerHTML = '<table class="heat"><thead><tr><th class="l">İhraç bild.</th><th class="l">ISIN</th><th class="l">Tür</th><th class="r">Tutar (mn)</th><th class="r">Vade</th><th class="l">Durum</th><th class="l">Faiz</th><th class="r">Hazine farkı</th><th class="l">Kupon</th><th class="l">Derecelendirme</th></tr></thead><tbody>' +
           L.map(k => satir(k, false, true)).join("") + "</tbody></table>";
+        // Maliyet karşılaştırması: kurumun kendi ihraçları (nokta) ve aynı türdeki diğer kurumların aylık ortancası (çizgi)
+        const ks = (() => { const m = new Map(); L.forEach(k => m.set(kesimAd(k), (m.get(kesimAd(k)) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1])[0][0]; })();
+        const emsal = TLH.filter(k => kesimAd(k) === ks && k.firma !== seciliFirma);
+        const boyutK = k => Math.max(7, Math.min(20, 5 + Math.sqrt((k.tutar || 0) / 1e8) * 2.2));
+        $("firmaKiyas").hidden = !(fk.length || sp.length);
+        $("chFirmaFark").innerHTML = ""; $("chFirmaEk").innerHTML = ""; $("capFirmaFark").hidden = !fk.length; $("capFirmaEk").hidden = !sp.length;
+        $("capKiyas").innerHTML = "Noktalar bu kurumun ihraçları; çizgi aynı türdeki diğer kurumların (<b>" + esc(ks) + "</b>) aylık ortancası." +
+          (fk.length ? " Hazine farkı: ihracın yıllık bileşik getirisi − ihraç günü aynı vadedeki Hazine getirisi, yüzde puan." : "") + (sp.length ? " Ek getiri: TLREF ya da TLREFK üzerine verilen oran, yüzde puan." : "");
+        if (fk.length) {
+          const eo = aylikOrtanca(emsal.filter(farkli), k => k.fark, 3);
+          draw("chFirmaFark", [
+            { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b><extra>" + esc(ks) + "</extra>" },
+            { type: "scatter", mode: "markers", name: "Bu kurum — Hazine farkı", x: fk.map(k => k.t0), y: fk.map(k => k.fark), text: fk.map(k => ipucuK(k) + "<br>bileşik %" + trNum(k.bilesik, 2) + " · Hazine %" + trNum(k.hazine, 2)),
+              marker: { color: PAL.kirmizi, size: fk.map(boyutK), opacity: .75, line: { width: 0 } }, hovertemplate: "%{text}<br><b>%{y:+.2f} puan</b><extra></extra>" },
+          ], { height: 330, yaxis: { title: { text: "yüzde puan" }, zeroline: true }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
+        }
+        if (sp.length) {
+          $("capFirmaEk").textContent = ref(sp[0]) + " üzerine ek getiri — değişken faizli ihraçlar";
+          const r0 = ref(sp[0]), kendi = sp.filter(k => ref(k) === r0), eo = aylikOrtanca(emsal.filter(k => spreadli(k) && ref(k) === r0), k => k.ek_getiri, 3);
+          draw("chFirmaEk", [
+            { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>" + r0 + " + %%{y:.2f}</b><extra>" + esc(ks) + "</extra>" },
+            { type: "scatter", mode: "markers", name: "Bu kurum — " + r0 + " ek getirisi", x: kendi.map(k => k.t0), y: kendi.map(k => k.ek_getiri), text: kendi.map(ipucuK),
+              marker: { color: PAL.lacivert, size: kendi.map(boyutK), opacity: .75, line: { width: 0 } }, hovertemplate: "%{text}<br><b>" + r0 + " + %%{y:.2f}</b><extra></extra>" },
+          ], { height: 320, yaxis: { title: { text: "yüzde puan" }, rangemode: "tozero" }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
+        }
       };
       const cizFirmaSekme = () => {
         const adlar = [...FIRMALAR.keys()].sort((a, b) => a.localeCompare(b, "tr"));
@@ -401,7 +470,36 @@
 
       // ── Faiz ve spreadler ──
       const cizFaiz = () => {
-        const ipucu = k => esc(k.firma) + "<br>" + trT(k.t0) + " · " + esc(k.tur) + "<br>" + tutarYazi(k) + " mn TL · " + (k.gun || "?") + " gün · vade " + trT(k.vade);
+        const ipucu = ipucuK;
+        // 0) Hazine eğrisine fark: merdiven (örnek ihraç), kurum türüne göre aylık ortanca, şimdi / önce tablosu
+        const FK = TLH.filter(farkli);
+        const ornek = FK.filter(k => !k.fark_not && k.yas >= 0 && k.yas <= 30 && k.oran > 0).sort((a, b) => (b.tutar || 0) - (a.tutar || 0))[0] || FK.filter(k => !k.fark_not && k.oran > 0).sort((a, b) => (a.t0 < b.t0 ? 1 : -1))[0];
+        if (ornek) merdivenTablo("tMerFark", ["Örnek: " + esc(ornek.firma) + " · " + trT(ornek.t0) + " · " + ornek.gun + " gün vadeli", "Değer"], [
+          { ad: "İlan edilen oran", v: ["%" + trNum(ornek.oran, 2)], nasil: faizSinif(ornek) === "İskontolu" ? "İskontolu satış; yıllık basit oran" : "Yıllık basit oran; " + (ornek.kupon_sayisi > 1 ? ornek.kupon_sayisi + " kupon (" + esc(kucuk(ornek.kupon_sikligi || "")) + ")" : "tek kupon, vadede ödenir") },
+          { ad: "Yıllık bileşik getiri", v: ["%" + trNum(ornek.bilesik, 2)], nasil: "Oran, ödeme sıklığına göre bir yıla bileşiklenir; iskontolu ve kuponlu kâğıtlar aynı birime gelir" },
+          { ad: "Aynı vadede Hazine getirisi", v: ["%" + trNum(ornek.hazine, 2)], nasil: "İhraç günü Hazine eğrisinde " + ornek.gun + " günlük vadenin yıllık bileşik getirisi" },
+          { ad: "Hazine farkı (yüzde puan)", v: [isaretli(ornek.fark, 2)], nasil: "2 − 3", kalin: true },
+        ]);
+        const KS_RENK = [PAL.lacivert, PAL.kirmizi, PAL.mor, PAL.yesil, PAL.turuncu, PAL.sari, PAL.cyan, PAL.gri, PAL.pembe];
+        const ksSira = [...new Set(FK.map(kesimAd))].map(g => [g, FK.filter(k => kesimAd(k) === g).length]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+        const izK = ksSira.map((g, i) => { const a = aylikOrtanca(FK.filter(k => kesimAd(k) === g), k => k.fark, 3);
+          return { type: "scatter", mode: "lines+markers", name: g, x: a.map(x => x.ay + "-15"), y: a.map(x => x.ort), text: a.map(x => x.n + " ihraç"), line: { color: KS_RENK[i % KS_RENK.length], width: 2 }, marker: { size: 4 },
+            hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b> · %{text}<extra>" + esc(g) + "</extra>" }; }).filter(z => z.x.length >= 3);
+        const hepsiA = aylikOrtanca(FK, k => k.fark, 3);
+        izK.push({ type: "scatter", mode: "lines", name: "Bütün ihraçlar", x: hepsiA.map(x => x.ay + "-15"), y: hepsiA.map(x => x.ort), line: { color: C.text || "#1A2233", width: 3.2, dash: "dot" }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b><extra>Bütün ihraçlar</extra>" });
+        const cizK = ay => { const bas = ay ? new Date(bugun.getFullYear(), bugun.getMonth() - ay, 1).toISOString().slice(0, 10) : null;
+          draw("chFark", izK, { height: 440, yaxis: { title: { text: "Hazine eğrisine fark, yüzde puan" }, zeroline: true }, xaxis: Object.assign({ type: "date" }, bas ? { range: [bas, new Date(bugun.getTime() + 5 * 864e5).toISOString().slice(0, 10)] } : {}), legend: { orientation: "h", y: 1.16 }, hovermode: "closest" }); };
+        rangeCtl($("rangeFark"), [["1 yıl", 12], ["2 yıl", 24], ["Tümü", 0]], 0, cizK);
+        cizK(0);
+        const DONEM = [["Son 90 gün", 0, 90], ["Önceki 90 gün", 91, 181], ["Bir yıl önce (aynı 90 gün)", 365, 455]];
+        const ozet = l => DONEM.map(d => { const v = l.filter(k => k.yas >= d[1] && k.yas <= d[2]); return { n: v.length, ort: v.length ? ortanca(v.map(k => k.fark)) : null, gun: v.length ? ortanca(v.filter(k => k.gun).map(k => k.gun)) : null }; });
+        const satirK = (ad, l, sinif) => { const o = ozet(l), h = x => "<td>" + x.n + "</td><td><b>" + (x.n >= 2 ? isaretli(x.ort) : "—") + "</b></td>";
+          return "<tr" + (sinif ? ' class="' + sinif + '"' : "") + "><td>" + esc(ad) + "</td>" + o.map(h).join("") + "<td>" + (o[0].n >= 2 && o[1].n >= 2 ? isaretli(o[0].ort - o[1].ort) : "—") + "</td><td>" + (o[0].n >= 2 && o[2].n >= 2 ? isaretli(o[0].ort - o[2].ort) : "—") +
+            "</td><td>" + (o[0].gun ? trNum(o[0].gun, 0) : "—") + "</td></tr>"; };
+        const ksSon = ksSira.map(g => [g, FK.filter(k => kesimAd(k) === g)]).filter(x => ozet(x[1]).some(o => o.n >= 2)).sort((a, b) => { const x = ozet(a[1])[0], y = ozet(b[1])[0]; return (x.n >= 2 ? x.ort : 1e9) - (y.n >= 2 ? y.ort : 1e9); });
+        $("tFarkKesim").innerHTML = '<table class="heat"><thead><tr><th rowspan="2">Kurum türü</th>' + DONEM.map(d => '<th class="grp" colspan="2">' + d[0] + "</th>").join("") + '<th class="grp" colspan="2">Değişim (puan)</th><th rowspan="2">Vade<br>(gün)</th></tr><tr>' +
+          "<th>İhraç</th><th>Ortanca fark</th>".repeat(3) + "<th>Öncekine göre</th><th>Bir yıl öncesine göre</th></tr></thead><tbody>" +
+          ksSon.map(x => satirK(x[0], x[1])).join("") + satirK("Bütün ihraçlar", FK, "top") + "</tbody></table>";
         const boyut = k => Math.max(5, Math.min(22, 4 + Math.sqrt((k.tutar || 0) / 1e8) * 2.2));
         const aylik = (a, f) => { const m = new Map(); a.forEach(k => { const ay = k.t0.slice(0, 7); if (!m.has(ay)) m.set(ay, []); m.get(ay).push(k); });
           return [...m.entries()].sort().map(([ay, l]) => ({ ay: ay, n: l.length, t: top(l), ort: agOrt(l, f), min: Math.min(...l.map(f)), max: Math.max(...l.map(f)) })); };
@@ -439,12 +537,11 @@
           "<th>İhraç</th><th>Tutar</th><th>Ort. ek getiri</th><th>En düşük – en yüksek</th>".repeat(2) + "</tr></thead><tbody>" +
           aylar.map(ay => "<tr><td>" + AYK[+ay.slice(5, 7) - 1] + " " + ay.slice(0, 4) + "</td>" + hucre(A.TLREF[ay]) + hucre(A.TLREFK[ay]) + "</tr>").join("") + "</tbody></table>";
         // 4) ihraççı türüne göre (son 6 ay)
-        const kesim = k => { const f = kucuk(k.firma); return /katılım/.test(f) ? "Katılım bankaları" : /bank/.test(f) ? "Bankalar" : /faktoring/.test(f) ? "Faktoring" : /kiralama|leasing|filo/.test(f) ? "Finansal kiralama ve filo" : /finansman|tüketici finans/.test(f) ? "Finansman şirketleri" :
-          /menkul|yatırım/.test(f) ? "Aracı kurumlar ve yatırım şirketleri" : /varlık yönetim/.test(f) ? "Varlık yönetim" : "Reel sektör ve diğer"; };
+        const kesim = kesimAd;
         const s6 = SP.filter(k => k.yas <= 183 && k.yas >= 0);
         const gruplar = [...new Set(s6.map(kesim))].map(g => { const l = s6.filter(k => kesim(k) === g); const v = l.map(k => k.ek_getiri);
           return { g: g, n: l.length, t: top(l), ort: agOrt(l, k => k.ek_getiri), min: Math.min(...v), max: Math.max(...v), gun: agOrt(l.filter(k => k.gun), k => k.gun) }; }).sort((a, b) => a.ort - b.ort);
-        $("tKesim").innerHTML = '<table class="heat" style="min-width:640px"><thead><tr><th style="text-align:left">İhraççı türü</th><th style="text-align:right">İhraç</th><th style="text-align:right">Tutar (mlr TL)</th><th style="text-align:right">Ort. ek getiri</th><th style="text-align:right">En düşük – en yüksek</th><th style="text-align:right">Ort. vade (gün)</th></tr></thead><tbody>' +
+        $("tKesim").innerHTML = '<table class="heat" style="min-width:640px"><thead><tr><th style="text-align:left">Kurum türü</th><th style="text-align:right">İhraç</th><th style="text-align:right">Tutar (mlr TL)</th><th style="text-align:right">Ort. ek getiri</th><th style="text-align:right">En düşük – en yüksek</th><th style="text-align:right">Ort. vade (gün)</th></tr></thead><tbody>' +
           gruplar.map(g => '<tr><td style="text-align:left">' + g.g + '</td><td style="text-align:right">' + g.n + '</td><td style="text-align:right">' + trNum(g.t / 1e9, 1) + '</td><td style="text-align:right"><b>' + trNum(g.ort, 2) +
             '</b></td><td style="text-align:right">' + trNum(g.min, 2) + " – " + trNum(g.max, 2) + '</td><td style="text-align:right">' + (g.gun ? trNum(g.gun, 0) : "—") + "</td></tr>").join("") + "</tbody></table>";
       };

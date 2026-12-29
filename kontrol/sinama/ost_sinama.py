@@ -83,8 +83,8 @@ bak("vade başlangıcı hatalı girilmişse gün sayısından düzeltilir", hata
 bak("ön süzgeç: kupon/itfa/onay özetleri", all(O.ATLA.search(x) for x in ("TRS.. ISIN Kodlu tahvilin 2.kupon ödemesi", "Bono İhracının İtfası Hk.", "Yurtdışı Piyasalara Tahvil İhracı SPK Onayı"))
     and not any(O.ATLA.search(x) for x in ("Nitelikli yatırımcılara borçlanma aracı ihracı", "TRFLDFK62716 ISIN Kodlu Bono İhracı", "Tahvil İhracının Tamamlanması")))
 
-bak("baz puan yazılmış ek getiri yüzdeye çevrilir (325 → 3,25), ham kayıt değişmez", O.yayin_kaydi({"ek_getiri": 325.0}) == {"ek_getiri": 3.25, "ek_bp": True}
-    and O.yayin_kaydi({"ek_getiri": 2.5}) == {"ek_getiri": 2.5} and O.yayin_kaydi({"ek_getiri": None}) == {"ek_getiri": None})
+bak("baz puan yazılmış ek getiri yüzdeye çevrilir (325 → 3,25), ham kayıt değişmez", (lambda ham: (O.yayin_kaydi(ham)["ek_getiri"], O.yayin_kaydi(ham).get("ek_bp"), ham) == (3.25, True, {"ek_getiri": 325.0}))({"ek_getiri": 325.0})
+    and O.yayin_kaydi({"ek_getiri": 2.5})["ek_getiri"] == 2.5 and "ek_bp" not in O.yayin_kaydi({"ek_getiri": 2.5}) and O.yayin_kaydi({"ek_getiri": None})["ek_getiri"] is None)
 
 # ───────────── 3b) Ödenmeyen kupon / anapara (17.12.2026) ─────────────
 h = O.sorun_coz(yukle("odenmedi_kira_1712643.json"))

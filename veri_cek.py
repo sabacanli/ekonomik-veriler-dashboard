@@ -50,6 +50,7 @@ MODULLER = [
     ("Makro Görünüm Serileri", "makro/makro_fetch.py"),                                     # EVDS (TR) + FRED (ABD, anahtarsız): bültendeki makro tablolar
     ("Bütçe", "butce/butce_fetch.py"),
     ("Hazine Nakit", "hazine nakit/nakit_fetch.py"),
+    ("Hazine Getiri Eğrisi", "ost/egri.py"),                                                # TCMB günlük DİBS gösterge değerleri (EVDS): ÖST ihraçlarının Hazine farkı
     ("İç Borç Stoku", "ic borc/ic_borc_fetch.py"),                                          # HMB DİBS listesi; aylık yenilenir
     ("DİBS Sahipliği", "ic borc/sahiplik_fetch.py"),                                        # TCMB haftalık (EVDS): kimin elinde
     ("Hazine Borçlanma Stratejisi", "hazine ihale /borclanma programi/program_cek.py"),      # aylık; yeni baskı yoksa bir şey indirmez

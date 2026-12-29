@@ -1266,6 +1266,10 @@ def ost_bulgulari(defter, paket, n):
     if gecmis:
         out.append(("uyari", f"Özel Sektör Tahvilleri listesinde vadesi geçmiş {len(gecmis)} kıymet duruyor", ", ".join(gecmis[:5]),
                     "İtfa olan kıymet akşam koşusunda düşer; koşu iki gündür çalışmıyor olabilir."))
+    eg = paket.get("egri_gun")                  # Hazine eğrisi (ost/egri.py, veri koşusunda çekilir): ihraçların "Hazine farkı" buna dayanır
+    if "egri_gun" in paket and (not eg or eg < (n.date() - dt.timedelta(days=5)).isoformat()):
+        out.append(("uyari", "Özel Sektör Tahvilleri: Hazine eğrisi güncellenmemiş", f"eğrinin son günü: {eg or 'yok'}",
+                    "Yeni ihraçların Hazine farkı eski eğriyle hesaplanıyor. Veri koşusunda 'Hazine Getiri Eğrisi' adımına (ost/egri.py) bakın."))
     son3 = {(n.date() - dt.timedelta(days=g)).strftime("%d.%m.%Y") for g in range(3)}          # yalnız son üç günün bildirimleri (geçmiş taramasındakiler değil)
     yeni = [a for a in defter.get("alinmayan", []) if a.get("tarih") in son3]
     if yeni:

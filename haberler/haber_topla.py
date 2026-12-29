@@ -610,13 +610,38 @@ def veri_bolumu(bulten, durum_dosyasi=None):
 OST_JSON = BASE / "site" / "data" / "ost.json"           # Özel Sektör Tahvilleri paketi (ost/ost_cek.py, her akşam)
 
 
+def ihrac_kiyasi(k, hepsi):
+    """Dünkü ihracın, aynı kurumun bir önceki ihracıyla karşılaştırması (kullanıcı isteği, 29.12.2026) → kısa cümle ya da "".
+    Sabit faizli / iskontolu ihraçta Hazine eğrisine fark (ost/egri.py: yıllık bileşik getiri − aynı vadedeki Hazine getirisi),
+    değişken faizlide aynı göstergeye verilen ek getiri karşılaştırılır. Rakamlar paketten okunur, burada hesap yapılmaz."""
+    say = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    tr1 = lambda v: f"{abs(v):.1f}".replace(".", ",")
+    tr2 = lambda v: f"{v:.2f}".replace(".", ",")
+    gun = lambda x: x.get("bildirim_tarihi") or x.get("baslangic") or ""
+    tarih = lambda x: ".".join(reversed(gun(x).split("-")))
+    firma = k.get("firma") or k.get("fon_kullanici") or k.get("ihracci") or ""
+    once = [x for x in hepsi if (x.get("firma") or x.get("fon_kullanici") or x.get("ihracci") or "") == firma and x.get("isin") != k.get("isin")
+            and (gun(x), x.get("bildirim") or 0) < (gun(k), k.get("bildirim") or 0) and (x.get("para") or "TRY") == "TRY"]
+    yon = lambda v: "üstünde" if v >= 0 else "altında"
+    if say(k.get("fark")):
+        s = f"Hazine eğrisinin {tr1(k['fark'])} puan {yon(k['fark'])}"
+        o = max((x for x in once if say(x.get("fark"))), key=lambda x: (gun(x), x.get("bildirim") or 0), default=None)
+        return s + (f" · önceki ihracında {tr1(o['fark'])} puan {yon(o['fark'])} ({tarih(o)})" if o else "")
+    ref = (k.get("referans") or "").strip()
+    if ref and say(k.get("ek_getiri")):
+        o = max((x for x in once if (x.get("referans") or "").strip() == ref and say(x.get("ek_getiri"))), key=lambda x: (gun(x), x.get("bildirim") or 0), default=None)
+        return f"önceki ihracında {ref} + %{tr2(o['ek_getiri'])} ({tarih(o)})" if o else ""
+    return ""
+
+
 def ihrac_bolumu(gun, dosya=None):
     """Dün akşamki KAP taramasında deftere giren özel sektör tahvili / bono / kira sertifikası ihraçları (kullanıcı isteği,
     16.12.2026). Kayıtların 'eklendi' günü dün olanlar; tutara göre büyükten küçüğe. Paket okunamazsa ya da ihraç yoksa None."""
     try:
         P = json.loads((dosya or OST_JSON).read_text(encoding="utf-8"))
         dun = (dt.date.fromisoformat(gun) - dt.timedelta(days=1)).isoformat()
-        L = [k for k in (P.get("kiymetler") or []) + (P.get("itfa") or []) if (k.get("eklendi") or k.get("bildirim_tarihi")) == dun]
+        HEPSI = (P.get("kiymetler") or []) + (P.get("itfa") or [])
+        L = [k for k in HEPSI if (k.get("eklendi") or k.get("bildirim_tarihi")) == dun]
     except Exception:
         return None
     if not L:
@@ -631,9 +656,9 @@ def ihrac_bolumu(gun, dosya=None):
     L.sort(key=lambda k: -(k.get("tutar") or 0) if k.get("para") == "TRY" else 0)
     tl = [k for k in L if k.get("para") == "TRY"]
     return {"tarih": dun, "adet": len(L), "toplam_tl": sum(k.get("tutar") or 0 for k in tl),
-            "satirlar": [{"firma": k.get("fon_kullanici") or k.get("ihracci") or "", "tur": k.get("tur") or "", "tutar": k.get("tutar"),
+            "satirlar": [{"firma": k.get("firma") or k.get("fon_kullanici") or k.get("ihracci") or "", "tur": k.get("tur") or "", "tutar": k.get("tutar"),
                           "para": k.get("para") or "TRY", "vade": k.get("vade"), "gun": k.get("gun"), "faiz": faiz(k),
-                          "bildirim": k.get("bildirim")} for k in L]}
+                          "kiyas": ihrac_kiyasi(k, HEPSI), "bildirim": k.get("bildirim")} for k in L]}
 
 
 def odenmeyen_bolumu(gun, dosya=None):
