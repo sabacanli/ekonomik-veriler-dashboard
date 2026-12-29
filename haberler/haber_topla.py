@@ -612,7 +612,7 @@ OST_JSON = BASE / "site" / "data" / "ost.json"           # Özel Sektör Tahvill
 
 def ihrac_kiyasi(k, hepsi):
     """Dünkü ihracın, aynı kurumun bir önceki ihracıyla karşılaştırması (kullanıcı isteği, 29.12.2026) → kısa cümle ya da "".
-    Sabit faizli / iskontolu ihraçta Hazine eğrisine fark (ost/egri.py: yıllık bileşik getiri − aynı vadedeki Hazine getirisi),
+    Sabit faizli / iskontolu ihraçta Hazine eğrisine fark (ost/egri.py: aynı vadede basit faiz farkı),
     değişken faizlide aynı göstergeye verilen ek getiri karşılaştırılır. Rakamlar paketten okunur, burada hesap yapılmaz."""
     say = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     tr1 = lambda v: f"{abs(v):.1f}".replace(".", ",")

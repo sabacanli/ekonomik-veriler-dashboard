@@ -121,8 +121,8 @@ def ihrac_html(I):
     P.append("</table>")
     kalan = I["adet"] - IHRAC_SINIR
     if any(r.get("kiyas", "").startswith("Hazine") for r in I["satirlar"][:IHRAC_SINIR]):
-        P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Hazine eğrisine fark: ihracın yıllık bileşik getirisi ile aynı vadedeki '
-                 'Hazine getirisi arasındaki fark, yüzde puan (sabit faizli ve iskontolu ihraçlar).</div>')
+        P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">Hazine eğrisine fark: ihracın faizi ile aynı vadedeki Hazine getirisi arasındaki fark; '
+                 'ikisi de aynı vadede basit faize çevrilir, yüzde puan (sabit faizli ve iskontolu ihraçlar).</div>')
     P.append('<div style="font-size:11.5px;color:#8A93A6;margin:6px 0 0;">' + (f"+{kalan} ihraç daha — " if kalan > 0 else "")
              + f'<a href="{KOK}ozel-sektor-tahvilleri.html" style="color:#B86E00;">Tüm ihraçlar ve geçmiş: Özel Sektör Tahvilleri</a> · Kaynak: KAP</div>')
     return "".join(P)

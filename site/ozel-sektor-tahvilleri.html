@@ -162,7 +162,7 @@
     <div id="s-faiz" class="ost-bolum" hidden>
       <section class="chart-card">
         <h3>Hazine eğrisine fark — sabit faizli ve iskontolu ihraçlar</h3>
-        <p class="cap">İskontolu, tek kuponlu, 3 ya da 6 ayda bir kuponlu kâğıtların ilan edilen oranları doğrudan karşılaştırılamaz. Her ihraç önce yıllık bileşik getiriye çevrilir, sonra ihraç günü aynı vadedeki Hazine getirisiyle karşılaştırılır. Fark yüzde puandır.</p>
+        <p class="cap">İskontolu, tek kuponlu, 3 ya da 6 ayda bir kuponlu kâğıtların ilan edilen oranları doğrudan karşılaştırılamaz. Her ihraç önce yıllık bileşik getiriye çevrilir; sonra hem ihraç hem ihraç günü aynı vadedeki Hazine getirisi, o vadede tek ödemeli basit faize çevrilip karşılaştırılır. Fark yüzde puandır.</p>
         <div class="table-wrap" id="tMerFark"></div>
         <p class="cap" style="margin-top:18px">Kurum türüne göre aylık ortanca fark (ayda en az üç ihraç olan türler). Değişken faizli ihraçlar bu hesaba girmez; onların ek getirisi aşağıdadır.</p>
         <div class="range" id="rangeFark"></div>
@@ -202,7 +202,8 @@
       tarihinden beri KAP'a bildirilen ihraçları içerir; daha önce ihraç edilmiş uzun vadeli kıymetler yer almayabilir. Vade tarihi gelen
       kıymet "İtfa olanlar" sekmesine geçer; erken itfa ve geri alımlar izlenmez. Ek getiri, ihraç anında ilan edilen orandır (baz puan olarak bildirilenler yüzdeye çevrilmiştir); değişken faizli
       kıymetlerde güncel kupon oranı için ihraççının KAP bildirimlerine bakınız. TLREF: BIST.
-      Hazine farkı: ihracın yıllık bileşik getirisi ile valör günü aynı vadedeki Hazine getirisi arasındaki fark (yüzde puan). Hazine eğrisi, TCMB'nin her gün yayımladığı
+      Hazine farkı: ihracın faizi ile valör günü aynı vadedeki Hazine getirisi arasındaki fark (yüzde puan); ikisi de yıllık bileşikten o vadede tek ödemeli basit faize çevrilir
+      (bir yıldan uzun vadede yıllık bileşik kullanılır). Fark basit faizle gösterilir, çünkü aynı basit fark kısa vadede bileşikte daha büyük görünür. Hazine eğrisi, TCMB'nin her gün yayımladığı
       DİBS gösterge değerlerinden (EVDS), TL cinsi sabit kuponlu ve kuponsuz senetlerle kurulur; iki kıymet arasındaki vadeler doğrusal bulunur, tek günlük sıçramalar ayıklanır.
       Çok kuponlu ihraçlarda kupon dönemleri eşit sayılır. Yıldızlı (*) farklarda ihraç vadesi eğrinin en kısa ya da en uzun noktasının dışındadır ya da o günün eğrisi henüz yoktur.
       Değişken faizli ihraçlar, yapılandırılmış borçlanma araçları ve itibari değerinden farklı fiyatla satılan kuponlular bu hesaba girmez. Her akşam güncellenir. Yatırım tavsiyesi değildir.</footer>
@@ -237,12 +238,12 @@
       const ref = k => (k.referans || "").toUpperCase().replace(/\s+/g, "");
       const spreadli = k => (ref(k) === "TLREF" || ref(k) === "TLREFK") && k.ek_getiri !== null && k.ek_getiri !== undefined && k.ek_getiri > -5 && k.ek_getiri < 30;
       const sabitli = k => faizSinif(k) !== "Değişken" && k.oran > 0 && k.oran < 150;
-      // Hazine eğrisine fark (ost/egri.py; kullanıcı isteği, 29.12.2026): yıllık bileşik getiri − aynı vadedeki Hazine getirisi
+      // Hazine eğrisine fark (ost/egri.py; kullanıcı isteği, 29.12.2026): aynı vadede basit faiz farkı (ihraç − Hazine)
       const farkli = k => typeof k.fark === "number" && k.para === "TRY";
       const isaretli = (v, n) => trNum(v, n === undefined ? 1 : n, true);
       const FARK_NOT = { "kısa": "vade, eğrinin en kısa noktasından kısa: en kısa Hazine kâğıdının getirisi kullanıldı", "uzun": "vade, eğrinin en uzun noktasından uzun: en uzun Hazine kâğıdının getirisi kullanıldı",
         "geçici": "ihraç gününün eğrisi henüz yok: son eğriyle hesaplandı, eğri gelince düzelir" };
-      const farkYazi = k => farkli(k) ? '<span class="' + (k.fark >= 0 ? "" : "fark-eks") + '" title="Yıllık bileşik %' + trNum(k.bilesik, 2) + " · aynı vadede Hazine %" + trNum(k.hazine, 2) +
+      const farkYazi = k => farkli(k) ? '<span class="' + (k.fark >= 0 ? "" : "fark-eks") + '" title="Aynı vadede basit: ihraç %' + trNum(k.basit, 2) + " · Hazine %" + trNum(k.hazine_basit, 2) + " (yıllık bileşik: %" + trNum(k.bilesik, 2) + " · %" + trNum(k.hazine, 2) + ")" +
         (k.fark_not ? " · " + FARK_NOT[k.fark_not] : "") + '">' + isaretli(k.fark) + (k.fark_not ? "*" : "") + "</span>" : '<span class="soluk">—</span>';
       const ortanca = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
       const kesimAd = k => k.kesim || "Reel sektör ve diğer";
@@ -434,12 +435,12 @@
         $("firmaKiyas").hidden = !(fk.length || sp.length);
         $("chFirmaFark").innerHTML = ""; $("chFirmaEk").innerHTML = ""; $("capFirmaFark").hidden = !fk.length; $("capFirmaEk").hidden = !sp.length;
         $("capKiyas").innerHTML = "Noktalar bu kurumun ihraçları; çizgi aynı türdeki diğer kurumların (<b>" + esc(ks) + "</b>) aylık ortancası." +
-          (fk.length ? " Hazine farkı: ihracın yıllık bileşik getirisi − ihraç günü aynı vadedeki Hazine getirisi, yüzde puan." : "") + (sp.length ? " Ek getiri: TLREF ya da TLREFK üzerine verilen oran, yüzde puan." : "");
+          (fk.length ? " Hazine farkı: ihracın faizi − ihraç günü aynı vadedeki Hazine getirisi; ikisi de aynı vadede basit faiz, yüzde puan." : "") + (sp.length ? " Ek getiri: TLREF ya da TLREFK üzerine verilen oran, yüzde puan." : "");
         if (fk.length) {
           const eo = aylikOrtanca(emsal.filter(farkli), k => k.fark, 3);
           draw("chFirmaFark", [
             { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b><extra>" + esc(ks) + "</extra>" },
-            { type: "scatter", mode: "markers", name: "Bu kurum — Hazine farkı", x: fk.map(k => k.t0), y: fk.map(k => k.fark), text: fk.map(k => ipucuK(k) + "<br>bileşik %" + trNum(k.bilesik, 2) + " · Hazine %" + trNum(k.hazine, 2)),
+            { type: "scatter", mode: "markers", name: "Bu kurum — Hazine farkı", x: fk.map(k => k.t0), y: fk.map(k => k.fark), text: fk.map(k => ipucuK(k) + "<br>basit %" + trNum(k.basit, 2) + " · Hazine %" + trNum(k.hazine_basit, 2)),
               marker: { color: PAL.kirmizi, size: fk.map(boyutK), opacity: .75, line: { width: 0 } }, hovertemplate: "%{text}<br><b>%{y:+.2f} puan</b><extra></extra>" },
           ], { height: 330, yaxis: { title: { text: "yüzde puan" }, zeroline: true }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
         }
@@ -477,8 +478,10 @@
         if (ornek) merdivenTablo("tMerFark", ["Örnek: " + esc(ornek.firma) + " · " + trT(ornek.t0) + " · " + ornek.gun + " gün vadeli", "Değer"], [
           { ad: "İlan edilen oran", v: ["%" + trNum(ornek.oran, 2)], nasil: faizSinif(ornek) === "İskontolu" ? "İskontolu satış; yıllık basit oran" : "Yıllık basit oran; " + (ornek.kupon_sayisi > 1 ? ornek.kupon_sayisi + " kupon (" + esc(kucuk(ornek.kupon_sikligi || "")) + ")" : "tek kupon, vadede ödenir") },
           { ad: "Yıllık bileşik getiri", v: ["%" + trNum(ornek.bilesik, 2)], nasil: "Oran, ödeme sıklığına göre bir yıla bileşiklenir; iskontolu ve kuponlu kâğıtlar aynı birime gelir" },
-          { ad: "Aynı vadede Hazine getirisi", v: ["%" + trNum(ornek.hazine, 2)], nasil: "İhraç günü Hazine eğrisinde " + ornek.gun + " günlük vadenin yıllık bileşik getirisi" },
-          { ad: "Hazine farkı (yüzde puan)", v: [isaretli(ornek.fark, 2)], nasil: "2 − 3", kalin: true },
+          { ad: "İhracın basit karşılığı", v: ["%" + trNum(ornek.basit, 2)], nasil: "2. adımdaki getirinin " + ornek.gun + " günde tek ödemeli basit faiz karşılığı (tek kuponlu ve iskontoluda ilan edilen oranla aynıdır)" },
+          { ad: "Aynı vadede Hazine getirisi, bileşik", v: ["%" + trNum(ornek.hazine, 2)], nasil: "İhraç günü Hazine eğrisinde " + ornek.gun + " günlük vade" },
+          { ad: "Hazine'nin basit karşılığı", v: ["%" + trNum(ornek.hazine_basit, 2)], nasil: "4. adımdaki getirinin aynı vadede basit faiz karşılığı" },
+          { ad: "Hazine farkı (yüzde puan)", v: [isaretli(ornek.fark, 2)], nasil: "3 − 5", kalin: true },
         ]);
         const KS_RENK = [PAL.lacivert, PAL.kirmizi, PAL.mor, PAL.yesil, PAL.turuncu, PAL.sari, PAL.cyan, PAL.gri, PAL.pembe];
         const ksSira = [...new Set(FK.map(kesimAd))].map(g => [g, FK.filter(k => kesimAd(k) === g).length]).sort((a, b) => b[1] - a[1]).map(x => x[0]);

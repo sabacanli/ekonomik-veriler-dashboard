@@ -89,7 +89,13 @@ sina(E.bilesik({**tek, "para": "USD"}) is None and E.bilesik({**tek, "tur": "Yap
 sina(E.bilesik({**tek, "fiyat": 0.98}) is None and E.bilesik({**isk, "fiyat": 1.0}) is None and E.bilesik({**isk, "fiyat": None}) is None, "fiyatı tutarsız kayıt girmez")
 sina(E.bilesik({**tek, "gun": 2}) is None and E.bilesik({**tek, "oran": None}) is None and E.bilesik({**tek, "oran": 450}) is None and E.bilesik({**tek, "gun": None}) is None, "vadesi / oranı eksik ya da akıl dışı kayıt girmez")
 f = E.fark_alanlari({**tek, "gun": 150}, EG)
-sina(f == {"bilesik": round(E.bilesik({**tek, "gun": 150}), 2), "hazine": 44.0, "fark": round(E.bilesik({**tek, "gun": 150}) - 44.0, 2)}, "fark = ihracın bileşiği − aynı vadedeki Hazine getirisi", str(f))
+hb150 = ((1.44) ** (150 / 365) - 1) * 365 / 150 * 100
+sina(f == {"bilesik": round(E.bilesik({**tek, "gun": 150}), 2), "hazine": 44.0, "basit": 45.0, "hazine_basit": round(hb150, 2), "fark": round(45.0 - hb150, 2)},
+     "fark = ihracın basit karşılığı − Hazine'nin aynı vadede basit karşılığı; tek kuponluda basit karşılık ilan edilen orandır", str(f))
+sina(yakin(E.basit_karsilik(E.bilesik(isk), 91), 37.25, 0.01) and yakin(E.basit_karsilik(E.bilesik(uc), 364), ((1 + 0.45 * 91 / 365) ** 4 - 1) * 365 / 364 * 100, 0.01)
+     and E.basit_karsilik(40.0, 365) == 40.0 and E.basit_karsilik(40.0, 800) == 40.0, "basit karşılık: iskontoluda ilan edilen oran; kuponluda kuponların bileşiği; bir yıldan uzunda yıllık bileşik")
+kisa, uzun = E.fark_alanlari({**tek, "gun": 60, "oran": 45.0}, EG), E.fark_alanlari({**tek, "gun": 200, "oran": 51.0}, EG)
+sina(kisa["bilesik"] - kisa["hazine"] > kisa["fark"] and yakin(kisa["fark"], 45.0 - E.basit_karsilik(40.0, 60), 0.01), "kısa vadede basit fark bileşik farktan küçüktür (bileşiğin büyütmesi giderilir)", str(kisa))
 sina(E.fark_alanlari({**tek, "gun": 30}, EG).get("fark_not") == "kısa" and E.fark_alanlari({**tek, "baslangic": gun(2)}, EG).get("fark_not") == "geçici", "kısa vade ve gelmemiş valör kayıtta işaretlenir")
 sina(E.fark_alanlari({**tek, "baslangic": gun(30)}, EG) == {} and E.fark_alanlari(tek, {}) == {} and E.fark_alanlari({**tek, "baslangic": "bozuk"}, EG) == {}
      and E.fark_alanlari({**k0, "faiz_turu": "Değişken", "referans": "TLREF"}, EG) == {}, "eğri yoksa / tarih bozuksa / değişken faizliyse alan eklenmez")
@@ -195,7 +201,7 @@ sina(egri == EG and E.egri_yukle() is egri, "eğri dosyadan kurulur ve yeniden k
 kay = lambda **k: {"isin": "TRX", "ihracci": "ÖRNEK FAKTORİNG A.Ş.", "fon_kullanici": "", "tur": "Finansman Bonosu", "para": "TRY", "tutar": 1e8, "vade": gun(150), "baslangic": G.isoformat(), "gun": 150,
                    "faiz_turu": "Sabit", "referans": "", "ek_getiri": None, "oran": 45.0, "kupon_sayisi": 1, "kupon_sikligi": "Tek Kupon", "fiyat": 1.0, "bildirim": 10, "bildirim_tarihi": G.isoformat(), **k}
 y = O.yayin_kaydi(kay(), egri, {})
-sina(y["hazine"] == 44.0 and yakin(y["fark"], y["bilesik"] - 44.0) and y["kesim"] == "Faktoring" and y["firma"] == "ÖRNEK FAKTORİNG A.Ş.", "paket kaydına bilesik, hazine, fark, kesim ve firma eklenir", str(y))
+sina(y["hazine"] == 44.0 and y["basit"] == 45.0 and yakin(y["fark"], y["basit"] - y["hazine_basit"]) and y["kesim"] == "Faktoring" and y["firma"] == "ÖRNEK FAKTORİNG A.Ş.", "paket kaydına bilesik, hazine, basit karşılıklar, fark, kesim ve firma eklenir", str(y))
 d = O.yayin_kaydi(kay(faiz_turu="Değişken", referans="TLREF", ek_getiri=325.0, oran=None), egri, {})
 sina("fark" not in d and d["ek_getiri"] == 3.25 and d["ek_bp"] is True, "değişken faizlide fark yok; baz puan yazılan ek getiri yüzdeye çevrilir")
 sina("fark" not in O.yayin_kaydi(kay(), None, None) and "fark" not in O.yayin_kaydi(kay(), {}, {}), "eğri yokken kayıt farksız yayımlanır (sayfa çalışmayı sürdürür)")

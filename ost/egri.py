@@ -5,7 +5,10 @@ Soru: "Aynı kurum daha önce kaç maliyetten çıkıyordu, şimdi kaçtan çık
 3 ya da 6 ayda bir kuponlu kâğıtların açıklanan oranları doğrudan karşılaştırılamaz. Çözüm üç adım:
   1) her ihraç yıllık bileşik getiriye çevrilir (bilesik),
   2) ihraç günündeki Hazine eğrisinden aynı vadenin bileşik getirisi okunur (hazine),
-  3) fark = ihraç bileşiği − Hazine bileşiği (yüzde puan).
+  3) ikisi de aynı vadede tek ödemeli basit faize çevrilir (basit, hazine_basit),
+  4) fark = ihracın basit karşılığı − Hazine'nin basit karşılığı (yüzde puan).
+Fark basit faizle gösterilir (kullanıcı kararı, 29.12.2026): aynı basit fark kısa vadede bileşikte büyük görünür, bu da farklı
+vadeli ihraçların karşılaştırmasını bozar. Bir yıldan uzun vadede basit karşılık yıllık bileşiğin kendisidir (yılda bir ödeme).
 Değişken faizliler (TLREF + ek getiri) bu hesaba girmez; onlarda ek getirinin kendisi izlenir.
 
 Eğrinin kaynağı: TCMB'nin her gün yayımladığı "Devlet İç Borçlanma Senetlerinin Gösterge Niteliğindeki Değerleri" (EVDS veri
@@ -166,8 +169,18 @@ def bilesik(k):
     return y * 100 if -0.5 < y < 5 else None
 
 
+def basit_karsilik(y, gun):
+    """Yıllık bileşik getiri (%) → aynı vadede tek ödemeli yıllık basit faiz (%): ((1 + y)^(gün/365) − 1) × 365/gün.
+    Bir yıldan uzun vadede yıllık bileşiğin kendisi (yılda bir ödemeli kâğıdın basit oranı)."""
+    if gun >= 365:
+        return y
+    return ((1 + y / 100) ** (gun / 365) - 1) * 365 / gun * 100
+
+
 def fark_alanlari(k, egri):
-    """İhraç kaydı → {"bilesik", "hazine", "fark"[, "fark_not"]} ya da {} (hesaplanamıyorsa). İhraç günü: valör (baslangic)."""
+    """İhraç kaydı → {"bilesik", "hazine", "basit", "hazine_basit", "fark"[, "fark_not"]} ya da {} (hesaplanamıyorsa).
+    bilesik / hazine: yıllık bileşik; basit / hazine_basit: aynı vadede basit karşılıkları; fark = basit − hazine_basit.
+    İhraç günü: valör (baslangic)."""
     y = bilesik(k)
     gun = k.get("baslangic") or k.get("bildirim_tarihi")
     if y is None or not gun or not egri:
@@ -178,7 +191,8 @@ def fark_alanlari(k, egri):
         return {}
     if h is None:
         return {}
-    out = {"bilesik": round(y, 2), "hazine": round(h, 2), "fark": round(y - h, 2)}
+    b, hb = basit_karsilik(y, k["gun"]), basit_karsilik(h, k["gun"])
+    out = {"bilesik": round(y, 2), "hazine": round(h, 2), "basit": round(b, 2), "hazine_basit": round(hb, 2), "fark": round(b - hb, 2)}
     if notu:
         out["fark_not"] = notu
     return out

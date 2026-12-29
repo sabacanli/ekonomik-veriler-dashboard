@@ -354,7 +354,7 @@ def yayin_kaydi(k, egri=None, adlar=None):
     """Sayfaya giden kayıt. Bazı ihraççılar ek getiriyi yüzde yerine baz puan yazar (KAP'ta "325" = %3,25; "100" = %1,00):
     30'un üstündeki ek getiri baz puan sayılıp 100'e bölünür ve "ek_bp" ile işaretlenir. Defterdeki ham değer değişmez.
     Eklenen alanlar (29.12.2026): firma (kurumun tek yazımı), kesim (kurum türü) ve sabit faizli / iskontolu ihraçlarda
-    bilesik, hazine, fark (ost/egri.py: yıllık bileşik getiri, aynı vadedeki Hazine getirisi, ikisinin farkı)."""
+    bilesik, hazine, basit, hazine_basit, fark (ost/egri.py: yıllık bileşik getiriler, aynı vadede basit karşılıkları ve basit fark)."""
     out = dict(k)
     if k.get("ek_getiri") is not None and k["ek_getiri"] >= 30:
         out.update(ek_getiri=round(k["ek_getiri"] / 100, 4), ek_bp=True)
