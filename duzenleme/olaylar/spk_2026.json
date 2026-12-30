@@ -1106,6 +1106,28 @@
    ],
    "alinti": "aktif toplamı 500 milyon TL, yıllık net hasılat tutarı 1 milyar TL, özsermaye tutarı 50 milyon TL",
    "otomatik": true
+  },
+  {
+   "id": "spk-basin-20261228-801cd8b3",
+   "kaynak": [
+    "spk-basin-20261228-801cd8b3"
+   ],
+   "tarih": "2026-12-22",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "fon",
+   "onem": 1,
+   "baslik": "Tasfiyedeki 3 fonda nihai aşamaya geçildi; 4 fonda kalan alacağı 250.000 TL ve altındakilere ödeme yapılacak",
+   "ozet": "7596 sayılı Kanun kapsamında tasfiyesi süren 34 fon için Kurulun 22.12.2026 tarihli kararıyla nihai aşama ve ek ödeme kararları alındı. Ödemeler en geç 31.12.2026'ya kadar yapılacak.",
+   "detay": [
+    "PBH, PDG ve GCD kodlu 3 fonda fon malvarlığından yapılabilecek tüm ödemeler yapıldığından tasfiyede nihai aşamaya geçilmesi uygun görüldü.",
+    "BAC, LAI, UHS, AP4, AP5, KHD, LGO, BTJ ve PHB kodlu 9 fonda tasfiye işlemleri nakdi ve/veya ayni iade yöntemleriyle en geç 31.12.2026'ya kadar yapılarak nihai aşamaya geçilecek.",
+    "THF, DOH, PKM ve KLH kodlu 4 fonda, endekslenmiş net yatırım tutarından önceki ödemeler düşüldükten sonra kalan tutarı 250.000 TL ve altında olanlara en geç 31.12.2026'ya kadar en fazla 250.000 TL ödenecek.",
+    "25.12.2026 itibarıyla 131 fonun 123'ünde 444.995 tekil yatırımcıya toplam 199,5 milyar TL ödendi; olağan tasfiyedeki 97 fonun süreci 78,4 milyar TL ödemeyle tamamlandı.",
+    "26.10.2026 tarihli kararlarla tasfiyesine karar verilen Pusula fonlarından (9 fon, 56.288 yatırımcı) 6'sında 657 milyon TL ödendi; Tera'nın 17 fonunda ödemeler için son aşamaya geçildi."
+   ],
+   "alinti": "endekslenmiş net yatırım tutarından, daha önce yapılan tüm ödemeler düşüldükten sonra kalan tutarı 250.000 TL ve altında olanlara, en geç 31.12.2026’ya kadar en fazla 250.000 TL ödeme yapılması uygun görülmüştür",
+   "otomatik": true
   }
  ],
  "elenen": [
