@@ -1,7 +1,26 @@
 {
- "guncelleme": "30.12.2026 23:05",
- "ozet_html": "<b>30 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>4 karar</b> var. Öne çıkan: TOBB Yüksek Disiplin Kurulu üyelerinin 4 yıllık seçim süresi yönetmelikten çıkarıldı, seçim Kanunun 85. maddesine bağlandı.",
+ "guncelleme": "31.12.2026 02:09",
+ "ozet_html": "<b>31 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>9 karar</b> var. Öne çıkan: Türkiye ile Avrupa Komisyonu arasında 2025-2027 Çok Yıllı Programına yönelik IPA III Finansman Anlaşması onaylandı.",
  "gunler": [
+  {
+   "kimlik": "2026-12-31",
+   "tarih": "2026-12-31",
+   "sayi": "33477",
+   "mukerrer": null,
+   "toplam": 26,
+   "adet": 9,
+   "basliklar": [
+    "Türkiye ile Avrupa Komisyonu arasında 2025-2027 Çok Yıllı Programına yönelik IPA III Finansman Anlaşması onaylandı",
+    "Kurumlar Vergisi Kanunu 5/1-(e) bendindeki istisna oranı değiştirildi; yeni oran verilen metinde yer almıyor",
+    "Teknokent ile Ar-Ge ve tasarım merkezi personelinin stopaj teşviki için merkez dışında geçirebileceği süreler belirlendi",
+    "Ziraat Bankası ve Tarım Kredi Kooperatiflerinin Hazine faiz destekli tarımsal kredilerine ilişkin 12190 sayılı Karar yayımlandı",
+    "BM yaptırım listesine dayalı malvarlığı dondurma kararının eki (1) sayılı listesi değiştirildi",
+    "2022 Yılı İçin Türkiye'ye Yönelik Yıllık Eylem Programına Ait Finansman Anlaşmasında Değişiklik Yapılmasına İlişkin Olarak Türkiye Cumhuriyeti Hükümeti ile Avrupa Komisyonu Arasında 17/11/2026 ve 2/12/2026 Tarihli Mektupların Teatisi Yoluyla İmzalanan Ekli Değişiklik Protokolünün Onaylanması Hakkında Karar (Karar Sayısı: 12184)",
+    "193 Sayılı Gelir Vergisi Kanununun Geçici 67 nci Maddesinde Yer Alan Tevkifat Oranları Hakkında Karar (Karar Sayısı: 12187)",
+    "Ziraat Katılım Bankası A.Ş. Tarafından Tarımsal Üretime Dair Hazine Kâr Payı Destekli Yatırım ve İşletme Finansmanı Kullandırılmasına İlişkin Karar (Karar Sayısı: 12191)"
+   ],
+   "onem": 2
+  },
   {
    "kimlik": "2026-12-30M1",
    "tarih": "2026-12-30",
