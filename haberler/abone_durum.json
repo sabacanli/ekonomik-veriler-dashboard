@@ -1,12 +1,12 @@
 {
- "toplam": 12,
+ "toplam": 13,
  "sabit": 4,
- "abone": 8,
+ "abone": 9,
  "erisim": true,
- "onayli": 9,
- "bekliyor": 1,
+ "onayli": 10,
+ "bekliyor": 0,
  "sirada": 0,
  "sinir": 38,
  "kota_hatasi": 0,
- "zaman": "29.12.2026 07:53"
+ "zaman": "30.12.2026 07:53"
 }
