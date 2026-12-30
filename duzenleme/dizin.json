@@ -13723,5 +13723,25 @@
   "baslik": "SPK Bülteni 2026/93",
   "url": "https://spk.gov.tr/data/6b3409828f95db22bc39dd16/2026-93.pdf",
   "kr": 5138
+ },
+ {
+  "id": "bddk-duyuru-4336",
+  "kurum": "BDDK",
+  "tur": "basin",
+  "no": "4336",
+  "tarih": "2026-12-30",
+  "baslik": "Değerleme Yönetmeliği ve Kredi İşlemleri Yönetmeliğinde Yer Alan Parasal Tutarların Güncellenmesi Hakkında Basın Duyurusu",
+  "url": "https://www.bddk.org.tr/Duyuru/Detay/4336",
+  "kr": 2195
+ },
+ {
+  "id": "bddk-karar-1380",
+  "kurum": "BDDK",
+  "tur": "karar",
+  "no": "11630",
+  "tarih": "2026-12-30",
+  "baslik": "Değerleme Yönetmeliği ve Kredi İşlemleri Yönetmeliğinde Yer Alan Parasal Tutarların Güncellenmesi Hk. Kurul Kararı",
+  "url": "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1380",
+  "kr": 1570
  }
 ]

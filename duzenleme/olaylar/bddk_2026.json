@@ -492,6 +492,29 @@
    ],
    "alinti": "gelir tespitine ve teyidine yönelik gerekli teknik ve operasyonel altyapının tesis edilmesi için bankalara 01.07.2027 tarihine kadar süre verilmesine",
    "otomatik": true
+  },
+  {
+   "id": "bddk-duyuru-4336",
+   "kaynak": [
+    "bddk-duyuru-4336",
+    "bddk-karar-1380"
+   ],
+   "tarih": "2026-12-30",
+   "yururluk": "2027-01-01",
+   "kurum": "BDDK",
+   "konu": "kredi",
+   "onem": 2,
+   "baslik": "Değerleme ve kredi tahsis eşikleri yükseltildi: çift rapor eşiği 10 milyon TL'den 30 milyon TL'ye",
+   "ozet": "Kurulun 30.12.2026 tarihli ve 11630 sayılı Kararı ile Değerleme Yönetmeliği ve Kredi İşlemleri Yönetmeliğindeki parasal sınırlar ve oranlar güncellendi. Değişiklikler 1 Ocak 2027'den itibaren bankalar için geçerli.",
+   "detay": [
+    "Gayrimenkul için iki ayrı değerleme raporu alınmasını zorunlu kılan değer eşiği: 10 milyon TL → 30 milyon TL.",
+    "İki rapordaki değerler arasındaki fark aşılırsa üçüncü değerleme raporu alınmasını zorunlu kılan eşik oranı: %10 → %20.",
+    "Kredi tahsisinde bağımsız denetimden geçmiş finansal tablolar, bağımsız denetim raporu, analiz tablosu ve kurumsal yönetim ilkelerine uyum raporu istenmesine esas sektördeki toplam risk eşiği: 200 milyon TL → 600 milyon TL.",
+    "Kredi tahsisinde yetkilendirilmiş derecelendirme kuruluşundan kredi derecelendirme notu alınmasına esas sektördeki toplam risk eşiği: 750 milyon TL → 2 milyar TL.",
+    "Tutarlar, Kurulca aksi belirlenmedikçe, sonraki yıllarda Vergi Usul Kanunu uyarınca ilan edilen yeniden değerleme oranında artırılacak ve milyon TL'nin tam katlarına aşağı yuvarlanacak."
+   ],
+   "alinti": "Gayrimenkuller için iki ayrı değerleme raporu alınmasını zorunlu kılan gayrimenkul değeri eşiği 10 milyon TL’den 30 milyon TL’ye",
+   "otomatik": true
   }
  ],
  "elenen": [
