@@ -1025,6 +1025,87 @@
    ],
    "alinti": "fona yönlendirilecek asgari yatırım tutarının 2.600.000.000 TL olarak güncellenmesine karar verilmiştir",
    "otomatik": true
+  },
+  {
+   "id": "spk-basin-20261229-0d35159c",
+   "kaynak": [
+    "spk-basin-20261229-0d35159c"
+   ],
+   "tarih": "2026-12-29",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "fon",
+   "onem": 2,
+   "baslik": "Serbest fonlarda pay yoğunlaşma sınırı muafiyeti BIST 30'dan BIST 100 paylarına genişletildi",
+   "ozet": "Yatırım Fonlarına İlişkin Rehber'in 4.3. maddesindeki yoğunlaşma sınırlamalarında serbest fonların BIST 100 Endeksi'ndeki pay yatırımları muaf tutuldu. Endeks dışı paylarda sınırlamalara uyum süresi değişmedi.",
+   "detay": [
+    "Serbest fon portföylerindeki ortaklık paylarına ilişkin yoğunlaşma sınırı muafiyeti: BIST 30 Endeksi payları → BIST 100 Endeksi payları.",
+    "BIST 100 Endeksi dışı paylarda Rehber'deki sınırlamalara uyum 31.01.2027 itibarıyla sağlanmalıdır.",
+    "Duyuruda ayrıca 01.01.2027 itibarıyla yatırım fonlarının taraf olduğu Borsa Pay Repo, Menkul Kıymet Tercihli Repo Pazarları ve Borsa Para Piyasası işlemlerinin Takasbank'ın merkezi karşı taraf olduğu takas sürecine dahil edilerek teminatlandırılacağı belirtildi."
+   ],
+   "alinti": "BIST 30 Endeksi’nde yer alan ortaklık payları için tanınan muafiyetin kapsamı genişletilerek BIST 100 Endeksi’nde yer alan ortaklık paylarını içerecek şekilde yeniden düzenlenmiştir",
+   "otomatik": true
+  },
+  {
+   "id": "spk-basin-20261229-0d35159c-b",
+   "kaynak": [
+    "spk-basin-20261229-0d35159c"
+   ],
+   "tarih": "2026-12-29",
+   "yururluk": "2027-01-25",
+   "kurum": "SPK",
+   "konu": "piyasa",
+   "onem": 2,
+   "baslik": "KAP'ta pay sahipliği açıklamaları genişletildi; %3 ve üzeri ortakların niteliği yayımlanacak",
+   "ozet": "Borsada işlem gören şirketlerin KAP sayfalarındaki sermaye ve ortaklık yapısı sekmesinde MKK, 25.01.2027'den itibaren ek pay sahipliği bilgilerini kamuya açıklayacak.",
+   "detay": [
+    "Fiili dolaşımdaki paylar tablosunda hesaplamaya ilişkin daha ayrıntılı veriler yer alacak.",
+    "Doğrudan ortaklık tablosunda %3 ve üzeri pay sahibi ortakların niteliği (serbest fon, özel fon, emeklilik fonu, yönetim kurulu üyesi, tüzel/gerçek kişi vb.) gösterilecek.",
+    "Dolaylı ortaklık tablosunda doğrudan ve dolaylı payları toplamı %3 ve üzeri olan ortakların pay sahipliği kırılımı verilecek.",
+    "Yeni tablo: idari sorumluluğu bulunan kişiler ve yakın ilişkili kişilerin orandan bağımsız doğrudan ve dolaylı pay sahipliği.",
+    "Yeni tablo: dolaylı pay sahipliğinin kaynağını gösteren kırılım, haftalık periyotlarda ve iki hafta gecikmeli yayımlanacak."
+   ],
+   "alinti": "MKK tarafından 25.01.2027 tarihinden itibaren aşağıdaki bilgilerin kamuya açıklanmasına karar verilmiştir",
+   "otomatik": true
+  },
+  {
+   "id": "spk-bulten-2026-93",
+   "kaynak": [
+    "spk-bulten-2026-93"
+   ],
+   "tarih": "2026-12-29",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "piyasa",
+   "onem": 1,
+   "baslik": "Kredili işlemlerde özkaynak oranı esnekliği 29.01.2027'ye kadar uzatıldı",
+   "ozet": "Kredili sermaye piyasası işlemlerinin devamı süresince özkaynak oranının esnetilerek uygulanmasına ilişkin tedbirin süresi, Borsa İstanbul piyasalarındaki gelişmeler dikkate alınarak bir kez daha uzatıldı.",
+   "detay": [
+    "13.11.2026 tarih ve 83/1985 sayılı Kurul kararında öngörülen özkaynak oranı esnekliği 29.01.2027 seans sonuna kadar uygulanmaya devam edecek.",
+    "Karar, 29/12/2026 tarih ve 97/2283 sayılı Kurul kararı uyarınca duyuruldu."
+   ],
+   "alinti": "özkaynak oranının esnetilerek uygulanmasına ilişkin tedbir ve uygulamanın 29.01.2027 tarihi seans sonuna kadar uygulanmasına devam edilmesine karar verilmiştir",
+   "otomatik": true
+  },
+  {
+   "id": "spk-bulten-2026-93-b",
+   "kaynak": [
+    "spk-bulten-2026-93"
+   ],
+   "tarih": "2026-12-29",
+   "yururluk": null,
+   "kurum": "SPK",
+   "konu": "fon",
+   "onem": 2,
+   "baslik": "Kitle fonlamasında nitelikli yatırımcı tutarları belirlendi: aktif toplamı 500 milyon TL, finansal varlık 10 milyon TL",
+   "ozet": "III-35/A.2 Kitle Fonlaması Tebliği kapsamında platformlara yatırım yapacak nitelikli yatırımcılar için i-SPK.37.7 sayılı İlke Kararı ile belirlenen finansal tutarların uygulanması kabul edildi; esaslar devam eden kampanyalara da uygulanacak.",
+   "detay": [
+    "Aktif toplamı 500 milyon TL, yıllık net hasılat tutarı 1 milyar TL, özsermaye tutarı 50 milyon TL olarak uygulanacak.",
+    "İşlem hacmi tutarı 5 milyon TL, finansal varlıklar tutarı 10 milyon TL olarak uygulanacak.",
+    "Esaslar Kurul kararı tarihi itibarıyla devam eden kampanyalara da uygulanacak."
+   ],
+   "alinti": "aktif toplamı 500 milyon TL, yıllık net hasılat tutarı 1 milyar TL, özsermaye tutarı 50 milyon TL",
+   "otomatik": true
   }
  ],
  "elenen": [
