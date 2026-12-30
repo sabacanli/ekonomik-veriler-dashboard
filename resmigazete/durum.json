@@ -191,6 +191,14 @@
     "hata": 0,
     "zamanlandi": "2026-12-30T01:00:00+03:00"
    }
+  },
+  "2026-12-31": {
+   "yayin": {
+    "zaman": "31.12.2026 02:10",
+    "adet": 13,
+    "hata": 0,
+    "zamanlandi": null
+   }
   }
  },
  "yeniden_yapilan": {
