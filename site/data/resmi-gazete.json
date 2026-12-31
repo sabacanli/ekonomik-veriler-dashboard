@@ -1,7 +1,24 @@
 {
- "guncelleme": "31.12.2026 23:12",
- "ozet_html": "<b>31 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>4 karar</b> var. Öne çıkan: Atık ithalat denetimi 1 Ocak 2027&#x27;den itibaren yeni tebliğe bağlandı; 2026/3 kaldırıldı, 45 günlük geçiş tanındı.",
+ "guncelleme": "01.01.2027 00:10",
+ "ozet_html": "<b>31 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>6 karar</b> var. Öne çıkan: Harçlar Kanunu tarifelerindeki maktu harçlar 1 Ocak 2027&#x27;den itibaren %27,83 artırıldı.",
  "gunler": [
+  {
+   "kimlik": "2026-12-31M5",
+   "tarih": "2026-12-31",
+   "sayi": "33477",
+   "mukerrer": null,
+   "toplam": 29,
+   "adet": 6,
+   "basliklar": [
+    "Harçlar Kanunu tarifelerindeki maktu harçlar 1 Ocak 2027'den itibaren %27,83 artırıldı",
+    "2027 gelir vergisi tarifesi ve maktu tutarlar %27,83 artırıldı; ilk dilim 240.000 TL, yemek istisnası 380 TL",
+    "Veraset ve intikal vergisi istisnaları %27,83 artırıldı: miras hissesi istisnası 3.716.191 TL oldu",
+    "Konsolosluk harçlarında döviz kuru 1 ABD doları = 51,68 TL olarak belirlendi",
+    "2027 gayrimenkul değerleme asgari ücretleri belirlendi: konut 21.450 TL'den, arsa 29.223 TL'den başlıyor",
+    "Kapital Faktoring A.Ş.'nin faaliyet izni, şirketin kendi talebiyle BDDK tarafından iptal edildi"
+   ],
+   "onem": 3
+  },
   {
    "kimlik": "2026-12-31M4",
    "tarih": "2026-12-31",
