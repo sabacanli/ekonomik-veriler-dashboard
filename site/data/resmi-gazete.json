@@ -1,7 +1,56 @@
 {
- "guncelleme": "31.12.2026 02:09",
- "ozet_html": "<b>31 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>9 karar</b> var. Öne çıkan: Türkiye ile Avrupa Komisyonu arasında 2025-2027 Çok Yıllı Programına yönelik IPA III Finansman Anlaşması onaylandı.",
+ "guncelleme": "31.12.2026 23:12",
+ "ozet_html": "<b>31 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>4 karar</b> var. Öne çıkan: Atık ithalat denetimi 1 Ocak 2027&#x27;den itibaren yeni tebliğe bağlandı; 2026/3 kaldırıldı, 45 günlük geçiş tanındı.",
  "gunler": [
+  {
+   "kimlik": "2026-12-31M4",
+   "tarih": "2026-12-31",
+   "sayi": "33477",
+   "mukerrer": null,
+   "toplam": 52,
+   "adet": 4,
+   "basliklar": [
+    "Atık ithalat denetimi 1 Ocak 2027'den itibaren yeni tebliğe bağlandı; 2026/3 kaldırıldı, 45 günlük geçiş tanındı",
+    "Kimyasal ithalat denetimi 2027 tebliğiyle yenilendi; Ek-4 maddelerine 1 Temmuz 2027'den KKS Kayıt Belgesi şartı",
+    "Katı yakıt ithalat denetimi 2027 için yenilendi; 2026'da verilen kayıt belgeleri 2027 sonuna kadar yenilenecek",
+    "Metal hurda ithalat denetimi tebliği 1 Ocak 2027'den itibaren 2027/23 sayılı yeni tebliğle yenilendi"
+   ],
+   "onem": 2
+  },
+  {
+   "kimlik": "2026-12-31M3",
+   "tarih": "2026-12-31",
+   "sayi": "33477",
+   "mukerrer": null,
+   "toplam": 32,
+   "adet": 0,
+   "basliklar": [],
+   "onem": 0
+  },
+  {
+   "kimlik": "2026-12-31M2",
+   "tarih": "2026-12-31",
+   "sayi": "33477",
+   "mukerrer": null,
+   "toplam": 1,
+   "adet": 1,
+   "basliklar": [
+    "2025 kesin hesabı kanunlaştı: net bütçe gider fazlası 1.813.544.008.999,59 TL olarak kesinleşti"
+   ],
+   "onem": 2
+  },
+  {
+   "kimlik": "2026-12-31M1",
+   "tarih": "2026-12-31",
+   "sayi": "33477",
+   "mukerrer": null,
+   "toplam": 1,
+   "adet": 1,
+   "basliklar": [
+    "2027 bütçesi kabul edildi: genel bütçeye 27.063.965.309.000 TL ödenek, ikraz limiti 13,5 milyar ABD doları"
+   ],
+   "onem": 3
+  },
   {
    "kimlik": "2026-12-31",
    "tarih": "2026-12-31",

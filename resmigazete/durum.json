@@ -118,9 +118,37 @@
    "toplam": 26,
    "adet": 9,
    "ozetli": 5
+  },
+  "2026-12-31M1": {
+   "zaman": "31.12.2026 23:07",
+   "sayi": "33477",
+   "toplam": 1,
+   "adet": 1,
+   "ozetli": 1
+  },
+  "2026-12-31M2": {
+   "zaman": "31.12.2026 23:08",
+   "sayi": "33477",
+   "toplam": 1,
+   "adet": 1,
+   "ozetli": 1
+  },
+  "2026-12-31M3": {
+   "zaman": "31.12.2026 23:08",
+   "sayi": "33477",
+   "toplam": 32,
+   "adet": 0,
+   "ozetli": 0
+  },
+  "2026-12-31M4": {
+   "zaman": "31.12.2026 23:11",
+   "sayi": "33477",
+   "toplam": 52,
+   "adet": 4,
+   "ozetli": 4
   }
  },
- "son_bakis": "31.12.2026 02:09",
+ "son_bakis": "31.12.2026 23:12",
  "eposta": {
   "2026-12-16": {
    "deneme": {
@@ -204,5 +232,9 @@
  "yeniden_yapilan": {
   "kimlik": "2026-12-17",
   "eposta": false
+ },
+ "sorun": {
+  "zaman": "31.12.2026 23:12",
+  "ne": "2026-12-31M5 işlenemedi: RuntimeError: koşunun harcama tavanı aşıldı (1.504 USD; tavan 1.5 USD)"
  }
 }

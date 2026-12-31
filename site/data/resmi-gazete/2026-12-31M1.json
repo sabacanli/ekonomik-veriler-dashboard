@@ -1,0 +1,65 @@
+{
+ "kimlik": "2026-12-31M1",
+ "tarih": "2026-12-31",
+ "sayi": "33477",
+ "mukerrer": null,
+ "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231M1.htm",
+ "toplam": 1,
+ "kararlar": [
+  {
+   "no": 1,
+   "tur": "Kanun",
+   "ad": "7600 2027 Yılı Merkezi Yönetim Bütçe Kanunu",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231M1-1.htm",
+   "kurum": "Türkiye Büyük Millet Meclisi",
+   "durum": "ozet",
+   "onem": 3,
+   "baslik": "2027 bütçesi kabul edildi: genel bütçeye 27.063.965.309.000 TL ödenek, ikraz limiti 13,5 milyar ABD doları",
+   "ozet": "2027 Yılı Merkezi Yönetim Bütçe Kanunu ile genel bütçe ödenekleri 27.063.965.309.000 TL, genel bütçe gelirleri 23.182.878.626.000 TL olarak belirlendi. Aradaki fark net borçlanma ile karşılanacak. Hazine garantili imkân ve dış borç ikraz limiti 13,5 milyar ABD doları, borç üstlenim taahhüt limiti 1 milyar ABD doları olarak tespit edildi. Kanun 1 Ocak 2027'de yürürlüğe girer.",
+   "detay": [
+    "Ödenekler: genel bütçeli idarelere 27.063.965.309.000 TL, özel bütçeli idarelere 2.358.571.921.000 TL, düzenleyici ve denetleyici kurumlara 115.219.571.000 TL verildi.",
+    "Gelir tahmini: genel bütçe gelirleri 23.182.878.626.000 TL olarak belirlendi. Ödenek ile gelir arasındaki fark net borçlanma ile karşılanacak.",
+    "4749 sayılı Kanun kapsamında 2027 yılı garantili imkân ve dış borcun ikraz limiti 13,5 milyar ABD doları olarak belirlendi.",
+    "Genel bütçe başlangıç ödeneklerinin %1,5'ine kadar ikrazen özel tertip Devlet iç borçlanma senedi (DİBS) ihraç edilebilecek.",
+    "Yap-işlet-devret ve yap-kirala-devret projelerine ilişkin borç üstlenim taahhüt limiti 2027 için 1 milyar ABD doları olarak belirlendi.",
+    "Cumhurbaşkanına genel bütçe ödeneklerinin %10'unu aşmamak kaydıyla idareler arasında ödenek aktarma yetkisi verildi. 2027'de başlanacak yıllara sari işlerde yıllık ödenek proje maliyetinin %10'undan az olamayacak."
+   ],
+   "yururluk": "1 Ocak 2027",
+   "atiflar": [
+    {
+     "kunye": "5018 sayılı Kamu Mali Yönetimi ve Kontrol Kanunu, ekli (I), (II) ve (III) sayılı cetveller",
+     "aciklama": "Kanun, genel yönetim kapsamındaki kamu idarelerinin mali yönetim ve kontrolünü düzenler. Ekli cetveller genel bütçeli, özel bütçeli idareler ile düzenleyici ve denetleyici kurumları sayar. Bütçe ödenek ve gelirleri bu cetvellere göre dağıtıldı.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5018&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "4749 sayılı Kamu Finansmanı ve Borç Yönetiminin Düzenlenmesi Hakkında Kanun",
+     "aciklama": "Kanun, kamunun iç ve dış borçlanmasını, Hazine garantilerini ve dış borcun ikrazını düzenler. Bütçe Kanunu bu Kanuna göre sağlanacak garantili imkân ve dış borç ikraz limitini 2027 için 13,5 milyar ABD doları olarak belirledi.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4749&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "4749 sayılı Kamu Finansmanı ve Borç Yönetiminin Düzenlenmesi Hakkında Kanun, madde 8/A",
+     "aciklama": "Madde, yap-işlet-devret ve yap-kirala-devret projelerinde sözleşmenin süresinden önce feshi hâlinde yurt dışı finansman yükümlülüklerinin Hazinece üstlenilmesini düzenler. Yıllık limit bütçe kanunuyla belirlenir ve Cumhurbaşkanı bu limiti bir katına kadar artırabilir.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4749&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "3238 sayılı Savunma Sanayii ile İlgili Bazı Düzenlemeler Hakkında Kanun",
+     "aciklama": "Kanun, Savunma Sanayii Destekleme Fonunu kurar. Fondan yürütülecek savunma ve güvenlik projeleri için idarelerin ödeneklerinin Fona aktarılması ve kullanılmayan tutarların iadesi Bütçe Kanununun 10. maddesiyle düzenlendi.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=3238&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "5302 sayılı İl Özel İdaresi Kanunu, madde 6 ve geçici madde 5",
+     "aciklama": "Madde 6, merkezi idarelerin yatırımları il özel idarelerine kaynak aktararak yaptırmasını ve harcanmayan ödeneklerin ertesi yıla devrini düzenler. Geçici madde 5, kullanılmayan kaynakların iadesini düzenler. Devredilen ödenekler Kamu Yatırım Programındaki projelerle ilişkilendirilecek.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5302&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "3152 sayılı İçişleri Bakanlığı Yüksek Disiplin Kurulu ile İl Yatırım ve Hizmetlerine İlişkin Bazı Düzenlemeler Hakkında Kanun, madde 28/A",
+     "aciklama": "Madde, bakanlıkların illerdeki yatırım işlerini Yatırım İzleme Koordinasyon Başkanlığı aracılığıyla yapabilmesini ve harcanmayan ödeneklerin ertesi yıla devren kaydını düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=3152&MevzuatTur=1&MevzuatTertip=5"
+    }
+   ],
+   "neden": "anahtar sözcük"
+  }
+ ],
+ "elenen": 0,
+ "uretim": "31.12.2026 23:05"
+}

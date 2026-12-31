@@ -1,0 +1,49 @@
+{
+ "kimlik": "2026-12-31M2",
+ "tarih": "2026-12-31",
+ "sayi": "33477",
+ "mukerrer": null,
+ "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231M2.htm",
+ "toplam": 1,
+ "kararlar": [
+  {
+   "no": 1,
+   "tur": "Kanun",
+   "ad": "7601 2025 Yılı Merkezi Yönetim Kesin Hesap Kanunu",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231M2-1.htm",
+   "kurum": "Türkiye Büyük Millet Meclisi",
+   "durum": "ozet",
+   "onem": 2,
+   "baslik": "2025 kesin hesabı kanunlaştı: net bütçe gider fazlası 1.813.544.008.999,59 TL olarak kesinleşti",
+   "ozet": "7601 sayılı Kanunla 2025 yılı merkezi yönetim bütçesinin gerçekleşmeleri kesinleşti. Net bütçe gideri 14.640.419.465.858,98 TL, net bütçe geliri 12.826.875.456.859,39 TL, net gider fazlası 1.813.544.008.999,59 TL oldu. 2025 sonu Devlet iç ve dış borcu ile Hazine garantili borç stoku da kanunla tespit edildi. Kanun yayımı tarihinde yürürlüğe girdi.",
+   "detay": [
+    "Net bütçe gideri 14.640.419.465.858,98 TL, net bütçe geliri 12.826.875.456.859,39 TL olarak kesinleşti.",
+    "Genel bütçe kapsamındaki kamu idarelerinde gider fazlası 1.942.386.877.425,75 TL; özel bütçeli idarelerde 22.404.471.712,34 TL, düzenleyici ve denetleyici kurumlarda 5.516.767.003,78 TL gelir fazlası oluştu.",
+    "Genel bütçe gelirleri için tahmin 12.670.431.309.000 TL idi, gerçekleşme 12.532.984.529.699,34 TL oldu.",
+    "Genel bütçe kapsamındaki kamu idarelerine 14.605.800.967.000 TL ödenek verilmişti, giderleri 14.475.371.407.125,09 TL olarak gerçekleşti; 570.287.527.543,78 TL ödenek kullanılmadı.",
+    "2025 sonu itibarıyla Devlet iç borcu 8.152.756.542.182,12 TL, Devlet dış borcu 5.449.582.228.042,84 TL, Hazine garantili borç 1.144.957.067.367,29 TL olarak tespit edildi."
+   ],
+   "yururluk": "yayımı tarihinde (31 Aralık 2026)",
+   "atiflar": [
+    {
+     "kunye": "7535 sayılı 2025 Yılı Merkezi Yönetim Bütçe Kanunu",
+     "aciklama": "Maddenin güncel metnine ulaşılamadı.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=7535&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "5018 sayılı Kamu Malî Yönetimi ve Kontrol Kanunu, madde 3",
+     "aciklama": "Merkezi yönetim kapsamındaki kamu idarelerini Kanuna ekli (I), (II) ve (III) sayılı cetvellerdeki idareler, düzenleyici ve denetleyici kurumları ise (III) sayılı cetveldeki kurumlar olarak tanımlar. Kesin hesap rakamları bu cetvellere göre ayrıştırıldı.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5018&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "5018 sayılı Kamu Malî Yönetimi ve Kontrol Kanunu, madde 2",
+     "aciklama": "Kanunun merkezi yönetim, sosyal güvenlik kurumları ve mahallî idarelerden oluşan genel yönetim kapsamındaki kamu idarelerinin malî yönetim ve kontrolünü kapsadığını, düzenleyici ve denetleyici kurumların yalnız belirli maddelere tâbi olduğunu düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5018&MevzuatTur=1&MevzuatTertip=5"
+    }
+   ],
+   "neden": "Merkezi yönetim kesin hesap kanunu kamu maliyesi ve Hazine finansmanına ilişkin olup finans sektörünü dolaylı olarak ilgilendirebilir, kararsız durumda seçildi."
+  }
+ ],
+ "elenen": 0,
+ "uretim": "31.12.2026 23:07"
+}
