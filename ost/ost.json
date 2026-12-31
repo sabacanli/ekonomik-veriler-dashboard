@@ -22798,9 +22798,139 @@
    "satis": "Nitelikli Yatırımcıya Satış",
    "fiyat": 1.0,
    "derece": "Uzun Vadeli Ulusal Kurum Kredi Rating Notu AA+ (tr) / (Stabil Görünüm) (JCR AVRASYA DERECELENDİRME A.Ş.)",
-   "bildirim": 1719740,
-   "bildirim_tarihi": "2026-12-30",
+   "bildirim": 1719917,
+   "bildirim_tarihi": "2026-12-31",
    "eklendi": "2026-12-30"
+  },
+  "TRDEVKS42739": {
+   "isin": "TRDEVKS42739",
+   "ihracci": "EMLAK KATILIM VARLIK KİRALAMA A.Ş.",
+   "kod": "EKTVK",
+   "tur": "Kira Sertifikası",
+   "alt_tur": "Yönetim Sözleşmesine Dayalı Kira Sertifikası",
+   "fon_kullanici": "TÜRKİYE EMLAK KATILIM BANKASI A.Ş.",
+   "vade": "2027-04-01",
+   "baslangic": "2026-12-31",
+   "gun": 91,
+   "tutar": 300000000.0,
+   "para": "TRY",
+   "faiz_turu": "Sabit",
+   "referans": "",
+   "ek_getiri": null,
+   "oran": 35.75,
+   "kupon_sayisi": 1,
+   "kupon_sikligi": "Tek Kupon",
+   "ilk_kupon": "2027-04-01",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "Uzun Vadeli Ulusal Kredi Notu-AA (tur) (Fitch Ratings)",
+   "bildirim": 1719829,
+   "bildirim_tarihi": "2026-12-31",
+   "eklendi": "2026-12-31"
+  },
+  "TRSRGYOA2811": {
+   "isin": "TRSRGYOA2811",
+   "ihracci": "REYSAŞ GAYRİMENKUL YATIRIM ORTAKLIĞI A.Ş.",
+   "kod": "RYGYO",
+   "tur": "Tahvil",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2028-12-28",
+   "baslangic": "2026-12-31",
+   "gun": 728,
+   "tutar": 720000000.0,
+   "para": "TRY",
+   "faiz_turu": "Değişken",
+   "referans": "TLREF",
+   "ek_getiri": 2.0,
+   "oran": null,
+   "kupon_sayisi": 2,
+   "kupon_sikligi": "Yılda Bir",
+   "ilk_kupon": "2027-12-30",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "",
+   "bildirim": 1719857,
+   "bildirim_tarihi": "2026-12-31",
+   "eklendi": "2026-12-31"
+  },
+  "TRFTHAL42711": {
+   "isin": "TRFTHAL42711",
+   "ihracci": "TÜRKİYE HALK BANKASI A.Ş.",
+   "kod": "HALKB",
+   "tur": "Finansman Bonosu",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2027-04-02",
+   "baslangic": "2026-12-31",
+   "gun": 92,
+   "tutar": 3269184666.0,
+   "para": "TRY",
+   "faiz_turu": "İskontolu",
+   "referans": "",
+   "ek_getiri": null,
+   "oran": 35.6,
+   "kupon_sayisi": 0,
+   "kupon_sikligi": "",
+   "ilk_kupon": null,
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 0.91766,
+   "derece": "AA(tur) (Durağan) / Ulusal Uzun Vadeli Not-(Stable) / (National Long-Term Rating) (Fitch Ratings)",
+   "bildirim": 1719895,
+   "bildirim_tarihi": "2026-12-31",
+   "eklendi": "2026-12-31"
+  },
+  "TRSTISB12825": {
+   "isin": "TRSTISB12825",
+   "ihracci": "TÜRKİYE İŞ BANKASI A.Ş.",
+   "kod": "ISATR",
+   "tur": "Tahvil",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2028-01-13",
+   "baslangic": "2026-12-31",
+   "gun": 378,
+   "tutar": 12000000000.0,
+   "para": "TRY",
+   "faiz_turu": "Değişken",
+   "referans": "TLREF",
+   "ek_getiri": 0.5,
+   "oran": null,
+   "kupon_sayisi": 4,
+   "kupon_sikligi": "3 Ayda Bir",
+   "ilk_kupon": "2027-04-01",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "AA-(tur)/Ulusal Uzun Vadeli Notu (Fitch Ratings)",
+   "bildirim": 1719956,
+   "bildirim_tarihi": "2026-12-31",
+   "eklendi": "2026-12-31"
+  },
+  "TRFYKYM22715": {
+   "isin": "TRFYKYM22715",
+   "ihracci": "YAPI KREDİ YATIRIM MENKUL DEĞERLER A.Ş.",
+   "kod": "YKR",
+   "tur": "Finansman Bonosu",
+   "alt_tur": "",
+   "fon_kullanici": "",
+   "vade": "2027-02-01",
+   "baslangic": "2026-12-31",
+   "gun": 32,
+   "tutar": 5500000000.0,
+   "para": "TRY",
+   "faiz_turu": "Sabit",
+   "referans": "",
+   "ek_getiri": null,
+   "oran": 40.75,
+   "kupon_sayisi": 1,
+   "kupon_sikligi": "Tek Kupon",
+   "ilk_kupon": "2027-02-01",
+   "satis": "Nitelikli Yatırımcıya Satış",
+   "fiyat": 1.0,
+   "derece": "Uzun Vadeli Ulusal Kredi Notunu \"AA-\" (Fitch Ratings)",
+   "bildirim": 1720009,
+   "bildirim_tarihi": "2026-12-31",
+   "eklendi": "2026-12-31"
   }
  },
  "itfa": {
@@ -149764,20 +149894,6 @@
   }
  },
  "gorulen": [
-  1298493,
-  1298652,
-  1298797,
-  1298804,
-  1298808,
-  1298812,
-  1298827,
-  1298833,
-  1298839,
-  1298851,
-  1298853,
-  1298887,
-  1298911,
-  1299018,
   1299029,
   1299258,
   1299264,
@@ -155763,7 +155879,21 @@
   1719606,
   1719630,
   1719740,
-  1719746
+  1719746,
+  1719829,
+  1719857,
+  1719894,
+  1719895,
+  1719908,
+  1719917,
+  1719956,
+  1720009,
+  1720217,
+  1720316,
+  1720319,
+  1720321,
+  1720323,
+  1720325
  ],
  "son_gun": "2026-12-31",
  "bas": "2024-01-01",
@@ -157889,6 +158019,25 @@
        "tutar": 17690000.0
       }
      ]
+    },
+    {
+     "bildirim": 1720323,
+     "tarih": "2026-12-31",
+     "eklendi": "2026-12-31",
+     "konu": "Diğer",
+     "neden": "TRPTMKTE2621 ISIN Kodlu menkul kıymetin ana para ve faiz itfa ödemeleri, kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-10-27",
+       "tutar": null
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-10-27",
+       "tutar": 17690000.0
+      }
+     ]
     }
    ],
    "acik": [
@@ -157903,14 +158052,14 @@
      "tutar": 17690000.0
     }
    ],
-   "son": 1688462,
+   "son": 1720323,
    "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
    "firma": "",
    "tur": "Varlığa Dayalı Menkul Kıymet",
    "vade": "2026-10-27",
    "para": "TRY",
    "nominal": 17690000.0,
-   "son_tarih": "2026-10-27",
+   "son_tarih": "2026-12-31",
    "yapilandirma": false,
    "durum": "Ödenmedi"
   },
@@ -160203,6 +160352,25 @@
        "tutar": 76000000.0
       }
      ]
+    },
+    {
+     "bildirim": 1720316,
+     "tarih": "2026-12-31",
+     "eklendi": "2026-12-31",
+     "konu": "Diğer",
+     "neden": "TRPTMKTA2617 ISIN Kodlu menkul kıymetin anapara ve faiz itfa ödemeleri,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-29",
+       "tutar": 22768764.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-29",
+       "tutar": 76000000.0
+      }
+     ]
     }
    ],
    "acik": [
@@ -160217,14 +160385,14 @@
      "tutar": 76000000.0
     }
    ],
-   "son": 1718962,
+   "son": 1720316,
    "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
    "firma": "",
    "tur": "Varlığa Dayalı Menkul Kıymet",
    "vade": "2026-12-29",
    "para": "TRY",
    "nominal": 76000000.0,
-   "son_tarih": "2026-12-29",
+   "son_tarih": "2026-12-31",
    "yapilandirma": false,
    "durum": "Ödenmedi"
   },
@@ -160236,6 +160404,25 @@
      "tarih": "2026-12-29",
      "eklendi": "2026-12-29",
      "konu": "Anapara'nın Ödenememesi",
+     "neden": "TRPTMKTA2633 ISIN Kodlu menkul kıymetin anapara ve faiz itfa ödemeleri,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
+     "kalemler": [
+      {
+       "ne": "1. kupon",
+       "tarih": "2026-12-29",
+       "tutar": 12382192.0
+      },
+      {
+       "ne": "Anapara",
+       "tarih": "2026-12-29",
+       "tutar": 75000000.0
+      }
+     ]
+    },
+    {
+     "bildirim": 1720319,
+     "tarih": "2026-12-31",
+     "eklendi": "2026-12-31",
+     "konu": "Diğer",
      "neden": "TRPTMKTA2633 ISIN Kodlu menkul kıymetin anapara ve faiz itfa ödemeleri,fon hesabında yeterli bakiyenin oluşmaması ve kaynak kuruluş Tarfin Tarım A.Ş.'nin hizmet sağlayıcı yükümlülükleri ile garantörlük yükümlülüklerini yerine getirmemiş olması nedeniyle yapılamamıştır.",
      "kalemler": [
       {
@@ -160263,14 +160450,14 @@
      "tutar": 75000000.0
     }
    ],
-   "son": 1718965,
+   "son": 1720319,
    "ihracci": "BİRLEŞİK İPOTEK FİNANSMANI A.Ş.",
    "firma": "",
    "tur": "Varlığa Dayalı Menkul Kıymet",
    "vade": "2026-12-29",
    "para": "TRY",
    "nominal": 75000000.0,
-   "son_tarih": "2026-12-29",
+   "son_tarih": "2026-12-31",
    "yapilandirma": false,
    "durum": "Ödenmedi"
   },
