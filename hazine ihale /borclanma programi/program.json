@@ -553,49 +553,72 @@
    }
   },
   "2027-01": {
-   "ufuk": 2,
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30",
+   "ufuk": 1,
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31",
    "odeme": {
-    "piyasa": 652.3,
-    "kamu": 54.362,
-    "toplam": 706.662
+    "piyasa": 643.341,
+    "kamu": 54.741,
+    "toplam": 698.081
    },
    "program": {
-    "odemeler": 777.8,
-    "ic_servis": 706.7,
-    "dis_servis": 71.1,
-    "borclanma_disi": 106.3,
-    "borclanma": 671.5,
-    "ic_borclanma": 671.5,
-    "ihale": 456.5,
+    "odemeler": 768.9,
+    "ic_servis": 698.1,
+    "dis_servis": 70.9,
+    "borclanma_disi": 158.1,
+    "borclanma": 610.8,
+    "ic_borclanma": 610.8,
+    "ihale": 385.8,
     "dogrudan": 165.0,
-    "kamuya": 50.0,
-    "ic_anapara": 267.4,
-    "ic_faiz": 439.3
+    "kamuya": 60.0,
+    "ic_anapara": 254.3,
+    "ic_faiz": 443.8
    }
   },
   "2027-02": {
-   "ufuk": 3,
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30",
+   "ufuk": 2,
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31",
    "odeme": {
-    "piyasa": 607.279,
-    "kamu": 111.919,
-    "toplam": 719.198
+    "piyasa": 608.061,
+    "kamu": 111.957,
+    "toplam": 720.018
    },
    "program": {
-    "odemeler": 925.2,
-    "ic_servis": 719.2,
-    "dis_servis": 206.0,
-    "borclanma_disi": 243.4,
-    "borclanma": 681.8,
-    "ic_borclanma": 681.8,
-    "ihale": 461.8,
+    "odemeler": 925.4,
+    "ic_servis": 720.0,
+    "dis_servis": 205.4,
+    "borclanma_disi": 277.4,
+    "borclanma": 648.0,
+    "ic_borclanma": 648.0,
+    "ihale": 428.0,
     "dogrudan": 110.0,
     "kamuya": 110.0,
-    "ic_anapara": 569.8,
-    "ic_faiz": 149.4
+    "ic_anapara": 569.4,
+    "ic_faiz": 150.6
+   }
+  },
+  "2027-03": {
+   "ufuk": 3,
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31",
+   "odeme": {
+    "piyasa": 384.812,
+    "kamu": 35.885,
+    "toplam": 420.698
+   },
+   "program": {
+    "odemeler": 659.4,
+    "ic_servis": 420.7,
+    "dis_servis": 238.7,
+    "borclanma_disi": 238.7,
+    "borclanma": 420.7,
+    "ic_borclanma": 420.7,
+    "ihale": 310.7,
+    "dogrudan": 75.0,
+    "kamuya": 35.0,
+    "ic_anapara": 106.8,
+    "ic_faiz": 313.9
    }
   }
  },
@@ -1003,6 +1026,11 @@
     "ufuk": 2,
     "yayin": "2026-11-30",
     "ihale": 456.5
+   },
+   {
+    "ufuk": 1,
+    "yayin": "2026-12-31",
+    "ihale": 385.8
    }
   ],
   "2027-02": [
@@ -1010,10 +1038,22 @@
     "ufuk": 3,
     "yayin": "2026-11-30",
     "ihale": 461.8
+   },
+   {
+    "ufuk": 2,
+    "yayin": "2026-12-31",
+    "ihale": 428.0
+   }
+  ],
+  "2027-03": [
+   {
+    "ufuk": 3,
+    "yayin": "2026-12-31",
+    "ihale": 310.7
    }
   ]
  },
- "baski_sayisi": 24,
+ "baski_sayisi": 25,
  "ihale_takvimi": [
   {
    "ay": "2025-01",
@@ -3001,10 +3041,10 @@
    "valor": "2027-01-06",
    "itfa": "2028-09-13",
    "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "2 Yıl / 616 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "2 Yıl / 616 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-01",
@@ -3012,10 +3052,10 @@
    "valor": "2027-01-06",
    "itfa": "2027-10-06",
    "senet": "Hazine Bonosu",
-   "vade": "9 Ay / 273 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "9 Ay / 273 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-01",
@@ -3023,10 +3063,10 @@
    "valor": "2027-01-06",
    "itfa": "2030-05-08",
    "senet": "TÜFE'ye Endeksli Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "3 Yıl / 1218 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "3 Yıl / 1218 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-01",
@@ -3034,10 +3074,10 @@
    "valor": "2027-01-13",
    "itfa": "2030-12-04",
    "senet": "TLREF'e Endeksli Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "4 Yıl / 1421 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "4 Yıl / 1421 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-01",
@@ -3047,8 +3087,8 @@
    "senet": "TLREFK'ye Endeksli Kira Sertifikası, 6 ayda bir kira ödemeli",
    "vade": "4 Yıl / 1456 Gün",
    "yontem": "Doğrudan Satış",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-01",
@@ -3056,10 +3096,10 @@
    "valor": "2027-01-13",
    "itfa": "2031-04-16",
    "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "4 Yıl / 1554 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "4 Yıl / 1554 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-01",
@@ -3069,8 +3109,8 @@
    "senet": "Altın Tahvili, 6 ayda bir kupon ödemeli",
    "vade": "2 Yıl / 728 Gün",
    "yontem": "Doğrudan Satış",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-01",
@@ -3080,30 +3120,30 @@
    "senet": "Altına Dayalı Kira Sertifikası, 6 ayda bir kira ödemeli",
    "vade": "2 Yıl / 728 Gün",
    "yontem": "Doğrudan Satış",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
    "ihale": "2027-02-02",
    "valor": "2027-02-03",
    "itfa": "2028-08-02",
-   "senet": "ABD Doları Cinsi Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "1,5 Yıl / 546 Gün",
+   "senet": "ABD Doları Cinsi Devlet Tahvili 1,5 Yıl, 6 ayda bir kupon ödemeli",
+   "vade": "/ 546 Gün",
    "yontem": "Doğrudan Satış",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
    "ihale": "2027-02-02",
    "valor": "2027-02-03",
    "itfa": "2028-08-02",
-   "senet": "ABD Doları Cinsi Kira Sertifikası, 6 ayda bir kira ödemeli",
-   "vade": "1,5 Yıl / 546 Gün",
+   "senet": "ABD Doları Cinsi Kira Sertifikası 1,5 Yıl, 6 ayda bir kira ödemeli",
+   "vade": "/ 546 Gün",
    "yontem": "Doğrudan Satış",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3113,8 +3153,8 @@
    "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
    "vade": "5 Yıl / 1820 Gün",
    "yontem": "İhale / İlk ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3122,10 +3162,10 @@
    "valor": "2027-02-10",
    "itfa": "2027-10-06",
    "senet": "Hazine Bonosu",
-   "vade": "8 Ay / 238 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "8 Ay / 238 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3135,8 +3175,8 @@
    "senet": "Kira Sertifikası, 6 ayda bir kira ödemeli",
    "vade": "2 Yıl / 728 Gün",
    "yontem": "Doğrudan Satış",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3144,10 +3184,10 @@
    "valor": "2027-02-10",
    "itfa": "2030-12-04",
    "senet": "TLREF'e Endeksli Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "4 Yıl / 1393 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "4 Yıl / 1393 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3155,10 +3195,10 @@
    "valor": "2027-02-17",
    "itfa": "2028-09-13",
    "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "2 Yıl / 574 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "2 Yıl / 574 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3166,10 +3206,10 @@
    "valor": "2027-02-17",
    "itfa": "2032-03-10",
    "senet": "Değişken Faizli Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "5 Yıl / 1848 Gün",
-   "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "vade": "5 Yıl / 1848 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3179,8 +3219,8 @@
    "senet": "TÜFE'ye Endeksli Devlet Tahvili, 6 ayda bir kupon ödemeli",
    "vade": "4 Yıl / 1456 Gün",
    "yontem": "İhale / İlk ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   },
   {
    "ay": "2027-02",
@@ -3188,10 +3228,87 @@
    "valor": "2027-02-17",
    "itfa": "2035-09-05",
    "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
-   "vade": "9 Yıl / 3122 Gün",
+   "vade": "9 Yıl / 3122 Gün İhale / Yeniden ihraç",
+   "yontem": "",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
+  },
+  {
+   "ay": "2027-03",
+   "ihale": "2027-03-02",
+   "valor": "2027-03-03",
+   "itfa": "2028-03-01",
+   "senet": "Avro Cinsi Devlet Tahvili, 6 ayda bir kupon ödemeli",
+   "vade": "1 Yıl / 364 Gün",
+   "yontem": "Doğrudan Satış",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
+  },
+  {
+   "ay": "2027-03",
+   "ihale": "2027-03-16",
+   "valor": "2027-03-17",
+   "itfa": "2027-10-06",
+   "senet": "Hazine Bonosu",
+   "vade": "7 Ay / 203 Gün",
    "yontem": "İhale / Yeniden ihraç",
-   "kaynak": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
-   "yayin": "2026-11-30"
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
+  },
+  {
+   "ay": "2027-03",
+   "ihale": "2027-03-16",
+   "valor": "2027-03-17",
+   "itfa": "2030-12-04",
+   "senet": "TLREF'e Endeksli Devlet Tahvili, 6 ayda bir kupon ödemeli",
+   "vade": "4 Yıl / 1358 Gün",
+   "yontem": "İhale / Yeniden ihraç",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
+  },
+  {
+   "ay": "2027-03",
+   "ihale": "2027-03-22",
+   "valor": "2027-03-24",
+   "itfa": "2029-03-21",
+   "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
+   "vade": "2 Yıl / 728 Gün",
+   "yontem": "İhale / İlk ihraç",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
+  },
+  {
+   "ay": "2027-03",
+   "ihale": "2027-03-22",
+   "valor": "2027-03-24",
+   "itfa": "2032-02-04",
+   "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
+   "vade": "5 Yıl / 1778 Gün",
+   "yontem": "İhale / Yeniden ihraç",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
+  },
+  {
+   "ay": "2027-03",
+   "ihale": "2027-03-23",
+   "valor": "2027-03-24",
+   "itfa": "2032-03-17",
+   "senet": "Kira Sertifikası, 6 ayda bir kira ödemeli",
+   "vade": "5 Yıl / 1820 Gün",
+   "yontem": "Doğrudan Satış",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
+  },
+  {
+   "ay": "2027-03",
+   "ihale": "2027-03-23",
+   "valor": "2027-03-24",
+   "itfa": "2035-09-05",
+   "senet": "Sabit Kuponlu Devlet Tahvili, 6 ayda bir kupon ödemeli",
+   "vade": "8 Yıl / 3087 Gün",
+   "yontem": "İhale / Yeniden ihraç",
+   "kaynak": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   }
  ],
  "baskilar": [
@@ -3314,6 +3431,11 @@
    "ilk_ay": "2026-12",
    "dosya": "Tr12-Aralik-2026-Subat-2027-Ic-Borclanma-Stratejisi-7f5b2f606669197c.pdf",
    "yayin": "2026-11-30"
+  },
+  {
+   "ilk_ay": "2027-01",
+   "dosya": "Tr01-Ocak-Mart-2027-Ic-Borclanma-Stratejisi-0e5d48c9ff08fb17.pdf",
+   "yayin": "2026-12-31"
   }
  ]
 }
