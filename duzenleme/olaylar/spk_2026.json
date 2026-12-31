@@ -1128,6 +1128,29 @@
    ],
    "alinti": "endekslenmiş net yatırım tutarından, daha önce yapılan tüm ödemeler düşüldükten sonra kalan tutarı 250.000 TL ve altında olanlara, en geç 31.12.2026’ya kadar en fazla 250.000 TL ödeme yapılması uygun görülmüştür",
    "otomatik": true
+  },
+  {
+   "id": "spk-bulten-2026-94",
+   "kaynak": [
+    "spk-bulten-2026-94"
+   ],
+   "tarih": "2026-12-29",
+   "yururluk": "2027-01-01",
+   "kurum": "SPK",
+   "konu": "piyasa",
+   "onem": 1,
+   "baslik": "Sermaye piyasası mevzuatındaki parasal tutarlar 2027 için %27,83 yeniden değerleme oranı esas alınarak güncellendi",
+   "ozet": "SPK mevzuatındaki idari para cezaları, asgari sermaye/özsermaye, kitle fonlaması, kripto ve halka arz eşikleri 1.1.2027-31.12.2027 dönemi için yeniden belirlendi. 31.12.2026 tarihine kadar yapılan başvurulara başvuru tarihindeki cari tutar uygulanır.",
+   "detay": [
+    "İdari para cezaları (Md. 103/1, 103/6, 103/7): 445.243,49 - 5.565.516,37 TL → 569.154,75 - 7.114.399,58 TL; piyasa bozucu eylemler (Md. 104): 445.243,49 - 11.141.376,25 TL → 569.154,75 - 14.242.021,26 TL.",
+    "Aracı kurum asgari özsermayesi: dar yetkili 45.000.000 → 68.000.000 TL, kısmi yetkili 190.000.000 → 285.000.000 TL, geniş yetkili 380.000.000 → 570.000.000 TL; YTM azami tazmin tutarı 2.065.145 → 2.639.875 TL.",
+    "Kitle fonlaması: nitelikli olmayan gerçek kişilerin yıllık azami yatırım sınırı 500.000 → 640.000 TL, gelir beyanı halinde 2.000.000 → 2.600.000 TL; platform asgari sermayesi 15.000.000 → 20.000.000 TL.",
+    "Kripto varlık hizmet sağlayıcıları: platform kuruluş sermayesi 250.000.000 → 320.000.000 TL, saklama kuruluşu kuruluş sermayesi 630.000.000 → 800.000.000 TL, tam otomatik onaylanabilen transfer tutarı 1.250.000 → 1.500.000 TL.",
+    "Halka arzda yüklenim zorunluluğu piyasa değeri aralığı 750.000.000 - 1.500.000.000 TL → 1.000.000.000-2.000.000.000 TL; izahname muafiyeti aralığı 9.500.000- 142.500.000 TL → 12.500.000- 185.000.000 TL.",
+    "Portföy yönetim şirketi asgari başlangıç sermayesi 150.000.000 → 500.000.000 TL (faaliyetleri sınırlı şirketler için 250.000.000 TL); kolektif yatırım kuruluşu tutarlarında %27,83 yerine farklı oranlar kullanıldı."
+   ],
+   "alinti": "yer alan yeniden değerlemeye tabi tutarlar 2027 yılı için aşağıdaki şekilde tespit edilmiştir",
+   "otomatik": true
   }
  ],
  "elenen": [
