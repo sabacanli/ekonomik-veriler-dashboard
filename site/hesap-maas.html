@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maaş Hesaplama 2026 — Brütten Nete 12 Aylık Bordro | Ekordion</title>
-  <meta name="description" content="2026 brütten nete ve netten brüte maaş hesaplama: 12 ay ayrı ayrı girilir, kümülatif gelir vergisi matrahı, SGK tavanı, asgari ücret gelir ve damga vergisi istisnası, işveren maliyeti. Vergi dilimleri ve oranlar düzenlenebilir.">
+  <title>Maaş Hesaplama 2027 — Brütten Nete 12 Aylık Bordro | Ekordion</title>
+  <meta name="description" content="2027 brütten nete ve netten brüte maaş hesaplama: 12 ay ayrı ayrı girilir, kümülatif gelir vergisi matrahı, SGK tavanı, asgari ücret gelir ve damga vergisi istisnası, işveren maliyeti. Vergi dilimleri ve oranlar düzenlenebilir.">
   <link rel="canonical" href="https://ekordion.com.tr/hesap-maas.html">
-  <meta property="og:title" content="Maaş Hesaplama 2026 — Brütten Nete 12 Aylık Bordro | Ekordion">
+  <meta property="og:title" content="Maaş Hesaplama 2027 — Brütten Nete 12 Aylık Bordro | Ekordion">
   <meta property="og:description" content="12 aylık brüt–net bordro: kümülatif gelir vergisi, SGK tavanı, asgari ücret istisnası ve işveren maliyeti. Vergi dilimleri düzenlenebilir.">
   <meta property="og:url" content="https://ekordion.com.tr/hesap-maas.html">
   <meta property="og:type" content="website">
@@ -53,7 +53,7 @@
 
   <main>
     <h1 class="page-title">Maaş Hesaplama</h1>
-    <div class="update-info">Finansal Hesaplar · 12 aylık brüt–net bordro — mevzuat durumu: 2026 (1 Ocak – 31 Aralık)</div>
+    <div class="update-info">Finansal Hesaplar · 12 aylık brüt–net bordro — mevzuat durumu: 2027 (1 Ocak – 31 Aralık)</div>
     <div class="info-box">📋 Net maaş yıl içinde sabit kalmaz: gelir vergisi <b>kümülatif matrah</b> üzerinden hesaplanır ve
       matrah büyüdükçe üst dilime geçilir. Bu sayfa on iki ayı <b>ayrı ayrı</b> hesaplar; her ayın brüt (ya da net) tutarını
       dilediğiniz zaman güncelleyebilirsiniz. SGK ve işsizlik primi, <b>SGK tavanı</b>, damga vergisi ile tüm ücretlilere
@@ -65,7 +65,8 @@
       <div class="filter-lbl">Hesap Yönü</div>
       <div class="chips" id="modChips"></div>
 
-      <div class="param-baslik">Yıl parametreleri (2026 varsayılanı — değiştirilebilir)</div>
+      <div class="info-box" id="yilNotu" hidden></div>
+      <div class="param-baslik">Yıl parametreleri (2027 varsayılanı — değiştirilebilir)</div>
       <div class="calc-grid">
         <div><div class="filter-lbl">Brüt asgari ücret · Ocak–Haziran (TL)</div><input class="inp par" id="pAuH1" inputmode="decimal"></div>
         <div><div class="filter-lbl">Brüt asgari ücret · Temmuz–Aralık (TL)</div><input class="inp par" id="pAuH2" inputmode="decimal"></div>
@@ -93,7 +94,7 @@
       <div class="table-wrap"><table class="heat dilim" id="tblDilim"></table></div>
       <div class="satir-arac" style="margin-top:10px">
         <button class="btn" id="btnDilimEkle">+ Dilim ekle</button>
-        <button class="btn" id="btnVarsayilan">↺ 2026 varsayılanlarına dön</button>
+        <button class="btn" id="btnVarsayilan">↺ 2027 varsayılanlarına dön</button>
         <button class="btn" id="btnYedekIndir">⬇ Yedeği indir</button>
         <button class="btn" id="btnYedekYukle">⬆ Yedekten yükle</button>
         <input type="file" id="dosyaYedek" accept="application/json,.json" style="display:none">
@@ -135,22 +136,24 @@
     <section class="chart-card">
       <h3>Hesap Nasıl Yapılıyor?</h3>
       <ul class="tanim" style="line-height:1.6;font-size:14px">
-        <li><b>SGK matrahı</b> = brüt ücret, en çok SGK tavanı kadar (2026: asgari ücretin 9 katı = 297.270 TL). <b>SGK işçi payı</b> %14, <b>işsizlik işçi payı</b> %1 bu matrahtan kesilir.</li>
+        <li><b>SGK matrahı</b> = brüt ücret, en çok SGK tavanı kadar (2027: asgari ücretin 9 katı = 386.694 TL). <b>SGK işçi payı</b> %14, <b>işsizlik işçi payı</b> %1 bu matrahtan kesilir.</li>
         <li><b>Gelir vergisi matrahı</b> = brüt − SGK işçi payı − işsizlik işçi payı − (varsa) engellilik indirimi. Vergi, yıl başından beri biriken <b>kümülatif matrah</b> tarifeye uygulanarak bulunur; o ayın vergisi = bu ayın kümülatif vergisi − önceki ayın kümülatif vergisi.</li>
-        <li><b>Asgari ücret istisnası</b>: her ay, asgari ücretin kendi kümülatif matrahına isabet eden gelir vergisi (2026: Ocak–Haziran 4.211,33 · Temmuz 4.537,75 · Ağustos–Aralık 5.615,10 TL) hesaplanan vergiden düşülür. Damga vergisinde asgari ücrete isabet eden kısım (250,70 TL) istisnadır.</li>
+        <li><b>Asgari ücret istisnası</b>: her ay, asgari ücretin kendi kümülatif matrahına isabet eden gelir vergisi (2027: Ocak–Haziran 5.478,17 · Temmuz 6.260,55 · Ağustos–Aralık 7.304,22 TL) hesaplanan vergiden düşülür. Damga vergisinde asgari ücrete isabet eden kısım (326,11 TL) istisnadır.</li>
         <li><b>Damga vergisi</b> = brüt × binde 7,59 − istisna. <b>Net</b> = brüt − SGK − işsizlik − ödenen gelir vergisi − ödenen damga vergisi.</li>
-        <li><b>İşveren maliyeti</b> = brüt + SGK işveren payı (2026: %21,75; şartları sağlayan işverende 2 puan, imalatta 5 puan indirimli) + işsizlik işveren payı (%2); primler SGK tavanına kadar hesaplanır.</li>
+        <li><b>İşveren maliyeti</b> = brüt + SGK işveren payı (2027: %21,75; şartları sağlayan işverende 2 puan, imalatta 5 puan indirimli — imalattaki 5 puan 31.12.2027'ye kadar) + işsizlik işveren payı (%2); primler SGK tavanına kadar hesaplanır.</li>
         <li><b>Netten brüte</b> seçeneğinde her ay için girilen net tutarı veren brüt, önceki ayların matrahı dikkate alınarak aranır; vergi dilimi yükseldikçe aynı net için gereken brüt artar.</li>
         <li><b>Kapsam dışı:</b> prim/ikramiyede SGK tavanını aşan kısmın izleyen iki aya devri, yemek–yol gibi istisnalı yan ödemeler, BES ve özel sigorta indirimleri, icra ve avans kesintileri hesaba katılmaz.</li>
       </ul>
     </section>
 
-    <footer>Bu sayfa bilgilendirme amaçlıdır; bordro ya da mali müşavirlik hizmeti değildir. Varsayılanlar 2026 yılı içindir:
-      gelir vergisi tarifesi (ücretler) 332 Seri No'lu Gelir Vergisi Genel Tebliği (RG 31.12.2025) · asgari ücret brüt 33.030 TL ·
-      SGK tavanı 297.270 TL (7566 s.K. ile 9 kat) · SGK işçi %14, işsizlik işçi %1 (5510 ve 4447 s.K.) · damga vergisi binde 7,59
-      (488 s.K.) · asgari ücret istisnası GVK md. 23/18 ve Damga Vergisi K. (IV-34) · engellilik indirimi GVK md. 31
-      (12.000 / 7.000 / 3.000 TL). Rakamlar EY, PwC ve bordro firmalarının 2026 pratik bilgileriyle karşılaştırılmıştır.
-      Yeni yıl tarifesi açıklandığında dilimleri ve asgari ücreti yukarıdan kendiniz güncelleyebilirsiniz.</footer>
+    <footer>Bu sayfa bilgilendirme amaçlıdır; bordro ya da mali müşavirlik hizmeti değildir. Varsayılanlar 2027 yılı içindir:
+      gelir vergisi tarifesi (ücretler) 337 Seri No'lu Gelir Vergisi Genel Tebliği (RG 31.12.2026, 5. mükerrer): 240.000 / 500.000 /
+      1.900.000 / 6.700.000 TL · asgari ücret günlük 1.432,20 TL, aylık brüt 42.966 TL (Asgari Ücret Tespit Komisyonu Kararı,
+      RG 25.12.2026; yıl boyu tek tutar) · SGK tavanı 386.694 TL (5510 s.K. md. 82: asgari ücretin 9 katı) · SGK işçi %14, işsizlik
+      işçi %1 (5510 ve 4447 s.K.) · damga vergisi binde 7,59 (488 s.K.) · asgari ücret istisnası GVK md. 23/18 ve Damga Vergisi K.
+      (IV-34) · engellilik indirimi GVK md. 31 (15.000 / 8.900 / 3.800 TL) · imalatta 5 puanlık işveren prim indirimi 31.12.2027'ye
+      uzatıldı (12145 sayılı Cumhurbaşkanı Kararı, RG 24.12.2026). Rakamlar Resmî Gazete'deki karar ve tebliğ metinlerinden alınmıştır.
+      Yıl içinde asgari ücrete ara zam yapılırsa Temmuz–Aralık kutusunu kendiniz güncelleyebilirsiniz.</footer>
   </main>
 
   <script src="assets/app.js?v=60"></script>
@@ -222,30 +225,38 @@
       for (const k of ["brut", "sgk", "iss", "eng", "matrah", "gv", "gvIst", "gvOde", "dv", "dvIst", "dvOde", "net", "isvSgk", "isvIss", "maliyet"]) T[k] = r2(ay.reduce((s, r) => s + r[k], 0));
       return { ay, T };
     }
-    const VARSAYILAN = { yil: 2026, mod: "brut", auH1: 33030, auH2: 33030, tavanKat: 9, sgkIsci: 0.14, issIsci: 0.01, damga: 0.00759, auIstisna: true,
+    const VARSAYILAN = { yil: 2027, mod: "brut", auH1: 42966, auH2: 42966, tavanKat: 9, sgkIsci: 0.14, issIsci: 0.01, damga: 0.00759, auIstisna: true,
       engellilik: 0, sgkIsv: 0.2175, issIsv: 0.02, isvIndirim: 0.02, devir: 0,
-      dilimler: [{ ust: 190000, oran: 0.15 }, { ust: 400000, oran: 0.20 }, { ust: 1500000, oran: 0.27 }, { ust: 5300000, oran: 0.35 }, { ust: null, oran: 0.40 }] };
+      dilimler: [{ ust: 240000, oran: 0.15 }, { ust: 500000, oran: 0.20 }, { ust: 1900000, oran: 0.27 }, { ust: 6700000, oran: 0.35 }, { ust: null, oran: 0.40 }] };
     /* CALC-END */
 
     const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-    const ENGEL = [[0, "Yok"], [12000, "1. derece · 12.000 TL"], [7000, "2. derece · 7.000 TL"], [3000, "3. derece · 3.000 TL"]];
+    const ENGEL = [[0, "Yok"], [15000, "1. derece · 15.000 TL"], [8900, "2. derece · 8.900 TL"], [3800, "3. derece · 3.800 TL"]];
+    const ENGEL_ONCEKI = { 12000: 15000, 7000: 8900, 3000: 3800 };   // 2026 tutarı → 2027 karşılığı (yıl geçişinde derece korunur)
     const INDIRIM = [[0, "İndirim yok"], [0.02, "2 puan (imalat dışı)"], [0.05, "5 puan (imalat)"]];
     const ANAHTAR = "ekordion-maas-v1";
     const kopya = o => JSON.parse(JSON.stringify(o));
     let P = kopya(VARSAYILAN);
     let G = AYLAR.map(() => ({ maas: 100000, ek: 0 }));   // ilk açılışta örnek: 100.000 TL brüt
     let SON = null;
+    let YIL_GECISI = null;   // kayıtlı veri önceki yılın parametreleriyle geldiyse o yıl (bir kez bilgi satırı gösterilir)
 
-    function yukle(k) {   // kayıtlı ya da yedek veri → durum (eksik alanlar varsayılandan)
+    function yukle(k, yilGecir) {   // kayıtlı ya da yedek veri → durum (eksik alanlar varsayılandan); yilGecir: tarayıcıda kayıtlı eski yıl parametreleri yeni yıla taşınır (elle yüklenen yedek olduğu gibi açılır)
       if (!k || !k.P || !Array.isArray(k.G) || k.G.length !== 12) return false;
-      const yeni = Object.assign(kopya(VARSAYILAN), k.P);
+      let yeni = Object.assign(kopya(VARSAYILAN), k.P);
+      if (yilGecir && (+yeni.yil || 0) < VARSAYILAN.yil) {   // kayıt önceki yılın parametreleriyle: tarife, asgari ücret ve indirimler yeni yıla geçer
+        const eski = yeni; yeni = kopya(VARSAYILAN);
+        yeni.mod = eski.mod === "net" ? "net" : "brut"; yeni.isvIndirim = +eski.isvIndirim || 0; yeni.auIstisna = eski.auIstisna !== false;
+        yeni.engellilik = ENGEL_ONCEKI[+eski.engellilik] || 0;
+        YIL_GECISI = +eski.yil || null;
+      }
       if (!Array.isArray(yeni.dilimler) || !yeni.dilimler.length) yeni.dilimler = kopya(VARSAYILAN.dilimler);
       yeni.dilimler = yeni.dilimler.map(d => ({ ust: (d.ust === null || d.ust === undefined || d.ust === "") ? null : +d.ust, oran: +d.oran || 0 }));
       yeni.dilimler[yeni.dilimler.length - 1].ust = null;
       P = yeni; G = k.G.map(x => ({ maas: +x.maas || 0, ek: +x.ek || 0 }));
       return true;
     }
-    try { yukle(JSON.parse(localStorage.getItem(ANAHTAR) || "null")); } catch (e) {}
+    try { yukle(JSON.parse(localStorage.getItem(ANAHTAR) || "null"), true); } catch (e) {}
     function kaydet() {
       try { localStorage.setItem(ANAHTAR, JSON.stringify({ P, G, zaman: new Date().toISOString() })); durum("Otomatik kaydedildi"); }
       catch (e) { durum("Bu tarayıcıda kayıt yapılamıyor; yedeği indirerek saklayabilirsiniz"); }
@@ -399,7 +410,7 @@
       dilimCiz(); guncelle();
     };
     document.getElementById("btnVarsayilan").onclick = () => {
-      if (!confirm("Yıl parametreleri ve vergi dilimleri 2026 varsayılanlarına dönecek. Aylık maaş tutarlarınız korunur. Devam edilsin mi?")) return;
+      if (!confirm("Yıl parametreleri ve vergi dilimleri 2027 varsayılanlarına dönecek. Aylık maaş tutarlarınız korunur. Devam edilsin mi?")) return;
       const mod = P.mod; P = kopya(VARSAYILAN); P.mod = mod;
       parametreYaz(); chipleriCiz(); dilimCiz(); guncelle();
     };
@@ -427,6 +438,11 @@
     };
 
     parametreYaz(); chipleriCiz(); dilimCiz(); tabloKur(); guncelle();
+    if (YIL_GECISI) {   // bir kez gösterilir: guncelle() yeni yılın parametrelerini kaydetti
+      const n = document.getElementById("yilNotu"); n.hidden = false;
+      n.innerHTML = "🗓️ <b>" + VARSAYILAN.yil + " parametrelerine geçildi.</b> Gelir vergisi tarifesi, asgari ücret, SGK tavanı ve engellilik indirimi " + VARSAYILAN.yil +
+        " değerleriyle yenilendi; kendi değiştirdiğiniz dilim ve oranlar sıfırlandı. Aylık maaş tutarlarınız " + YIL_GECISI + " yılındaki hâliyle duruyor — yeni yılın tutarlarını aşağıdan güncelleyin.";
+    }
     tabloSunumKur(document.getElementById("secAy"), kopyaVerisi);
     window.__maas = () => ({ P, G, SON });   // sınama kancası
   </script>

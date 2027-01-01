@@ -11,12 +11,12 @@
    "soz": "tahvil stopajını yeni karara göre güncelle"
   },
   {
-   "ad": "Maaş Hesaplama: 2027 parametreleri",
-   "son": "2027-01-04",
+   "ad": "Maaş Hesaplama: 2028 parametreleri",
+   "son": "2028-01-04",
    "once": 14,
    "onem": "yuksek",
-   "ne": "Maaş Hesaplama sayfası 2026 parametreleriyle açılıyor. 2027 için gelir vergisi tarifesi (Resmî Gazete, yıl sonu), brüt asgari ücret, SGK tavanı, damga vergisi oranı, asgari ücret istisna tutarları ve engellilik indirimi resmî kaynaktan doğrulanıp güncellenir (hesap-maas.html: VARSAYILAN, 'Hesap Nasıl Yapılıyor' metni, başlıktaki yıl).",
-   "soz": "maaş hesaplamayı 2027 parametrelerine geçir"
+   "ne": "Maaş Hesaplama sayfası 2027 parametreleriyle açılıyor (01.01.2027'de güncellendi). 2028 için kaynaklar: gelir vergisi tarifesi ve engellilik indirimi = Gelir Vergisi Genel Tebliği (Resmî Gazete, 31 Aralık mükerrer sayısı); brüt asgari ücret = Asgari Ücret Tespit Komisyonu Kararı (Resmî Gazete, Aralık sonu; günlük tutar × 30 — PDF görüntüdür); SGK tavanı = 5510 s.K. md. 82 (mevzuat.gov.tr); imalatta 5 puanlık işveren indirimi (5510 geçici 108) 31.12.2027'de bitiyor, uzatılmazsa seçenekten çıkarılır; damga vergisi oranı 488 s.K. Güncellenecek yerler (hesap-maas.html): VARSAYILAN (yil, auH1/auH2, dilimler), ENGEL ve ENGEL_ONCEKI, 'Hesap Nasıl Yapılıyor' rakamları (node ile CALC bloğundan hesaplanır), alt bilgi kaynakları, başlık/meta yılı; index.html kart metni; sonra arama_dizin.py. Tarayıcıda kayıtlı eski yıl parametreleri kendiliğinden yeni yıla geçer (yukle → yilGecir).",
+   "soz": "maaş hesaplamayı 2028 parametrelerine geçir"
   },
   {
    "ad": "Mevduat Hesaplama: 2027 TMSF sigorta limiti",
