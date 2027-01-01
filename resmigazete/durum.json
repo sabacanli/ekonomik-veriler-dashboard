@@ -161,9 +161,16 @@
    "adet": 0,
    "ozetli": 0,
    "yayin_yok": true
+  },
+  "2027-01-02": {
+   "zaman": "02.01.2027 00:06",
+   "sayi": "33478",
+   "toplam": 2,
+   "adet": 1,
+   "ozetli": 1
   }
  },
- "son_bakis": "01.01.2027 09:06",
+ "son_bakis": "02.01.2027 00:06",
  "eposta": {
   "2026-12-16": {
    "deneme": {

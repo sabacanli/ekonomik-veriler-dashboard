@@ -1,0 +1,49 @@
+{
+ "kimlik": "2027-01-02",
+ "tarih": "2027-01-02",
+ "sayi": "33478",
+ "mukerrer": null,
+ "url": "https://www.resmigazete.gov.tr/eskiler/2027/01/20270102.htm",
+ "toplam": 2,
+ "kararlar": [
+  {
+   "no": 2,
+   "tur": "Tebliğ",
+   "ad": "Mal ve Hizmet Tedarikinde Geç Ödemelerde Uygulanacak Temerrüt Faiz Oranı ve Alacağın Tahsili Masrafları İçin Talep Edilebilecek Asgari Giderim Tutarı Hakkında Tebliğ",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2027/01/20270102-2.pdf",
+   "goruntuden": true,
+   "kurum": "Türkiye Cumhuriyet Merkez Bankası",
+   "durum": "ozet",
+   "onem": 2,
+   "baslik": "Ticari geç ödemelerde temerrüt faizi yıllık %41,00, asgari tahsil giderim tutarı 2.190,00 TL olarak belirlendi",
+   "ozet": "Türkiye Cumhuriyet Merkez Bankası (TCMB), ticari işletmeler arası mal ve hizmet tedarikinde geç ödemelerde sözleşmede oran öngörülmediği veya hükümlerin geçersiz olduğu hallerde uygulanacak temerrüt faizini yıllık %41,00, alacağın tahsili masrafları için asgari giderim tutarını 2.190,00 TL olarak ilan etti. Oran ve tutar 1 Ocak 2027'den geçerlidir.",
+   "detay": [
+    "Sözleşmede temerrüt faizi öngörülmemişse veya ilgili hüküm geçersizse uygulanacak faiz oranı yıllık %41,00 olarak tespit edildi.",
+    "Alacağın tahsili masrafları için talep edilebilecek asgari giderim tutarı 2.190,00 Türk lirası olarak tespit edildi.",
+    "Belirlenen oran ve tutar 1 Ocak 2027 tarihinden geçerli olmak üzere uygulanır.",
+    "Oran, taksitli ödemelerde her taksitin ödenmeyen kısmına uygulanacak gecikme faizi için de esas alınır (Türk Ticaret Kanunu madde 1530/8)."
+   ],
+   "yururluk": "yayımı tarihinde (2 Ocak 2027), 1 Ocak 2027 tarihinden geçerli olmak üzere",
+   "atiflar": [
+    {
+     "kunye": "6102 sayılı Türk Ticaret Kanunu, madde 1530, fıkra 7",
+     "aciklama": "Ticari işletmeler arası mal ve hizmet tedarikinde geç ödemelerde, sözleşmede oran yoksa veya hüküm geçersizse uygulanacak faiz oranı ile asgari tahsil giderim tutarının TCMB tarafından her yıl ocak ayında ilan edilmesini düzenler. Oran, 3095 sayılı Kanundaki ticari gecikme faizinden en az yüzde sekiz fazla olmalıdır.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6102&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "6102 sayılı Türk Ticaret Kanunu, madde 1530, fıkra 2-5",
+     "aciklama": "Borçlunun ihtara gerek olmaksızın temerrüde düşmesini, ödeme günü belirtilmemişse fatura veya teslimden itibaren otuz günlük süreyi ve sözleşmedeki ödeme süresinin kural olarak en fazla altmış gün olabileceğini düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6102&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "3095 sayılı Kanuni Faiz ve Temerrüt Faizine İlişkin Kanun",
+     "aciklama": "Maddenin güncel metnine ulaşılamadı.",
+     "url": null
+    }
+   ],
+   "neden": "anahtar sözcük"
+  }
+ ],
+ "elenen": 0,
+ "uretim": "02.01.2027 00:05"
+}

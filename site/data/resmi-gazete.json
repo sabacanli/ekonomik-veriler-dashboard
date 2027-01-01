@@ -1,7 +1,19 @@
 {
- "guncelleme": "01.01.2027 09:02",
- "ozet_html": "<b>31 Aralık 2026</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>6 karar</b> var. Öne çıkan: Harçlar Kanunu tarifelerindeki maktu harçlar 1 Ocak 2027&#x27;den itibaren %27,83 artırıldı.",
+ "guncelleme": "02.01.2027 00:06",
+ "ozet_html": "<b>2 Ocak 2027</b> tarihli Resmî Gazete'de finans ve bankacılıkla ilgili <b>1 karar</b> var. Öne çıkan: Ticari geç ödemelerde temerrüt faizi yıllık %41,00, asgari tahsil giderim tutarı 2.190,00 TL olarak belirlendi.",
  "gunler": [
+  {
+   "kimlik": "2027-01-02",
+   "tarih": "2027-01-02",
+   "sayi": "33478",
+   "mukerrer": null,
+   "toplam": 2,
+   "adet": 1,
+   "basliklar": [
+    "Ticari geç ödemelerde temerrüt faizi yıllık %41,00, asgari tahsil giderim tutarı 2.190,00 TL olarak belirlendi"
+   ],
+   "onem": 2
+  },
   {
    "kimlik": "2026-12-31M5",
    "tarih": "2026-12-31",
