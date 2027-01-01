@@ -46,7 +46,8 @@ fi
 
 git add "tcmb haftalık stok/output" "net rezerv" "enflasyon" "kredi mevduat" \
         "yabanci para hareketi" "cari acik" "butce" "hazine nakit" \
-        "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" "ic borc" dolarizasyon carry site 2>> "$LOG"
+        "hazine ihale " "tcmb dogrudan alım" "tcmb faiz" "ic borc" "reel ekonomi" dunya/dunya.json makro/makro.json \
+        ost/hazine_egri.json dolarizasyon carry site 2>> "$LOG"   # liste kontrol/veri_gonder.sh ile eş (01.01.2027: reel, dunya, makro her koşuda dışarıda kalıyordu)
 if git diff --cached --quiet; then
   echo "Yeni veri yok — commit atlandı."
 else
