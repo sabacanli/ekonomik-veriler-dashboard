@@ -281,6 +281,14 @@
     "hata": 0,
     "zamanlandi": null
    }
+  },
+  "2027-01-02": {
+   "yayin": {
+    "zaman": "02.01.2027 00:06",
+    "adet": 13,
+    "hata": 0,
+    "zamanlandi": "2027-01-02T01:00:00+03:00"
+   }
   }
  },
  "yeniden_yapilan": {
