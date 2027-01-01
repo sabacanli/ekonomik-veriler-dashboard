@@ -151,7 +151,7 @@
       yıllık bileşik getirisidir; mevduat karşılığı = [(1 + net getiri)<sup>vade ÷ 365</sup> − 1] × 365 ÷ vade ÷ (1 − mevduat stopajı). Stopaj
       matrahı: kuponsuzda itfa bedeli − alış bedeli; kuponluda ilk kuponda kupon − alışta ödenen işlemiş faiz, sonraki kuponlarda kupon, itfada
       100 − temiz alış fiyatı (artıysa); zarar mahsubu hesaba katılmaz. Dayanak: Gelir Vergisi Kanunu geçici 67. madde, 257 seri no'lu Gelir
-      Vergisi Genel Tebliği, 20.06.2026 tarihli ve 11444 sayılı Cumhurbaşkanı Kararı. TÜFE'ye ve TLREF'e endeksli tahviller bu hesabın kapsamında değildir. Bu sayfa bilgilendirme
+      Vergisi Genel Tebliği, 30.12.2026 tarihli ve 12187 sayılı Cumhurbaşkanı Kararı (31.12.2026 tarihli Resmî Gazete). TÜFE'ye ve TLREF'e endeksli tahviller bu hesabın kapsamında değildir. Bu sayfa bilgilendirme
       amaçlıdır; yatırım tavsiyesi değildir. Kaynak: Borsa İstanbul; kıymet listesi Hazine ve Maliye Bakanlığı ihale verileri.</footer>
   </main>
 
@@ -391,9 +391,10 @@
       }
 
       /* ── Bireysel yatırımcı: stopaj sonrası net getiri ve mevduat karşılığı ── */
-      // Mevzuat (Kasım 2026): 22.12.2021–31.12.2026 arasında alınan DİBS'te stopaj %0 (20.06.2026 tarihli 11444 sayılı CK);
+      // Mevzuat (Ocak 2027): 22.12.2021–31.12.2027 arasında alınan DİBS'te stopaj %0. Süre 30.12.2026 tarihli, 12187 sayılı CK ile 31.12.2026'dan
+      // 31.12.2027'ye uzatıldı (2006/10731 sayılı BKK geçici 4. madde; karar metni 01.01.2027'de Resmî Gazete'den okundu). Karar yalnız DİBS ve Hazine kira sertifikasını kapsar;
       // bu tarihten sonrası için karar yok — kanundaki genel oran %10. TL mevduat: 6 aya kadar %17,5 · 1 yıla kadar %15 · uzun %10.
-      const DIBS_SIFIR_SON = "2026-12-31";
+      const DIBS_SIFIR_SON = "2027-12-31";
       const VADELER = [["1 ay", 32, "bSt6", "v1ay"], ["3 ay", 92, "bSt6", "v3ay"], ["6 ay", 181, "bSt6", "v6ay"], ["1 yıl", 365, "bSt12", "v1yil"], ["1 yıldan uzun", 367, "bStUzun", "uzun"]];
       let stElle = false;
       function bireyselGoster() {
@@ -401,7 +402,7 @@
         const h = SON.h, d = h.d, valor = SON.k.valor;
         const sifir = valor <= DIBS_SIFIR_SON;
         if (!stElle) el("bStTahvil").value = sifir ? "0" : "10";
-        el("altStTahvil").textContent = sifir ? "31.12.2026'ya kadar alınan devlet tahvilinde %0" : "bu alım tarihi için karar yok; kanundaki oran %10 — yeni karar çıkarsa değiştirin";
+        el("altStTahvil").textContent = sifir ? "31.12.2027'ye kadar alınan devlet tahvilinde %0" : "bu alım tarihi için karar yok; kanundaki oran %10 — yeni karar çıkarsa değiştirin";
         const yuzde = (id, vars) => { const v = oran(id); return (isNaN(v) || v < 0 || v >= 100 ? vars : v) / 100; };
         const st = yuzde("bStTahvil", sifir ? 0 : 10);
         const N = TahvilHesap.netVade(SON.k, h.yb, st);
@@ -435,7 +436,7 @@
           }).join("") + "</tbody>";
         el("nBireysel").innerHTML = "<b>Nasıl okunur?</b> “Gereken brüt faiz”, o vadedeki mevduat aynı faizle yenilendiğinde yıllık net getirisi bu tahvilin net getirisine eşit olsun diye bankanın vermesi gereken faizdir; " +
           "bankanın teklifi bunun altındaysa tahvil, üstündeyse mevduat daha kazançlıdır. Sektör ortalaması TCMB'nin haftalık açıkladığı yeni mevduat faizidir; kendi bankanızın teklifiyle karşılaştırın. " +
-          "<b>Vergi (Kasım 2026 itibarıyla):</b> 31.12.2026'ya kadar alınan devlet tahvili ve Hazine bonosunda bireysel yatırımcıdan stopaj kesilmez (%0), beyan da gerekmez; TL mevduat faizinde stopaj 6 aya kadar %17,5, " +
+          "<b>Vergi (Ocak 2027 itibarıyla):</b> 31.12.2027'ye kadar alınan devlet tahvili ve Hazine bonosunda bireysel yatırımcıdan stopaj kesilmez (%0), beyan da gerekmez; TL mevduat faizinde stopaj 6 aya kadar %17,5, " +
           "1 yıla kadar %15, 1 yıldan uzun vadede %10'dur. Oranlar Cumhurbaşkanı kararıyla değişebilir; değişirse yukarıdaki kutulardan düzeltin. Hesap tahvilin vadesine kadar tutulduğunu ve kuponların aynı getiriyle " +
           "değerlendirildiğini varsayar; vadesinden önce satarsanız getiri o günkü fiyata göre değişir. Komisyon ve saklama ücreti hesaba katılmaz. " +
           "Net getiri mevduatla aynı esasa (gün ÷ 365) göre hesaplandığından, vergi kesilmese de yukarıdaki bileşik getiriden (Borsa İstanbul yöntemi) çok az farklı çıkar.";
