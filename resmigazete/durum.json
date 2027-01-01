@@ -153,9 +153,17 @@
    "toplam": 29,
    "adet": 6,
    "ozetli": 6
+  },
+  "2027-01-01": {
+   "zaman": "01.01.2027 09:06",
+   "sayi": "",
+   "toplam": 0,
+   "adet": 0,
+   "ozetli": 0,
+   "yayin_yok": true
   }
  },
- "son_bakis": "01.01.2027 09:02",
+ "son_bakis": "01.01.2027 09:06",
  "eposta": {
   "2026-12-16": {
    "deneme": {

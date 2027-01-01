@@ -149,6 +149,15 @@ bak("bozuk yazı tipli PDF'in metni okunur sayılmaz", len(_t) > 50 and not rg.m
 bak("gerçek metin okunur sayılır", rg.metin_okunur_mu("Bankamızca, vadesine en çok 3 ay kalan senetler karşılığında yapılacak reeskont işlemlerinde uygulanacak iskonto faiz oranı yıllık yüzde 36,75, avans işlemlerinde uygulanacak faiz oranı ise yıllık yüzde 37,75 olarak tespit edilmiştir."))
 bak("boş / kısa metin okunur sayılmaz", not rg.metin_okunur_mu("") and not rg.metin_okunur_mu("TEBLİĞ"))
 
+# ── Resmî tatil: fihrist adresi açılır ama sayı yoktur (01.01.2027) — "işlenmiş" sayılır, her koşuda yeniden denenmez ──
+_tatil = '<html><body><p>T.C. Resmî Gazete</p><p>1 Ocak 2027 CUMA</p><p>15/7/2018 tarihli ve 30479 sayılı Resmî Gazete\'de yayımlanan &quot;Resmî Gazete Hakkında\n Cumhurbaşkanlığı Kararnamesi (Kararname Numarası: 10)&quot; uyarınca bugün <b>Resmî Gazete</b>\n yayımlanmamaktadır.</p></body></html>'
+bak("tatil sayfası tanınır", rg.yayin_yok_mu(_tatil))
+bak("olağan fihrist tatil sayılmaz", not rg.yayin_yok_mu("<p>31 Aralık 2026 Tarihli ve 33477 Sayılı Resmî Gazete</p><p>Yürütme ve İdare Bölümü</p>") and not rg.yayin_yok_mu(""))
+_g0 = rg.getir
+rg.getir = lambda url, ikili=False, **k: (200, _tatil.encode("windows-1254"))
+bak("tatil günü 'yayın yok' döner (başlık hatası değil)", rg.yayimlandi_mi("2027-01-01") == {"yayin_yok": True}, rg.yayimlandi_mi("2027-01-01"))
+rg.getir = _g0
+
 # ── Metin katmanı yalnız kabuk (başlık + imza), gövde resim: "okunur" görünür ama karar görüntüden okutulmalı (31.12.2026:
 #    sekiz Cumhurbaşkanı kararı özetsiz ya da "metinde maddeler yer almıyor" diyen özetle yayımlandı) ──
 import fitz  # noqa: E402

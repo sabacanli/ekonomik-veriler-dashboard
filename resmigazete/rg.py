@@ -285,12 +285,21 @@ def fihrist_coz(htm, kimlik):
     return {"sayi": sayi, "mukerrer": (mk or "").strip() or None, "kararlar": kararlar, "url": url}
 
 
+def yayin_yok_mu(htm):
+    """Resmî tatilde fihrist adresi açılır ama sayı yoktur: "… uyarınca bugün Resmî Gazete yayımlanmamaktadır." (01.01.2027: sayfa 200
+    döndüğü için bütün gece yarım saatte bir boş koşu çalıştı, sabah kontrolü de "son sayılar işlenmemiş" dedi.)"""
+    duz = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", htm or ""))
+    return bool(re.search(r"Resm[îi] Gazete yay[ıi]mlanmamaktad[ıi]r", duz))
+
+
 def yayimlandi_mi(kimlik):
-    """→ fihrist (dict) | None. Sayfa yoksa ya da başka günü gösteriyorsa None."""
+    """→ fihrist (dict) | None. Sayfa yoksa ya da başka günü gösteriyorsa None. O gün Resmî Gazete çıkmıyorsa {"yayin_yok": True}."""
     url, _, _ = kimlik_url(kimlik)
     kod, ikili = getir(url, ikili=True, deneme=2)
     if kod != 200 or not ikili:
         return None
+    if yayin_yok_mu(coz(ikili)):
+        return {"yayin_yok": True}
     try:
         return fihrist_coz(coz(ikili), kimlik)
     except ValueError as e:
@@ -878,6 +887,7 @@ def main():
     anahtar = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
     model = None
     yeni = 0
+    tatil = 0
     kod = 0
     yok = set()                                  # M1 yoksa aynı günün M2…M5'ine bakılmaz
     for kimlik in liste:
@@ -888,6 +898,12 @@ def main():
         fihrist = yayimlandi_mi(kimlik)
         if not fihrist:
             yok.add(kimlik)
+            continue
+        if fihrist.get("yayin_yok"):                                 # resmî tatil: o günün sayısı yok — işlenmiş sayılır, paket yazılmaz
+            print(f"  · {kimlik}: bugün Resmî Gazete yayımlanmıyor")
+            if not a.kuru:
+                islenen[kimlik] = {"zaman": simdi().strftime("%d.%m.%Y %H:%M"), "sayi": "", "toplam": 0, "adet": 0, "ozetli": 0, "yayin_yok": True}
+                tatil += 1
             continue
         if not a.kuru and not anahtar:
             durum["sorun"] = {"zaman": simdi().strftime("%d.%m.%Y %H:%M"), "ne": "ANTHROPIC_API_KEY tanımlı değil — yeni sayılar işlenemiyor"}
@@ -921,7 +937,7 @@ def main():
         durum["son_bakis"] = simdi().strftime("%d.%m.%Y %H:%M")
         for k in sorted(islenen)[:-120]:
             del islenen[k]
-        if yeni or durum.get("sorun"):
+        if yeni or tatil or durum.get("sorun"):
             yaz_json(DURUM, durum)
         kullanim_yaz(model, f"{yeni} sayı" if yeni else "sayı yok")
         print(f"  bitti: {yeni} yeni sayı işlendi")
