@@ -19,12 +19,12 @@
    "soz": "maaş hesaplamayı 2028 parametrelerine geçir"
   },
   {
-   "ad": "Mevduat Hesaplama: 2027 TMSF sigorta limiti",
-   "son": "2027-01-15",
+   "ad": "Mevduat Hesaplama: 2028 TMSF sigorta limiti",
+   "son": "2028-01-15",
    "once": 14,
    "onem": "normal",
-   "ne": "Mevduat Hesaplama sayfasında TMSF güvencesi 2026 limitiyle yazıyor (1.200.000 TL). 2027 limiti açıklanınca metin güncellenir (hesap-mevduat.html).",
-   "soz": "mevduat sayfasındaki TMSF limitini 2027'ye güncelle"
+   "ne": "Mevduat Hesaplama sayfasında TMSF güvencesi 2027 limitiyle yazıyor (1.600.000 TL; Fon Kurulu'nun 03.12.2026 tarihli, 2026/880 sayılı kararı, RG 18.12.2026). 2028 limiti Aralık ortasında Resmî Gazete'de 'Tasarruf Mevduatı Sigorta Fonu Fon Kurulu Kararı' olarak çıkar (PDF görüntüdür; sayfa resmine bakılır). Güncellenecek yer: hesap-mevduat.html (güvence cümlesi ve kaynak satırı).",
+   "soz": "mevduat sayfasındaki TMSF limitini 2028'e güncelle"
   },
   {
    "ad": "Bülten tetiğinin GitHub anahtarı (ekordion-gundem-tetik) doluyor",
