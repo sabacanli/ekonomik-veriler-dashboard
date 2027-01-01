@@ -1,0 +1,251 @@
+{
+ "id": "2027-01-01-tcmb-tahvil-portfoyu-bir-yilda-katlandi",
+ "tur": "hafta-sonu",
+ "tarih": "2027-01-01",
+ "baslik": "Merkez Bankası'nın tahvil portföyü katlandı, alımlar yavaşladı",
+ "spot": "Merkez Bankası'nın piyasadan satın alıp elinde tuttuğu devlet tahvilleri bir yılda {api_kat} katına çıktı ve {api_son} milyar TL oldu. Alımlar ise düzenli değil: {mar_zirve:ay} döneminde zirve yapan aylık alım, {ara_dip:ay} döneminde {ara_dip} milyar TL ile sınırlı kaldı. Açık piyasa işlemleri portföyü nedir, neden izlenir?",
+ "olgular": {
+  "api_son": {
+   "seri": "api_portfoy",
+   "son": true,
+   "beklenen": 591.4
+  },
+  "api_1y": {
+   "seri": "api_portfoy",
+   "tarih": "2025-12-31",
+   "beklenen": 256.2
+  },
+  "api_artis": {
+   "hesap": "api_son - api_1y",
+   "beklenen": 335.2
+  },
+  "api_kat": {
+   "hesap": "api_son / api_1y",
+   "beklenen": 2.3,
+   "ondalik": 1
+  },
+  "p25": {
+   "seri": "api_portfoy",
+   "tarih": "2025-06-10",
+   "beklenen": 283.2
+  },
+  "d25": {
+   "hesap": "api_1y - p25",
+   "beklenen": -27.0
+  },
+  "api_kas": {
+   "seri": "api_portfoy",
+   "tarih": "2026-11-30",
+   "beklenen": 584.5
+  },
+  "api_18": {
+   "seri": "api_portfoy",
+   "tarih": "2026-12-18",
+   "beklenen": 591.4
+  },
+  "d_ara": {
+   "hesap": "api_18 - api_kas",
+   "beklenen": 6.9
+  },
+  "nis25": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2025-04-01",
+   "beklenen": 119.9
+  },
+  "a_oca": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2026-01-01",
+   "beklenen": 38.9
+  },
+  "a_sub": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2026-02-01",
+   "beklenen": 39.4
+  },
+  "mar_zirve": {
+   "seri": "tcmb_dibs_alim",
+   "en": "yuksek",
+   "bas": "2025-01-01",
+   "beklenen": 133.4
+  },
+  "a_nis": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2026-04-01",
+   "beklenen": 10.7
+  },
+  "a_agu": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2026-08-01",
+   "beklenen": 19.6
+  },
+  "a_eyl": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2026-09-01",
+   "beklenen": 44.3
+  },
+  "a_eki": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2026-10-01",
+   "beklenen": 77.0
+  },
+  "a_kas": {
+   "seri": "tcmb_dibs_alim",
+   "tarih": "2026-11-01",
+   "beklenen": 31.3
+  },
+  "ara_dip": {
+   "seri": "tcmb_dibs_alim",
+   "en": "dusuk",
+   "bas": "2026-01-01",
+   "beklenen": 7.0
+  },
+  "alim_toplam": {
+   "hesap": "a_oca + a_sub + mar_zirve + a_nis + a_agu + a_eyl + a_eki + a_kas + ara_dip",
+   "beklenen": 401.5
+  },
+  "fark_itfa": {
+   "hesap": "alim_toplam - api_artis",
+   "beklenen": 66.3
+  },
+  "nf_son": {
+   "seri": "net_fonlama",
+   "son": true,
+   "beklenen": -140.2
+  }
+ },
+ "bloklar": [
+  {
+   "tip": "h",
+   "metin": "Açık piyasa işlemleri portföyü nedir?"
+  },
+  {
+   "tip": "p",
+   "metin": "Merkez Bankası açık piyasa işlemleriyle piyasaya iki yoldan TL verebilir. Birincisi repodur: bankalara teminat karşılığında kısa süreliğine TL verir. Vade dolunca TL geri döner. İkincisi doğrudan alımdır: TCMB bankalardan ya da yatırımcılardan devlet tahvili satın alır ve karşılığını TL olarak öder. Bu tahviller vadesi gelene kadar TCMB'nin elinde kalır. Bu yolla oluşan tahvil stokuna **açık piyasa işlemleri (APİ) portföyü** denir. TCMB döviz alarak ya da alım yönlü swaplarla da sisteme TL verir; bu yazı yalnız tahvil alımlarına odaklanıyor."
+  },
+  {
+   "tip": "p",
+   "metin": "TCMB bu tahvilleri, daha önce satılmış ve piyasada el değiştiren tahviller arasından alır. Buna **ikincil piyasa** denir."
+  },
+  {
+   "tip": "p",
+   "metin": "Repo ile doğrudan alım arasındaki fark önemlidir. Repoyla verilen TL kısa sürede geri döner. Doğrudan alımla verilen TL ise tahvilin vadesine kadar sistemde kalır. Sistemde zaten fazla TL varsa TCMB bu fazlayı başka araçlarla geri çeker. TCMB'nin verdiği ve çektiği TL'nin farkını gösteren net fonlama {nf_son:tarih} itibarıyla {nf_son} milyar TL. Eksi işaret, sistemde fazla TL bulunduğunu ve TCMB'nin bu fazlayı çektiğini gösterir."
+  },
+  {
+   "tip": "h",
+   "metin": "Portföy bir yılda ne kadar büyüdü?"
+  },
+  {
+   "tip": "p",
+   "metin": "Portföy {api_1y:tarih} itibarıyla {api_1y} milyar TL idi; {api_son:tarih} itibarıyla {api_son} milyar TL oldu. Aradaki fark {api_artis} milyar TL; portföy {api_kat} katına çıktı. Rakamlar nominaldir, yani tahvillerin vadede ödenecek anapara tutarı üzerinden hesaplanır. Seri, doğrudan alım ihalelerinin verisinden türetiliyor; TCMB bilançosundaki değerle birebir aynı olmayabilir."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "TCMB'nin APİ portföyü",
+   "aciklama": "Milyar TL · günlük · nominal",
+   "cizim": "alan",
+   "bas": "2024-12-01",
+   "seriler": [
+    {
+     "seri": "api_portfoy",
+     "ad": "APİ portföyü"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "api_1y",
+     "ad": "Bir yıl önce"
+    },
+    {
+     "olgu": "api_son",
+     "ad": "Son"
+    }
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "Büyüme düz bir çizgi değil. {nis25:ay} döneminde TCMB bir ayda {nis25} milyar TL'lik tahvil aldı. Ardından o yılın sonuna kadar veride yeni alım görünmüyor. Bu dönemde portföy, {p25:tarih} tarihindeki düzeyine göre {d25:mutlak} milyar TL {d25:yon2}. Alım yokken portföyün küçülmesi, vadesi gelen tahvillerin ödenip portföyden çıkmasıyla açıklanabilir."
+  },
+  {
+   "tip": "h",
+   "metin": "Geçen yıl alımlar nasıl dağıldı?"
+  },
+  {
+   "tip": "p",
+   "metin": "Geçen yıl boyunca doğrudan alım ihalelerinde toplam {alim_toplam} milyar TL'lik tahvil alındı. En büyük ay {mar_zirve:ay} oldu: {mar_zirve} milyar TL. Bu, son iki yılın en yüksek aylık alımı. Mayıs, Haziran ve Temmuz'da veride alım görünmüyor; portföy de bu aylarda yatay seyretti. Sonbaharda alımlar yeniden hızlandı ve {a_eki:ay} döneminde {a_eki} milyar TL oldu."
+  },
+  {
+   "tip": "grafik",
+   "baslik": "TCMB'nin aylık doğrudan tahvil alımı",
+   "aciklama": "Milyar TL · aylık · nominal · alım olmayan aylar boş",
+   "cizim": "sutun",
+   "bas": "2025-01-01",
+   "seriler": [
+    {
+     "seri": "tcmb_dibs_alim",
+     "ad": "Aylık alım"
+    }
+   ],
+   "isaretler": [
+    {
+     "olgu": "mar_zirve",
+     "ad": "Zirve"
+    },
+    {
+     "olgu": "ara_dip",
+     "ad": "Son ay"
+    }
+   ]
+  },
+  {
+   "tip": "p",
+   "metin": "Alımların toplamı portföydeki büyümeden fazla: yıl içinde {alim_toplam} milyar TL alındı, portföydeki fark ise {api_artis} milyar TL. Aradaki yaklaşık {fark_itfa} milyar TL'lik farkın büyük bölümü, yıl içinde vadesi dolup portföyden çıkan tahvillerle açıklanabilir."
+  },
+  {
+   "tip": "h",
+   "metin": "Son ayda ne oldu?"
+  },
+  {
+   "tip": "p",
+   "metin": "Son ayda tempo belirgin biçimde düştü. {ara_dip:ay} döneminde alım {ara_dip} milyar TL ile sınırlı kaldı. Geçen yıl alım yapılan aylar içinde en düşük tutar bu. Bir önceki ay {a_kas} milyar TL, ondan önceki ay {a_eki} milyar TL alınmıştı."
+  },
+  {
+   "tip": "p",
+   "metin": "Portföy {api_kas:tarih} ile {api_18:tarih} arasında {d_ara} milyar TL {d_ara:yon}, sonra yıl sonuna kadar değişmedi. Veri yavaşlamanın nedenini göstermiyor. Gösterdiği şey, alımların geçmişte de aylarca durup sonra yeniden başladığı."
+  },
+  {
+   "tip": "h",
+   "metin": "Bundan sonra neye bakmalı?"
+  },
+  {
+   "tip": "p",
+   "metin": "İlk bakılacak rakam Ocak ayının alım toplamı ve günlük portföy verisi. Alım olmayan bir ayda portföy, vadesi gelen tahviller kadar küçülebilir; bu tek başına bir politika değişikliği anlamına gelmez."
+  },
+  {
+   "tip": "p",
+   "metin": "İkincisi net fonlama. Doğrudan alım sisteme kalıcı TL verdiği için alımların hızlanması ya da durması sistemdeki TL fazlasını da etkiler. Ama net fonlamayı TCMB'nin döviz işlemleri ve Hazine hesabına giren çıkan para gibi başka kalemler de oynatır. Bu yüzden iki seriyi birbirine bağlarken dikkatli olmak gerekir. Son olarak bu veri, TCMB'nin tahvil piyasasının toplamı içindeki payını tek başına göstermez; yalnız kendi elindeki stokun büyüklüğünü gösterir."
+  },
+  {
+   "tip": "kutu",
+   "baslik": "Akılda kalsın",
+   "maddeler": [
+    "APİ portföyü, TCMB'nin ikincil piyasadan satın alıp vadesine kadar tuttuğu devlet tahvilleridir; bu alımlar sisteme kalıcı TL verir.",
+    "Portföy bir yılda {api_kat} katına çıkarak {api_son} milyar TL oldu; geçen yılki alımların toplamı {alim_toplam} milyar TL.",
+    "Alımlar düzenli değil: {mar_zirve:ay} döneminde {mar_zirve} milyar TL, {ara_dip:ay} döneminde {ara_dip} milyar TL. Alım olmayan aylarda portföy itfalarla küçülebilir."
+   ]
+  }
+ ],
+ "kaynaklar": [
+  {
+   "ad": "TCMB Elektronik Veri Dağıtım Sistemi (EVDS)",
+   "url": "https://evds3.tcmb.gov.tr/"
+  },
+  {
+   "ad": "TCMB Açık Piyasa İşlemleri",
+   "url": "https://www.tcmb.gov.tr/"
+  },
+  {
+   "ad": "Ekordion (TCMB Doğrudan Alım ve Para Politikası sayfaları)",
+   "url": "https://ekordion.com.tr/"
+  }
+ ]
+}
