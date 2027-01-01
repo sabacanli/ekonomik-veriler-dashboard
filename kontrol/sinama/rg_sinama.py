@@ -148,6 +148,37 @@ _t = rg.pdf_metin(_pdf)
 bak("bozuk yazı tipli PDF'in metni okunur sayılmaz", len(_t) > 50 and not rg.metin_okunur_mu(_t), repr(_t[:60]))
 bak("gerçek metin okunur sayılır", rg.metin_okunur_mu("Bankamızca, vadesine en çok 3 ay kalan senetler karşılığında yapılacak reeskont işlemlerinde uygulanacak iskonto faiz oranı yıllık yüzde 36,75, avans işlemlerinde uygulanacak faiz oranı ise yıllık yüzde 37,75 olarak tespit edilmiştir."))
 bak("boş / kısa metin okunur sayılmaz", not rg.metin_okunur_mu("") and not rg.metin_okunur_mu("TEBLİĞ"))
+
+# ── Metin katmanı yalnız kabuk (başlık + imza), gövde resim: "okunur" görünür ama karar görüntüden okutulmalı (31.12.2026:
+#    sekiz Cumhurbaşkanı kararı özetsiz ya da "metinde maddeler yer almıyor" diyen özetle yayımlandı) ──
+import fitz  # noqa: E402
+def _pdf_kur(govde_resim, yazi):
+    d = fitz.open(); s_ = d.new_page(width=383, height=618)
+    s_.insert_textbox(fitz.Rect(15, 10, 370, 300), yazi, fontsize=8)
+    if govde_resim:
+        pm = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 40, 20), False); pm.clear_with(230)
+        s_.insert_image(fitz.Rect(16, 342, 365, 342 + govde_resim), pixmap=pm, keep_proportion=False)
+    return d.tobytes()
+_kabuk = "CUMHURBASKANI KARARI\nKarar Sayisi: 12187\n30 Aralik 2026\nRecep Tayyip ERDOGAN\nCUMHURBASKANI\n31 Aralik 2026 PERSEMBE   Resmi Gazete   Sayi : 33477 " + "x" * 40
+bak("kabuk metin tek başına 'okunur' görünür (tuzak)", rg.metin_okunur_mu(rg.pdf_metin(_pdf_kur(180, _kabuk))))
+bak("gövdesi resim olan kararın metni eksik sayılır", rg.pdf_metni_eksik(_pdf_kur(180, _kabuk)))
+bak("tek paragraflık küçük gövde resmi de yakalanır", rg.pdf_metni_eksik(_pdf_kur(40, _kabuk)))
+bak("resimsiz metin PDF'i eksik sayılmaz", not rg.pdf_metni_eksik(_pdf_kur(0, _kabuk)))
+bak("uzun metinli sayfa resim olsa da eksik sayılmaz", not rg.pdf_metni_eksik(_pdf_kur(180, "Madde metni uzun uzun devam eder. " * 60)))
+bak("bozuk PDF eksik sayılmaz (çökmeden)", rg.pdf_metni_eksik(b"pdf degil") is False)
+class _M:                                                # görüntüden okuma yoluna girildi mi?
+    pass
+_g = rg.getir, rg.goruntuden_oku
+rg.getir = lambda url, ikili=False, **k: (200, _pdf_kur(180, _kabuk))
+rg.goruntuden_oku = lambda model, pngler: "MADDE 1- Kararın gövdesi görüntüden okundu. " * 5
+_k = {"no": 5, "url": "https://x/20261231-5.pdf"}
+_t = rg.karar_metni_al(_k, _M())
+bak("kabuk metinli karar görüntüden okutulur", "görüntüden okundu" in _t and _k.get("goruntuden") is True, _t[:60])
+bak("model yokken kabuk metin dönmez", rg.karar_metni_al({"no": 5, "url": "https://x/20261231-5.pdf"}, None) == "")
+rg.getir, rg.goruntuden_oku = _g
+for _soz in ["Yayımlanan metinde kararın maddeleri yer almadığından süre ve oran verilemedi.", "Yeni oran verilen metinde yer almıyor.", "Kararın madde metni verilen belgede bulunmadığından aktarılamadı."]:
+    kotu = json.loads(json.dumps(iyi)); kotu["detay"] = kotu["detay"] + [_soz]
+    bak("içi boş özet yayımlanmaz: " + _soz[:34], any("içeriğini vermiyor" in x for x in rg.denetle(kotu, metin, [B["geçici 16"]], kr)), rg.denetle(kotu, metin, [B["geçici 16"]], kr))
 _png, _n = rg.pdf_goruntuler(_pdf)
 bak("PDF sayfası görüntüye çevrilir", _n == 1 and len(_png) == 1 and _png[0][:4] == b"\x89PNG")
 import tempfile  # noqa: E402

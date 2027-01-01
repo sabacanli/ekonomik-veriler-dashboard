@@ -166,6 +166,30 @@ def metin_okunur_mu(t):
     return len(t) >= 120 and harf >= 0.55 * len(t.replace(" ", "").replace("\n", "") or "x") and bool(re.search(r"[a-zçğıöşü]{4,}", t))
 
 
+def pdf_metni_eksik(ikili):
+    """PDF'in metin katmanı yalnız kabuğu mu içeriyor? 31.12.2026 sayısındaki Cumhurbaşkanı kararlarında başlık, karar sayısı,
+    tarih ve imza metin olarak, kararın GÖVDESİ ise resim olarak gömülüydü: ~200 karakterlik katman "okunur" sayıldı, görüntüden
+    okuma devreye girmedi, model yalnız başlığı gördü — sekiz karar ya özetsiz kaldı ya da "metinde maddeler yer almıyor" diyen
+    içi boş özetle yayımlandı. Ölçüt: bir sayfadaki resimler sayfanın en az %4'ünü kaplıyorsa (bayrak tek başına %1'dir; 24.12.2026'da
+    tek paragraflık gövde resmi %6 idi) ve o sayfadaki yazı 1.500 karakterin altındaysa gövde resimdedir; karar sayfa görüntüsünden
+    okutulur. Yanlış alarmın bedeli yalnız bir görüntü okumasıdır, kaçırmanın bedeli içi boş özettir."""
+    try:
+        import fitz
+        d = fitz.open(stream=ikili, filetype="pdf")
+        for s in d:
+            alan = (s.rect.width * s.rect.height) or 1
+            resim = sum(max(0, b["bbox"][2] - b["bbox"][0]) * max(0, b["bbox"][3] - b["bbox"][1]) for b in s.get_image_info())
+            if resim / alan >= 0.04 and len(s.get_text().strip()) < 1500:
+                return True
+    except Exception:
+        return False
+    return False
+
+
+# Özetin kendisi "metni göremedim" diyorsa yayımlanmaz (31.12.2026: "yeni oran verilen metinde yer almıyor" başlığı siteye ve e-postaya girdi)
+BOS_OZET = re.compile(r"(metin|belge|karar)\w*\s+(yer alm[aı]|bulunm[aı])|verilen (metin|belge)|yer almadığından|aktarılamadı|verilemedi|"
+                      r"metne ulaşılamadı", re.I)
+
 PDF_SAYFA = 6           # görüntüden okutulacak en çok sayfa
 
 
@@ -588,6 +612,9 @@ def denetle(veri, karar_metni, atif_metinleri, karar):
     bulunan = sum(1 for a in veri["alintilar"] if len(a.strip()) >= 25 and _bosluksuz(a) in duz)
     if not bulunan:
         sorun.append("alıntıların hiçbiri karar metninde birebir bulunamadı")
+    bos = BOS_OZET.search(" ".join([veri["baslik"], veri["ozet"]] + veri["detay"]))
+    if bos:
+        sorun.append(f"özet kararın içeriğini vermiyor (“{bos.group(0)}”) — karar metnindeki hükmü yaz")
     if not (15 <= len(veri["baslik"]) <= 170):
         sorun.append(f"başlık uzunluğu {len(veri['baslik'])}")
     if not (40 <= len(veri["ozet"]) <= 700):
@@ -608,8 +635,9 @@ def karar_metni_al(k, model=None):
         return ""
     if k["url"].endswith(".pdf"):
         t = pdf_metin(ikili)
-        if metin_okunur_mu(t) or model is None:
-            return t if metin_okunur_mu(t) else ""
+        tam = metin_okunur_mu(t) and not pdf_metni_eksik(ikili)
+        if tam or model is None:
+            return t if tam else ""
         pngler, sayfa = pdf_goruntuler(ikili)
         t = goruntuden_oku(model, pngler)
         if t:
@@ -873,6 +901,8 @@ def main():
             kod = 1
             durum["sorun"] = {"zaman": simdi().strftime("%d.%m.%Y %H:%M"), "ne": f"{kimlik} işlenemedi: {type(e).__name__}: {str(e)[:200]}"}
             print(f"  ✗ {kimlik}: {type(e).__name__}: {str(e)[:300]}")
+            if kimlik == yn_kimlik:                                  # yeniden işleme BİR KEZ denenir: düşerse (ör. harcama tavanı) her koşuda
+                durum["yeniden_yapilan"] = yn                        # yinelenip para yakmasın; eski paket yerinde kalır
             continue
         if a.kuru:
             continue
