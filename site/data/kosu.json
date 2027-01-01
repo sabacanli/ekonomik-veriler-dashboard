@@ -1,5 +1,20 @@
 {
- "cekim": {},
+ "cekim": {
+  "Dolarizasyon — Fon Dağılımı": {
+   "ilk": "01.01.2027 08:05",
+   "kosu": 1,
+   "neden": "HATA: TEFAS: Index 0 out of bounds for length 0 — dosya YAZILMADI, önceki veri duruyor",
+   "ortam": "bulut",
+   "son": "01.01.2027 08:05"
+  },
+  "Düzenleme taraması — TCMB": {
+   "ilk": "01.01.2027 08:06",
+   "kosu": 1,
+   "neden": "liste sayfası okunamadı: HTTPError: HTTP Error 404: Not Found",
+   "ortam": "bulut",
+   "son": "01.01.2027 08:06"
+  }
+ },
  "kart": {},
  "paket": {}
 }
