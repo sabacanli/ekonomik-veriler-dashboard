@@ -11,19 +11,134 @@
    "tur": "Milletlerarası Andlaşmalar",
    "ad": "Türkiye Cumhuriyeti Adına 14 Aralık 2026 Tarihinde Ankara'da İmzalanan Ekli Türkiye Cumhuriyeti Hükümeti ve Avrupa Komisyonu Arasında Türkiye İçin 2025-2027 Çok Yıllı Programına Yönelik IPA III Finansman Anlaşmasının Onaylanması Hakkında Karar (Karar Sayısı: 12183)",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-1.pdf",
+   "goruntuden": true,
    "kurum": "Cumhurbaşkanlığı",
    "durum": "ozet",
    "onem": 2,
-   "baslik": "Türkiye ile Avrupa Komisyonu arasında 2025-2027 Çok Yıllı Programına yönelik IPA III Finansman Anlaşması onaylandı",
-   "ozet": "Türkiye Cumhuriyeti Hükümeti ile Avrupa Komisyonu arasında 14 Aralık 2026 tarihinde Ankara'da imzalanan, Türkiye için 2025-2027 Çok Yıllı Programına yönelik IPA III Finansman Anlaşması, 12183 sayılı Cumhurbaşkanı Kararı ile onaylandı. Karar 31 Aralık 2026 tarihli Resmî Gazete'de yayımlandı. Anlaşmanın ekli metni ve yürürlük tarihi verilen metinde yer almıyor.",
+   "baslik": "AB ile IPA III 2025-2027 Finansman Anlaşması onaylandı: en çok 311 775 000 AVRO AB katkısı",
+   "ozet": "Türkiye ile Avrupa Komisyonu arasında 14 Aralık 2026'da imzalanan, Katılım Öncesi Yardım Aracı (IPA III) kapsamındaki 2025-2027 çok yıllı program finansman anlaşması onaylandı. Programın toplam maliyeti 1 258 517 819 AVRO, AB katkısı en çok 311 775 000 AVRO olarak öngörüldü. Anlaşma, Türkiye'nin iç onay bildiriminin Komisyona ulaştığı tarihte yürürlüğe girecek.",
    "detay": [
-    "Türkiye Cumhuriyeti Hükümeti ile Avrupa Komisyonu arasındaki IPA III Finansman Anlaşması onaylandı.",
-    "Anlaşma 14 Aralık 2026 tarihinde Ankara'da imzalandı.",
-    "Anlaşma, Türkiye için 2025-2027 Çok Yıllı Programını kapsıyor.",
-    "Onay kararı 30 Aralık 2026 tarihli ve 12183 sayılı Cumhurbaşkanı Kararı ile verildi."
+    "Programın 2025-2027 dönemi toplam tahmini maliyeti 1 258 517 819 AVRO, Komisyonun taahhüt ettiği azami AB katkısı 311 775 000 AVRO olarak belirlendi.",
+    "2025 yılı mali taahhüdü olan 100 387 500 AVRO anlaşmanın akdiyle geçerli olacak; 2026 ve 2027 taahhütleri AB yıllık bütçe tahsisatlarının müsaitliğine bağlandı.",
+    "Anlaşmanın icra dönemi akdedilmesinden itibaren 12 yıl, operasyonel uygulama dönemi 6 yıl olarak belirlendi; süreler Genel Koşulların 17. maddesine göre uzatılabilecek.",
+    "2026 ve 2027 tahsisat yılları için geçici tedbir getirildi: kurumlararası anlaşmaların onay süreçleri tamamlanana kadar fon transferleri askıya alındı, ulusal makamlar yeni hukuki taahhüt altına giremeyecek.",
+    "Türkiye'nin dolaylı yönetim kapsamındaki sözleşmeleri raporlamak için elektronik değişim sistemi IPA-APP'ye kayıt olması ve onu kullanması öngörüldü.",
+    "Anlaşma ile IPA III Mali Çerçeve Ortaklık Anlaşması (FFPA) arasında çelişki halinde FFPA hükümlerinin üstün olacağı kararlaştırıldı."
    ],
-   "yururluk": "",
-   "atiflar": [],
+   "yururluk": "IPA III faydalanıcısının iç usullerin tamamlandığına ilişkin bildiriminin Komisy",
+   "atiflar": [
+    {
+     "kunye": "244 sayılı Bazı Andlaşmaların Yapılması İçin Cumhurbaşkanına Yetki Verilmesi Hakkında Kanun, madde 5",
+     "aciklama": "Türkiye'ye hibe, kredi veya başka yollarla yardım sağlayan iki veya çok taraflı andlaşmaları ve teknik ya da idari işbirliği andlaşmalarını onaylamaya Cumhurbaşkanını yetkili kılar.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=244&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "9 sayılı Milletlerarası Andlaşmaların Onaylanmasına İlişkin Usul ve Esaslar Hakkında Cumhurbaşkanlığı Kararnamesi, madde 2",
+     "aciklama": "Milletlerarası andlaşmaların Cumhurbaşkanı kararıyla onaylanmasını ve kanunun verdiği yetkiye dayanan ekonomik, ticari veya teknik andlaşmaların Cumhurbaşkanınca doğrudan onaylanabileceğini düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=9&MevzuatTur=19&MevzuatTertip=5"
+    },
+    {
+     "kunye": "9 sayılı Milletlerarası Andlaşmaların Onaylanmasına İlişkin Usul ve Esaslar Hakkında Cumhurbaşkanlığı Kararnamesi, madde 3",
+     "aciklama": "Onaylamanın Cumhurbaşkanı kararıyla yapılmasını, andlaşmanın Türkçe ve muteber dildeki metninin karara ekli olarak Resmî Gazete'de yayımlanmasını ve yürürlük tarihinin Cumhurbaşkanı kararıyla tespitini düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=9&MevzuatTur=19&MevzuatTertip=5"
+    },
+    {
+     "kunye": "Katılım Öncesi Yardım Aracı'nı tesis eden (AB) 2021/1529 sayılı Avrupa Parlamentosu ve Konsey Tüzüğü",
+     "aciklama": "Programın AB bütçesinden finansmanına dayanak olan IPA III düzenlemesidir. Maddenin güncel metnine ulaşılamadı.",
+     "url": null
+    },
+    {
+     "kunye": "IPA III çerçevesinde Avrupa Komisyonu ile Türkiye Cumhuriyeti arasındaki Mali Çerçeve Ortaklık Anlaşması (FFPA)",
+     "aciklama": "Programın uygulanacağı çerçeve anlaşmadır; çelişki halinde hükümleri bu Finansman Anlaşmasına üstün gelir. Maddenin güncel metnine ulaşılamadı.",
+     "url": null
+    }
+   ],
+   "neden": "anahtar sözcük"
+  },
+  {
+   "no": 2,
+   "tur": "Milletlerarası Andlaşmalar",
+   "ad": "2022 Yılı İçin Türkiye'ye Yönelik Yıllık Eylem Programına Ait Finansman Anlaşmasında Değişiklik Yapılmasına İlişkin Olarak Türkiye Cumhuriyeti Hükümeti ile Avrupa Komisyonu Arasında 17/11/2026 ve 2/12/2026 Tarihli Mektupların Teatisi Yoluyla İmzalanan Ekli Değişiklik Protokolünün Onaylanması Hakkında Karar (Karar Sayısı: 12184)",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-2.pdf",
+   "goruntuden": true,
+   "kurum": "Cumhurbaşkanlığı",
+   "durum": "ozet",
+   "onem": 2,
+   "baslik": "AB IPA III 2022 Finansman Anlaşmasında sözleşme imzalama süresi, anlaşmanın akdinden itibaren 4 yıl olarak belirlendi",
+   "ozet": "Türkiye ile Avrupa Komisyonu arasındaki 2022 Yılı Eylem Programı Finansman Anlaşmasının Özel Koşullar 7. maddesi yeniden yazıldı. İhale, hibe ve katkı sözleşmelerinin akdedilmesi için süre, anlaşmanın akdinden itibaren en geç 4 yıl olarak belirlendi. IPA III (Katılım Öncesi Yardım Aracı) fonlarını kullanan ulusal yapıları etkileyen değişiklik, cevap mektubunun imzasıyla yürürlüğe girdi.",
+   "detay": [
+    "Genel Koşullar (Ek II) 12(6). maddesine istisna getirildi: ihale sözleşmeleri, hibe sözleşmeleri ve katkı anlaşmaları, 30 Kasım 2023'te akdedilen Finansman Anlaşmasının akdinden itibaren en geç 4 yıl içinde imzalanacak.",
+    "4 yıllık süreye istisnalar eklendi: AB katkısını artırmayan değişiklikler, erken sona eren ihale sözleşmesi yerine yapılanlar, denetim ve değerlendirme taahhütleri ile uygulayıcı kuruluş değişikliği.",
+    "Aksiyon Özet Tablosundaki son tarih, Mali Tüzük 114(2). maddesindeki durumlar hariç anlaşmanın akdini izleyen 4 yıl olarak yeniden tanımlandı.",
+    "3 Ocak 2024'ten itibaren geçici (ad-hoc) tedbirlerin uygulanmadığı teyit edildi; fonlar Komisyonun Komşuluk ve Genişleme Genel Müdürlüğü (DG NEAR) tarafından aktarılacak, ulusal yapılar ihale kararları dahil yeni taahhüt altına girebilecek.",
+    "Dolaylı yönetimdeki sözleşmelerin raporlanması için elektronik sistem (IPA-APP) getirildi; IPA III faydalanıcısının sisteme kaydolması ve kullanması zorunlu tutuldu.",
+    "Komisyona, faydalanıcının talebiyle anlaşma değişikliği gerekmeksizin Aksiyon Belgelerinde (Ek I) önemli olmayan değişiklik yapma imkânı tanındı."
+   ],
+   "yururluk": "2 Aralık 2026 (Türk tarafının cevap mektubunun imza tarihi)",
+   "atiflar": [
+    {
+     "kunye": "244 sayılı Bazı Andlaşmaların Yapılması İçin Cumhurbaşkanına Yetki Verilmesi Hakkında Kanun, madde 5",
+     "aciklama": "Türkiye'ye hibe, kredi veya başka yollarla yardım sağlayan ve teknik ya da idari işbirliği öngören andlaşmaları onaylama yetkisini Cumhurbaşkanına verir.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=244&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "9 sayılı Milletlerarası Andlaşmaların Onaylanmasına İlişkin Usul ve Esaslar Hakkında Cumhurbaşkanlığı Kararnamesi, madde 2",
+     "aciklama": "Andlaşmaların Cumhurbaşkanı kararıyla onaylanmasını ve kanunun verdiği yetkiye dayanan ekonomik, ticari veya teknik andlaşmaların Cumhurbaşkanınca doğrudan onaylanmasını düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=9&MevzuatTur=19&MevzuatTertip=5"
+    },
+    {
+     "kunye": "9 sayılı Milletlerarası Andlaşmaların Onaylanmasına İlişkin Usul ve Esaslar Hakkında Cumhurbaşkanlığı Kararnamesi, madde 3",
+     "aciklama": "Onaylamanın Cumhurbaşkanı kararıyla yapılmasını ve andlaşmanın Türkçe ve muteber dildeki metninin karara ekli olarak Resmî Gazete'de yayımlanmasını düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=9&MevzuatTur=19&MevzuatTertip=5"
+    },
+    {
+     "kunye": "2022 için Türkiye'ye yönelik yıllık aksiyon planının finansmanına ilişkin C(2022)7448 sayılı Komisyon Kararı, madde 4",
+     "aciklama": "Maddenin güncel metnine ulaşılamadı.",
+     "url": null
+    },
+    {
+     "kunye": "2022 Yılı Finansman Anlaşması, Ek II (Genel Koşullar) madde 12(6)",
+     "aciklama": "Maddenin güncel metnine ulaşılamadı.",
+     "url": null
+    }
+   ],
+   "neden": "anahtar sözcük"
+  },
+  {
+   "no": 5,
+   "tur": "Cumhurbaşkanı Kararları",
+   "ad": "193 Sayılı Gelir Vergisi Kanununun Geçici 67 nci Maddesinde Yer Alan Tevkifat Oranları Hakkında Karar (Karar Sayısı: 12187)",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-5.pdf",
+   "goruntuden": true,
+   "kurum": "Cumhurbaşkanlığı",
+   "durum": "ozet",
+   "onem": 2,
+   "baslik": "Devlet tahvili, Hazine bonosu ve kira sertifikası gelirlerine ilişkin tevkifat geçici hükmü 31 Aralık 2027'ye uzatıldı",
+   "ozet": "2006/10731 sayılı Bakanlar Kurulu Kararı ekinin geçici 4. maddesindeki \"31/12/2026\" tarihi \"31/12/2027\" olarak değiştirildi. Değişiklik, 1 Ocak 2027'den itibaren edinilen Devlet tahvili, Hazine bonosu ve varlık kiralama şirketlerince ihraç edilen kira sertifikalarından elde edilen gelir ve kazançlara uygulanır. Karar 31 Aralık 2026'da yürürlüğe girdi.",
+   "detay": [
+    "2006/10731 sayılı Bakanlar Kurulu Kararı eki Kararın geçici 4. maddesindeki tarih: 31 Aralık 2026 → 31 Aralık 2027.",
+    "Kapsam: 1 Ocak 2027'den itibaren iktisap edilen Devlet tahvili ve Hazine bonolarından elde edilen gelir ve kazançlar.",
+    "Kapsam: 4749 sayılı Kamu Finansmanı ve Borç Yönetiminin Düzenlenmesi Hakkında Kanun uyarınca kurulan varlık kiralama şirketlerinin ihraç ettiği kira sertifikalarından elde edilen gelir ve kazançlar.",
+    "Karar, 193 sayılı Gelir Vergisi Kanunu'nun menkul kıymet gelirlerinde tevkifatı düzenleyen geçici 67. maddesine dayanılarak çıkarıldı."
+   ],
+   "yururluk": "yayımı tarihinde (31 Aralık 2026); 1 Ocak 2027'den itibaren iktisap edilen kıyme",
+   "atiflar": [
+    {
+     "kunye": "22/7/2006 tarihli ve 2006/10731 sayılı Bakanlar Kurulu Kararının eki Karar, geçici 4. madde",
+     "aciklama": "Maddenin güncel metnine ulaşılamadı.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=53&MevzuatTur=20&MevzuatTertip=5"
+    },
+    {
+     "kunye": "193 sayılı Gelir Vergisi Kanunu, geçici madde 67",
+     "aciklama": "Bankalar ve aracı kurumların, aracılık ettikleri menkul kıymet ve diğer sermaye piyasası araçlarının alım satım farkı, itfa farkı, dönemsel getirileri ve ödünç işlem gelirleri üzerinden üçer aylık dönemler itibarıyla %15 oranında vergi tevkifatı yapmasını düzenler.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=193&MevzuatTur=1&MevzuatTertip=4"
+    },
+    {
+     "kunye": "4749 sayılı Kamu Finansmanı ve Borç Yönetiminin Düzenlenmesi Hakkında Kanun",
+     "aciklama": "Karar kapsamındaki kira sertifikalarını ihraç eden varlık kiralama şirketleri bu Kanun uyarınca kurulur. İlgili maddenin güncel metnine ulaşılamadı.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4749&MevzuatTur=1&MevzuatTertip=5"
+    }
+   ],
    "neden": "anahtar sözcük"
   },
   {
@@ -31,21 +146,23 @@
    "tur": "Cumhurbaşkanı Kararları",
    "ad": "5520 Sayılı Kurumlar Vergisi Kanununun 5 inci Maddesinin Birinci Fıkrasının (e) Bendinde Yer Alan İstisna Oranının Değiştirilmesi Hakkında Karar (Karar Sayısı: 12188)",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-6.pdf",
+   "goruntuden": true,
    "kurum": "Cumhurbaşkanlığı",
    "durum": "ozet",
    "onem": 2,
-   "baslik": "Kurumlar Vergisi Kanunu 5/1-(e) bendindeki istisna oranı değiştirildi; yeni oran verilen metinde yer almıyor",
-   "ozet": "12188 sayılı Cumhurbaşkanı Kararı ile 5520 sayılı Kurumlar Vergisi Kanunu'nun istisnaları düzenleyen 5. maddesinin birinci fıkrasının (e) bendindeki istisna oranı değiştirildi. Karar 30 Aralık 2026 tarihli olup 31 Aralık 2026 tarihli Resmî Gazete'de yayımlandı. Eski ve yeni oran ile yürürlük tarihi verilen karar metninde yer almıyor.",
+   "baslik": "Kurumlar Vergisi Kanunu 5/1-(e) bendindeki istisna oranı %0 olarak belirlendi",
+   "ozet": "5520 sayılı Kurumlar Vergisi Kanunu'nun istisnaları düzenleyen 5. maddesinin birinci fıkrasının (e) bendi uyarınca uygulanacak istisna oranı Cumhurbaşkanı Kararı ile %0 olarak belirlendi. Bu oranla söz konusu bent kapsamındaki kazançlara kurumlar vergisi istisnası pratikte uygulanmayacak. Karar 31 Aralık 2026'da yayımı tarihinde yürürlüğe girdi.",
    "detay": [
-    "Değişiklik, 5520 sayılı Kurumlar Vergisi Kanunu'nun 5. maddesinin birinci fıkrasının (e) bendinde yer alan istisna oranına ilişkindir.",
-    "Kurumlar vergisinden müstesna kazançları sayan 5. maddenin (e) bendinin içeriği verilen güncel metin özetinde yer almıyor.",
-    "Eski oran, yeni oran ve yürürlük tarihi verilen karar metninde bulunmuyor."
+    "5520 sayılı Kurumlar Vergisi Kanunu, madde 5/1-(e) istisna oranı: %0 olarak belirlendi. Önceki oran karar metninde yer almıyor.",
+    "%0 oranı, bu bent kapsamındaki kazançların tamamının kurumlar vergisi matrahında kalması anlamına gelir.",
+    "Karar, 5520 sayılı Kanun'un 5. maddesinin verdiği yetkiye dayanılarak alındı ve yayımı tarihinde yürürlüğe girdi.",
+    "Kararı Hazine ve Maliye Bakanı yürütür."
    ],
-   "yururluk": "",
+   "yururluk": "yayımı tarihinde (31 Aralık 2026)",
    "atiflar": [
     {
      "kunye": "5520 sayılı Kurumlar Vergisi Kanunu, madde 5, birinci fıkra (e) bendi",
-     "aciklama": "Madde 5, kurumlar vergisinden müstesna olan kazançları sayar (iştirak kazançları, yurt dışı iştirak kazançları, emisyon primi, fon ve ortaklık kazançları gibi). (e) bendinin metni verilen kaynakta yer almıyor.",
+     "aciklama": "Madde 5, kurumlar vergisinden müstesna tutulan kazançları sayar (iştirak kazançları, yurt dışı iştirak kazançları, fon kazançları vb.). (e) bendinin güncel metnine verilen kaynakta ulaşılamadı.",
      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5520&MevzuatTur=1&MevzuatTertip=5"
     }
    ],
@@ -56,19 +173,76 @@
    "tur": "Cumhurbaşkanı Kararları",
    "ad": "Teknoloji Geliştirme Bölgeleri ile Ar-Ge veya Tasarım Merkezlerinde Çalışan Personelin Gelir Vergisi Stopajı Teşvikine Konu Edilmek Üzere Söz Konusu Bölge ve Merkezler Dışında Geçirebilecekleri Süreler Hakkında Karar (Karar Sayısı: 12189)",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-7.pdf",
+   "goruntuden": true,
    "kurum": "Cumhurbaşkanlığı",
    "durum": "ozet",
    "onem": 2,
-   "baslik": "Teknokent ile Ar-Ge ve tasarım merkezi personelinin stopaj teşviki için merkez dışında geçirebileceği süreler belirlendi",
-   "ozet": "Teknoloji geliştirme bölgeleri ile Ar-Ge veya tasarım merkezlerinde çalışan personelin, gelir vergisi stopajı teşvikinden yararlanmaya devam ederek bölge ve merkezler dışında geçirebileceği sürelere ilişkin 12189 sayılı Cumhurbaşkanı Kararı 31 Aralık 2026 tarihli Resmî Gazete'de yayımlandı. Yayımlanan metinde kararın maddeleri yer almadığından süre, oran ve yürürlük bilgisi verilemedi.",
+   "baslik": "Ar-Ge personelinin merkez dışı çalışma oranı: 31 Mart 2027'ye kadar bilişimde yüzde yüz, sonra herkese yüzde seksen",
+   "ozet": "Teknoloji geliştirme bölgeleri ile Ar-Ge ve tasarım merkezlerinde çalışan personelin, gelir vergisi stopajı teşvikinden yararlanırken bölge ve merkez dışında geçirebileceği sürelere uygulanacak oran yeniden belirlendi. Oran 31 Mart 2027'ye kadar personel türüne göre ayrıştırıldı, 1 Nisan 2027 ile 31 Aralık 2028 arasında tüm personel için tek orana bağlandı. Karar 1 Ocak 2027'de yürürlüğe girer.",
    "detay": [
-    "Karar, teknoloji geliştirme bölgeleri ile Ar-Ge veya tasarım merkezlerinde çalışan personeli kapsıyor.",
-    "Konusu, bu personelin gelir vergisi stopajı teşvikine konu edilmek üzere bölge ve merkezler dışında geçirebileceği süreler.",
-    "Karar 30 Aralık 2026 tarihli ve 12189 sayılı olup 31 Aralık 2026 tarihli, 33477 sayılı Resmî Gazete'de yayımlandı.",
-    "Kararın madde metni verilen belgede bulunmadığından belirlenen süreler ve oranlar aktarılamadı."
+    "Oran, bölge ve merkezlerde çalışan personelin toplam sayısına veya teşvike konu toplam çalışma sürelerine uygulanır; bu oranda bölge ve merkez dışında geçirilen süreler de gelir vergisi stopajı teşvikinden yararlanır.",
+    "1 Ocak 2027 - 31 Mart 2027: mahiyeti Sanayi ve Teknoloji Bakanlığınca belirlenen bilişim personeli için oran yüzde yüz olarak belirlendi.",
+    "1 Ocak 2027 - 31 Mart 2027: bilişim personeli dışındaki personel için oran yüzde yetmiş beş olarak belirlendi.",
+    "1 Nisan 2027 - 31 Aralık 2028: bilişim ayrımı kaldırıldı, tüm personel için oran yüzde seksen olarak belirlendi.",
+    "Düzenleme hem 4691 sayılı Teknoloji Geliştirme Bölgeleri Kanunu kapsamındaki bölgelere hem de 5746 sayılı Kanun kapsamındaki Ar-Ge ve tasarım merkezlerine uygulanır."
    ],
-   "yururluk": "",
-   "atiflar": [],
+   "yururluk": "1 Ocak 2027",
+   "atiflar": [
+    {
+     "kunye": "4691 sayılı Teknoloji Geliştirme Bölgeleri Kanunu, geçici madde 2, üçüncü fıkra",
+     "aciklama": "Karar metnine göre teknoloji geliştirme bölgelerinde çalışan personele yönelik gelir vergisi stopajı teşvikini ve bölge dışında geçirilen sürelere ilişkin oranın belirlenmesi yetkisini içeren hükümdür. Maddenin güncel metni verilen kaynakta yer almamaktadır.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4691&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "5746 sayılı Araştırma, Geliştirme ve Tasarım Faaliyetlerinin Desteklenmesi Hakkında Kanun, madde 3, ikinci fıkra",
+     "aciklama": "Ar-Ge, tasarım ve destek personelinin ücretleri üzerinden hesaplanan gelir vergisinin öğrenim durumuna göre belirli bir kısmının muhtasar beyanname üzerinden terkin edilmesini düzenler; merkez dışı sürelere ait ücretlerin yüzde yüzü aşmamak üzere Cumhurbaşkanınca belirlenecek kısmını da teşvike dahil eder.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5746&MevzuatTur=1&MevzuatTertip=5"
+    }
+   ],
+   "neden": "anahtar sözcük"
+  },
+  {
+   "no": 10,
+   "tur": "Cumhurbaşkanı Kararları",
+   "ad": "Türkiye Halk Bankası Anonim Şirketince Esnaf ve Sanatkârlara Hazine Faiz Destekli Yatırım ve İşletme Kredisi Kullandırılmasına İlişkin Kararda Değişiklik Yapılmasına Dair Karar (Karar Sayısı: 12192)",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-10.pdf",
+   "goruntuden": true,
+   "kurum": "Cumhurbaşkanlığı",
+   "durum": "ozet",
+   "onem": 2,
+   "baslik": "Halkbank esnaf kredilerinde kesinti, ücret ve komisyonlara %2 tavan; 2027 işletme kredilerinde %33 harcama şartı",
+   "ozet": "Halkbank'ın Hazine faiz destekli esnaf kredilerinde blokeler ve risk payı dışındaki kesinti, ücret ve komisyon toplamına kredi tutarının %2'si tavanı getirildi. 1 Ocak-31 Aralık 2027 arasında kullanılacak işletme kredilerinde tutarın en az %33'ünün faturalı harcama ya da ticari kart yoluyla kullanılması şart koşuldu. Karar 1 Ocak 2027'de yürürlüğe girer.",
+   "detay": [
+    "Banka ve Esnaf ve Sanatkârlar Kredi ve Kefalet Kooperatiflerinin (ESKKK) bloke, bloke sermaye ve risk payı dışındaki tüm kesinti, ücret ve komisyonlarının toplamı, kredi tutarının %2'sini aşmamak üzere Bakanlıkça belirlenecek.",
+    "Bloke, bloke sermaye ve risk payı kesintileri mevcut oranlarla sürecek; Bakanlık bu oranları ayrıca belirlemeye yetkili kılındı.",
+    "2027 işletme kredilerinde ilk seçenek: tutarın en az %33'ü için harcama bildirilip e-fatura/fatura kayıt sistemiyle belgelenecek, tutar fatura iptal süresi dolunca doğrudan esnafın alacaklısına aktarılacak.",
+    "İkinci seçenek: tutarın en az %33'ü nakit çekim ve nakit avansa kapalı ticari karta artı bakiye olarak aktarılacak.",
+    "Oranın sağlanmaması, faturanın iptali ya da kredinin nakde çevrildiğinin tespitinde kredi baştan faiz desteği kapsamından çıkarılacak; ödenen Hazine faiz desteği 6183 sayılı Kanuna göre Banka tarafından Bakanlığa iade edilecek.",
+    "Tutarı satıcılara doğrudan veya güvenli ödeme ve takas sistemleriyle aktarılan yatırım kredileri bu %33 uygulamasının dışında tutuldu."
+   ],
+   "yururluk": "1 Ocak 2027",
+   "atiflar": [
+    {
+     "kunye": "Türkiye Halk Bankası A.Ş.'since Esnaf ve Sanatkârlara Hazine Faiz Destekli Yatırım ve İşletme Kredisi Kullandırılmasına İlişkin Karar (9436 sayılı Cumhurbaşkanı Kararı eki), madde 7 ve madde 8",
+     "aciklama": "Maddenin güncel metnine ulaşılamadı.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=10659&MevzuatTur=20&MevzuatTertip=5"
+    },
+    {
+     "kunye": "5570 sayılı Kamu Sermayeli Bankalar Tarafından Yürütülen Faiz Destekli Kredi ve Kâr Payı Destekli Fon Kullandırılmasına Dair Kanun, madde 1",
+     "aciklama": "Esnaf ve sanatkârlar ile tarımsal üretime yönelik faiz destekli kredi uygulamalarının süresini, usul ve esaslarını ve uygulayıcı bankayı belirleme yetkisini Cumhurbaşkanına verir; bankaların gelir kayıpları bütçe ödeneğiyle sınırlı olarak Hazinece ödenir.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5570&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "4603 sayılı Türkiye Cumhuriyeti Ziraat Bankası, Türkiye Halk Bankası A.Ş. ve Türkiye Emlak Bankası A.Ş. Hakkında Kanun, madde 3",
+     "aciklama": "Bankaların eski görev zararı alacaklarının tasfiyesini düzenler ve bu bankalara bedeli önceden ödenmeden görev verilemeyeceğini hükme bağlar.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4603&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+     "kunye": "6183 sayılı Amme Alacaklarının Tahsil Usulü Hakkında Kanun",
+     "aciklama": "Devlete ait vergi, ceza, faiz gibi kamu alacaklarının tahsil usulünü düzenler; şartlara aykırı kullanılan kredilerde iade edilecek faiz desteği bu Kanuna göre tahsil edilecek.",
+     "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6183&MevzuatTur=1&MevzuatTertip=3"
+    }
+   ],
    "neden": "anahtar sözcük"
   },
   {
@@ -76,83 +250,26 @@
    "tur": "Cumhurbaşkanı Kararları",
    "ad": "T.C. Ziraat Bankası A.Ş. ve Tarım Kredi Kooperatiflerince Tarımsal Üretime Dair Hazine Faiz Destekli Yatırım ve İşletme Kredisi Kullandırılmasına İlişkin Karar (Karar Sayısı: 12190)",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-8.pdf",
-   "kurum": "Cumhurbaşkanlığı",
-   "durum": "ozet",
-   "onem": 2,
-   "baslik": "Ziraat Bankası ve Tarım Kredi Kooperatiflerinin Hazine faiz destekli tarımsal kredilerine ilişkin 12190 sayılı Karar yayımlandı",
-   "ozet": "T.C. Ziraat Bankası A.Ş. ve Tarım Kredi Kooperatiflerince tarımsal üretime yönelik Hazine faiz destekli yatırım ve işletme kredisi kullandırılmasına ilişkin 12190 sayılı Cumhurbaşkanı Kararı 31 Aralık 2026 tarihli Resmî Gazete'de yayımlandı. Karar eki metne ulaşılamadığından destek oranları, kredi limitleri ve süreler aktarılamamıştır.",
-   "detay": [
-    "Karar 30 Aralık 2026 tarihinde 12190 sayısıyla alındı, 31 Aralık 2026 tarihli ve 33477 sayılı Resmî Gazete'de yayımlandı.",
-    "Karar, T.C. Ziraat Bankası A.Ş. ve Tarım Kredi Kooperatiflerinin tarımsal üretime dair kullandırdığı Hazine faiz destekli yatırım ve işletme kredilerini konu alıyor.",
-    "Karar eki hükümler (faiz indirim oranları, kredi üst limitleri, uygulama süresi, yürürlük) sağlanan metinde yer almıyor."
-   ],
-   "yururluk": "",
-   "atiflar": [],
-   "neden": "anahtar sözcük"
-  },
-  {
-   "no": 12,
-   "tur": "Cumhurbaşkanı Kararları",
-   "ad": "Birleşmiş Milletler Güvenlik Konseyinin 1267 (1999), 1988 (2011), 1989 (2011) ve 2253 (2015) Sayılı Kararlarıyla Listelenen Kişi, Kuruluş veya Organizasyonların Tasarrufunda Bulunan Malvarlığının Dondurulması Hakkındaki 30/9/2013 Tarihli ve 2013/5428 Sayılı Bakanlar Kurulu Kararının Eki (1) Sayılı Listede Değişiklik Yapılmasına İlişkin Karar (Karar Sayısı: 12194)",
-   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-12.pdf",
-   "kurum": "Cumhurbaşkanlığı",
-   "durum": "ozet",
-   "onem": 2,
-   "baslik": "BM yaptırım listesine dayalı malvarlığı dondurma kararının eki (1) sayılı listesi değiştirildi",
-   "ozet": "30 Eylül 2013 tarihli ve 2013/5428 sayılı Bakanlar Kurulu Kararının eki (1) sayılı listede 12194 sayılı Cumhurbaşkanı Kararı ile değişiklik yapıldı. Liste, Birleşmiş Milletler (BM) Güvenlik Konseyi kararlarıyla listelenen ve malvarlığı dondurulan kişi, kuruluş ve organizasyonları kapsar. Yayımlanan metinde listeye eklenen ya da çıkarılan isimler yer almıyor.",
-   "detay": [
-    "2013/5428 sayılı Bakanlar Kurulu Kararının eki (1) sayılı listede değişiklik yapıldı.",
-    "Liste, BM Güvenlik Konseyinin 1267 (1999), 1988 (2011), 1989 (2011) ve 2253 (2015) sayılı kararlarıyla listelenen kişi, kuruluş ve organizasyonların malvarlığının dondurulmasına ilişkindir.",
-    "Karar 30 Aralık 2026 tarihinde imzalandı, 31 Aralık 2026 tarihli ve 33477 sayılı Resmî Gazete'de yayımlandı.",
-    "Listedeki değişikliğin içeriği (eklenen veya çıkarılan isimler) verilen karar metninde yer almıyor."
-   ],
-   "yururluk": "",
-   "atiflar": [
-    {
-     "kunye": "BM Güvenlik Konseyinin 1267 (1999), 1988 (2011), 1989 (2011) ve 2253 (2015) Sayılı Kararlarıyla Listelenen Kişi, Kuruluş veya Organizasyonların Tasarrufunda Bulunan Malvarlığının Dondurulması Hakkındaki 2013/5428 sayılı ",
-     "aciklama": "Maddenin güncel metnine ulaşılamadı.",
-     "url": null
-    }
-   ],
-   "neden": "Malvarlığı dondurulması listesi değişikliği, finans kuruluşlarının MASAK ve suç gelirlerinin aklanmasına ilişkin yükümlülükleriyle ilgilidir."
-  },
-  {
-   "no": 2,
-   "tur": "Milletlerarası Andlaşmalar",
-   "ad": "2022 Yılı İçin Türkiye'ye Yönelik Yıllık Eylem Programına Ait Finansman Anlaşmasında Değişiklik Yapılmasına İlişkin Olarak Türkiye Cumhuriyeti Hükümeti ile Avrupa Komisyonu Arasında 17/11/2026 ve 2/12/2026 Tarihli Mektupların Teatisi Yoluyla İmzalanan Ekli Değişiklik Protokolünün Onaylanması Hakkında Karar (Karar Sayısı: 12184)",
-   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-2.pdf",
-   "kurum": "Cumhurbaşkanlığı",
-   "durum": "ozetsiz",
-   "not": "Özet otomatik denetimden geçmedi; karar metni için bağlantıya bakın."
-  },
-  {
-   "no": 5,
-   "tur": "Cumhurbaşkanı Kararları",
-   "ad": "193 Sayılı Gelir Vergisi Kanununun Geçici 67 nci Maddesinde Yer Alan Tevkifat Oranları Hakkında Karar (Karar Sayısı: 12187)",
-   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-5.pdf",
-   "kurum": "Cumhurbaşkanlığı",
-   "durum": "ozetsiz",
-   "not": "Özet otomatik denetimden geçmedi; karar metni için bağlantıya bakın."
+   "durum": "okunamadi",
+   "not": "Karar metni okunamadı (taranmış görüntü ya da erişim sorunu); özet çıkarılmadı."
   },
   {
    "no": 9,
    "tur": "Cumhurbaşkanı Kararları",
    "ad": "Ziraat Katılım Bankası A.Ş. Tarafından Tarımsal Üretime Dair Hazine Kâr Payı Destekli Yatırım ve İşletme Finansmanı Kullandırılmasına İlişkin Karar (Karar Sayısı: 12191)",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-9.pdf",
-   "kurum": "Cumhurbaşkanlığı",
-   "durum": "ozetsiz",
-   "not": "Özet otomatik denetimden geçmedi; karar metni için bağlantıya bakın."
+   "durum": "okunamadi",
+   "not": "Karar metni okunamadı (taranmış görüntü ya da erişim sorunu); özet çıkarılmadı."
   },
   {
-   "no": 10,
+   "no": 12,
    "tur": "Cumhurbaşkanı Kararları",
-   "ad": "Türkiye Halk Bankası Anonim Şirketince Esnaf ve Sanatkârlara Hazine Faiz Destekli Yatırım ve İşletme Kredisi Kullandırılmasına İlişkin Kararda Değişiklik Yapılmasına Dair Karar (Karar Sayısı: 12192)",
-   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-10.pdf",
-   "kurum": "Cumhurbaşkanlığı",
-   "durum": "ozetsiz",
-   "not": "Özet otomatik denetimden geçmedi; karar metni için bağlantıya bakın."
+   "ad": "Birleşmiş Milletler Güvenlik Konseyinin 1267 (1999), 1988 (2011), 1989 (2011) ve 2253 (2015) Sayılı Kararlarıyla Listelenen Kişi, Kuruluş veya Organizasyonların Tasarrufunda Bulunan Malvarlığının Dondurulması Hakkındaki 30/9/2013 Tarihli ve 2013/5428 Sayılı Bakanlar Kurulu Kararının Eki (1) Sayılı Listede Değişiklik Yapılmasına İlişkin Karar (Karar Sayısı: 12194)",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261231-12.pdf",
+   "durum": "okunamadi",
+   "not": "Karar metni okunamadı (taranmış görüntü ya da erişim sorunu); özet çıkarılmadı."
   }
  ],
- "elenen": 2,
- "uretim": "31.12.2026 02:05"
+ "elenen": 0,
+ "uretim": "01.01.2027 08:50"
 }
