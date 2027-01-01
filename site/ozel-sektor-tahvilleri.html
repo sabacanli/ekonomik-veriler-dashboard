@@ -153,6 +153,7 @@
         <p class="cap" id="capFirma" style="margin-top:6px"></p>
         <div id="firmaKiyas" hidden>
           <h3 style="margin-top:24px">Maliyet karşılaştırması</h3>
+          <div class="ost-suzgec"><div class="lbl">Vade dilimi</div><div><div class="range" id="firmaDilim"></div></div></div>
           <p class="cap" id="capKiyas"></p>
           <p class="cap" id="capFirmaFark" style="margin:14px 0 0;font-weight:600" hidden>Hazine eğrisine fark — sabit faizli ve iskontolu ihraçlar</p>
           <div id="chFirmaFark"></div>
@@ -457,25 +458,55 @@
         // Maliyet karşılaştırması: kurumun aylık ortancası ile aynı türdeki diğer kurumların aylık ortancası, iki çizgi (ihraç başına balon anlaşılmıyordu — kullanıcı uyarısı, 29.12.2026)
         const ks = (() => { const m = new Map(); L.forEach(k => m.set(kesimAd(k), (m.get(kesimAd(k)) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1])[0][0]; })();
         const emsal = TLH.filter(k => kesimAd(k) === ks && k.firma !== seciliFirma);
-        $("firmaKiyas").hidden = !(fk.length || sp.length);
-        $("chFirmaFark").innerHTML = ""; $("chFirmaEk").innerHTML = ""; $("capFirmaFark").hidden = !fk.length; $("capFirmaEk").hidden = !sp.length;
-        $("capKiyas").innerHTML = "Renkli çizgi bu kurumun o ayki ihraçlarının ortancası; gri çizgi aynı türdeki diğer kurumların (<b>" + esc(ks) + "</b>) ortancası. Tek tek ihraçlar alttaki tabloda." +
-          (fk.length ? " Hazine farkı: ihracın faizi − ihraç günü aynı vadedeki Hazine getirisi; ikisi de aynı vadede basit faiz, yüzde puan." : "") + (sp.length ? " Ek getiri: TLREF ya da TLREFK üzerine verilen oran, yüzde puan." : "");
-        if (fk.length) {
-          const eo = aylikOrtanca(emsal.filter(farkli), k => k.fark, 3), ko = aylikOrtanca(fk, k => k.fark, 1);
-          draw("chFirmaFark", [
-            { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b><extra>" + esc(ks) + "</extra>" },
-            { type: "scatter", mode: "lines+markers", name: "Bu kurum", x: ko.map(a => a.ay + "-15"), y: ko.map(a => a.ort), text: ko.map(a => a.n + " ihraç"), line: { color: PAL.kirmizi, width: 2.4 }, marker: { color: PAL.kirmizi, size: 7 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b> · %{text}<extra>Bu kurum</extra>" },
-          ], { height: 330, yaxis: { title: { text: "yüzde puan" }, zeroline: true }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
-        }
-        if (sp.length) {
-          $("capFirmaEk").textContent = ref(sp[0]) + " üzerine ek getiri — değişken faizli ihraçlar";
-          const r0 = ref(sp[0]), kendi = sp.filter(k => ref(k) === r0), eo = aylikOrtanca(emsal.filter(k => spreadli(k) && ref(k) === r0), k => k.ek_getiri, 3), ko = aylikOrtanca(kendi, k => k.ek_getiri, 1);
-          draw("chFirmaEk", [
-            { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>" + r0 + " + %%{y:.2f}</b><extra>" + esc(ks) + "</extra>" },
-            { type: "scatter", mode: "lines+markers", name: "Bu kurum", x: ko.map(a => a.ay + "-15"), y: ko.map(a => a.ort), text: ko.map(a => a.n + " ihraç"), line: { color: PAL.lacivert, width: 2.4 }, marker: { color: PAL.lacivert, size: 7 }, hovertemplate: "%{x|%B %Y}: <b>" + r0 + " + %%{y:.2f}</b> · %{text}<extra>Bu kurum</extra>" },
-          ], { height: 320, yaxis: { title: { text: "yüzde puan" }, rangemode: "tozero" }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
-        }
+        // Vade dilimi (kullanıcı isteği, 01.01.2027): kurum 1 yıllık ihraç yapmışken emsalleri 3 aylık yaptıysa iki çizgi aynı şeyi ölçmez —
+        // kurum da emsalleri de yalnız seçilen vade dilimindeki ihraçlarıyla karşılaştırılır. Varsayılan: kurumun son bir yılda en çok ihraç yaptığı dilim.
+        const DILIM = [[0, "Tüm vadeler"], [1, "3 aya kadar"], [2, "3–6 ay"], [3, "6–12 ay"], [4, "1 yıl üstü"]];
+        const dilimNo = k => !(k.gun > 0) ? 0 : k.gun <= 92 ? 1 : k.gun <= 184 ? 2 : k.gun <= 366 ? 3 : 4;
+        const r0 = sp.length ? ref(sp[0]) : null, kendiEk = sp.filter(k => ref(k) === r0), kendiTum = fk.concat(kendiEk);
+        $("firmaKiyas").hidden = !kendiTum.length;
+        $("chFirmaFark").innerHTML = ""; $("chFirmaEk").innerHTML = "";
+        if (!kendiTum.length) return;
+        const say = liste => { const m = new Map(); liste.forEach(k => { const d = dilimNo(k); if (d) m.set(d, (m.get(d) || 0) + 1); }); return m; };
+        const varOlan = say(kendiTum), sonYil = say(kendiTum.filter(k => k.yas <= 365));
+        const enCok = m => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+        let dilim = (enCok(sonYil) || enCok(varOlan) || [0])[0];
+        const cizKiyas = () => {
+          const sec = k => !dilim || dilimNo(k) === dilim, ad = DILIM[dilim][1];
+          const fkD = fk.filter(sec), ekD = kendiEk.filter(sec);
+          $("capKiyas").innerHTML = "Renkli çizgi bu kurumun o ayki ihraçlarının ortancası; gri çizgi aynı türdeki diğer kurumların (<b>" + esc(ks) + "</b>) ortancası. " +
+            (dilim ? "İki çizgi de yalnız <b>" + ad + "</b> vadeli ihraçlardan hesaplanır; başka vadedeki ihraçlar bu karşılaştırmaya girmez."
+                   : "<b>Bütün vadeler bir arada:</b> kurumun ve emsallerinin vadeleri farklıysa iki çizgi aynı şeyi ölçmez; sağlıklı karşılaştırma için bir vade dilimi seçin.") +
+            " Tek tek ihraçlar alttaki tabloda." +
+            (fk.length ? " Hazine farkı: ihracın faizi − ihraç günü aynı vadedeki Hazine getirisi; ikisi de aynı vadede basit faiz, yüzde puan." : "") + (sp.length ? " Ek getiri: TLREF ya da TLREFK üzerine verilen oran, yüzde puan." : "");
+          $("capFirmaFark").hidden = !fk.length; $("capFirmaEk").hidden = !sp.length;
+          const bos = id => { $(id).innerHTML = '<p class="cap">Kurumun bu vade diliminde ihracı yok.</p>'; };
+          if (fk.length) {
+            $("capFirmaFark").textContent = "Hazine eğrisine fark — sabit faizli ve iskontolu ihraçlar" + (dilim ? " · " + ad : "");
+            $("chFirmaFark").innerHTML = "";
+            if (!fkD.length) bos("chFirmaFark");
+            else {
+              const eo = aylikOrtanca(emsal.filter(k => farkli(k) && sec(k)), k => k.fark, 3), ko = aylikOrtanca(fkD, k => k.fark, 1);
+              draw("chFirmaFark", [
+                { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b><extra>" + esc(ks) + "</extra>" },
+                { type: "scatter", mode: "lines+markers", name: "Bu kurum", x: ko.map(a => a.ay + "-15"), y: ko.map(a => a.ort), text: ko.map(a => a.n + " ihraç"), line: { color: PAL.kirmizi, width: 2.4 }, marker: { color: PAL.kirmizi, size: 7 }, hovertemplate: "%{x|%B %Y}: <b>%{y:+.1f} puan</b> · %{text}<extra>Bu kurum</extra>" },
+              ], { height: 330, yaxis: { title: { text: "yüzde puan" }, zeroline: true }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
+            }
+          }
+          if (sp.length) {
+            $("capFirmaEk").textContent = r0 + " üzerine ek getiri — değişken faizli ihraçlar" + (dilim ? " · " + ad : "");
+            $("chFirmaEk").innerHTML = "";
+            if (!ekD.length) bos("chFirmaEk");
+            else {
+              const eo = aylikOrtanca(emsal.filter(k => spreadli(k) && ref(k) === r0 && sec(k)), k => k.ek_getiri, 3), ko = aylikOrtanca(ekD, k => k.ek_getiri, 1);
+              draw("chFirmaEk", [
+                { type: "scatter", mode: "lines", name: ks + " ortancası", x: eo.map(a => a.ay + "-15"), y: eo.map(a => a.ort), line: { color: PAL.gri, width: 2.2 }, hovertemplate: "%{x|%B %Y}: <b>" + r0 + " + %%{y:.2f}</b><extra>" + esc(ks) + "</extra>" },
+                { type: "scatter", mode: "lines+markers", name: "Bu kurum", x: ko.map(a => a.ay + "-15"), y: ko.map(a => a.ort), text: ko.map(a => a.n + " ihraç"), line: { color: PAL.lacivert, width: 2.4 }, marker: { color: PAL.lacivert, size: 7 }, hovertemplate: "%{x|%B %Y}: <b>" + r0 + " + %%{y:.2f}</b> · %{text}<extra>Bu kurum</extra>" },
+              ], { height: 320, yaxis: { title: { text: "yüzde puan" }, rangemode: "tozero" }, xaxis: { type: "date" }, legend: { orientation: "h", y: 1.16 }, hovermode: "closest", showlegend: true });
+            }
+          }
+        };
+        rangeCtl($("firmaDilim"), DILIM.filter(d => !d[0] || varOlan.has(d[0])).map(d => [d[0] ? d[1] + " (" + varOlan.get(d[0]) + ")" : d[1], d[0]]), dilim, v => { dilim = +v; cizKiyas(); });
+        cizKiyas();
       };
       const cizFirmaSekme = () => {
         const adlar = [...FIRMALAR.keys()].sort((a, b) => a.localeCompare(b, "tr"));
