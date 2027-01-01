@@ -412,6 +412,32 @@
    "onizleme": {
     "zaman": "28.12.2026 07:58"
    }
+  },
+  "2027-01-01-tcmb-tahvil-portfoyu-bir-yilda-katlandi": {
+   "yayin": {
+    "zaman": "01.01.2027 07:59",
+    "adet": 13,
+    "hata": 0,
+    "zamanlandi": "2027-01-01T16:00:00+03:00",
+    "kimlikler": [
+     "01a2cf9e-57a2-7a6a-83b8-ea8d41b3f8b3",
+     "01a2cf9e-5a49-7f34-beee-9e430aff3819",
+     "01a2cf9e-5ce6-785c-8a46-b8fed0b6ce4c",
+     "01a2cf9e-5f87-7d3a-93aa-1966382408ae",
+     "01a2cf9e-622a-72bf-a945-d339632b957e",
+     "01a2cf9e-64c7-778b-8b7f-08f9dd3d002c",
+     "01a2cf9e-6763-7064-99c6-ba49f6a6fd44",
+     "01a2cf9e-6a03-7793-92ee-44ee4a3aa0fe",
+     "01a2cf9e-6ca6-78a4-ab54-dece17de355b",
+     "01a2cf9e-6f46-70c3-8596-c5997b47cf0c",
+     "01a2cf9e-71fc-7736-8443-2697a1329f7f",
+     "01a2cf9e-74a9-76b5-ada9-69d67edab7b1",
+     "01a2cf9e-7746-767c-9656-aff8f39cd8de"
+    ]
+   },
+   "onizleme": {
+    "zaman": "01.01.2027 07:59"
+   }
   }
  },
  "editor_sinama": [
