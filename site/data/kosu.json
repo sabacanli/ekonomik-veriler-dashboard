@@ -1,12 +1,5 @@
 {
  "cekim": {
-  "Dolarizasyon — Fon Dağılımı": {
-   "ilk": "01.01.2027 08:05",
-   "kosu": 7,
-   "neden": "HATA: TEFAS: Index 0 out of bounds for length 0 — dosya YAZILMADI, önceki veri duruyor",
-   "ortam": "bulut",
-   "son": "02.01.2027 08:01"
-  },
   "Düzenleme taraması — TCMB": {
    "ilk": "01.01.2027 08:06",
    "kosu": 6,
