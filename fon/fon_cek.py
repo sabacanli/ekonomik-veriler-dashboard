@@ -81,6 +81,20 @@ def govde(tip, bas, son, **ek):
     return g
 
 
+def aralik_istek(uc, tip, bas, son):
+    """Tarih aralıklı istek. İçinde henüz hiç işlem günü olmayan aralıkta (ay başı tatile ya da hafta sonuna denk gelince:
+    1–3 Ocak 2027) TEFAS boş liste yerine 'Index 0 out of bounds' hatası döndürür. Bugüne dayanan KISA aralıkta bu hata
+    'henüz veri yok' demektir → boş liste; koşu düşmez, ayın önceki parçaları da yazılır. Uzun ya da geçmiş aralıkta hata
+    hatadır. Gerçek bir kesinti bayatlık denetimlerine takılır."""
+    try:
+        return istek(uc, govde(tip, bas.isoformat(), son.isoformat()))
+    except RuntimeError as e:
+        if "Index 0 out of bounds" in str(e) and (son - bas).days <= 10 and (simdi().date() - son).days <= 1:
+            print(f"    · {tip} {bas}→{son}: TEFAS'ta bu aralıkta henüz işlem günü yok", flush=True)
+            return {"resultList": []}
+        raise
+
+
 def ay_cek(yil, ay, bugun):
     """Bir ayın üç fon tipini indirir → ({gün: {tip: {kod: [fiyat, büyüklük, kişi, pay]}}}, {kod: (ad, tip)})."""
     bas = dt.date(yil, ay, 1)
@@ -89,7 +103,7 @@ def ay_cek(yil, ay, bugun):
     son = min((dt.date(yil, ay, 28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1), bugun)
     gunler, adlar = {}, {}
     for tip in TIPLER:
-        j = istek("fonGnlBlgSiraliGetir", govde(tip, bas.isoformat(), son.isoformat()))
+        j = aralik_istek("fonGnlBlgSiraliGetir", tip, bas, son)
         L = j.get("resultList") or []
         if j.get("toplamSayi") not in (None, len(L)):
             raise RuntimeError(f"{tip} {yil}-{ay:02d}: {j.get('toplamSayi')} kayıttan {len(L)} tanesi geldi")

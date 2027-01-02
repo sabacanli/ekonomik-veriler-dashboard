@@ -110,5 +110,26 @@ bak("Pazartesi sabahı Cuma verisi yeterli", sk.fon_bulgulari({"son_gun": "2026-
 bak("yayında fon dosyası yoksa uyarı", any("yayında yok" in b[1] for b in sk.fon_bulgulari({"son_gun": "2026-12-17"}, None, n)))
 bak("yayındaki dosya eskiyse bilgi", any(b[0] == "bilgi" for b in sk.fon_bulgulari({"son_gun": "2026-12-17"}, "2026-12-16", n)))
 
+# 6) ay başında henüz işlem günü olmayan aralık (1–3 Ocak 2027: TEFAS boş liste yerine hata döndürdü, fon koşuları düştü)
+_istek, _simdi = C.istek, C.simdi
+def _hata(uc, govde, deneme=6):
+    raise RuntimeError("TEFAS: Index 0 out of bounds for length 0")
+C.istek = _hata
+C.simdi = lambda: dt.datetime(2027, 1, 2, 15, 0, tzinfo=C.TR)
+bak("ay başı kısa aralıkta 'Index 0' boş liste sayılır", C.aralik_istek("x", "YAT", dt.date(2027, 1, 1), dt.date(2027, 1, 2)) == {"resultList": []})
+def _dener(bas, son):
+    try:
+        C.aralik_istek("x", "YAT", bas, son)
+        return False
+    except RuntimeError:
+        return True
+bak("uzun aralıkta aynı hata hatadır", _dener(dt.date(2026, 12, 1), dt.date(2026, 12, 31)))
+bak("geçmişte kalan kısa aralıkta aynı hata hatadır", _dener(dt.date(2026, 12, 20), dt.date(2026, 12, 24)))
+def _baska(uc, govde, deneme=6):
+    raise RuntimeError("TEFAS isteği başarısız (x): HTTP 500")
+C.istek = _baska
+bak("başka hata kısa aralıkta da hatadır", _dener(dt.date(2027, 1, 1), dt.date(2027, 1, 2)))
+C.istek, C.simdi = _istek, _simdi
+
 print(f"\nSONUÇ: {'hepsi geçti' if not kalan else str(kalan) + ' DENETİM KALDI'} ({gecen + kalan} denetim)")
 sys.exit(1 if kalan else 0)

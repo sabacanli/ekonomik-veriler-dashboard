@@ -60,7 +60,7 @@ def aralik_cek(bas, son):
     """[bas, son] aralığının günlük toplamları → {gün: {tip: [toplam, borç, mevduat, yhisse, altın, n]}} (yalnız geçerli günler)."""
     ham = {}
     for tip in TIPLER:
-        j = F.istek("dagilimSiraliGetirT", F.govde(tip, bas.isoformat(), son.isoformat()))
+        j = F.aralik_istek("dagilimSiraliGetirT", tip, bas, son)      # ay başında henüz işlem günü yoksa boş liste
         L = j.get("resultList") or []
         if j.get("toplamSayi") not in (None, len(L)):
             raise RuntimeError(f"{tip} {bas}→{son}: {j.get('toplamSayi')} kayıttan {len(L)} tanesi geldi")

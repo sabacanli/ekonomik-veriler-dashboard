@@ -32,6 +32,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -118,7 +119,15 @@ def tcmb_dizin(yillar):
     Metin PDF'ten çıkarılır (sayfada menü kalabalığı var); okura verilen bağlantı internet sayfasıdır."""
     kayit = {}
     for y in yillar:
-        t = al(f"{TCMB}/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Duyurular/Basin/{y}").decode("utf-8", "replace")
+        try:
+            t = al(f"{TCMB}/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Duyurular/Basin/{y}").decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            # Yeni yılın sayfası TCMB o yılın ilk duyurusunu yayımlayana kadar yoktur (404): 1–2 Ocak 2027'de her koşu
+            # "liste sayfası okunamadı" diye düştü. Yalnız içinde bulunulan yılın Ocak ayında 404 "henüz duyuru yok" sayılır.
+            bugun = dt.date.today()
+            if e.code == 404 and y == bugun.year and bugun.month == 1:
+                continue
+            raise
         for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*title="([^"]*\((%d-\d+)\)[^"]*)"' % y, t):
             url, baslik, no = html.unescape(m.group(1)), html.unescape(m.group(2)).strip(), m.group(3)
             url = url if url.startswith("http") else TCMB + url
