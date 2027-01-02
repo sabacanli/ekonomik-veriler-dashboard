@@ -131,5 +131,15 @@ C.istek = _baska
 bak("başka hata kısa aralıkta da hatadır", _dener(dt.date(2027, 1, 1), dt.date(2027, 1, 2)))
 C.istek, C.simdi = _istek, _simdi
 
+# 7) haftalık videolar: zamanı geçmiş bölüm yükleme kaydında aranır
+_pzt = dt.datetime(2027, 1, 11, 9, 43, tzinfo=sk.TR)          # Pazartesi sabahı: Perşembe 07.01, Cuma 08.01, Pazar 10.01 bölümleri beklenir
+_tam = [{"dosya": "haftanin-verileri-2027-W01.mp4", "zaman": "2027-01-07T19:40:00"}, {"dosya": "hafta-kapanisi-2027-W01.mp4", "zaman": "2027-01-08T19:10:00"},
+        {"dosya": "haftaya-bakis-2027-W01.mp4", "zaman": "2027-01-10T19:50:00"}]
+bak("üç bölüm de yüklüyse video bulgusu yok", sk.video_bulgulari(_tam, _pzt) == [])
+bak("Cuma bölümü yoksa bildirilir", [b[1] for b in sk.video_bulgulari(_tam[:1] + _tam[2:], _pzt)] == ["Hafta Kapanışı videosu yüklenmemiş (08.01.2027)"])
+bak("eski haftanın kaydı bu haftayı karşılamaz", len(sk.video_bulgulari([{"dosya": "haftaya-bakis-2026-W52.mp4", "zaman": "2026-12-27T21:00:00"}], _pzt)) == 3)
+bak("görev sürerken (ilk 3 saat) uyarı yok", sk.video_bulgulari(_tam[:2], dt.datetime(2027, 1, 10, 20, 30, tzinfo=sk.TR)) == [])
+bak("görevler kurulmadan önceki günler sorulmaz", sk.video_bulgulari([], dt.datetime(2027, 1, 3, 9, 0, tzinfo=sk.TR)) == [])
+
 print(f"\nSONUÇ: {'hepsi geçti' if not kalan else str(kalan) + ' DENETİM KALDI'} ({gecen + kalan} denetim)")
 sys.exit(1 if kalan else 0)

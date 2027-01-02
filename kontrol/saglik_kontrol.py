@@ -1323,6 +1323,43 @@ def kontrol_fon(n):
         ekle(*b)
 
 
+VIDEO_BAS = dt.date(2027, 1, 3)      # zamanlanmış video görevlerinin ilk günü
+VIDEO_PLAN = ((6, 19, 5, "haftaya-bakis", "Haftaya Bakış"), (3, 19, 5, "haftanin-verileri", "Haftanın Verileri"), (4, 18, 35, "hafta-kapanisi", "Hafta Kapanışı"))
+
+
+def video_bulgulari(kayitlar, n):
+    """Haftalık videolar (02.01.2027: Perşembe/Cuma bölümleri iki hafta üst üste üretilmemişti, kullanıcı sorunca fark edildi).
+    Üç yerel zamanlanmış görev (Pazar 19:05, Perşembe 19:05, Cuma 18:35) bölümü üretip yükler; bilgisayar kapalıysa kaçar.
+    Son dört günde zamanı gelmiş her bölüm için yükleme kaydı aranır. kayitlar: podcast/yukle/yuklenenler.jsonl satırları. Saf işlev."""
+    out = []
+    for geri in range(0, 5):
+        gun = n.date() - dt.timedelta(days=geri)
+        for hg, sa, dk, on, ad in VIDEO_PLAN:
+            if gun.weekday() != hg or gun < VIDEO_BAS:
+                continue
+            if n < dt.datetime(gun.year, gun.month, gun.day, sa, dk, tzinfo=TR) + dt.timedelta(hours=3):
+                continue                                   # görev henüz çalışıyor olabilir
+            if not any((k.get("dosya") or "").startswith(on) and (k.get("zaman") or "")[:10] >= gun.isoformat() for k in kayitlar):
+                out.append(("uyari", f"{ad} videosu yüklenmemiş ({gun:%d.%m.%Y})", "yükleme kaydında bu bölüm yok",
+                            "Zamanlanmış görev çalışmamış (bilgisayar kapalı olabilir), denetim tutmamış ya da YouTube izni düşmüş olabilir. "
+                            "Bu oturumda 'kaçan videoyu hazırla' denebilir; izin için: python3 podcast/yukle/youtube_yukle.py --izin"))
+    return out
+
+
+def kontrol_video(n):
+    yol = REPO / "podcast" / "yukle" / "yuklenenler.jsonl"
+    if BULUT or not yol.exists():
+        return                                             # video üretimi yalnız yerelde; bulut denetimi bu dosyayı göremez
+    kayitlar = []
+    for satir in yol.read_text(encoding="utf-8").splitlines():
+        try:
+            kayitlar.append(json.loads(satir))
+        except ValueError:
+            pass
+    for b in video_bulgulari(kayitlar, n):
+        ekle(*b)
+
+
 def bilgi_banka():
     try:
         D = json.loads((REPO / "site" / "data" / "banka_kar.json").read_text(encoding="utf-8"))
@@ -1419,7 +1456,7 @@ def main():
 
     for ad, f in (("GitHub", lambda: kontrol_github(t0, n)), ("sınama", lambda: kontrol_sinama(n)), ("site", lambda: kontrol_site(n)), ("bülten saati", lambda: kontrol_bulten_saati(t0, n)), ("depo", lambda: kontrol_depo(n)),
                   ("launchd", kontrol_launchd), ("yedek", lambda: kontrol_yedek(n)), ("KAP", lambda: kontrol_kap(t0, n)), ("BDDK", lambda: kontrol_bddk(t0, n)),
-                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("kredi kur sepeti", lambda: kontrol_kredi_kur(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("rezerv excel", lambda: kontrol_rezerv_excel(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
+                  ("düzenleme", lambda: kontrol_duzenleme(n)), ("carry", lambda: kontrol_carry(n)), ("kredi kur sepeti", lambda: kontrol_kredi_kur(n)), ("hazine", lambda: kontrol_hazine(n)), ("veri koşusu", lambda: kontrol_kosu(n)), ("haftanın veri özeti", lambda: kontrol_haftalik(n)), ("takvim", lambda: kontrol_takvim(n)), ("elle işler", lambda: kontrol_elle_isler(n)), ("analiz", lambda: kontrol_analiz(n)), ("resmî gazete", lambda: kontrol_rg(n)), ("rezerv excel", lambda: kontrol_rezerv_excel(n)), ("özel sektör tahvilleri", lambda: kontrol_ost(n)), ("yatırım fonları", lambda: kontrol_fon(n)), ("videolar", lambda: kontrol_video(n)), ("abone", lambda: kontrol_abone(n)), ("banka", bilgi_banka)):
         if a.bulut and ad in ("depo", "launchd", "yedek", "KAP"):      # yerel bilgisayara ait denetimler
             continue
         try:
